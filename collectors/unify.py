@@ -1,0 +1,230 @@
+"""정리층: 여러 저장소의 시군구 자료를 한 규격으로 합치고(같은 이름표·같은 코드), 무엇이 어디에 있는지 한 곳에 적는다.
+
+설계: gov-ax-lab docs/문화정책-근거도구-설계.md 5절(공통 틀)·6절(분야 지도).
+읽는 곳(로컬 폴더): gov-lib-data data/, culture-standard data/, culture-files data/ (워크플로가 공개 저장소를 받아 둠)
+쓰는 것:
+- data/codes/sigungu.csv          : 시도·시군구·시군구코드(5자리)·행정기관코드 (주민등록 인구 자료에서 만듦)
+- data/unified/by_sigungu.csv     : 저장소·자료·시도·시군구·시군구코드·항목·값·기준일·수집일·이용조건·원천 (긴 표, 한 줄 = 한 값)
+- data/unified/unmatched.csv      : 코드를 못 붙인 지역 이름(고칠 목록)
+- catalog/all_index.json          : 모든 자료 한 줄씩(저장소·폴더·자료·원천·수집일·기준일·이용조건·상태·건수·분야)
+- catalog/coverage.md             : 분야 × 자료 수·성공·시군구 자료 여부(분야 지도 채움 정도)
+"""
+import argparse
+import csv
+import datetime as dt
+import json
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import research as R  # noqa: E402  분야 낱말
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+SIDO_ALIAS = {
+    "서울": "서울특별시", "부산": "부산광역시", "대구": "대구광역시", "인천": "인천광역시", "광주": "광주광역시", "대전": "대전광역시",
+    "울산": "울산광역시", "세종": "세종특별자치시", "세종시": "세종특별자치시", "경기": "경기도", "강원": "강원특별자치도", "강원도": "강원특별자치도",
+    "충북": "충청북도", "충남": "충청남도", "전북": "전북특별자치도", "전라북도": "전북특별자치도", "전남": "전라남도", "경북": "경상북도",
+    "경남": "경상남도", "제주": "제주특별자치도", "제주도": "제주특별자치도",
+}
+FIELDS = [  # 설계 문서 6절 분야 지도(이름 낱말로 대략 나눔)
+    ("도서관·독서", r"도서관|독서|책|문고|작은도서관|nl-lib|libsta|reading"),
+    ("출판·서점", r"출판|서점|bookstore"),
+    ("공연예술", r"공연|kopis|performance|연극|무용|국악"),
+    ("시각예술·전시", r"미술|전시|gallery|공공미술|public-art"),
+    ("박물관", r"박물관|museum"),
+    ("영화·영상", r"영화|film|movie|상영"),
+    ("국가유산·기록", r"국가유산|문화재|유산|heritage|향토"),
+    ("생활문화·축제·관광", r"축제|festival|관광|tour|시티투어|휴양림|노래연습장|karaoke|생활문화"),
+    ("문화시설·공간", r"문화시설|문화원|문예회관|문화의집|facility|공원|park|arts-hall|culture-house|culture-center|chongram"),
+    ("체육", r"체육|스포츠|sports|대회|competition"),
+    ("평생학습·인문", r"평생학습|강좌|lecture|인문"),
+    ("재정·정책", r"재정|예산|조례|ordinance|보도자료|press|research|정책연구"),
+    ("대상 인구·지역 기초", r"인구|population"),
+    ("콘텐츠·산업", r"콘텐츠|kcisa|게임|웹툰"),
+]
+
+
+def norm_sido(s):
+    s = (s or "").strip()
+    return SIDO_ALIAS.get(s, s)
+
+
+# 행정구역 개편으로 이름이 바뀐 곳(옛 이름 → 새 이름). 나뉜 곳은 큰 쪽으로 붙이므로 대략값이다(meta 에 적음).
+LEGACY = {("인천광역시", "중구"): "제물포구", ("인천광역시", "동구"): "제물포구", ("인천광역시", "서구"): "서해구"}
+
+
+def norm_sgg(sido, sgg):
+    sgg = re.sub(r"\s+", " ", (sgg or "").strip())
+    if sido == "세종특별자치시":
+        return "세종특별자치시"         # 세종은 시군구가 없음(읍·면·동이 와도 시 하나로)
+    t = sgg.split(" ")
+    if len(t) >= 2 and t[0].endswith("시") and t[1].endswith("구"):
+        sgg = t[0]                      # 부천시 원미구 → 부천시 (시 단위로 묶음)
+    return LEGACY.get((sido, sgg), sgg)
+
+
+def build_codes(root=ROOT):
+    rows = list(csv.DictReader(open(os.path.join(root, "data", "population", "by_sigungu.csv"), encoding="utf-8-sig")))
+    out, seen = [], set()
+    for r in rows:
+        sido, sgg = norm_sido(r["시도"]), r["시군구"].strip() or norm_sido(r["시도"])
+        code = (r.get("행정기관코드") or r.get("admmCd") or "")[:5]
+        if sgg == sido and sido != "세종특별자치시":
+            continue
+        key = (sido, sgg)
+        if key in seen:
+            continue
+        seen.add(key)
+        out.append({"시도": sido, "시군구": sgg, "시군구코드": code, "행정기관코드": r.get("행정기관코드") or r.get("admmCd") or ""})
+    return out
+
+
+class Codes:
+    def __init__(self, rows):
+        self.by = {(r["시도"], r["시군구"]): r["시군구코드"] for r in rows}
+        names = {}
+        for r in rows:
+            names.setdefault(r["시군구"], set()).add(r["시군구코드"])
+        self.unique = {n: next(iter(c)) for n, c in names.items() if len(c) == 1}
+
+    def code(self, sido, sgg):
+        return self.by.get((sido, sgg)) or self.unique.get(sgg, "")
+
+
+def field_of(text):
+    hit = [n for n, p in FIELDS if re.search(p, text or "", re.I)]
+    return hit or ["(미분류)"]
+
+
+def read_meta(d):
+    p = os.path.join(d, "meta.json")
+    if not os.path.exists(p):
+        return {}
+    try:
+        return json.load(open(p, encoding="utf-8"))
+    except ValueError:
+        return {}
+
+
+def pick(m, *keys):
+    for k in keys:
+        if m.get(k) not in (None, ""):
+            return m[k]
+    return ""
+
+
+def gather(sources, codes, today):
+    long, index, unmatched = [], [], {}
+    for repo, base in sources:
+        if not os.path.isdir(base):
+            continue
+        for name in sorted(os.listdir(base)):
+            d = os.path.join(base, name)
+            if not os.path.isdir(d) or name.startswith(("_", ".")) or name in ("codes", "unified"):
+                continue
+            m = read_meta(d)
+            title = pick(m, "자료", "name", "title") or name
+            src = pick(m, "원천", "source", "src", "url")
+            lic = pick(m, "이용조건", "license")
+            status = pick(m, "상태", "status") or ("성공" if m else "meta 없음")
+            got = pick(m, "수집일", "date", "collected")
+            basis = pick(m, "기준일", "기준연월", "기준")
+            n = pick(m, "건수", "rows", "count", "시군구수")
+            bs = os.path.join(d, "by_sigungu.csv")
+            has_bs = os.path.exists(bs)
+            index.append({"저장소": repo, "폴더": f"data/{name}", "자료": title, "분야": " / ".join(field_of(f"{title} {name}")), "원천": src,
+                          "수집일": got, "기준일": basis, "이용조건": lic or "미확인", "상태": status, "건수": n, "시군구 자료": "있음" if has_bs else "없음"})
+            if not has_bs or name == "population":
+                continue
+            for r in csv.DictReader(open(bs, encoding="utf-8-sig")):
+                sido = norm_sido(r.get("시도"))
+                sgg = norm_sgg(sido, r.get("시군구"))
+                if not sido or sido in ("(미상)",) or not r.get("값"):
+                    continue
+                code = codes.code(sido, sgg)
+                if not code:
+                    unmatched[(sido, sgg)] = unmatched.get((sido, sgg), 0) + 1
+                long.append({"저장소": repo, "자료id": name, "자료": title, "시도": sido, "시군구": sgg, "시군구코드": code,
+                             "항목": r.get("항목") or title, "값": r.get("값"), "기준일": r.get("기준일") or r.get("연도") or basis,
+                             "수집일": got, "이용조건": lic or "미확인", "원천": src})
+    return long, index, unmatched
+
+
+def population_long(root, codes):
+    """인구는 넓은 표라 따로: 총인구, 0~9세, 10~19세, 60세 이상, 70세 이상."""
+    p = os.path.join(root, "data", "population", "by_sigungu.csv")
+    m = read_meta(os.path.join(root, "data", "population"))
+    out = []
+    num = lambda r, k: int(float(r.get(k) or 0))
+    for r in csv.DictReader(open(p, encoding="utf-8-sig")):
+        sido, sgg = norm_sido(r["시도"]), r["시군구"].strip() or norm_sido(r["시도"])
+        if sgg == sido and sido != "세종특별자치시":
+            continue
+        code = codes.code(sido, sgg)
+        vals = {"총인구": num(r, "총인구"),
+                "0~9세": num(r, "male0AgeNmprCnt") + num(r, "feml0AgeNmprCnt"),
+                "10~19세": num(r, "male10AgeNmprCnt") + num(r, "feml10AgeNmprCnt"),
+                "60세 이상": sum(num(r, f"{s}{a}AgeNmprCnt") for s in ("male", "feml") for a in (60, 70, 80, 90, 100)),
+                "70세 이상": sum(num(r, f"{s}{a}AgeNmprCnt") for s in ("male", "feml") for a in (70, 80, 90, 100))}
+        for k, v in vals.items():
+            out.append({"저장소": "gov-lib-data", "자료id": "population", "자료": "주민등록 인구(성·연령별)", "시도": sido, "시군구": sgg, "시군구코드": code,
+                        "항목": k, "값": v, "기준일": m.get("기준연월", ""), "수집일": m.get("수집일", ""), "이용조건": m.get("이용조건", ""), "원천": m.get("원천", "")})
+    return out
+
+
+def write_csv(path, rows, fields):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(rows)
+
+
+def coverage_md(index, today):
+    L = [f"# 분야 지도 채움 정도 (자동, {today})", "", "설계 문서 6절 분야 지도 기준. 분야는 자료 이름 낱말로 대략 나눔(한 자료가 여러 분야일 수 있음).", "",
+         "| 분야 | 자료 | 성공 | 시군구 자료 | 저장소 |", "|---|---|---|---|---|"]
+    for f, _ in FIELDS + [("(미분류)", "")]:
+        rs = [r for r in index if f in r["분야"].split(" / ")]
+        if not rs:
+            L.append(f"| {f} | 0 | 0 | 0 | — |")
+            continue
+        ok = sum(1 for r in rs if str(r["상태"]).startswith("성공"))
+        L.append(f"| {f} | {len(rs)} | {ok} | {sum(1 for r in rs if r['시군구 자료'] == '있음')} | {', '.join(sorted({r['저장소'] for r in rs}))} |")
+    L += ["", "※ culture-research(비공개, 보고서 원문)는 공개 색인에 넣지 않습니다. 정책연구 목록은 gov-lib-data data/research."]
+    return "\n".join(L) + "\n"
+
+
+def run(root=ROOT, others=(), today=None, log=print):
+    today = today or dt.date.today().isoformat()
+    code_rows = build_codes(root)
+    write_csv(os.path.join(root, "data", "codes", "sigungu.csv"), code_rows, ["시도", "시군구", "시군구코드", "행정기관코드"])
+    codes = Codes(code_rows)
+    sources = [("gov-lib-data", os.path.join(root, "data"))] + [(n, os.path.join(p, "data")) for n, p in others]
+    long, index, unmatched = gather(sources, codes, today)
+    long += population_long(root, codes)
+    fields = ["저장소", "자료id", "자료", "시도", "시군구", "시군구코드", "항목", "값", "기준일", "수집일", "이용조건", "원천"]
+    write_csv(os.path.join(root, "data", "unified", "by_sigungu.csv"), long, fields)
+    write_csv(os.path.join(root, "data", "unified", "unmatched.csv"),
+              [{"시도": a, "시군구": b, "줄 수": n} for (a, b), n in sorted(unmatched.items(), key=lambda x: -x[1])], ["시도", "시군구", "줄 수"])
+    os.makedirs(os.path.join(root, "catalog"), exist_ok=True)
+    with open(os.path.join(root, "catalog", "all_index.json"), "w", encoding="utf-8") as f:
+        json.dump({"갱신": today, "자료 수": len(index), "자료": index}, f, ensure_ascii=False, indent=1)
+    with open(os.path.join(root, "catalog", "coverage.md"), "w", encoding="utf-8") as f:
+        f.write(coverage_md(index, today))
+    matched = sum(1 for r in long if r["시군구코드"])
+    meta = {"자료": "정리층: 시군구 자료 통합(긴 표)", "수집일": today, "줄": len(long), "코드 붙은 줄": matched,
+            "코드 못 붙인 지역": len(unmatched), "자료 수": len(index), "읽은 저장소": [s for s, _ in sources],
+            "이용조건": "각 줄의 이용조건 칸(원천마다 다름)", "상태": "성공",
+            "주의": "인천 옛 중구·동구→제물포구, 서구→서해구로 붙임(2026 개편, 나뉜 영종구·검단구 몫은 구별 못 함). 광주·전남은 인구 자료가 비어 코드가 없을 수 있음"}
+    with open(os.path.join(root, "data", "unified", "meta.json"), "w", encoding="utf-8") as f:
+        json.dump(meta, f, ensure_ascii=False, indent=1)
+    log(json.dumps(meta, ensure_ascii=False))
+    return meta
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--other", action="append", default=[], help="이름=폴더 (예: culture-standard=../cs)")
+    a = ap.parse_args()
+    run(others=[tuple(x.split("=", 1)) for x in a.other])
