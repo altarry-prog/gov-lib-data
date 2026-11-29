@@ -101,17 +101,23 @@ def g(r, *names):
     return ""
 
 
-def score(r):
-    text = " ".join(g(r, k, k2) for k, k2 in (("목록명", "목록명"), ("키워드", "키워드"), ("설명", "목록설명"), ("분류체계", "분류체계")))
-    text = re.sub(r"(?<![A-Za-z])API(?![A-Za-z])", " ", text)   # "_API" 꼬리가 디지털·AI 의 "AI" 로 잡히지 않게
-    if DROP.search(text):
-        return 0, []
-    axes = [name for name, words in AXES
+def _hits(text):
+    return [name for name, words in AXES
             if any((re.search(r"(?<![A-Za-z])%s(?![A-Za-z])" % w, text) if w.isascii() else w in text) for w in words.split())]
-    cat = g(r, "분류체계").split("-")[0].strip()
-    base = 3 * len(axes) + CATS.get(cat, 0)
+
+
+def score(r):
+    """분야는 목록명·키워드·분류체계로 정한다(설명은 길어서 거의 모든 낱말이 걸리므로 가산 1점만)."""
+    clean = lambda t: re.sub(r"(?<![A-Za-z])API(?![A-Za-z])", " ", t)   # "_API" 꼬리가 디지털·AI 의 "AI" 로 잡히지 않게
+    head = clean(" ".join(g(r, k) for k in ("목록명", "키워드", "분류체계")))
+    desc = clean(g(r, "설명", "목록설명"))
+    if DROP.search(head + " " + desc):
+        return 0, []
+    axes = _hits(head)
     if not axes:
         return 0, []
+    cat = g(r, "분류체계").split("-")[0].strip()
+    base = 3 * len(axes) + CATS.get(cat, 0) + (1 if _hits(desc) else 0)
     try:
         used = float(g(r, "다운로드_활용신청건수", "다운로드(활용신청)건수") or 0)
         views = float(g(r, "조회수") or 0)
@@ -158,7 +164,7 @@ COLS = ["순위", "점수", "분야", "pk", "목록명", "제공기관", "분류
 def to_row(i, s, axes, r):
     key = g(r, "목록키")
     url = g(r, "목록 URL", "목록URL") or (f"https://www.data.go.kr/data/{key}/openapi.do" if key.isdigit() else "")
-    return {"순위": i, "점수": s, "분야": "·".join(axes), "pk": key, "목록명": g(r, "목록명"), "제공기관": g(r, "제공기관", "기관명"),
+    return {"순위": i, "점수": s, "분야": " / ".join(axes), "pk": key, "목록명": g(r, "목록명"), "제공기관": g(r, "제공기관", "기관명"),
             "분류체계": g(r, "분류체계"), "API 유형": g(r, "API 유형"), "데이터포맷": g(r, "확장자(데이터포맷)", "확장자", "데이터 확장자"),
             "이용허락범위": g(r, "이용허락범위"), "업데이트 주기": g(r, "업데이트 주기"),
             "활용신청 건수": g(r, "다운로드_활용신청건수"), "조회수": g(r, "조회수"), "수정일": g(r, "수정일", "목록 수정일"),
@@ -174,7 +180,7 @@ def run(root=".", key=None, get=http_get, top=200, per_org=8, to_candidates=Fals
         w = csv.DictWriter(f, fieldnames=COLS)
         w.writeheader()
         w.writerows(out)
-    axes_count = {name: sum(name in x["분야"].split("·") for x in out) for name, _ in AXES}
+    axes_count = {name: sum(name in x["분야"].split(" / ") for x in out) for name, _ in AXES}
     meta = {"자료": "문화정책용 공공데이터포털 오픈API 목록", "원천": SRC, "원천 API 경로": path, "수집일": today, "이용조건": LICENSE,
             "전체 목록": total, "받은 목록": len(rows), "오픈API": len(api), "관련 있음": len(scored), "고른 수": len(out),
             "분야별": axes_count, "기관 수": len({x["제공기관"] for x in out}),
