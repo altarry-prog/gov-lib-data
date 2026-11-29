@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
-concurrency: { group: data-commit, cancel-in-progress: false }
+concurrency: { group: "${{ github.workflow }}", cancel-in-progress: false }   # 워크플로마다 따로 줄 섬(같은 줄을 쓰면 기다리던 실행이 취소됨)
 jobs:
   unify:
     runs-on: ubuntu-latest
@@ -28,4 +28,4 @@ jobs:
           git config user.name "gov-lib-data bot"
           git config user.email "actions@users.noreply.github.com"
           git add data/codes data/unified catalog/all_index.json catalog/coverage.md
-          git diff --cached --quiet || { git commit -qm "unify: $(date +%F) 정리층·색인·분야 채움 표"; git pull --rebase -q || true; git push -q; }
+          git diff --cached --quiet || { git commit -qm "unify: $(date +%F) 정리층·색인·분야 채움 표"; for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep $((i*10)); done; }
