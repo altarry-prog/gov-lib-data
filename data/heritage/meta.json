@@ -1,0 +1,11 @@
+{
+ "자료": "국가유산청 국가유산 목록",
+ "원천": "https://www.khs.go.kr/cha/SearchKindOpenapiList.do",
+ "안내": "https://www.khs.go.kr/html/HtmlPage.do?mn=NS_04_04_03&pg=%2Fpublicinfo%2Fpbinfo3_0201.jsp",
+ "수집일": "2026-11-29",
+ "이용조건": "국가유산청 Open API 공개 자료(이용조건은 안내 화면 기준, 출처 표시). 좌표·관리자 칸은 저장하지 않음",
+ "건수": 1100,
+ "원천전체건수": 17965,
+ "상태": "일부",
+ "비고": "12쪽에서 끊김: Remote end closed connection without response"
+}
