@@ -9,6 +9,7 @@ on:
       max: { description: "이번에 받을 보고서 수", required: false, default: "300" }
 permissions:
   contents: write
+  actions: write
 concurrency: { group: data-commit, cancel-in-progress: false }
 jobs:
   research:
@@ -38,3 +39,8 @@ jobs:
           GH_TOKEN: ${{ secrets.DATA_REPOS_TOKEN }}
           MAX: ${{ github.event.inputs.max || '300' }}
         run: TAG="reports-$(date +%F)" bash collectors/push_reports.sh
+      - name: 남았으면 바로 다음 실행(쉬지 않기, 성공했을 때만)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          LEFT=$(python3 -c "import json,csv,os;m=json.load(open('data/research/prism.meta.json'));lk=len(open('data/research/prism_looked.txt').read().split()) if os.path.exists('data/research/prism_looked.txt') else 0;print(max(0,m.get('과제',0)-lk))" 2>/dev/null || echo 0)
+          if [ "${LEFT:-0}" -gt 0 ]; then echo "남은 것 $LEFT → 다음 실행"; gh workflow run research.yml --ref main -R "${{ github.repository }}"; else echo "다 받음"; fi

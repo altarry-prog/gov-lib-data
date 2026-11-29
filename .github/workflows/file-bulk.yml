@@ -9,6 +9,7 @@ on:
       max: { description: "이번에 볼 자료 수", required: false, default: "200" }
 permissions:
   contents: read
+  actions: write
 concurrency: { group: file-bulk, cancel-in-progress: false }
 jobs:
   collect:
@@ -51,3 +52,8 @@ jobs:
           tag="files-$(date +%F)"
           gh release view "$tag" -R altarry-prog/culture-files >/dev/null 2>&1 || gh release create "$tag" -R altarry-prog/culture-files -t "$tag 문화 파일데이터 원본" -n "공공데이터포털 문화 분야 파일데이터 원본 ${n}건. 목록·이용조건은 data/_state.csv, data/<번호>/meta.json"
           find raw -type f -size -2000M -print0 | xargs -0 -n 50 gh release upload "$tag" -R altarry-prog/culture-files --clobber
+      - name: 남았으면 바로 다음 실행(쉬지 않기, 성공했을 때만)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          LEFT=$(python3 -c "import json;print(json.load(open('target/data/index.json')).get('남은 것',0))" 2>/dev/null || echo 0)
+          if [ "${LEFT:-0}" -gt 0 ]; then echo "남은 것 $LEFT → 다음 실행"; gh workflow run file-bulk.yml --ref main -R "${{ github.repository }}"; else echo "다 받음"; fi
