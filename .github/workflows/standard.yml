@@ -4,7 +4,7 @@ name: standard
 # 저장소 본문에는 최신 정리본만, 매달 묶음은 Release 첨부파일로(저장소 크기에 안 들어감).
 on:
   schedule:
-    - cron: "17 22 11 * *"   # 매월 12일 07:17 (한국 시간)
+    - cron: "50 18 * * *"   # 매일 03:50 (한국 시간). 원천이 그대로면 커밋 없음, Release 는 달마다 한 묶음을 덮어씀
   workflow_dispatch:
     inputs:
       only: { description: "쉼표로 구분한 slug 또는 pk(비우면 전부)", required: false, default: "" }
