@@ -67,14 +67,21 @@ def run_list(root=".", post=post, today=None, queries=QUERIES, log=print, delay=
     tasks, reports = {}, {}
     for q in queries:
         t = search(q, "task_inform", post=post, delay=delay)
-        rp = search(q, "report", post=post, delay=delay)
         for x in t:
             tasks.setdefault(x["ASMT_ID"], x)
-        for x in rp:
-            if x.get("FILE_TYPE_CD") == FINAL:
-                reports.setdefault(x["ASMT_ID"], []).append(x)
-            tasks.setdefault(x["ASMT_ID"], x)
-        log(f"{q}: 과제 {len(t)}, 파일 {len(rp)} → 누적 과제 {len(tasks)}")
+        log(f"{q}: 과제 {len(t)} → 누적 과제 {len(tasks)}")
+    culture = [aid for aid, x in tasks.items() if R.culture_axes(clean(x.get("ASMT_NM")) + " " + clean(x.get("KYWD_CN")))]
+    log(f"문화 분야 과제 {len(culture)} — 과제마다 보고서 파일 찾기")
+    for i, aid in enumerate(culture):
+        try:
+            rp = search(aid, "report", post=post, per=50, max_pages=2, delay=0)
+        except Exception as e:  # noqa: BLE001
+            log(f"파일 찾기 실패 {aid}: {str(e)[:60]}")
+            continue
+        reports[aid] = [x for x in rp if x.get("ASMT_ID") == aid and x.get("FILE_TYPE_CD") == FINAL]
+        if i % 200 == 0:
+            log(f"  {i}/{len(culture)}")
+        time.sleep(delay)
     rows = []
     for aid, x in tasks.items():
         title, kw = clean(x.get("ASMT_NM")), clean(x.get("KYWD_CN"))
