@@ -1,0 +1,31 @@
+name: research
+# 공개된 정책연구용역 목록(공공데이터포털 기관 자료) → data/research/. 매월 + 수동.
+on:
+  schedule:
+    - cron: "10 19 14 * *"   # 매월 15일 04:10 KST
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: data-commit, cancel-in-progress: false }
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: 시험
+        run: python3 -m unittest discover -s tests
+      - name: 정책연구용역 목록 받기
+        env: { DATA_GO_KR_KEY: "${{ secrets.DATA_GO_KR_KEY }}" }
+        run: python3 collectors/research.py run
+      - name: 반영
+        run: |
+          git config user.name "gov-lib-data bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/research
+          git diff --cached --quiet && { echo "바뀐 것 없음"; exit 0; }
+          git commit -m "research: $(date +%F) 정책연구용역 목록"
+          git pull --rebase -q || true
+          git push
