@@ -85,5 +85,15 @@ class TestColumns2026(unittest.TestCase):
         self.assertNotIn("도서관·독서·출판", axes)
 
 
+
+class TFileKind(unittest.TestCase):
+    def test_file_kind(self):
+        rows = [row(1, "도서관 문화강좌", typ="파일데이터", org="부천시"), row(2, "공연 정보", org="예술기관")]
+        api, scored, out = ac.pick(rows, top=5, kind="file")
+        self.assertEqual([g["목록명"] for _, _, g in out], ["도서관 문화강좌"])
+        r = ac.to_row(1, 1.0, ["도서관·독서·출판"], rows[0], "file")
+        self.assertTrue(r["목록 URL"].endswith("/fileData.do"))
+
+
 if __name__ == "__main__":
     unittest.main()

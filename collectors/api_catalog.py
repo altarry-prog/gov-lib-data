@@ -128,8 +128,13 @@ def score(r):
     return round(base + pop + free, 2), axes
 
 
-def pick(rows, top=200, per_org=8):
-    api = [r for r in rows if "오픈API" in g(r, "목록유형") or "API" == g(r, "목록유형")]
+def is_kind(r, kind):
+    t = g(r, "목록유형")
+    return ("파일" in t) if kind == "file" else ("오픈API" in t or t == "API")
+
+
+def pick(rows, top=200, per_org=8, kind="api"):
+    api = [r for r in rows if is_kind(r, kind)]
     scored = []
     for r in api:
         s, axes = score(r)
@@ -161,9 +166,10 @@ COLS = ["순위", "점수", "분야", "pk", "목록명", "제공기관", "분류
         "활용신청 건수", "조회수", "수정일", "키워드", "목록 URL"]
 
 
-def to_row(i, s, axes, r):
+def to_row(i, s, axes, r, kind="api"):
     key = g(r, "목록키")
-    url = g(r, "목록 URL", "목록URL") or (f"https://www.data.go.kr/data/{key}/openapi.do" if key.isdigit() else "")
+    page = "fileData.do" if kind == "file" else "openapi.do"
+    url = g(r, "목록 URL", "목록URL") or (f"https://www.data.go.kr/data/{key}/{page}" if key.isdigit() else "")
     return {"순위": i, "점수": s, "분야": " / ".join(axes), "pk": key, "목록명": g(r, "목록명"), "제공기관": g(r, "제공기관", "기관명"),
             "분류체계": g(r, "분류체계"), "API 유형": g(r, "API 유형"), "데이터포맷": g(r, "확장자(데이터포맷)", "확장자", "데이터 확장자"),
             "이용허락범위": g(r, "이용허락범위"), "업데이트 주기": g(r, "업데이트 주기"),
@@ -171,23 +177,27 @@ def to_row(i, s, axes, r):
             "키워드": spec_fetch.mask(g(r, "키워드"))[:200], "목록 URL": url}
 
 
-def run(root=".", key=None, get=http_get, top=200, per_org=8, to_candidates=False, today=None, log=print):
+OUTS = {"api": (OUT_CSV, OUT_META, "문화정책용 공공데이터포털 오픈API 목록"),
+        "file": ("catalog/file_catalog.csv", "catalog/file_catalog.meta.json", "문화정책용 공공데이터포털 파일데이터 목록(포털이 오픈API로 자동 변환해 주는 것 포함)")}
+
+
+def run(root=".", key=None, get=http_get, top=200, per_org=8, to_candidates=False, today=None, log=print, kind="api"):
     today = today or dt.date.today().isoformat()
     rows, total, path = fetch_rows(key, get=get, log=log)
-    api, scored, chosen = pick(rows, top=top, per_org=per_org)
-    out = [to_row(i + 1, s, axes, r) for i, (s, axes, r) in enumerate(chosen)]
-    with open(os.path.join(root, OUT_CSV), "w", encoding="utf-8-sig", newline="") as f:
+    api, scored, chosen = pick(rows, top=top, per_org=per_org, kind=kind)
+    out = [to_row(i + 1, s, axes, r, kind) for i, (s, axes, r) in enumerate(chosen)]
+    with open(os.path.join(root, OUTS[kind][0]), "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=COLS)
         w.writeheader()
         w.writerows(out)
     axes_count = {name: sum(name in x["분야"].split(" / ") for x in out) for name, _ in AXES}
-    meta = {"자료": "문화정책용 공공데이터포털 오픈API 목록", "원천": SRC, "원천 API 경로": path, "수집일": today, "이용조건": LICENSE,
+    meta = {"자료": OUTS[kind][2], "종류": kind, "해당 종류 수": len(api), "원천": SRC, "원천 API 경로": path, "수집일": today, "이용조건": LICENSE,
             "전체 목록": total, "받은 목록": len(rows), "오픈API": len(api), "관련 있음": len(scored), "고른 수": len(out),
             "분야별": axes_count, "기관 수": len({x["제공기관"] for x in out}),
             "고르는 법": "목록명·키워드·설명·분류체계에서 분야 낱말 수 ×3 + 분류 가산 + 활용신청·조회 로그 + 제한 없음 1점. 분야마다 최소 8개, 기관당 최대 %d개" % per_org}
-    with open(os.path.join(root, OUT_META), "w", encoding="utf-8") as f:
+    with open(os.path.join(root, OUTS[kind][1]), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=1)
-    if to_candidates:
+    if to_candidates and kind == "api":
         p = os.path.join(root, spec_fetch.CANDIDATES)
         with open(p, encoding="utf-8") as f:
             c = json.load(f)
@@ -209,13 +219,14 @@ def main(argv=None):
     r.add_argument("--top", type=int, default=200)
     r.add_argument("--per-org", type=int, default=8)
     r.add_argument("--to-candidates", action="store_true")
+    r.add_argument("--kind", choices=["api", "file"], default="api", help="file: 파일데이터 목록(catalog/file_catalog.csv)")
     a = ap.parse_args(argv)
     key = os.environ.get("DATA_GO_KR_KEY")
     if not key:
         print("DATA_GO_KR_KEY 가 없습니다")
         return 1
     try:
-        run(key=key, top=a.top, per_org=a.per_org, to_candidates=a.to_candidates)
+        run(key=key, top=a.top, per_org=a.per_org, to_candidates=a.to_candidates, kind=a.kind)
     except Exception as e:  # noqa: BLE001
         print("실패:", spec_fetch.mask(str(e)).replace(key, "***")[:300])
         return 1

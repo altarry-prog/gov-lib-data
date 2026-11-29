@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       top: { description: "고를 개수", required: false, default: "200" }
+      kind: { description: "api(오픈API) 또는 file(파일데이터)", required: false, default: "api" }
 permissions:
   contents: write
 concurrency: { group: data-commit, cancel-in-progress: false }
@@ -20,14 +21,18 @@ jobs:
         run: python3 -m unittest discover -s tests
       - name: 목록에서 고르기
         env: { DATA_GO_KR_KEY: "${{ secrets.DATA_GO_KR_KEY }}" }
-        run: python3 collectors/api_catalog.py run --top "${{ github.event.inputs.top }}" --to-candidates
+        run: python3 collectors/api_catalog.py run --top "${{ github.event.inputs.top }}" --kind "${{ github.event.inputs.kind || 'api' }}" --to-candidates
       - name: 명세 받기
+        if: ${{ (github.event.inputs.kind || 'api') == 'api' }}
         run: python3 collectors/spec_fetch.py run --delay 1.0
+      - name: (임시·시험) 국가유산
+        if: github.ref != 'refs/heads/main'
+        run: python3 collectors/heritage.py run --months 3 || true
       - name: 반영
         run: |
           git config user.name "gov-lib-data bot"
           git config user.email "actions@users.noreply.github.com"
-          git add catalog
+          git add catalog data/heritage data/heritage-events 2>/dev/null || git add catalog
           git diff --cached --quiet || git commit -m "api-catalog: $(date +%F) 문화정책 오픈API 목록·명세"
           git pull --rebase -q || true
           git push
