@@ -32,4 +32,4 @@ jobs:
           git add data/population bundles
           git diff --cached --quiet || git commit -m "population: $(date +%F) 수집"
           git pull --rebase -q || true
-          git push
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep $((i*10)); done
