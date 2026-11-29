@@ -28,7 +28,9 @@ import research as R  # noqa: E402
 import spec_fetch as sf  # noqa: E402
 
 DROP = re.compile(r"주차|가로등|보안등|CCTV|자동차|소방|제설|하수|폐기물|의료|약국|음식점|식품|담배|숙박업|미용|세탁|부동산|"
-                  r"교통|버스|택시|어린이보호구역|횡단보도|과속|공무원|직원|인사|급여|채용|계약|입찰|민원|세금|과세|체납")
+                  r"교통|버스|택시|어린이보호구역|횡단보도|과속|공무원|직원|인사|급여|채용|계약|입찰|민원|세금|과세|체납|"
+                  r"게시판|게시글|댓글|회원|명단|뉴스빅데이터|장례|장사시설|과학")
+LICENSE = re.compile(r"이용허락범위(?:</[^>]+>|<[^>]+>|\s)*([^<]{2,60})")
 
 
 def pick(rows):
@@ -40,8 +42,8 @@ def pick(rows):
         head = " ".join((name, ac.g(r, "키워드"), ac.g(r, "분류체계")))
         if R.NAME.search(name) or DROP.search(name):
             continue
-        axes = R.culture_axes(head)
-        if not axes and "문화관광" not in ac.g(r, "분류체계"):
+        axes = R.culture_axes(name)          # 목록명에 문화 낱말이 있어야 함(분류체계만으로는 뉴스·장례 등이 섞임)
+        if not axes:
             continue
         try:
             used = int(float(ac.g(r, "다운로드_활용신청건수") or 0))
@@ -102,7 +104,8 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
         try:
             page = get(c["원천"]).decode("utf-8", "replace")
             fields = sf.parse_page(page)["항목"]
-            st["이용허락범위"] = fields.get("이용허락범위", "")
+            lic = fields.get("이용허락범위", "") or next((x.strip() for x in LICENSE.findall(page) if x.strip() and "이용허락" not in x), "")
+            st["이용허락범위"] = re.sub(r"\s+", " ", lic)[:60]
             b, how = R.fetch_file(c["원천"], get=get, post=post, raw=page)
             if b is None:
                 st.update({"상태": "실패", "비고": how})
