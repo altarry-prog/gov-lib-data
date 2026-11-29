@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       top: { description: "고를 개수", required: false, default: "200" }
+      kind: { description: "api(오픈API) 또는 file(파일데이터)", required: false, default: "api" }
 permissions:
   contents: write
 concurrency: { group: "${{ github.workflow }}", cancel-in-progress: false }   # 워크플로마다 따로 줄 섬(같은 줄을 쓰면 기다리던 실행이 취소됨)
@@ -20,8 +21,9 @@ jobs:
         run: python3 -m unittest discover -s tests
       - name: 목록에서 고르기
         env: { DATA_GO_KR_KEY: "${{ secrets.DATA_GO_KR_KEY }}" }
-        run: python3 collectors/api_catalog.py run --top "${{ github.event.inputs.top }}" --to-candidates
+        run: python3 collectors/api_catalog.py run --top "${{ github.event.inputs.top }}" --kind "${{ github.event.inputs.kind || 'api' }}" --to-candidates
       - name: 명세 받기
+        if: ${{ (github.event.inputs.kind || 'api') == 'api' }}
         run: python3 collectors/spec_fetch.py run --delay 1.0
       - name: 반영
         run: |
