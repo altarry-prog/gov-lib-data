@@ -30,6 +30,7 @@ import spec_fetch as sf  # noqa: E402
 DROP = re.compile(r"주차|가로등|보안등|CCTV|자동차|소방|제설|하수|폐기물|의료|약국|음식점|식품|담배|숙박업|미용|세탁|부동산|"
                   r"교통|버스|택시|어린이보호구역|횡단보도|과속|공무원|직원|인사|급여|채용|계약|입찰|민원|세금|과세|체납|"
                   r"게시판|게시글|댓글|회원|명단|뉴스빅데이터|장례|장사시설|과학")
+CLASS2 = re.compile(r"^\s*문화(체육)?관광")
 LICENSE = re.compile(r"이용허락범위(?:</[^>]+>|<[^>]+>|\s)*([^<]{2,60})")
 
 
@@ -42,17 +43,20 @@ def pick(rows):
         head = " ".join((name, ac.g(r, "키워드"), ac.g(r, "분류체계")))
         if R.NAME.search(name) or DROP.search(name):
             continue
-        axes = R.culture_axes(name)          # 목록명에 문화 낱말이 있어야 함(분류체계만으로는 뉴스·장례 등이 섞임)
-        if not axes:
-            continue
+        axes = R.culture_axes(name)          # 1순위: 목록명에 문화 낱말
+        tier = 1
+        if not axes:                         # 2순위(2026-11-30 총조사): 분류체계가 문화관광인 것. 빼는 낱말은 그대로 적용
+            if not CLASS2.search(ac.g(r, "분류체계")):
+                continue
+            tier = 2
         try:
             used = int(float(ac.g(r, "다운로드_활용신청건수") or 0))
         except ValueError:
             used = 0
         out.append({"pk": (re.search(r"/data/(\d+)/", ac.g(r, "목록 URL")) or [None, ""])[1], "목록명": name, "기관": ac.g(r, "기관명"),
                     "분류체계": ac.g(r, "분류체계"), "분야": " / ".join(axes) or "문화관광(분류)", "확장자": ac.g(r, "데이터 확장자").lower(),
-                    "수정일": ac.g(r, "목록 수정일"), "내려받기수": used, "원천": ac.g(r, "목록 URL")})
-    out.sort(key=lambda x: -x["내려받기수"])
+                    "수정일": ac.g(r, "목록 수정일"), "내려받기수": used, "원천": ac.g(r, "목록 URL"), "순위": tier})
+    out.sort(key=lambda x: (x["순위"], -x["내려받기수"]))
     return [x for x in out if x["pk"]]
 
 

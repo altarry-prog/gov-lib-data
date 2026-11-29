@@ -129,7 +129,7 @@ def run(out, only=None, log=print):
     summary = {}
     for s in sets:
         res = fetch_file(s["pk"], log=log)          # 먼저 키 없는 파일 받기(표준 API 는 2026-11-29 전부 시간 초과)
-        if res["status"] != "성공" and key:
+        if res["status"] != "성공" and key and s.get("tn"):
             api = fetch(s["tn"], key, log=log)
             if len(api["rows"]) > len(res["rows"]):
                 res = api

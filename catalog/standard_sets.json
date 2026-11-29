@@ -117,6 +117,136 @@
    "kind": "facility",
    "repo": "altarry-prog/culture-standard",
    "src": "https://www.data.go.kr/data/15013111/standard.do"
+  },
+  {
+   "pk": "15021147",
+   "slug": "heritage-local",
+   "name": "전국향토문화유적표준데이터",
+   "tn": "",
+   "kind": "facility",
+   "repo": "altarry-prog/culture-standard",
+   "src": "https://www.data.go.kr/data/15021147/standard.do",
+   "추가": "2026-11-30 총조사"
+  },
+  {
+   "pk": "15017321",
+   "slug": "tour-road",
+   "name": "전국길관광정보표준데이터",
+   "tn": "",
+   "kind": "facility",
+   "repo": "altarry-prog/culture-standard",
+   "src": "https://www.data.go.kr/data/15017321/standard.do",
+   "추가": "2026-11-30 총조사"
+  },
+  {
+   "pk": "15017322",
+   "slug": "special-street",
+   "name": "전국지역특화거리표준데이터",
+   "tn": "",
+   "kind": "facility",
+   "repo": "altarry-prog/culture-standard",
+   "src": "https://www.data.go.kr/data/15017322/standard.do",
+   "추가": "2026-11-30 총조사"
+  },
+  {
+   "pk": "15107749",
+   "slug": "cinema",
+   "name": "전국영화상영관표준데이터",
+   "tn": "",
+   "kind": "facility",
+   "repo": "altarry-prog/culture-standard",
+   "src": "https://www.data.go.kr/data/15107749/standard.do",
+   "추가": "2026-11-30 총조사"
+  },
+  {
+   "pk": "15096288",
+   "slug": "sports-facility",
+   "name": "전국체육시설표준데이터",
+   "tn": "",
+   "kind": "facility",
+   "repo": "altarry-prog/culture-standard",
+   "src": "https://www.data.go.kr/data/15096288/standard.do",
+   "추가": "2026-11-30 총조사"
+  },
+  {
+   "pk": "15107727",
+   "slug": "lifelong-facility",
+   "name": "전국평생교육시설정보표준데이터",
+   "tn": "",
+   "kind": "facility",
+   "repo": "altarry-prog/culture-standard",
+   "src": "https://www.data.go.kr/data/15107727/standard.do",
+   "추가": "2026-11-30 총조사"
+  },
+  {
+   "pk": "15013113",
+   "slug": "rural-village",
+   "name": "전국농어촌체험휴양마을표준데이터",
+   "tn": "",
+   "kind": "facility",
+   "repo": "altarry-prog/culture-standard",
+   "src": "https://www.data.go.kr/data/15013113/standard.do",
+   "추가": "2026-11-30 총조사"
+  },
+  {
+   "pk": "15021139",
+   "slug": "camping",
+   "name": "전국야영(캠핑)장표준데이터",
+   "tn": "",
+   "kind": "facility",
+   "repo": "altarry-prog/culture-standard",
+   "src": "https://www.data.go.kr/data/15021139/standard.do",
+   "추가": "2026-11-30 총조사"
+  },
+  {
+   "pk": "15013105",
+   "slug": "tour-pension",
+   "name": "전국관광펜션업소표준데이터",
+   "tn": "",
+   "kind": "facility",
+   "repo": "altarry-prog/culture-standard",
+   "src": "https://www.data.go.kr/data/15013105/standard.do",
+   "추가": "2026-11-30 총조사"
+  },
+  {
+   "pk": "15012894",
+   "slug": "market",
+   "name": "전국전통시장표준데이터",
+   "tn": "",
+   "kind": "context",
+   "repo": "altarry-prog/culture-standard",
+   "src": "https://www.data.go.kr/data/15012894/standard.do",
+   "추가": "2026-11-30 총조사"
+  },
+  {
+   "pk": "15107729",
+   "slug": "closed-school",
+   "name": "전국폐교재산기본정보표준데이터",
+   "tn": "",
+   "kind": "context",
+   "repo": "altarry-prog/culture-standard",
+   "src": "https://www.data.go.kr/data/15107729/standard.do",
+   "추가": "2026-11-30 총조사"
+  },
+  {
+   "pk": "15021148",
+   "slug": "school-location",
+   "name": "전국초중등학교위치표준데이터",
+   "tn": "",
+   "kind": "context",
+   "repo": "altarry-prog/culture-standard",
+   "src": "https://www.data.go.kr/data/15021148/standard.do",
+   "추가": "2026-11-30 총조사"
+  },
+  {
+   "pk": "15096279",
+   "slug": "kindergarten",
+   "name": "전국유치원표준데이터",
+   "tn": "",
+   "kind": "context",
+   "repo": "altarry-prog/culture-standard",
+   "src": "https://www.data.go.kr/data/15096279/standard.do",
+   "추가": "2026-11-30 총조사"
   }
  ]
 }

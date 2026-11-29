@@ -25,7 +25,7 @@ class TestStandard(unittest.TestCase):
 
     def test_catalog(self):
         sets = json.load(open(st.CAT, encoding="utf-8"))["sets"]
-        self.assertTrue(all(s["tn"].startswith("tn_pubr_") and s["repo"] for s in sets))
+        self.assertTrue(all((not s["tn"] or s["tn"].startswith("tn_pubr_")) and s["repo"] and s["pk"].isdigit() for s in sets))   # tn 은 키 없는 다운로드가 실패할 때만 씀(새로 넣은 것은 비워 둠)
         self.assertEqual(len({s["slug"] for s in sets}), len(sets))
 
 
