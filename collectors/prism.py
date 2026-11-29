@@ -77,7 +77,7 @@ def run_list(root=".", post=post, today=None, queries=QUERIES, log=print, delay=
         log(f"{q}: 과제 {len(t)} → 누적 과제 {len(tasks)}")
     culture = [aid for aid, x in tasks.items() if R.culture_axes(clean(x.get("ASMT_NM")) + " " + clean(x.get("KYWD_CN")))]
     # 이미 찾아 본 과제는 다시 찾지 않는다(prism_looked.txt). 한 번 실행에 budget_min 분까지만.
-    lp = os.path.join(root, OUT, "prism_looked.txt")
+    lp = os.path.join(root, OUT, "prism_looked.txt")  # 과제명으로 찾아 본 과제
     looked = set(open(lp, encoding="utf-8").read().split()) if os.path.exists(lp) else set()
     fp = os.path.join(root, OUT, "prism_files.csv")
     if os.path.exists(fp):
@@ -92,7 +92,8 @@ def run_list(root=".", post=post, today=None, queries=QUERIES, log=print, delay=
             log(f"시간 다 씀: {i}/{len(todo)} 까지 찾음, 나머지는 다음 실행")
             break
         try:
-            rp = search(aid, "report", post=post, per=50, max_pages=1, delay=0)
+            title = clean(tasks[aid].get("ASMT_NM"))[:40]
+            rp = search(title, "report", post=post, per=30, max_pages=1, delay=0)
         except Exception as e:  # noqa: BLE001
             log(f"파일 찾기 실패 {aid}: {str(e)[:60]}")
             continue

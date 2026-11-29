@@ -12,7 +12,7 @@ def fake(url, body, raw=False, timeout=0):
     if raw:
         return b"%PDF-1.4 " + b"x" * 300
     c = body["collection"]
-    lst = TASK if c == "task_inform" else [r for r in REP if r["ASMT_ID"] == body["query"]]
+    lst = TASK if c == "task_inform" else [r for r in REP if body["query"][:6] in r["ASMT_NM"]]
     return {c: {"totalCount": len(lst), "searchResultList": lst if body["startCount"] == 0 else []}}
 
 
