@@ -105,7 +105,7 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
             page = get(c["원천"]).decode("utf-8", "replace")
             fields = sf.parse_page(page)["항목"]
             lic = fields.get("이용허락범위", "") or next((x.strip() for x in LICENSE.findall(page) if x.strip() and "이용허락" not in x), "")
-            st["이용허락범위"] = re.sub(r"\s+", " ", lic)[:60]
+            st["이용허락범위"] = re.sub(r"\s+", " ", lic.split('"')[0]).strip()[:60]
             b, how = R.fetch_file(c["원천"], get=get, post=post, raw=page)
             if b is None:
                 st.update({"상태": "실패", "비고": how})

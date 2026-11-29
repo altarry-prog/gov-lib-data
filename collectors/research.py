@@ -68,7 +68,7 @@ def decode(b):
 
 
 def read_csv(b):
-    return list(csv.reader(io.StringIO(decode(b))))
+    return list(csv.reader(io.StringIO(decode(b), newline="")))
 
 
 def read_xlsx(b):
