@@ -1,0 +1,31 @@
+name: unify
+# 정리층: 모든 공개 문화 저장소의 시군구 자료를 한 규격(시군구코드·기준일)으로 합치고, 전체 색인·분야 채움 표를 만든다.
+on:
+  schedule:
+    - cron: "30 20 * * *"   # 매일 05:30 KST(밤사이 수집 뒤)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: data-commit, cancel-in-progress: false }
+jobs:
+  unify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: 시험
+        run: python3 -m unittest discover -s tests
+      - name: 공개 저장소 받기
+        run: |
+          git clone -q --depth 1 https://github.com/altarry-prog/culture-standard.git ../culture-standard || true
+          git clone -q --depth 1 https://github.com/altarry-prog/culture-files.git ../culture-files || true
+      - name: 합치기
+        run: python3 -u collectors/unify.py --other culture-standard=../culture-standard --other culture-files=../culture-files
+      - name: 반영
+        run: |
+          git config user.name "gov-lib-data bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/codes data/unified catalog/all_index.json catalog/coverage.md
+          git diff --cached --quiet || { git commit -qm "unify: $(date +%F) 정리층·색인·분야 채움 표"; git pull --rebase -q || true; git push -q; }
