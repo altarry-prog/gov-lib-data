@@ -31,3 +31,15 @@ class TestStandard(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TPersonal(unittest.TestCase):
+    def test_person_name_columns_dropped(self):
+        import culture_api as c
+        r = c.clean_row({"INSTRCTR_NM": "홍길동", "LCTRE_NM": "강좌", "INSTT_NM": "기관", "WRITER": "김", "CHRGR_NM": "이"})
+        self.assertEqual(set(r), {"LCTRE_NM", "INSTT_NM"})
+
+    def test_region_from_edu_addr_and_inst(self):
+        import culture_api as c
+        self.assertEqual(c.region_of({"EDC_RDNMADR": "경상남도 창원시 마산합포구 용마산길 12"}), ("경상남도", "창원시"))
+        self.assertEqual(c.region_of({"INSTT_NM": "전남광주통합특별시 화순군"}), ("전남광주통합특별시", "화순군"))
