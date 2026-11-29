@@ -48,40 +48,62 @@ def ymd(s):
     return f"{s[:4]}-{s[4:6]}-{s[6:8]}" if len(s) >= 8 else s
 
 
-def search(query, collection, post=post, per=100, max_pages=200, delay=0.3):
-    out, start = [], 0
+def search(query, collection, post=post, per=100, max_pages=100, delay=0.3, log=None):
+    """쪽을 넘기며 모은다. 새 결과가 안 나오면(같은 쪽 반복) 멈춘다."""
+    out, seen, start = [], set(), 0
     for _ in range(max_pages):
         r = post(PRTL + "/search/totalSearch.do", {"query": query, "collection": collection, "startCount": start, "listCount": per})
         part = (r.get(collection) or {})
         got = part.get("searchResultList") or []
-        out += got
+        new = [x for x in got if x.get("DOCID") not in seen]
+        seen.update(x.get("DOCID") for x in got)
+        out += new
         start += per
-        if not got or start >= int(part.get("totalCount") or 0):
+        if not new or start >= int(part.get("totalCount") or 0):
             break
         time.sleep(delay)
+    if log:
+        log(f"  {collection} '{query}': {len(out)} (전체 {part.get('totalCount')})")
     return out
 
 
-def run_list(root=".", post=post, today=None, queries=QUERIES, log=print, delay=0.3):
+def run_list(root=".", post=post, today=None, queries=QUERIES, log=print, delay=0.3, budget_min=45):
     today = today or datetime.date.today().isoformat()
     tasks, reports = {}, {}
     for q in queries:
-        t = search(q, "task_inform", post=post, delay=delay)
+        t = search(q, "task_inform", post=post, delay=delay, log=log)
         for x in t:
             tasks.setdefault(x["ASMT_ID"], x)
         log(f"{q}: 과제 {len(t)} → 누적 과제 {len(tasks)}")
     culture = [aid for aid, x in tasks.items() if R.culture_axes(clean(x.get("ASMT_NM")) + " " + clean(x.get("KYWD_CN")))]
-    log(f"문화 분야 과제 {len(culture)} — 과제마다 보고서 파일 찾기")
-    for i, aid in enumerate(culture):
+    # 이미 찾아 본 과제는 다시 찾지 않는다(prism_looked.txt). 한 번 실행에 budget_min 분까지만.
+    lp = os.path.join(root, OUT, "prism_looked.txt")
+    looked = set(open(lp, encoding="utf-8").read().split()) if os.path.exists(lp) else set()
+    fp = os.path.join(root, OUT, "prism_files.csv")
+    if os.path.exists(fp):
+        for r in csv.DictReader(open(fp, encoding="utf-8-sig")):
+            reports.setdefault(r["과제번호"], []).append({"FILE_TYPE_CD": r["fileTypeCd"], "FILE_SN": r["fileSn"], "FILE_WKKY": r["fileWkky"],
+                                                       "PDF_TRSF_TRGT_YN": r["pdfTrsfYn"], "FILE_NM": r["파일명"], "FILE_SZ": r["크기"]})
+    todo = [a for a in culture if a not in looked]
+    log(f"문화 분야 과제 {len(culture)} — 보고서 찾을 과제 {len(todo)} (이미 {len(looked & set(culture))})")
+    t0 = time.time()
+    for i, aid in enumerate(todo):
+        if time.time() - t0 > budget_min * 60:
+            log(f"시간 다 씀: {i}/{len(todo)} 까지 찾음, 나머지는 다음 실행")
+            break
         try:
-            rp = search(aid, "report", post=post, per=50, max_pages=2, delay=0)
+            rp = search(aid, "report", post=post, per=50, max_pages=1, delay=0)
         except Exception as e:  # noqa: BLE001
             log(f"파일 찾기 실패 {aid}: {str(e)[:60]}")
             continue
         reports[aid] = [x for x in rp if x.get("ASMT_ID") == aid and x.get("FILE_TYPE_CD") == FINAL]
+        looked.add(aid)
         if i % 200 == 0:
-            log(f"  {i}/{len(culture)}")
+            log(f"  {i}/{len(todo)}")
         time.sleep(delay)
+    os.makedirs(os.path.join(root, OUT), exist_ok=True)
+    with open(lp, "w", encoding="utf-8") as f:
+        f.write("\n".join(sorted(looked)))
     rows = []
     for aid, x in tasks.items():
         title, kw = clean(x.get("ASMT_NM")), clean(x.get("KYWD_CN"))
@@ -103,7 +125,7 @@ def run_list(root=".", post=post, today=None, queries=QUERIES, log=print, delay=
     meta = {"자료": "정책연구관리시스템(프리즘) 문화 분야 정책연구 과제 목록", "원천": "https://www.prism.go.kr", "원천 API": PRTL + "/search/totalSearch.do",
             "찾는 낱말": queries, "수집일": today, "기준일": "프리즘 등록일(과제마다)", "이용조건": "프리즘 공개 과제 정보. 보고서 원문은 과제마다 공공누리 조건이 달라 공개 저장소에 두지 않음(비공개 culture-research)",
             "과제": len(rows), "최종보고서 있는 과제": sum(1 for r in rows if r["최종보고서"]), "최종보고서 파일": len(files),
-            "최종보고서 크기(MB)": round(sum(int(f["크기"] or 0) for f in files) / 1e6, 1), "뺀 칸": "책임연구원·담당공무원 이름(검색 결과의 본문 발췌 FILE_CONTENT 포함)", "상태": "성공"}
+            "최종보고서 크기(MB)": round(sum(int(f["크기"] or 0) for f in files) / 1e6, 1), "보고서 찾아 본 과제": len(looked & {r["과제번호"] for r in rows}), "뺀 칸": "책임연구원·담당공무원 이름(검색 결과의 본문 발췌 FILE_CONTENT 포함)", "상태": "성공" if looked >= {r["과제번호"] for r in rows} else "일부(보고서 찾기 이어서)"}
     with open(os.path.join(root, OUT, "prism.meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=1)
     log(json.dumps({k: meta[k] for k in ("과제", "최종보고서 있는 과제", "최종보고서 파일", "최종보고서 크기(MB)")}, ensure_ascii=False))

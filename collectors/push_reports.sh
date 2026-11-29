@@ -10,7 +10,7 @@ git clone -q --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.gi
 kb=$(gh api "repos/${REPO}" --jq .size)
 echo "culture-research 크기 ${kb}KB"
 [ "$kb" -lt 4000000 ] || { echo "::error::culture-research 4GB 넘음"; exit 1; }
-python3 collectors/prism.py reports --out out --have cr/index.csv --max "$MAX"
+python3 -u collectors/prism.py reports --out out --have cr/index.csv --max "$MAX"
 python3 - <<'PY'
 import csv, os
 new = list(csv.DictReader(open("out/new_index.csv", encoding="utf-8-sig")))
