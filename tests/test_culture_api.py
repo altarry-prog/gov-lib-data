@@ -33,6 +33,9 @@ class T(unittest.TestCase):
         self.assertEqual(set(r), {"RDFS_label"})
 
     def test_clean_drops_phone_coords(self):
+        r = ca.clean_row({"이름": "홍길동", "인명": "김", "좌석정보_이름": "A1", "시설 이름": "도서관", "내용": "독주회"})
+        self.assertNotIn("이름", r); self.assertNotIn("인명", r)
+        self.assertIn("좌석정보_이름", r); self.assertIn("시설 이름", r); self.assertIn("내용", r)
         r = ca.clean_row({"facNm": "a", "TELNO": "1", "latitude": "2", "lon": "3", "rprsvNm": "홍", "addr": "x"})
         self.assertEqual(set(r), {"facNm", "addr"})
 
