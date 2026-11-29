@@ -3,7 +3,7 @@ name: file-bulk
 # 본문: 자료마다 정리본·시군구 개수·meta.json, index.json, _state.csv(이어받기). 원본은 Release files-날짜 첨부.
 on:
   schedule:
-    - cron: "40 17 * * *"   # 매일 02:40 KST (밀린 것을 다 받으면 매주로 줄인다)
+    - cron: "40 */2 * * *"   # 2시간마다(하루 12번×200건). 첫 바퀴(약 5,700건)가 끝나면 매일로 줄인다
   workflow_dispatch:
     inputs:
       max: { description: "이번에 볼 자료 수", required: false, default: "200" }

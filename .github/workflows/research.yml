@@ -1,9 +1,9 @@
 name: research
 # 공개된 정책연구용역: 목록(공공데이터포털 기관 자료 + 프리즘 문화 분야) → data/research/ (공개),
-# 프리즘 최종보고서 원문 → 비공개 culture-research(본문 index.csv·text/, 원문은 Release). 매일 + 수동.
+# 프리즘 최종보고서 원문 → 비공개 culture-research(본문 index.csv·text/, 원문은 Release). 4시간마다 + 수동.
 on:
   schedule:
-    - cron: "10 16 * * *"   # 매일 01:10 KST. 밀린 보고서를 다 찾으면 매주로 줄인다(다른 수집 06시대와 안 겹치게)
+    - cron: "10 */4 * * *"   # 4시간마다(하루 6번). 밀린 프리즘 보고서를 다 찾으면 매일로 줄인다
   workflow_dispatch:
     inputs:
       max: { description: "이번에 받을 보고서 수", required: false, default: "300" }
