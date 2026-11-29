@@ -174,10 +174,11 @@ SIDO_SHORT = {"서울": "서울특별시", "부산": "부산광역시", "대구"
 
 
 def region_of(row):
-    sido = next((str(row[k]).strip() for k in SIDO_KEYS if row.get(k)), "")
-    sgg = next((str(row[k]).strip() for k in SGG_KEYS if row.get(k)), "")
+    row = {**{str(k).lower(): v for k, v in row.items()}, **row}   # 칸 이름 대소문자 상관없이(포털 파일 받기는 대문자)
+    sido = next((str(row.get(k) or row.get(k.lower())).strip() for k in SIDO_KEYS if row.get(k) or row.get(k.lower())), "")
+    sgg = next((str(row.get(k) or row.get(k.lower())).strip() for k in SGG_KEYS if row.get(k) or row.get(k.lower())), "")
     if not (sido and sgg):
-        addr = next((str(row[k]).strip() for k in ADDR_KEYS if row.get(k)), "")
+        addr = next((str(row.get(k) or row.get(k.lower())).strip() for k in ADDR_KEYS if row.get(k) or row.get(k.lower())), "")
         addr = re.sub(r"^\s*[\(\[]?\d{5}[\)\]]?\s*", "", addr)   # 앞에 붙은 우편번호 "(12345)" 떼기
         toks = addr.replace("(", " ").split()
         if toks:
@@ -192,8 +193,11 @@ def region_of(row):
     return sido, sgg
 
 
+KEEP = re.compile(r"^lon_?(co|daycnt)$", re.I)   # 대출 가능 권수·일수(LON_CO, LON_DAYCNT)는 좌표가 아님
+
+
 def clean_row(row):
-    return {k: v for k, v in row.items() if not DROP.search(str(k)) and not isinstance(v, (dict, list))}
+    return {k: v for k, v in row.items() if (KEEP.search(str(k)) or not DROP.search(str(k))) and not isinstance(v, (dict, list))}
 
 
 def fetch_kcisa_url(page_id, get=http_get):
