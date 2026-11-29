@@ -1,0 +1,34 @@
+name: kcisa
+# 문화데이터광장 오픈API 여러 개(catalog/kcisa_apis.json)를 키 묶음 KCISA_KEYS 로 받는다. 매월 10일 + 수동.
+on:
+  schedule:
+    - cron: "41 21 9 * *"   # 매월 10일 06:41 (한국 시간)
+  workflow_dispatch:
+    inputs:
+      only: { description: "쉼표로 구분한 id(비우면 전부)", required: false, default: "" }
+permissions:
+  contents: write
+concurrency: { group: data-commit, cancel-in-progress: false }
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: 시험
+        run: python3 -m unittest discover -s tests
+      - name: 수집
+        env:
+          KCISA_KEYS: ${{ secrets.KCISA_KEYS }}
+          ONLY: ${{ github.event.inputs.only }}
+        run: python3 collectors/kcisa.py ${ONLY:+--only "$ONLY"}
+      - name: 반영
+        run: |
+          git config user.name "gov-lib-data bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || git commit -m "kcisa: $(date +%F) 문화데이터광장 수집"
+          git pull --rebase -q || true
+          git push

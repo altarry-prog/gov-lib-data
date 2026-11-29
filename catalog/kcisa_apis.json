@@ -1,0 +1,243 @@
+{
+ "_설명": "문화데이터광장(culture.go.kr) 오픈API 호출 주소. 2026-11-29 맥스2가 각 상세 화면의 명세에서 확인. 키는 API마다 메일로 따로 오며 Secrets KCISA_KEYS(한 줄에 키 하나)에 모아 둔다. collectors/kcisa.py 가 어느 키가 어느 API에 맞는지 시험해 짝짓는다.",
+ "apis": [
+  {
+   "id": "92",
+   "name": "한국문화관광연구원_문화정책논총",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta/KTCpoli",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=92"
+  },
+  {
+   "id": "104",
+   "name": "한국출판문화산업진흥원_독서활동-이야기",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta/KPEacti",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=104"
+  },
+  {
+   "id": "106",
+   "name": "한국출판문화산업진흥원_독서캘린더",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta/KPEcale",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=106"
+  },
+  {
+   "id": "130",
+   "name": "한국지역진흥재단_축제정보",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta/KOLfest",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=130"
+  },
+  {
+   "id": "196",
+   "name": "문화체육관광부_지역축제정보",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta4/getKCPG0504",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=196"
+  },
+  {
+   "id": "305",
+   "name": "한국문화예술교육진흥원_정책연구",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta9/get20150024",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=305"
+  },
+  {
+   "id": "307",
+   "name": "한국문화예술교육진흥원_평가통계연구",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta9/get20150026",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=307"
+  },
+  {
+   "id": "358",
+   "name": "한국출판문화산업진흥원_추천도서-이달의읽을만한책",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta13/getKPEF0101",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=358"
+  },
+  {
+   "id": "359",
+   "name": "한국출판문화산업진흥원_추천도서-청소년권장도서",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta13/getKPEF0102",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=359"
+  },
+  {
+   "id": "360",
+   "name": "국립중앙도서관_사서추천도서2",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta13/getNLKF0201",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=360"
+  },
+  {
+   "id": "362",
+   "name": "국립세종도서관_사서추천도서",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta13/getNLSF0401",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=362"
+  },
+  {
+   "id": "379",
+   "name": "국립세종도서관_정책정보포털-최신정책동향국내",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta14/getNLSF041801",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=379"
+  },
+  {
+   "id": "380",
+   "name": "국립세종도서관_정책정보포털-최신정책동향국외",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta14/getNLSF041802",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=380"
+  },
+  {
+   "id": "381",
+   "name": "한국출판문화산업진흥원_세종도서-학술",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta14/getKPEF011801",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=381"
+  },
+  {
+   "id": "382",
+   "name": "한국출판문화산업진흥원_세종도서-교양",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta14/getKPEF011802",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=382"
+  },
+  {
+   "id": "383",
+   "name": "한국출판문화산업진흥원_세종도서-문화나눔",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta14/getKPEF011803",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=383"
+  },
+  {
+   "id": "414",
+   "name": "문화체육관광부 외_사서의 책장",
+   "url": "https://api.kcisa.kr/openapi/service/rest/convergence2018/conver6",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=414"
+  },
+  {
+   "id": "490",
+   "name": "국립어린이청소년도서관_공개모집",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta2020/getNLCFnotice2",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=490"
+  },
+  {
+   "id": "505",
+   "name": "한국예술인복지재단_사업공고",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta2020/getKAFAann1",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=505"
+  },
+  {
+   "id": "549",
+   "name": "문화체육관광부 외_기관 보도자료",
+   "url": "https://api.kcisa.kr/API_CNV_046/request",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=549"
+  },
+  {
+   "id": "553",
+   "name": "문화체육관광부 외_기관 (문화)행사정보",
+   "url": "https://api.kcisa.kr/API_CNV_050/request",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=553"
+  },
+  {
+   "id": "555",
+   "name": "문화체육관광부 외_기관 교육정보",
+   "url": "https://api.kcisa.kr/API_CNV_052/request",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=555"
+  },
+  {
+   "id": "556",
+   "name": "문화체육관광부 외_기관 공연정보",
+   "url": "https://api.kcisa.kr/API_CNV_053/request",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=556"
+  },
+  {
+   "id": "590",
+   "name": "문화체육관광부_문화광장-추천도서",
+   "url": "https://api.kcisa.kr/openapi/API_CCA_143/request",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=590"
+  },
+  {
+   "id": "592",
+   "name": "한국문화정보원_전국 가족 유아 동반 가능 문화시설",
+   "url": "https://api.kcisa.kr/openapi/API_CIA_085/request",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=592"
+  },
+  {
+   "id": "593",
+   "name": "한국문화정보원_전국 다국어 가이드 제공 문화시설",
+   "url": "https://api.kcisa.kr/openapi/API_TOU_051/request",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=593"
+  },
+  {
+   "id": "597",
+   "name": "한국문화정보원 외_공연정보(통합)",
+   "url": "https://api.kcisa.kr/openapi/API_CCA_144/request",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=597"
+  },
+  {
+   "id": "598",
+   "name": "한국문화정보원 외_전시정보(통합)",
+   "url": "https://api.kcisa.kr/openapi/API_CCA_145/request",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=598"
+  },
+  {
+   "id": "601",
+   "name": "한국문화정보원_초중고등학교 주변 도서관 정보",
+   "url": "https://api.kcisa.kr/openapi/API_CNV_065/request",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=601"
+  },
+  {
+   "id": "624",
+   "name": "한국문화정보원_카페가 있는 서점데이터",
+   "url": "https://api.kcisa.kr/openapi/API_CIA_090/request",
+   "kind": "business",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=624"
+  },
+  {
+   "id": "652",
+   "name": "국립세종도서관_새로들어온책(일반/정책/어린이)",
+   "url": "https://api.kcisa.kr/openapi/API_LIB_050/request",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=652"
+  },
+  {
+   "id": "663",
+   "name": "한국문화정보원_문화기반시설 통계정보",
+   "url": "https://api.kcisa.kr/openapi/API_CIA_102/request",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=663"
+  },
+  {
+   "id": "664",
+   "name": "한국문화정보원_전국 아동서점 운영정보",
+   "url": "https://api.kcisa.kr/openapi/API_CIA_103/request",
+   "kind": "business",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=664"
+  },
+  {
+   "id": "674",
+   "name": "국립어린이청소년도서관_사서추천도서",
+   "url": "https://api.kcisa.kr/openapi/API_LIB_052/request",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=674"
+  }
+ ]
+}
