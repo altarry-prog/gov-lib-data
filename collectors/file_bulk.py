@@ -93,7 +93,13 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
     os.makedirs(raw_dir, exist_ok=True)
     sp = os.path.join(out, "_state.csv")
     state = load_state(sp)
-    todo = [c for c in cand if state.get(c["pk"], {}).get("수정일") != c["수정일"] or state.get(c["pk"], {}).get("상태") == "실패"]
+    def leaked(pk):   # 예전 판에서 남긴 칸 중 지금 기준으로 빼야 할 칸(사람 이름 등)이 있으면 다시 받는다
+        mp = os.path.join(out, pk, "meta.json")
+        if not os.path.exists(mp):
+            return False
+        keep = json.load(open(mp, encoding="utf-8")).get("남긴 칸") or []
+        return any(ca.DROP.search(str(k)) and not ca.KEEP.search(str(k)) for k in keep)
+    todo = [c for c in cand if state.get(c["pk"], {}).get("수정일") != c["수정일"] or state.get(c["pk"], {}).get("상태") == "실패" or leaked(c["pk"])]
     log(f"문화 파일데이터 {len(cand)} — 이번에 볼 것 {len(todo)} (이미 같은 판 {len(cand) - len(todo)})")
     t0, done = time.time(), 0
     for c in todo[:max_n]:
