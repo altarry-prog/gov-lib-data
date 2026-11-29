@@ -173,8 +173,8 @@ GET_FILE = ["https://www.data.go.kr/cmm/cmm/fileDownload.do?atchFileId={a}&fileD
             "https://www.data.go.kr/cmm/cmm/fileDownload.do?atchFileId={a}&fileDetailSn={s}"]
 
 
-def fetch_file(page_url, get=http_get, post=http_post, log=print):
-    raw = get(page_url).decode("utf-8", "replace")
+def fetch_file(page_url, get=http_get, post=http_post, log=print, raw=None):
+    raw = raw if raw is not None else get(page_url).decode("utf-8", "replace")
     args = download_links(raw)
     if not args:
         return None, "내려받기 단추 못 찾음"
