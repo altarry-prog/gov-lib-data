@@ -1,25 +1,13 @@
-"""(임시) 원천 접속 확인. PR 전에 지운다."""
-import os, sys, urllib.parse, urllib.request, time
-def tryget(name, u, timeout=40):
-    t0 = time.time()
-    try:
-        with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 gov-lib-data"}), timeout=timeout) as r:
-            b = r.read(3000)
-        for k in ("LOFIN_KEY", "KOPIS_KEY", "KOBIS_KEY"):
-            v = os.environ.get(k)
-            if v: b = b.replace(v.encode(), b"***")
-        print("OK ", name, r.status, round(time.time()-t0, 1), b[:300].decode("utf-8", "replace").replace("\n", " "))
-    except Exception as e:
-        print("ERR", name, round(time.time()-t0, 1), str(e)[:90])
-L, P, B = os.environ.get("LOFIN_KEY", ""), os.environ.get("KOPIS_KEY", ""), os.environ.get("KOBIS_KEY", "")
-tryget("lofin www", f"https://www.lofin365.go.kr/lf/hub/QWGJK?Key={L}&Type=json&pIndex=1&pSize=1&fyr=2026&exe_ymd=20261128")
-tryget("lofin root", f"https://lofin365.go.kr/lf/hub/QWGJK?Key={L}&Type=json&pIndex=1&pSize=1&fyr=2026&exe_ymd=20261128")
-tryget("lofin http", f"http://www.lofin365.go.kr/lf/hub/QWGJK?Key={L}&Type=json&pIndex=1&pSize=1&fyr=2026&exe_ymd=20261128")
-tryget("kopis", f"http://www.kopis.or.kr/openApi/restful/boxoffice?service={P}&ststype=day&date=20261128")
-tryget("kopis prfsts", f"http://www.kopis.or.kr/openApi/restful/prfstsArea?service={P}&stdate=20261101&eddate=20261128")
-tryget("kobis", f"https://www.kobis.or.kr/kobisopenapi/webservice/rest/boxoffice/searchDailyBoxOfficeList.json?key={B}&targetDt=20261128")
-tryget("libsta", "https://www.libsta.go.kr/")
-tryget("libsta stat", "https://www.libsta.go.kr/statistics/public/libraryService")
-tryget("nl", "https://www.nl.go.kr/")
-tryget("kosis", "https://kosis.kr/")
-tryget("mcst", "https://www.mcst.go.kr/")
+"""(임시) KOPIS·libsta 실제 시험 + 지방재정 대체 자료 찾기. PR 전에 지운다."""
+import os, sys, re, collections, json
+sys.path.insert(0, os.path.dirname(__file__))
+import kopis_stats as K, libsta_all as L, api_catalog as ac
+m = K.run(out="/tmp/k", start=(2025, 1)); print("KOPIS", json.dumps(m["결과"], ensure_ascii=False)[:300])
+print(open("/tmp/k/area_monthly.csv", encoding="utf-8-sig").read()[:500])
+m = L.run([2024], out="/tmp/l", minutes=4); print("LIBSTA", m["상태"], m["받은 (연도,시군구)"], m["실패"][:3])
+rows, _, _ = ac.fetch_rows(os.environ["DATA_GO_KR_KEY"], log=lambda *a: None)
+pat = re.compile(r"세출|지방재정|예산|재정")
+hit = [r for r in rows if pat.search(ac.g(r, "목록명")) and re.search(r"문화|관광|체육|도서관|기능별|분야별|세부사업|지방자치단체|지방재정", ac.g(r, "목록명"))]
+print("FIN", len(hit), collections.Counter(ac.g(r, "목록유형") for r in hit))
+for r in sorted(hit, key=lambda r: -float(ac.g(r, "다운로드_활용신청건수") or 0))[:40]:
+    print("F|", ac.g(r, "목록유형"), "|", ac.g(r, "기관명")[:14], "|", ac.g(r, "목록명")[:60], "|", ac.g(r, "목록 URL"))

@@ -11,7 +11,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - env:
-          LOFIN_KEY: ${{ secrets.LOFIN_KEY }}
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
           KOPIS_KEY: ${{ secrets.KOPIS_KEY }}
           KOBIS_KEY: ${{ secrets.KOBIS_KEY }}
         run: python3 -u collectors/_probe.py

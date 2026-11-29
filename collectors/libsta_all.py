@@ -1,0 +1,123 @@
+"""국가도서관통계시스템(www.libsta.go.kr) 공공도서관 통계를 전국 시군구·여러 해로 받는다(키 없음).
+
+원천 API: https://www.libsta.go.kr/libsta/nlstatapi/api/v1/stat (year, libGubun, region, city). 2022년 실적부터.
+시군구 목록은 data/population/by_sigungu.csv 에서 가져온다. 도서관 1줄·원래 칸 그대로, 사람 이름·전화 칸만 뺀다.
+결과: data/libsta/<연도>/<시도>-<시군구>.csv, data/libsta/by_sigungu.csv(연도·시군구별 도서관 수), meta.json
+이미 받은 (연도, 시군구) 는 건너뛴다(최근 해는 다시 받음). 한 번에 --minutes 분까지.
+"""
+import argparse, csv, datetime as dt, json, os, sys, time, urllib.parse, urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import culture_api as ca  # noqa: E402
+
+BASE = "https://www.libsta.go.kr/libsta/nlstatapi/api/v1/"
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+OUT = os.path.join(ROOT, "data", "libsta")
+SHORT = {"서울특별시": "서울", "부산광역시": "부산", "대구광역시": "대구", "인천광역시": "인천", "광주광역시": "광주", "대전광역시": "대전",
+         "울산광역시": "울산", "세종특별자치시": "세종", "경기도": "경기", "강원특별자치도": "강원", "충청북도": "충북", "충청남도": "충남",
+         "전북특별자치도": "전북", "전라남도": "전남", "경상북도": "경북", "경상남도": "경남", "제주특별자치도": "제주"}
+
+
+def get_json(name, params, timeout=120):
+    u = BASE + name + "?" + urllib.parse.urlencode(params)
+    for i in range(2):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "gov-lib-data libsta", "Accept": "application/json"}), timeout=timeout) as r:
+                return json.loads(r.read().decode("utf-8", "replace"))
+        except Exception:  # noqa: BLE001
+            if i:
+                raise
+            time.sleep(5)
+
+
+def rows_of(d):
+    if isinstance(d, dict):
+        for k in ("result", "data", "list", "items"):
+            v = d.get(k)
+            if isinstance(v, list):
+                return v
+            if isinstance(v, dict):
+                for vv in v.values():
+                    if isinstance(vv, list):
+                        return vv
+    return d if isinstance(d, list) else []
+
+
+def stat(year, region, city, get=get_json, size=100):
+    out = []
+    for page in range(1, 30):
+        rows = rows_of(get("stat", {"year": year, "libGubun": "LIBTYPE000002001", "region": region, "city": city, "page": page, "size": size}))
+        out += [r for r in rows if isinstance(r, dict)]
+        if len(rows) < size:
+            break
+        time.sleep(0.4)
+    return out
+
+
+def places(root=ROOT):
+    p = os.path.join(root, "data", "population", "by_sigungu.csv")
+    seen = []
+    for r in csv.DictReader(open(p, encoding="utf-8-sig")):
+        s, g = SHORT.get(r["시도"]), r["시군구"].split(" ")[0]
+        if s and (s, g) not in seen and g != r["시도"]:
+            seen.append((s, g))
+    return seen
+
+
+def run(years, out=OUT, root=ROOT, get=get_json, minutes=80, today=None, log=print):
+    today = today or dt.date.today()
+    t0, done, fails, empty = time.time(), 0, [], 0
+    pl = places(root)
+    for y in years:
+        for s, g in pl:
+            p = os.path.join(out, str(y), f"{s}-{g}.csv")
+            if os.path.exists(p) and y < today.year - 1:
+                continue
+            if time.time() - t0 > minutes * 60:
+                break
+            try:
+                rows = stat(y, s, g, get=get)
+            except Exception as e:  # noqa: BLE001
+                fails.append(f"{y} {s} {g}: {str(e)[:60]}")
+                continue
+            if not rows:
+                empty += 1
+                continue
+            rows = [ca.clean_row(r) for r in rows]
+            cols = []
+            for r in rows:
+                cols += [k for k in r if k not in cols]
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            with open(p, "w", encoding="utf-8-sig", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=cols); w.writeheader(); w.writerows(rows)
+            done += 1
+            time.sleep(0.4)
+    # 집계: 연도·시군구별 도서관 수
+    agg = []
+    for y in sorted(os.listdir(out)) if os.path.isdir(out) else []:
+        d = os.path.join(out, y)
+        if not (os.path.isdir(d) and y.isdigit()):
+            continue
+        for fn in sorted(os.listdir(d)):
+            s, g = fn[:-4].split("-", 1)
+            n = sum(1 for _ in csv.DictReader(open(os.path.join(d, fn), encoding="utf-8-sig")))
+            agg.append({"연도": y, "시도": s, "시군구": g, "항목": "공공도서관 수(국가도서관통계)", "값": n, "기준일": f"{y}년 실적"})
+    os.makedirs(out, exist_ok=True)
+    with open(os.path.join(out, "by_sigungu.csv"), "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["연도", "시도", "시군구", "항목", "값", "기준일"]); w.writeheader(); w.writerows(agg)
+    total = len(years) * len(pl)
+    have = sum(1 for a in agg)
+    meta = {"자료": "국가도서관통계 공공도서관 통계(도서관별, 전국 시군구, 여러 해)", "원천": "https://www.libsta.go.kr", "호출": BASE + "stat",
+            "수집일": today.isoformat(), "기준일": f"{min(years)}~{max(years)}년 실적", "이용조건": "국가도서관통계시스템 공개 통계(출처 표시: 국립중앙도서관 국가도서관통계시스템)",
+            "받은 (연도,시군구)": have, "전체 (연도,시군구)": total, "이번에 받음": done, "자료 없음": empty, "실패": fails[:50],
+            "상태": "성공" if have + empty >= total and not fails else "일부(이어서 받음)", "뺀 칸": "사람 이름·전화 등(culture_api.DROP)"}
+    with open(os.path.join(out, "meta.json"), "w", encoding="utf-8") as f:
+        json.dump(meta, f, ensure_ascii=False, indent=1)
+    log(json.dumps({k: meta[k] for k in ("받은 (연도,시군구)", "전체 (연도,시군구)", "이번에 받음", "자료 없음", "상태")}, ensure_ascii=False), "실패", len(fails))
+    return meta
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(); ap.add_argument("--years", default=""); ap.add_argument("--minutes", type=int, default=80); a = ap.parse_args()
+    ys = [int(x) for x in a.years.split(",")] if a.years else list(range(2022, dt.date.today().year))
+    run(ys, minutes=a.minutes)
