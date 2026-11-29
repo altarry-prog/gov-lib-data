@@ -1,0 +1,28 @@
+{
+  "자료": "한국문화정보원_카페가 있는 서점데이터",
+  "수집일": "2026-11-29",
+  "상태": "성공",
+  "건수": 1064,
+  "받은건수": 1064,
+  "원천전체건수": 1064,
+  "앞선시도": [],
+  "시군구수": 158,
+  "원천": "https://www.culture.go.kr/data/openapi/openapiView.do?id=624",
+  "호출주소": "https://api.kcisa.kr/openapi/API_CIA_090/request",
+  "남긴칸": [],
+  "필드": [
+    "ADDRESS",
+    "CNTC_RESRCE_NO",
+    "CONTACT_POINT",
+    "COORDINATES",
+    "DESCRIPTION",
+    "ISSUED_DATE",
+    "SUBJECT_KEYWORD",
+    "SUB_DESCRIPTION",
+    "TITLE"
+  ],
+  "버린칸": [],
+  "저장방식": "시군구별 개수만(업소 목록은 저장하지 않음)",
+  "비고": "1064/1064건",
+  "이용조건": "각 원천 기관 이용조건(공공데이터포털 이용허락범위·공공누리)을 따른다"
+}

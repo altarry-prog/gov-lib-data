@@ -1,0 +1,30 @@
+{
+  "자료": "한국문화정보원_전국 아동서점 운영정보",
+  "수집일": "2026-11-29",
+  "상태": "성공",
+  "건수": 795,
+  "받은건수": 795,
+  "원천전체건수": 795,
+  "앞선시도": [],
+  "시군구수": 319,
+  "원천": "https://www.culture.go.kr/data/openapi/openapiView.do?id=664",
+  "호출주소": "https://api.kcisa.kr/openapi/API_CIA_103/request",
+  "남긴칸": [],
+  "필드": [
+    "ADDRESS",
+    "COLLECTED_DATE",
+    "CONTACT_POINT",
+    "COORDINATES",
+    "DESCRIPTION",
+    "LOCAL_ID",
+    "REG_DT",
+    "STATE",
+    "SUB_DESCRIPTION",
+    "TITLE",
+    "TYPE"
+  ],
+  "버린칸": [],
+  "저장방식": "시군구별 개수만(업소 목록은 저장하지 않음)",
+  "비고": "795/795건",
+  "이용조건": "각 원천 기관 이용조건(공공데이터포털 이용허락범위·공공누리)을 따른다"
+}
