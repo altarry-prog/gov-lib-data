@@ -31,11 +31,15 @@ LIST = [
 X = xlsx([["보고서명", "발행연도", "저자"], ["예술인 복지 실태 조사", "2022", "이몽룡"], ["기관 운영 효율화 연구", "2021", "성춘향"]])
 
 
+def fpost(url, data, timeout=0):
+    return json.dumps({"status": True, "atchFileId": "FILE_000" + data["publicDataPk"], "fileDetailSn": "1", "dataSetFileDetailInfo": {"dataNm": "x"}}).encode()
+
+
 def fake(url, timeout=0):
     if url.endswith("/111/fileData.do"):
-        return b"<script>fileDetailObj.fn_fileDataDown('FILE_000111', '1');</script>"
+        return b"<button onclick=\"fileDetailObj.fn_fileDataDown('111', 'uddi:a', '','1', '2')\">"
     if url.endswith("/222/fileData.do"):
-        return b"<script>var o={atchFileId: 'FILE_000222', fileDetailSn: '1'};</script>"
+        return b"<button onclick=\"fileDetailObj.fn_fileDataDown('222', 'uddi:b', '', '1')\">"
     if "FILE_000111" in url:
         return CSV.encode("cp949")
     if "FILE_000222" in url:
@@ -46,7 +50,7 @@ def fake(url, timeout=0):
 class T(unittest.TestCase):
     def test_run(self):
         with tempfile.TemporaryDirectory() as d:
-            m = R.run(d, get=fake, rows=LIST, today="2026-11-29", delay=0, log=lambda *a: None)
+            m = R.run(d, get=fake, post=fpost, rows=LIST, today="2026-11-29", delay=0, log=lambda *a: None)
             self.assertEqual(m["찾은 자료"], 4)
             self.assertEqual(m["받은 자료"], 2)
             proj = list(csv.DictReader(open(os.path.join(d, R.OUT, "projects.csv"), encoding="utf-8-sig")))
@@ -69,7 +73,7 @@ class T(unittest.TestCase):
         self.assertEqual(R.culture_axes("정책 효과 분석"), [])
 
     def test_links(self):
-        self.assertEqual(R.download_links("fn_fileDataDown('FILE_1','2')"), [("FILE_1", "2")])
+        self.assertEqual(R.download_links("fn_fileDataDown('1', 'uddi:x', '','1', '2')"), [("1", "uddi:x", "", "1", "2")])
 
 
 if __name__ == "__main__":

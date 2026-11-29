@@ -1,23 +1,23 @@
-"""(임시) 내려받기 함수 모양과 프리즘 요청 모양 확인. PR 전에 지운다."""
-import re, sys, os
+"""(임시) 프리즘 API 요청 확인. PR 전에 지운다."""
+import json, sys, os, urllib.request
 sys.path.insert(0, os.path.dirname(__file__))
 import api_catalog as ac
-def snip(t, key, n=3, w=500):
-    for m in list(re.finditer(re.escape(key), t))[:n]:
-        print("  ..", re.sub(r"\s+", " ", t[max(0, m.start()-w):m.end()+w]))
-raw = ac.http_get("https://www.data.go.kr/data/15077461/fileData.do").decode("utf-8", "replace")
-print("== data.go.kr page")
-snip(raw, "fn_fileDataDown", 3, 400)
-snip(raw, "atchFileId", 3, 200)
-for js in sorted(set(re.findall(r'src="([^"]*(?:file|detail|data)[^"]*\.js[^"]*)"', raw)))[:8]:
-    print("js:", js)
-    try:
-        t = ac.http_get("https://www.data.go.kr" + js if js.startswith("/") else js).decode("utf-8", "replace")
-        snip(t, "fn_fileDataDown", 2, 700)
-    except Exception as e:
-        print(" err", e)
-base = "https://www.prism.go.kr"
-print("== env.js"); print(ac.http_get(base + "/env.js").decode("utf-8", "replace")[:800])
-t = ac.http_get(base + "/static/js/main.515bd84b.js").decode("utf-8", "replace")
-for k in ("baseURL", "/v1/entire/list-progress", "/v1/mainHomepage/lately-research-list", "/search/totalSearch.do", "/v1/researchsrch/list", "pdfDownload", "fileDown", "/v1/file"):
-    print("== key", k); snip(t, k, 2, 350)
+H = {**ac.spec_fetch.UA, "Content-Type": "application/json", "Origin": "https://www.prism.go.kr", "Referer": "https://www.prism.go.kr/"}
+def post(u, d):
+    req = urllib.request.Request(u, data=json.dumps(d).encode(), headers=H)
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return r.read().decode("utf-8", "replace")
+B = {k: "https://api.prism.go.kr/prism-be-" + k for k in ("asmt", "prtl", "bscs", "stats")}
+tests = [("/v1/entire/list-progress", {"asmtNm": "", "prgrsSttsCd": "", "instGrntNo": "", "pageSize": 3, "currentPage": 1}),
+         ("/v1/mainHomepage/lately-research-list", {}),
+         ("/v1/researchsrch/list-inst", {}),
+         ("/v1/entire/list-inst", {}),
+         ("/search/totalSearch.do", {"searchText": "도서관", "category": "ALL", "pageSize": 3, "currentPage": 1, "startCount": 0, "listCount": 3})]
+for path, d in tests:
+    for k, b in B.items():
+        try:
+            t = post(b + path, d)
+            print("OK", k, path, len(t), t[:600].replace("\n", " "))
+            break
+        except Exception as e:
+            print("..", k, path, str(e)[:60])

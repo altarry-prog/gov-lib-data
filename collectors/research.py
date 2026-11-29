@@ -155,34 +155,48 @@ def normalize(table, org, pk):
 
 # ---------- 내려받기 ----------
 def download_links(raw):
-    """파일데이터 화면에서 (atchFileId, fileDetailSn) 찾기."""
-    ids = re.findall(r"atchFileId\s*[:=]\s*['\"]([A-Za-z0-9_]+)['\"]", raw)
-    sns = re.findall(r"fileDetailSn\s*[:=]\s*['\"]?(\d+)", raw)
-    calls = re.findall(r"fn_fileDataDown\(\s*['\"]?([A-Za-z0-9_]+)['\"]?\s*,\s*['\"]?(\d+)", raw)
-    pairs = list(dict.fromkeys(calls + [(a, sns[0] if sns else "1") for a in ids]))
-    return pairs
+    """파일데이터 화면의 다운로드 단추 인자: fn_fileDataDown(publicDataPk, publicDataDetailPk, atchFileId, fileDetailSn, histSn)."""
+    return re.findall(r"fn_fileDataDown\(\s*'([^']*)'\s*,\s*'([^']*)'\s*,\s*'([^']*)'\s*,\s*'([^']*)'(?:\s*,\s*'([^']*)')?", raw)
 
 
-CANDIDATES = [
-    "https://www.data.go.kr/cmm/cmm/fileDownload.do?atchFileId={a}&fileDetailSn={s}&insertDataPrcus=N",
-    "https://www.data.go.kr/cmm/cmm/fileDownload.do?atchFileId={a}&fileDetailSn={s}",
-]
+def http_post(url, data, timeout=90):
+    body = urllib.parse.urlencode(data).encode()
+    req = urllib.request.Request(url, data=body, headers={**ac.spec_fetch.UA, "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8",
+                                                           "X-Requested-With": "XMLHttpRequest"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read()
 
 
-def fetch_file(page_url, get=http_get, log=print):
+GET_FILE = ["https://www.data.go.kr/cmm/cmm/fileDownload.do?atchFileId={a}&fileDetailSn={s}&dataNm={n}",
+            "https://www.data.go.kr/cmm/cmm/fileDownload.do?atchFileId={a}&fileDetailSn={s}"]
+
+
+def fetch_file(page_url, get=http_get, post=http_post, log=print):
     raw = get(page_url).decode("utf-8", "replace")
-    pairs = download_links(raw)
-    if not pairs:
-        return None, "내려받기 정보 못 찾음"
-    for a, s in pairs[:2]:
-        for c in CANDIDATES:
-            u = c.format(a=a, s=s)
+    args = download_links(raw)
+    if not args:
+        return None, "내려받기 단추 못 찾음"
+    last = ""
+    for pk, dpk, atch, sn, _hist in args[:2]:
+        try:
+            js = json.loads(post("https://www.data.go.kr/tcs/dss/selectFileDataDownload.do",
+                                 {"publicDataDetailPk": dpk, "publicDataPk": pk, "atchFileId": atch, "fileDetailSn": sn, "publicDataTyCode": "PR0051"}).decode("utf-8", "replace"))
+        except Exception as e:  # noqa: BLE001
+            last = "내려받기 정보 요청 실패: " + str(e)[:80]
+            continue
+        if not js.get("status"):
+            last = "내려받기 거절: " + str(js.get("error") or js.get("errorDc") or "")[:80]
+            continue
+        info = js.get("dataSetFileDetailInfo") or {}
+        name = urllib.parse.quote(info.get("dataNm") or info.get("publicDataSj") or "data")
+        for c in GET_FILE:
+            u = c.format(a=js.get("atchFileId"), s=js.get("fileDetailSn"), n=name)
             try:
                 b = get(u)
             except Exception as e:  # noqa: BLE001
                 last = str(e)[:80]
                 continue
-            if b[:200].lstrip().lower().startswith((b"<!doctype", b"<html")):
+            if b[:300].lstrip().lower().startswith((b"<!doctype", b"<html", b"<script")):
                 last = "HTML 이 옴"
                 continue
             return b, u
@@ -200,7 +214,7 @@ def kind_of(b):
 
 
 # ---------- 실행 ----------
-def run(root=".", key=None, get=http_get, today=None, limit=None, delay=0.5, log=print, rows=None):
+def run(root=".", key=None, get=http_get, post=http_post, today=None, limit=None, delay=0.5, log=print, rows=None):
     today = today or datetime.date.today().isoformat()
     if rows is None:
         rows, total, _ = ac.fetch_rows(key, get=get, log=lambda *a: None)
@@ -221,7 +235,7 @@ def run(root=".", key=None, get=http_get, today=None, limit=None, delay=0.5, log
             st["상태"] = "목록만(보고서 파일)"
         else:
             try:
-                b, how = fetch_file(url, get=get, log=log)
+                b, how = fetch_file(url, get=get, post=post, log=log)
                 if b is None:
                     st.update({"상태": "실패", "비고": how})
                 else:
