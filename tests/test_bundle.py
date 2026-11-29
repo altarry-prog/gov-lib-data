@@ -13,6 +13,8 @@ class TestBundle(unittest.TestCase):
         self.assertEqual(b.norm("세종특별자치시", "한누리대로"), ("세종특별자치시", "세종시"))
         self.assertEqual(b.norm("인천광역시", "남구"), ("인천광역시", "미추홀구"))
         self.assertEqual(b.norm("강원도", "춘천시"), ("강원특별자치도", "춘천시"))
+        self.assertEqual(b.norm("전남광주통합특별시", "광산구"), ("광주광역시", "광산구"))
+        self.assertEqual(b.norm("전남광주통합특별시", "순천시"), ("전라남도", "순천시"))
 
     def test_rank_ties_and_median(self):
         t = {("A", "a"): {"x": 5}, ("A", "b"): {"x": 5}, ("B", "c"): {"x": 9}, ("A", "d"): {}}

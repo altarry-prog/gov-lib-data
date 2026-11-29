@@ -85,7 +85,17 @@ def run(ym=None):
     today = dt.date.today()
     ym = ym or (today.replace(day=1) - dt.timedelta(days=40)).strftime("%Y%m")   # 두 달 전(공표 여유)
     out, errs = [], []
-    for code, sido in SIDO.items():
+    sidos = dict(SIDO)
+    if key:   # 시도 목록을 원천에서 먼저 받는다(2026-07 전남광주통합특별시처럼 코드가 바뀌어도 따라가게)
+        try:
+            top = rows_of(get({"serviceKey": key, "type": "json", "lv": "1", "regSeCd": "1", "srchFrYm": ym, "srchToYm": ym,
+                               "numOfRows": "100", "pageNo": "1"}))
+            got = {r.get("admmCd"): r.get("ctpvNm") for r in top if r.get("admmCd") and r.get("ctpvNm")}
+            if len(got) >= 15:
+                sidos = got
+        except Exception as e:  # noqa: BLE001
+            errs.append(f"시도 목록: {redact(e)[:150]} (고정 목록 사용)")
+    for code, sido in sidos.items():
         if not key:
             errs.append("인증키 없음: DATA_GO_KR_KEY"); break
         try:
@@ -98,6 +108,8 @@ def run(ym=None):
                     break
         except Exception as e:  # noqa: BLE001
             errs.append(f"{sido}: {redact(e)[:200]}")
+        if not any(r["시도"] == sido for r in out):
+            errs.append(f"{sido}({code}): 받은 줄 0")
         time.sleep(0.3)
     os.makedirs(ROOT, exist_ok=True)
     if out:

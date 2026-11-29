@@ -16,6 +16,7 @@ import culture_api as ca  # noqa: E402
 
 DATA = os.path.join(ROOT, "data")
 OUT = os.path.join(ROOT, "bundles")
+GWANGJU_GU = {"동구", "서구", "남구", "북구", "광산구"}
 RENAMED = {("인천광역시", "남구"): "미추홀구"}            # 2018-07 이름 바뀜
 SIDO_FIX = {"강원도": "강원특별자치도", "전라북도": "전북특별자치도", "제주도": "제주특별자치도"}
 
@@ -24,6 +25,8 @@ def norm(sido, sgg):
     """시도 이름 통일, "수원시 장안구"·"수원시장안구" 같은 일반구는 시로 합친다(특별·광역시의 자치구는 그대로)."""
     sido = SIDO_FIX.get(sido, sido)
     sgg = (sgg or "").strip()
+    if sido.startswith("전남광주"):                          # 2026-07-01 통합: 총람(2023 기준)과 맞추려 옛 시도로 나눈다
+        sido = "광주광역시" if sgg in GWANGJU_GU else "전라남도"
     m = re.match(r"^(\S+?시)\s*\S+구$", sgg)
     if m and not sido.endswith(("특별시", "광역시")):
         sgg = m.group(1)
@@ -76,15 +79,22 @@ TOPICS = {"장서": ["clctnBkDataCnt", "operBgtDataPhct", "books_pc"], "예산":
 
 
 def load_population():
+    """시 전체 줄과 그 아래 일반구 줄이 함께 오면 시 전체 줄만 쓴다(겹쳐 세지 않게)."""
     rows = read_csv(os.path.join(DATA, "population", "by_sigungu.csv"))
-    pop = defaultdict(int)
+    whole, parts = {}, defaultdict(int)
     for r in rows:
-        sido, nm = r.get("시도", ""), (r.get("시군구") or "").split()
-        if not nm:
+        raw = (r.get("시군구") or "").strip()
+        if not raw:
             continue
-        sgg = nm[0]  # "수원시 장안구" → 수원시 (일반구는 시로 합침)
-        pop[norm(sido, sgg)] += int(fnum(r.get("총인구")) or 0)
-    return dict(pop), meta("population")
+        k = norm(r.get("시도", ""), raw)
+        n = int(fnum(r.get("총인구")) or 0)
+        if raw == k[1]:
+            whole[k] = n
+        else:
+            parts[k] += n
+    pop = dict(parts)
+    pop.update(whole)
+    return pop, meta("population")
 
 
 def build():
@@ -223,6 +233,7 @@ def render(k, table, libs, pmeta, topic=None):
             "- 일반구가 있는 시(수원시 등)는 시 하나로 합쳤습니다. 세종·제주는 시도 단위 그대로입니다.",
             "- 총람의 이용자수·이용도서수는 원천 명세에 정의가 없어 대출·방문 중 무엇인지 확인이 필요합니다. 금액·면적 단위도 원문 총람과 대조가 필요합니다.",
             "- 독립·중고서점, 인허가 업소는 민간 업소라 개수만 셉니다.",
+            "- 총람은 2023년 기준이라 그 뒤 바뀐 행정구역(2026-07 전남광주통합특별시, 인천 중구·동구·서구 개편)은 옛 이름으로 적었습니다. 인천 개편 구는 인구 대비 지표가 비어 있습니다.",
             "", "## 5. 출처", ""]
     out.append(f"- {SRC_LINES['chongram-lib']}")
     for id_, n in COUNTS:
