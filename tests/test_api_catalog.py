@@ -64,5 +64,26 @@ class TCatalog(unittest.TestCase):
             self.assertGreater(len(pks), 5)
 
 
+
+class TestColumns2026(unittest.TestCase):
+    """2026-10 판 목록개방현황 칸 이름(기관명·목록설명·목록 수정일·데이터 확장자)."""
+    def test_new_columns(self):
+        import collectors.api_catalog as ac
+        rows = [{"목록키": str(15000000 + i), "목록유형": "오픈API", "목록명": f"기관{i}_도서관 이용 현황", "목록설명": "공공도서관 대출",
+                 "분류체계": "문화관광 - 문화예술", "기관명": f"기관{i}", "다운로드_활용신청건수": "10", "조회수": "100",
+                 "키워드": "도서관", "목록 수정일": "2026-10-01", "데이터 확장자": "JSON"} for i in range(30)]
+        api, scored, out = ac.pick(rows, top=20, per_org=8)
+        self.assertEqual(len(out), 20)
+        row = ac.to_row(1, out[0][0], out[0][1], out[0][2])
+        self.assertTrue(row["제공기관"].startswith("기관"))
+        self.assertEqual(row["수정일"], "2026-10-01")
+
+    def test_api_suffix_is_not_ai(self):
+        import collectors.api_catalog as ac
+        s, axes = ac.score({"목록명": "문화체육관광부_정책브리핑_정책뉴스_API", "분류체계": "문화관광 - 문화체육관광일반"})
+        self.assertNotIn("디지털·AI", axes)
+        self.assertNotIn("도서관·독서·출판", axes)
+
+
 if __name__ == "__main__":
     unittest.main()

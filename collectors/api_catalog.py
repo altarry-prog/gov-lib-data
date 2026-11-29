@@ -34,7 +34,7 @@ LICENSE = "공공데이터포털 목록개방현황(이용허락범위 제한 �
 
 # 분야: (이름, 낱말들). 목록명·키워드·설명·분류체계에서 찾는다.
 AXES = [
-    ("도서관·독서·출판", "도서관 독서 도서 책 출판 서지 사서 작은도서관 서점 문해"),
+    ("도서관·독서·출판", "도서관 독서 도서 책읽기 출판 서지 사서 작은도서관 서점 문해"),
     ("문화예술", "문화 예술 공연 전시 박물관 미술관 문예 음악 미술 연극 무용 국악 공예 예술인"),
     ("생활문화·축제·관광", "축제 관광 여가 생활문화 동호회 문화시설 관광지 행사 체험"),
     ("국가유산·기록", "문화재 국가유산 유물 기록물 아카이브 고문서 역사 향토"),
@@ -102,10 +102,12 @@ def g(r, *names):
 
 
 def score(r):
-    text = " ".join(g(r, k) for k in ("목록명", "키워드", "설명", "분류체계"))
+    text = " ".join(g(r, k, k2) for k, k2 in (("목록명", "목록명"), ("키워드", "키워드"), ("설명", "목록설명"), ("분류체계", "분류체계")))
+    text = re.sub(r"(?<![A-Za-z])API(?![A-Za-z])", " ", text)   # "_API" 꼬리가 디지털·AI 의 "AI" 로 잡히지 않게
     if DROP.search(text):
         return 0, []
-    axes = [name for name, words in AXES if any(w in text for w in words.split())]
+    axes = [name for name, words in AXES
+            if any((re.search(r"(?<![A-Za-z])%s(?![A-Za-z])" % w, text) if w.isascii() else w in text) for w in words.split())]
     cat = g(r, "분류체계").split("-")[0].strip()
     base = 3 * len(axes) + CATS.get(cat, 0)
     if not axes:
@@ -134,7 +136,7 @@ def pick(rows, top=200, per_org=8):
         for s, axes, r in scored:
             if len(out) >= top or seen_axis.get(want_axis, 0) >= 8:
                 break
-            org, key = g(r, "제공기관"), g(r, "목록키")
+            org, key = g(r, "제공기관", "기관명"), g(r, "목록키")
             if want_axis in axes and per.get(org, 0) < per_org and key not in {g(x[2], "목록키") for x in out}:
                 out.append((s, axes, r)); per[org] = per.get(org, 0) + 1
                 for a in axes:
@@ -142,7 +144,7 @@ def pick(rows, top=200, per_org=8):
     for s, axes, r in scored:
         if len(out) >= top:
             break
-        org, key = g(r, "제공기관"), g(r, "목록키")
+        org, key = g(r, "제공기관", "기관명"), g(r, "목록키")
         if per.get(org, 0) < per_org and key not in {g(x[2], "목록키") for x in out}:
             out.append((s, axes, r)); per[org] = per.get(org, 0) + 1
     out.sort(key=lambda x: -x[0])
@@ -156,10 +158,10 @@ COLS = ["순위", "점수", "분야", "pk", "목록명", "제공기관", "분류
 def to_row(i, s, axes, r):
     key = g(r, "목록키")
     url = g(r, "목록 URL", "목록URL") or (f"https://www.data.go.kr/data/{key}/openapi.do" if key.isdigit() else "")
-    return {"순위": i, "점수": s, "분야": "·".join(axes), "pk": key, "목록명": g(r, "목록명"), "제공기관": g(r, "제공기관"),
-            "분류체계": g(r, "분류체계"), "API 유형": g(r, "API 유형"), "데이터포맷": g(r, "확장자(데이터포맷)", "확장자"),
+    return {"순위": i, "점수": s, "분야": "·".join(axes), "pk": key, "목록명": g(r, "목록명"), "제공기관": g(r, "제공기관", "기관명"),
+            "분류체계": g(r, "분류체계"), "API 유형": g(r, "API 유형"), "데이터포맷": g(r, "확장자(데이터포맷)", "확장자", "데이터 확장자"),
             "이용허락범위": g(r, "이용허락범위"), "업데이트 주기": g(r, "업데이트 주기"),
-            "활용신청 건수": g(r, "다운로드_활용신청건수"), "조회수": g(r, "조회수"), "수정일": g(r, "수정일"),
+            "활용신청 건수": g(r, "다운로드_활용신청건수"), "조회수": g(r, "조회수"), "수정일": g(r, "수정일", "목록 수정일"),
             "키워드": spec_fetch.mask(g(r, "키워드"))[:200], "목록 URL": url}
 
 
