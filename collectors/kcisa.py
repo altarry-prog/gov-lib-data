@@ -12,7 +12,8 @@ import culture_api as ca  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 CAT = os.path.join(ROOT, "catalog", "kcisa_apis.json")
-ENV = "_KCISA_TRY"   # 시험 중인 키를 잠깐 넣어 두는 환경변수(culture_api.run_job 이 job['key'] 이름으로 읽음)
+ENV = "_KCISA_TRY"
+BUDGET = 100 * 60   # 한 번 실행에 쓰는 시간(초). 넘으면 남은 API는 다음 실행에서
 
 
 def parse_keys(text):
@@ -43,9 +44,20 @@ def looks_ok(rows):
     return bool(good)
 
 
+def fast_get(url, timeout=30):
+    """끝까지 받을 때: 두 번만 다시 시도하고 오래 기다리지 않는다(culture_api.http_get 은 5번·최대 25초 대기)."""
+    for i in range(3):
+        try:
+            return quick_get(url, timeout=timeout)
+        except Exception:  # noqa: BLE001
+            if i == 2:
+                raise
+            time.sleep(3)
+
+
 def job_of(a):
     return {"id": f"kcisa-{a['id']}", "name": a["name"], "kind": a.get("kind", "facility"), "key": ENV,
-            "url": [a["url"]], "params": {}, "page": ("pageNo", "numOfRows", 100), "src": a["src"], "max_pages": 300}
+            "url": [a["url"]], "params": {}, "page": ("pageNo", "numOfRows", 500), "src": a["src"], "max_pages": 60}
 
 
 def probe(a, key, get):
@@ -89,6 +101,7 @@ def run(only=None, log=print):
     if not keys:
         log("KCISA_KEYS 가 비어 있음"); return {"상태": "키 없음"}
     log(f"키 {len(keys)}개, API {len(apis)}개")
+    t0 = time.time()
     found = match(apis, keys, log=log)
     for a in apis:
         if a["id"] not in found:
@@ -97,7 +110,10 @@ def run(only=None, log=print):
         job = job_of(a)
         os.environ[ENV] = keys[found[a["id"]]]
         try:
-            res = ca.run_job(job, log=lambda *x: None)
+            if time.time() - t0 > BUDGET:
+                summary[a["id"]] = {"자료": a["name"], "상태": "시간 예산 초과(다음 달에)"}
+                continue
+            res = ca.run_job(job, get=fast_get, log=lambda *x: None)
             meta = ca.save(job, res)
             summary[a["id"]] = {k: meta.get(k) for k in ("자료", "상태", "건수", "시군구수", "비고")}
         except Exception as e:  # noqa: BLE001
