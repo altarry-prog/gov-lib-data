@@ -1,0 +1,17 @@
+name: _probe
+on:
+  push:
+    branches: [feat/culture-more]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - env:
+          LOFIN_KEY: ${{ secrets.LOFIN_KEY }}
+          KOPIS_KEY: ${{ secrets.KOPIS_KEY }}
+          KOBIS_KEY: ${{ secrets.KOBIS_KEY }}
+        run: python3 -u collectors/_probe.py
