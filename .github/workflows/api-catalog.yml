@@ -18,12 +18,18 @@ jobs:
         with: { python-version: "3.12" }
       - name: 시험
         run: python3 -m unittest discover -s tests
+      - name: (임시·시험) 확인
+        if: github.ref != 'refs/heads/main'
+        env: { DATA_GO_KR_KEY: "${{ secrets.DATA_GO_KR_KEY }}" }
+        run: python3 collectors/_probe.py || true
       - name: 목록에서 고르기
+        if: github.ref == 'refs/heads/main'
         env: { DATA_GO_KR_KEY: "${{ secrets.DATA_GO_KR_KEY }}" }
         run: python3 collectors/api_catalog.py run --top "${{ github.event.inputs.top }}" --to-candidates
       - name: 명세 받기
         run: python3 collectors/spec_fetch.py run --delay 1.0
       - name: 반영
+        if: github.ref == 'refs/heads/main'
         run: |
           git config user.name "gov-lib-data bot"
           git config user.email "actions@users.noreply.github.com"
