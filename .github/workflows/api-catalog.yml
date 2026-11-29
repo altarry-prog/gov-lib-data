@@ -7,7 +7,7 @@ on:
       top: { description: "고를 개수", required: false, default: "200" }
 permissions:
   contents: write
-concurrency: { group: data-commit, cancel-in-progress: false }
+concurrency: { group: "${{ github.workflow }}", cancel-in-progress: false }   # 워크플로마다 따로 줄 섬(같은 줄을 쓰면 기다리던 실행이 취소됨)
 jobs:
   catalog:
     runs-on: ubuntu-latest
@@ -30,4 +30,4 @@ jobs:
           git add catalog
           git diff --cached --quiet || git commit -m "api-catalog: $(date +%F) 문화정책 오픈API 목록·명세"
           git pull --rebase -q || true
-          git push
+          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep $((i*10)); done

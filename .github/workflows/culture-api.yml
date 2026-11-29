@@ -10,7 +10,7 @@ on:
         default: ""
 permissions:
   contents: write
-concurrency: { group: data-commit, cancel-in-progress: false }
+concurrency: { group: "${{ github.workflow }}", cancel-in-progress: false }   # 워크플로마다 따로 줄 섬(같은 줄을 쓰면 기다리던 실행이 취소됨)
 jobs:
   collect:
     runs-on: ubuntu-latest
