@@ -1,0 +1,53 @@
+name: file-bulk
+# 문화 분야 파일데이터(공공데이터포털 FILE) 일괄 수집 → altarry-prog/culture-files(공개).
+# 본문: 자료마다 정리본·시군구 개수·meta.json, index.json, _state.csv(이어받기). 원본은 Release files-날짜 첨부.
+on:
+  schedule:
+    - cron: "40 17 * * *"   # 매일 02:40 KST (밀린 것을 다 받으면 매주로 줄인다)
+  workflow_dispatch:
+    inputs:
+      max: { description: "이번에 볼 자료 수", required: false, default: "200" }
+permissions:
+  contents: read
+concurrency: { group: file-bulk, cancel-in-progress: false }
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: 시험
+        run: python3 -m unittest discover -s tests
+      - name: 분야 저장소 받기
+        uses: actions/checkout@v4
+        with:
+          repository: altarry-prog/culture-files
+          token: ${{ secrets.DATA_REPOS_TOKEN }}
+          path: target
+      - name: 저장소 크기 확인(4GB 넘으면 멈춤)
+        env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}" }
+        run: |
+          kb=$(gh api repos/altarry-prog/culture-files --jq .size); echo "culture-files ${kb}KB"
+          [ "$kb" -lt 4000000 ] || { echo "::error::culture-files 4GB 넘음 — 새 저장소로 나누세요"; exit 1; }
+      - name: 수집
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: python3 -u collectors/file_bulk.py --out target/data --raw raw --max "${{ github.event.inputs.max || '200' }}" --minutes 70
+      - name: 큰 파일 확인(90MB 넘는 정리본은 빼기)
+        run: find target/data -type f -size +90M -print -delete
+      - name: 분야 저장소에 반영
+        working-directory: target
+        run: |
+          git config user.name "gov-lib-data bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data
+          git diff --cached --quiet || { git commit -qm "file-bulk: $(date +%F) 문화 파일데이터"; git push -q; }
+      - name: 원본(Release)
+        env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}" }
+        run: |
+          n=$(ls raw | wc -l); [ "$n" -gt 0 ] || exit 0
+          tag="files-$(date +%F)"
+          gh release view "$tag" -R altarry-prog/culture-files >/dev/null 2>&1 || gh release create "$tag" -R altarry-prog/culture-files -t "$tag 문화 파일데이터 원본" -n "공공데이터포털 문화 분야 파일데이터 원본 ${n}건. 목록·이용조건은 data/_state.csv, data/<번호>/meta.json"
+          find raw -type f -size -2000M -print0 | xargs -0 -n 50 gh release upload "$tag" -R altarry-prog/culture-files --clobber

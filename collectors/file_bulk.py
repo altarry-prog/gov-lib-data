@@ -1,0 +1,180 @@
+"""문화 분야 파일데이터 일괄 수집(file-bulk).
+
+공공데이터포털 목록개방현황(15062804)의 파일데이터(목록유형 FILE) 가운데 문화 분야를 골라,
+화면의 다운로드 순서(키 없음, research.fetch_file)로 받아 분야 저장소(예: altarry-prog/culture-files)에 쌓는다.
+
+- 고르기: 목록명·키워드·분류체계에 문화 낱말(research.CULTURE)이 있고, 빼는 낱말(DROP)이 없는 것. 정책연구용역 목록은 research 가 따로 맡으므로 뺀다.
+- 받기 : CSV·XLSX 는 정리본(latest.csv.gz, 전화·좌표·대표자 칸 빼고), 시군구 개수(by_sigungu.csv), meta.json.
+         그 밖의 형식(PDF·HWP·ZIP·XLS 등)은 원본만 Release 묶음에 넣고 meta.json 만 둔다.
+- 이어받기: <out>/_state.csv 에 (pk, 원천 수정일, 지문) 을 적어, 원천이 그대로면 다시 받지 않는다. 한 번에 --max 건, --minutes 분까지.
+- 원본 파일은 <raw> 폴더에 모아 두고 워크플로가 Release 첨부로 올린다(저장소 크기에 안 들어감).
+"""
+import argparse
+import csv
+import datetime
+import gzip
+import hashlib
+import io
+import json
+import os
+import re
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(__file__))
+import api_catalog as ac  # noqa: E402
+import culture_api as ca  # noqa: E402
+import research as R  # noqa: E402
+import spec_fetch as sf  # noqa: E402
+
+DROP = re.compile(r"주차|가로등|보안등|CCTV|자동차|소방|제설|하수|폐기물|의료|약국|음식점|식품|담배|숙박업|미용|세탁|부동산|"
+                  r"교통|버스|택시|어린이보호구역|횡단보도|과속|공무원|직원|인사|급여|채용|계약|입찰|민원|세금|과세|체납|"
+                  r"게시판|게시글|댓글|회원|명단|뉴스빅데이터|장례|장사시설|과학")
+LICENSE = re.compile(r"이용허락범위(?:</[^>]+>|<[^>]+>|\s)*([^<]{2,60})")
+
+
+def pick(rows):
+    out = []
+    for r in rows:
+        if ac.g(r, "목록유형").upper() != "FILE":
+            continue
+        name = ac.g(r, "목록명")
+        head = " ".join((name, ac.g(r, "키워드"), ac.g(r, "분류체계")))
+        if R.NAME.search(name) or DROP.search(name):
+            continue
+        axes = R.culture_axes(name)          # 목록명에 문화 낱말이 있어야 함(분류체계만으로는 뉴스·장례 등이 섞임)
+        if not axes:
+            continue
+        try:
+            used = int(float(ac.g(r, "다운로드_활용신청건수") or 0))
+        except ValueError:
+            used = 0
+        out.append({"pk": (re.search(r"/data/(\d+)/", ac.g(r, "목록 URL")) or [None, ""])[1], "목록명": name, "기관": ac.g(r, "기관명"),
+                    "분류체계": ac.g(r, "분류체계"), "분야": " / ".join(axes) or "문화관광(분류)", "확장자": ac.g(r, "데이터 확장자").lower(),
+                    "수정일": ac.g(r, "목록 수정일"), "내려받기수": used, "원천": ac.g(r, "목록 URL")})
+    out.sort(key=lambda x: -x["내려받기수"])
+    return [x for x in out if x["pk"]]
+
+
+def load_state(path):
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding="utf-8-sig") as f:
+        return {r["pk"]: r for r in csv.DictReader(f)}
+
+
+def save_csv(path, rows, fields):
+    with open(path, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=fields, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(rows)
+
+
+def table_rows(b, kind):
+    t = R.read_xlsx(b) if kind == "xlsx" else R.read_csv(b)
+    if not t:
+        return [], []
+    h = 0
+    for i, r in enumerate(t[:5]):           # 제목 줄: 빈 칸이 가장 적은 앞줄
+        if sum(1 for c in r if c.strip()) >= max(2, len(r) // 2):
+            h = i
+            break
+    cols = [c.strip() or f"칸{j+1}" for j, c in enumerate(t[h])]
+    rows = [dict(zip(cols, r)) for r in t[h + 1:] if any(c.strip() for c in r)]
+    return cols, rows
+
+
+def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=200, minutes=60, today=None, log=print, delay=1.0):
+    today = today or datetime.date.today().isoformat()
+    if rows is None:
+        rows, _, _ = ac.fetch_rows(key, log=lambda *a: None)
+    cand = pick(rows)
+    os.makedirs(out, exist_ok=True)
+    os.makedirs(raw_dir, exist_ok=True)
+    sp = os.path.join(out, "_state.csv")
+    state = load_state(sp)
+    todo = [c for c in cand if state.get(c["pk"], {}).get("수정일") != c["수정일"] or state.get(c["pk"], {}).get("상태") == "실패"]
+    log(f"문화 파일데이터 {len(cand)} — 이번에 볼 것 {len(todo)} (이미 같은 판 {len(cand) - len(todo)})")
+    t0, done = time.time(), 0
+    for c in todo[:max_n]:
+        if time.time() - t0 > minutes * 60:
+            log("시간 다 씀, 나머지는 다음 실행")
+            break
+        st = {**c, "상태": "", "건수": "", "지문": "", "비고": "", "수집일": today}
+        try:
+            page = get(c["원천"]).decode("utf-8", "replace")
+            fields = sf.parse_page(page)["항목"]
+            lic = fields.get("이용허락범위", "") or next((x.strip() for x in LICENSE.findall(page) if x.strip() and "이용허락" not in x), "")
+            st["이용허락범위"] = re.sub(r"\s+", " ", lic.split('"')[0]).strip()[:60]
+            b, how = R.fetch_file(c["원천"], get=get, post=post, raw=page)
+            if b is None:
+                st.update({"상태": "실패", "비고": how})
+            else:
+                fp = hashlib.sha256(b).hexdigest()[:16]
+                kind = R.kind_of(b)
+                ext = {"xlsx": "xlsx", "pdf": "pdf", "ole": "xls_or_hwp"}.get(kind, c["확장자"] or "csv")
+                d = os.path.join(out, c["pk"])
+                os.makedirs(d, exist_ok=True)
+                with open(os.path.join(raw_dir, f"{c['pk']}.{ext}"), "wb") as f:
+                    f.write(b)
+                meta = {"자료": c["목록명"], "제공기관": c["기관"], "원천 목록 번호": c["pk"], "원천": c["원천"], "받은 주소": how.split("&dataNm=")[0],
+                        "수집일": today, "기준일": c["수정일"], "이용조건": st["이용허락범위"] or "미확인", "분야": c["분야"], "원본": f"Release 첨부 {c['pk']}.{ext}",
+                        "크기": len(b), "지문": fp}
+                if kind in ("csv", "xlsx") and c["확장자"] in ("csv", "xlsx", ""):
+                    cols, data = table_rows(b, kind)
+                    clean = [ca.clean_row(r) for r in data]
+                    keep = [x for x in cols if any(x in r for r in clean[:50])] if clean else []
+                    buf = io.StringIO()
+                    w = csv.DictWriter(buf, fieldnames=keep, extrasaction="ignore")
+                    w.writeheader()
+                    w.writerows(clean)
+                    with gzip.open(os.path.join(d, "latest.csv.gz"), "wt", encoding="utf-8-sig", newline="") as f:
+                        f.write(buf.getvalue())
+                    counts = {}
+                    for r in data:
+                        k = ca.region_of(r)
+                        counts[k] = counts.get(k, 0) + 1
+                    save_csv(os.path.join(d, "by_sigungu.csv"),
+                             [{"시도": a or "(미상)", "시군구": s or "(미상)", "항목": c["목록명"], "값": v, "기준일": c["수정일"]} for (a, s), v in sorted(counts.items())],
+                             ["시도", "시군구", "항목", "값", "기준일"])
+                    meta.update({"건수": len(data), "남긴 칸": keep, "뺀 칸": [x for x in cols if x not in keep], "상태": "성공"})
+                    st["건수"] = len(data)
+                else:
+                    meta.update({"상태": "성공(원본만)", "비고": f"{kind} 형식이라 표로 풀지 않음"})
+                with open(os.path.join(d, "meta.json"), "w", encoding="utf-8") as f:
+                    json.dump(meta, f, ensure_ascii=False, indent=1)
+                st.update({"상태": meta["상태"], "지문": fp})
+        except Exception as e:  # noqa: BLE001
+            st.update({"상태": "실패", "비고": ca.redact(str(e), key)[:120] if key else str(e)[:120]})
+        state[c["pk"]] = st
+        done += 1
+        log(f"{st['상태']:<8} {st['건수']!s:>6}  {c['기관'][:14]} | {c['목록명'][:40]}")
+        time.sleep(delay)
+    fields = ["pk", "목록명", "기관", "분야", "분류체계", "확장자", "수정일", "내려받기수", "이용허락범위", "상태", "건수", "지문", "비고", "수집일", "원천"]
+    save_csv(sp, sorted(state.values(), key=lambda r: r["pk"]), fields)
+    ok = [r for r in state.values() if r["상태"].startswith("성공")]
+    summary = {"저장소": "문화 파일데이터", "갱신": today, "후보": len(cand), "받은 자료": len(ok), "실패": sum(r["상태"] == "실패" for r in state.values()),
+               "남은 것": max(0, len(todo) - done), "이번에 본 것": done,
+               "분야별": {a: sum(1 for r in ok if a in r["분야"]) for a, _ in R.CULTURE},
+               "자료": [{"폴더": r["pk"], "자료": r["목록명"], "기관": r["기관"], "분야": r["분야"], "건수": r["건수"], "이용조건": r.get("이용허락범위", ""), "기준일": r["수정일"]} for r in sorted(ok, key=lambda r: r["pk"])]}
+    with open(os.path.join(out, "index.json"), "w", encoding="utf-8") as f:
+        json.dump(summary, f, ensure_ascii=False, indent=1)
+    log(json.dumps({k: summary[k] for k in ("후보", "받은 자료", "실패", "남은 것")}, ensure_ascii=False))
+    return summary
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--raw", required=True)
+    ap.add_argument("--max", type=int, default=200)
+    ap.add_argument("--minutes", type=int, default=60)
+    a = ap.parse_args()
+    key = os.environ.get("DATA_GO_KR_KEY", "")
+    if not key:
+        sys.exit("DATA_GO_KR_KEY 환경변수가 없습니다")
+    run(a.out, a.raw, key, max_n=a.max, minutes=a.minutes)
+
+
+if __name__ == "__main__":
+    main()

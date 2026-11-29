@@ -1,0 +1,56 @@
+import csv, gzip, json, os, sys, tempfile, unittest
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "collectors"))
+import file_bulk as FB
+
+LIST = [
+    {"목록명": "경기도 부천시_작은도서관 현황", "목록유형": "FILE", "기관명": "경기도 부천시", "분류체계": "문화관광 - 문화예술", "데이터 확장자": "CSV",
+     "목록 수정일": "2026-10-01", "다운로드_활용신청건수": "50", "목록 URL": "https://www.data.go.kr/data/1001/fileData.do"},
+    {"목록명": "어느시_주차장 현황", "목록유형": "FILE", "분류체계": "교통물류", "목록 URL": "https://www.data.go.kr/data/1002/fileData.do"},
+    {"목록명": "어느시_정책연구용역 현황", "목록유형": "FILE", "분류체계": "문화관광", "목록 URL": "https://www.data.go.kr/data/1003/fileData.do"},
+    {"목록명": "어느시_축제 안내", "목록유형": "FILE", "기관명": "어느시", "분류체계": "문화관광 - 관광", "데이터 확장자": "PDF",
+     "목록 수정일": "2026-09-01", "다운로드_활용신청건수": "5", "목록 URL": "https://www.data.go.kr/data/1004/fileData.do"},
+]
+CSV = "도서관명,소재지도로명주소,전화번호,위도,장서수\n가작은도서관,경기도 부천시 길주로 1,032-000-0000,37.5,3000\n나작은도서관,경기도 부천시 소사로 2,032-111-1111,37.4,2000\n"
+
+
+def get(url, timeout=0):
+    if url.endswith("fileData.do"):
+        pk = url.split("/data/")[1].split("/")[0]
+        return (f"<table><tr><th>이용허락범위</th><td>이용허락범위 제한 없음</td></tr></table>"
+                f"<button onclick=\"fileDetailObj.fn_fileDataDown('{pk}', 'uddi:x', '','1', '1')\">").encode()
+    if "FILE_1001" in url:
+        return CSV.encode("cp949")
+    if "FILE_1004" in url:
+        return b"%PDF-1.4 " + b"x" * 300
+    raise OSError(url)
+
+
+def post(url, data, timeout=0):
+    return json.dumps({"status": True, "atchFileId": "FILE_" + data["publicDataPk"], "fileDetailSn": "1"}).encode()
+
+
+class T(unittest.TestCase):
+    def test_run_and_resume(self):
+        with tempfile.TemporaryDirectory() as d:
+            out, raw = os.path.join(d, "data"), os.path.join(d, "raw")
+            s = FB.run(out, raw, "K", get=get, post=post, rows=LIST, today="2026-11-29", log=lambda *a: None, delay=0)
+            self.assertEqual(s["후보"], 2)                       # 주차장·정책연구는 뺌
+            self.assertEqual(s["받은 자료"], 2)
+            m = json.load(open(os.path.join(out, "1001", "meta.json"), encoding="utf-8"))
+            self.assertEqual(m["건수"], 2)
+            self.assertIn("제한 없음", m["이용조건"])
+            self.assertIn("전화번호", m["뺀 칸"])
+            self.assertIn("위도", m["뺀 칸"])
+            txt = gzip.open(os.path.join(out, "1001", "latest.csv.gz"), "rt", encoding="utf-8-sig").read()
+            self.assertNotIn("032-", txt)
+            self.assertIn("장서수", txt)
+            bs = list(csv.DictReader(open(os.path.join(out, "1001", "by_sigungu.csv"), encoding="utf-8-sig")))
+            self.assertEqual((bs[0]["시도"], bs[0]["시군구"], bs[0]["값"]), ("경기도", "부천시", "2"))
+            self.assertTrue(os.path.exists(os.path.join(raw, "1004.pdf")))
+            # 원천 수정일이 같으면 다시 받지 않음
+            s2 = FB.run(out, os.path.join(d, "raw2"), "K", get=get, post=post, rows=LIST, today="2026-11-30", log=lambda *a: None, delay=0)
+            self.assertEqual(s2["이번에 본 것"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
