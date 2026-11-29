@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 concurrency: { group: data-commit, cancel-in-progress: false }
 jobs:
   stats:
@@ -28,3 +29,8 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add data/kopis data/libsta
           git diff --cached --quiet || { git commit -qm "culture-stats: $(date +%F) KOPIS·국가도서관통계"; git pull --rebase -q || true; git push -q; }
+      - name: 남았으면 바로 다음 실행(쉬지 않기, 성공했을 때만)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          LEFT=$(python3 -c "import json;m=json.load(open('data/libsta/meta.json'));print(m['전체 (연도,시군구)']-m['받은 (연도,시군구)']-m['자료 없음'])" 2>/dev/null || echo 0)
+          if [ "${LEFT:-0}" -gt 0 ]; then echo "남은 것 $LEFT → 다음 실행"; gh workflow run culture-stats.yml --ref main -R "${{ github.repository }}"; else echo "다 받음"; fi
