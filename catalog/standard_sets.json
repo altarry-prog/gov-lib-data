@@ -1,0 +1,122 @@
+{
+ "_설명": "문화 분야 공공데이터포털 표준데이터. collectors/standard.py 가 받아 분야 저장소(repo)에 올린다. 표준데이터 API 는 http://api.data.go.kr/openapi/<tn> (공공데이터포털 키, 2026-11-29 맥스2가 각 standard.do 화면에서 확인).",
+ "sets": [
+  {
+   "pk": "15013109",
+   "slug": "lbrry",
+   "name": "전국도서관표준데이터",
+   "tn": "tn_pubr_public_lbrry_api",
+   "kind": "facility",
+   "repo": "altarry-prog/culture-standard",
+   "src": "https://www.data.go.kr/data/15013109/standard.do"
+  },
+  {
+   "pk": "15017323",
+   "slug": "museum",
+   "name": "전국박물관미술관정보표준데이터",
+   "tn": "tn_pubr_public_museum_artgr_info_api",
+   "kind": "facility",
+   "repo": "altarry-prog/culture-standard",
+   "src": "https://www.data.go.kr/data/15017323/standard.do"
+  },
+  {
+   "pk": "15013104",
+   "slug": "festival",
+   "name": "전국문화축제표준데이터",
+   "tn": "tn_pubr_public_cltur_fstvl_api",
+   "kind": "event",
+   "repo": "altarry-prog/culture-standard",
+   "src": "https://www.data.go.kr/data/15013104/standard.do"
+  },
+  {
+   "pk": "15013106",
+   "slug": "performance-event",
+   "name": "전국공연행사정보표준데이터",
+   "tn": "tn_pubr_public_pblprfr_event_info_api",
+   "kind": "event",
+   "repo": "altarry-prog/culture-standard",
+   "src": "https://www.data.go.kr/data/15013106/standard.do"
+  },
+  {
+   "pk": "15013110",
+   "slug": "lifelong-lecture",
+   "name": "전국평생학습강좌표준데이터",
+   "tn": "tn_pubr_public_lftm_lrn_lctre_api",
+   "kind": "event",
+   "repo": "altarry-prog/culture-standard",
+   "src": "https://www.data.go.kr/data/15013110/standard.do"
+  },
+  {
+   "pk": "15013117",
+   "slug": "facility-open",
+   "name": "전국공공시설개방정보표준데이터",
+   "tn": "tn_pubr_public_pblfclt_opn_info_api",
+   "kind": "facility",
+   "repo": "altarry-prog/culture-standard",
+   "src": "https://www.data.go.kr/data/15013117/standard.do"
+  },
+  {
+   "pk": "15129443",
+   "slug": "public-art",
+   "name": "전국공공미술및조형물정보표준데이터",
+   "tn": "tn_pubr_public_public_art_api",
+   "kind": "facility",
+   "repo": "altarry-prog/culture-standard",
+   "src": "https://www.data.go.kr/data/15129443/standard.do"
+  },
+  {
+   "pk": "15021141",
+   "slug": "tourist-spot",
+   "name": "전국관광지정보표준데이터",
+   "tn": "tn_pubr_public_trrsrt_api",
+   "kind": "facility",
+   "repo": "altarry-prog/culture-standard",
+   "src": "https://www.data.go.kr/data/15021141/standard.do"
+  },
+  {
+   "pk": "15013112",
+   "slug": "tour-info-center",
+   "name": "전국관광안내소표준데이터",
+   "tn": "tn_pubr_public_trsmic_api",
+   "kind": "facility",
+   "repo": "altarry-prog/culture-standard",
+   "src": "https://www.data.go.kr/data/15013112/standard.do"
+  },
+  {
+   "pk": "15025456",
+   "slug": "city-tour",
+   "name": "전국시티투어정보표준데이터",
+   "tn": "tn_pubr_public_city_tour_api",
+   "kind": "event",
+   "repo": "altarry-prog/culture-standard",
+   "src": "https://www.data.go.kr/data/15025456/standard.do"
+  },
+  {
+   "pk": "15155668",
+   "slug": "competition",
+   "name": "전국대회정보표준데이터",
+   "tn": "tn_pubr_public_national_competition_information_api",
+   "kind": "event",
+   "repo": "altarry-prog/culture-standard",
+   "src": "https://www.data.go.kr/data/15155668/standard.do"
+  },
+  {
+   "pk": "15012890",
+   "slug": "city-park",
+   "name": "전국도시공원정보표준데이터",
+   "tn": "tn_pubr_public_cty_park_info_api",
+   "kind": "facility",
+   "repo": "altarry-prog/culture-standard",
+   "src": "https://www.data.go.kr/data/15012890/standard.do"
+  },
+  {
+   "pk": "15013111",
+   "slug": "recreation-forest",
+   "name": "전국휴양림표준데이터",
+   "tn": "tn_pubr_public_rcrfrst_api",
+   "kind": "facility",
+   "repo": "altarry-prog/culture-standard",
+   "src": "https://www.data.go.kr/data/15013111/standard.do"
+  }
+ ]
+}
