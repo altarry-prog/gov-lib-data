@@ -129,8 +129,8 @@ def score(r):
 
 
 def is_kind(r, kind):
-    t = g(r, "목록유형")
-    return ("파일" in t) if kind == "file" else ("오픈API" in t or t == "API")
+    t = g(r, "목록유형").upper()   # 실제 값: FILE / API / STD (2026-11 확인)
+    return (t == "FILE" or "파일" in t) if kind == "file" else (t == "API" or "오픈API" in t)
 
 
 def pick(rows, top=200, per_org=8, kind="api"):
