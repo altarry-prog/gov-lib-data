@@ -50,21 +50,25 @@ def norm_sido(s):
     return SIDO_ALIAS.get(s, s)
 
 
+# 행정구역 개편으로 이름이 바뀐 곳(옛 이름 → 새 이름). 나뉜 곳은 큰 쪽으로 붙이므로 대략값이다(meta 에 적음).
+LEGACY = {("인천광역시", "중구"): "제물포구", ("인천광역시", "동구"): "제물포구", ("인천광역시", "서구"): "서해구"}
+
+
 def norm_sgg(sido, sgg):
     sgg = re.sub(r"\s+", " ", (sgg or "").strip())
     if sido == "세종특별자치시":
         return "세종특별자치시"         # 세종은 시군구가 없음(읍·면·동이 와도 시 하나로)
     t = sgg.split(" ")
     if len(t) >= 2 and t[0].endswith("시") and t[1].endswith("구"):
-        return t[0]                     # 부천시 원미구 → 부천시 (시 단위로 묶음)
-    return sgg
+        sgg = t[0]                      # 부천시 원미구 → 부천시 (시 단위로 묶음)
+    return LEGACY.get((sido, sgg), sgg)
 
 
 def build_codes(root=ROOT):
     rows = list(csv.DictReader(open(os.path.join(root, "data", "population", "by_sigungu.csv"), encoding="utf-8-sig")))
     out, seen = [], set()
     for r in rows:
-        sido, sgg = norm_sido(r["시도"]), r["시군구"].strip()
+        sido, sgg = norm_sido(r["시도"]), r["시군구"].strip() or norm_sido(r["시도"])
         code = (r.get("행정기관코드") or r.get("admmCd") or "")[:5]
         if sgg == sido and sido != "세종특별자치시":
             continue
@@ -154,7 +158,7 @@ def population_long(root, codes):
     out = []
     num = lambda r, k: int(float(r.get(k) or 0))
     for r in csv.DictReader(open(p, encoding="utf-8-sig")):
-        sido, sgg = norm_sido(r["시도"]), r["시군구"].strip()
+        sido, sgg = norm_sido(r["시도"]), r["시군구"].strip() or norm_sido(r["시도"])
         if sgg == sido and sido != "세종특별자치시":
             continue
         code = codes.code(sido, sgg)
@@ -211,7 +215,8 @@ def run(root=ROOT, others=(), today=None, log=print):
     matched = sum(1 for r in long if r["시군구코드"])
     meta = {"자료": "정리층: 시군구 자료 통합(긴 표)", "수집일": today, "줄": len(long), "코드 붙은 줄": matched,
             "코드 못 붙인 지역": len(unmatched), "자료 수": len(index), "읽은 저장소": [s for s, _ in sources],
-            "이용조건": "각 줄의 이용조건 칸(원천마다 다름)", "상태": "성공"}
+            "이용조건": "각 줄의 이용조건 칸(원천마다 다름)", "상태": "성공",
+            "주의": "인천 옛 중구·동구→제물포구, 서구→서해구로 붙임(2026 개편, 나뉜 영종구·검단구 몫은 구별 못 함). 광주·전남은 인구 자료가 비어 코드가 없을 수 있음"}
     with open(os.path.join(root, "data", "unified", "meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=1)
     log(json.dumps(meta, ensure_ascii=False))
