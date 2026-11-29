@@ -6,7 +6,7 @@
   전화·팩스·좌표·대표자 같은 칸은 빼고(gov-lib-data 와 같은 원칙), 나머지는 원천 칸 그대로 둔다.
 - 저장소 크기를 늘리지 않게, 매달 원본 묶음은 Release 첨부파일로 올리고(워크플로가 함), 저장소 본문에는 최신 정리본만 둔다.
 """
-import argparse, csv, gzip, io, json, os, sys, time, urllib.parse, urllib.request
+import argparse, csv, gzip, io, json, os, re, sys, time, urllib.parse, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import culture_api as ca  # noqa: E402
@@ -17,7 +17,7 @@ BASE = "http://api.data.go.kr/openapi/"
 LICENSE = "공공데이터포털 표준데이터(공공누리 제1유형·이용허락범위 제한 없음이 원칙, 기관별 확인). 출처: 공공데이터포털"
 
 
-def get_json(url, timeout=60):
+def get_json(url, timeout=60):  # noqa: D401
     req = urllib.request.Request(url, headers={"User-Agent": "gov-lib-data"})
     for i in range(4):
         try:
@@ -61,6 +61,39 @@ def fetch(tn, key, get=get_json, size=1000, max_pages=500, log=print):
     return {"rows": rows, "total": total, "note": note, "status": status}
 
 
+FILE_BASE = "https://www.data.go.kr/download/"
+
+
+def fetch_file(pk, get=get_json, per=10000, log=print):
+    """키 없이 표준데이터 화면의 '다운로드' 순서대로 받는다(2026-11-29 확인):
+    columList.json?pk=&ext=CSV → 칸·전체 건수·테이블 이름 → standard.json?publicDataPk=&colNmList=…&page=N"""
+    try:
+        h = get(f"{FILE_BASE}columList.json?pk={pk}&ext=CSV")
+    except Exception as e:  # noqa: BLE001
+        return {"rows": [], "total": None, "note": "파일 받기 칸 목록 실패: " + str(e)[:100], "status": "실패", "how": "file"}
+    tv = h.get("tableVO") or {}
+    total = int(h.get("totalCount") or 0)
+    cols = tv.get("colNmList") or [c.get("columCode") for c in h.get("columList") or []]
+    if isinstance(cols, str):
+        cols = [c for c in re.split(r"\s*,\s*", cols) if c]
+    rows, note = [], ""
+    for page in range(1, max(1, -(-total // per)) + 1):
+        q = urllib.parse.urlencode([("publicDataPk", pk), ("totalCount", total), ("svcTableNm", tv.get("svcTableNm", "")),
+                                    ("perPage", per), ("page", page)] + [("colNmList", c) for c in cols])
+        try:
+            d = get(f"{FILE_BASE}standard.json?{q}", timeout=180)
+        except Exception as e:  # noqa: BLE001
+            note = f"{page}쪽에서 끊김: " + str(e)[:100]
+            break
+        got = d if isinstance(d, list) else (d.get("data") or d.get("records") or [])
+        rows += got
+        if not got:
+            break
+        time.sleep(0.5)
+    status = "실패" if not rows else ("일부" if note or (total and len(rows) < total) else "성공")
+    return {"rows": rows, "total": total, "note": note, "status": status, "how": f"{FILE_BASE}standard.json?publicDataPk={pk}"}
+
+
 def write(s, res, out, today):
     d = os.path.join(out, s["slug"])
     os.makedirs(d, exist_ok=True)
@@ -79,7 +112,7 @@ def write(s, res, out, today):
         w = csv.writer(f); w.writerow(["시도", "시군구", "값"])
         for (a, b), v in sorted(counts.items()):
             w.writerow([a, b, v])
-    meta = {"자료": s["name"], "pk": s["pk"], "원천": s["src"], "호출": BASE + s["tn"], "수집일": today,
+    meta = {"자료": s["name"], "pk": s["pk"], "원천": s["src"], "호출": res.get("how") or BASE + s["tn"], "받은 방법": "포털 화면 다운로드(키 없음)" if res.get("how", "").startswith(FILE_BASE) else "표준 API", "수집일": today,
             "상태": res["status"], "건수": len(res["rows"]), "원천전체건수": res["total"], "비고": res["note"],
             "남긴칸": cols, "버린칸": dropped, "시군구수": len([k for k in counts if k[1]]),
             "저장방식": "최신 정리본(latest.csv.gz) + 시군구 개수. 원본 월별 묶음은 Release 첨부", "이용조건": LICENSE}
@@ -95,9 +128,11 @@ def run(out, only=None, log=print):
     today = ca.TODAY.isoformat()
     summary = {}
     for s in sets:
-        if not key:
-            summary[s["slug"]] = {"상태": "키 없음"}; continue
-        res = fetch(s["tn"], key, log=log)
+        res = fetch_file(s["pk"], log=log)          # 먼저 키 없는 파일 받기(표준 API 는 2026-11-29 전부 시간 초과)
+        if res["status"] != "성공" and key:
+            api = fetch(s["tn"], key, log=log)
+            if len(api["rows"]) > len(res["rows"]):
+                res = api
         m = write(s, res, out, today) if res["rows"] else {"자료": s["name"], "상태": res["status"], "비고": res["note"]}
         summary[s["slug"]] = {k: m.get(k) for k in ("자료", "상태", "건수", "시군구수", "비고")}
         log(f"{s['slug']}: {m.get('상태')} {m.get('건수', '')} {m.get('비고', '')}")
