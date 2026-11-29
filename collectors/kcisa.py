@@ -28,7 +28,7 @@ def parse_keys(text):
     return out
 
 
-def quick_get(url, timeout=25):
+def quick_get(url, timeout=12):
     req = urllib.request.Request(url, headers={"User-Agent": "gov-lib-data", "Accept": "application/json, */*"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read().decode("utf-8", "replace")
@@ -48,22 +48,35 @@ def job_of(a):
             "url": [a["url"]], "params": {}, "page": ("pageNo", "numOfRows", 100), "src": a["src"], "max_pages": 300}
 
 
-def match(apis, keys, get=quick_get, log=print):
-    """API마다 맞는 키의 순번을 찾는다(키 하나가 여러 API에 맞아도 된다)."""
-    found = {}
-    for a in apis:
-        job = job_of(a)
-        for i, k in enumerate(keys):
-            os.environ[ENV] = k
-            try:
-                res = ca.run_job(job, get=get, max_pages=1, log=lambda *x: None)
-            except Exception:  # noqa: BLE001
-                continue
-            if looks_ok(res.get("rows") or []):
-                found[a["id"]] = i
-                break
-        log(f"{a['id']} {a['name']}: {'키 찾음' if a['id'] in found else '맞는 키 없음'}")
-    os.environ.pop(ENV, None)
+def probe(a, key, get):
+    """키 하나로 1쪽만 받아 본다. 환경변수 대신 주소를 직접 만든다(여러 갈래로 동시에 돌리므로)."""
+    job = job_of(a)
+    url = ca.build_url(job, a["url"], key, {"pageNo": 1, "numOfRows": 5})
+    try:
+        text = get(url)
+    except Exception:  # noqa: BLE001
+        return False
+    try:
+        rows = ca.xml_items(text) if text.lstrip().startswith("<") else ca.find_items(json.loads(text))
+    except Exception:  # noqa: BLE001
+        return False
+    return looks_ok(rows)
+
+
+def match(apis, keys, get=quick_get, log=print, workers=8):
+    """API마다 맞는 키의 순번을 찾는다. API 하나에 키들을 동시에 시험하고, 한 번 맞은 키는 다음 API에서 먼저 본다."""
+    from concurrent.futures import ThreadPoolExecutor
+    found, hits = {}, []
+    with ThreadPoolExecutor(max_workers=workers) as ex:
+        for a in apis:
+            order = hits + [i for i in range(len(keys)) if i not in hits]
+            res = list(ex.map(lambda i: (i, probe(a, keys[i], get)), order))
+            ok = [i for i, r in res if r]
+            if ok:
+                found[a["id"]] = ok[0]
+                if ok[0] not in hits:
+                    hits.insert(0, ok[0])
+            log(f"{a['id']} {a['name']}: {'키 찾음' if ok else '맞는 키 없음'}")
     return found
 
 
