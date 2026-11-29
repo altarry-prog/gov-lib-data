@@ -1,0 +1,119 @@
+"""행정안전부 주민등록 인구(시군구, 성·연령별)를 전국 시도별로 받아 시군구 표로 남긴다.
+
+원천: 행정안전부_행정동별(통반단위) 성/연령별 주민등록 인구수, 공공데이터포털 15108072 계열
+      https://apis.data.go.kr/1741000/admmSexdAgePpltn/selectAdmmSexdAgePpltn  (lv=2: 시도 코드로 그 아래 시군구)
+인증키는 환경변수 DATA_GO_KR_KEY 로만 쓰고 기록에는 가린다. 개인 정보는 없다(집계 인구).
+"""
+import argparse, csv, datetime as dt, json, os, sys, time, urllib.parse, urllib.request
+
+URL = "https://apis.data.go.kr/1741000/admmSexdAgePpltn/selectAdmmSexdAgePpltn"
+SRC = "https://www.data.go.kr/data/15108072/openapi.do"
+LICENSE = "공공데이터포털 이용허락범위 제한 없음(출처 표시). 원천: 행정안전부 주민등록 인구통계"
+SIDO = {"1100000000": "서울특별시", "2600000000": "부산광역시", "2700000000": "대구광역시", "2800000000": "인천광역시",
+        "2900000000": "광주광역시", "3000000000": "대전광역시", "3100000000": "울산광역시", "3600000000": "세종특별자치시",
+        "4100000000": "경기도", "4300000000": "충청북도", "4400000000": "충청남도", "4600000000": "전라남도",
+        "4700000000": "경상북도", "4800000000": "경상남도", "5000000000": "제주특별자치도", "5100000000": "강원특별자치도",
+        "5200000000": "전북특별자치도"}
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "population")
+
+
+def redact(s):
+    k = os.environ.get("DATA_GO_KR_KEY", "")
+    s = str(s)
+    for v in {k, urllib.parse.quote(k, safe=""), urllib.parse.quote_plus(k)} - {""}:
+        s = s.replace(v, "***")
+    return s
+
+
+def get(params, timeout=90):
+    q = urllib.parse.urlencode(params)
+    for i in range(5):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(URL + "?" + q, headers={"User-Agent": "gov-lib-data"}), timeout=timeout) as r:
+                return json.loads(r.read().decode("utf-8", "replace"))
+        except Exception as e:  # noqa: BLE001
+            last = e
+            time.sleep(3 * (i + 1))
+    raise RuntimeError(redact(last))
+
+
+def rows_of(d):
+    """응답 모양이 조금씩 달라도 항목 목록을 찾는다."""
+    if isinstance(d, list):
+        return [x for x in d if isinstance(x, dict)]
+    if isinstance(d, dict):
+        for k in ("item", "items", "row", "rows", "data"):
+            if k in d:
+                v = d[k]
+                if isinstance(v, dict) and ("item" in v):
+                    v = v["item"]
+                if isinstance(v, dict):
+                    v = [v]
+                if isinstance(v, list) and v and isinstance(v[0], dict) and not set(v[0]) & {"item", "items"}:
+                    return v
+                r = rows_of(v)
+                if r:
+                    return r
+        for v in d.values():
+            r = rows_of(v)
+            if r:
+                return r
+    return []
+
+
+def num(v):
+    try:
+        return int(str(v).replace(",", "").strip() or 0)
+    except ValueError:
+        return 0
+
+
+def tidy(raw, sido):
+    """원천 칸을 그대로 두되, 표준 칸(시도·시군구·코드·총인구)을 앞에 붙인다."""
+    nm = next((raw[k] for k in ("sggNm", "signguNm", "sigunguNm", "admmNm", "dongNm") if raw.get(k)), "")
+    code = next((raw[k] for k in ("admmCd", "admCd", "sggCd") if raw.get(k)), "")
+    tot = next((num(raw[k]) for k in ("totNmprCnt", "totPpltnCnt", "tot", "totPopltnCnt") if k in raw), None)
+    if tot is None:  # 남녀 합으로
+        m = next((num(raw[k]) for k in raw if k.lower().startswith("male") and "cnt" in k.lower() and not any(c.isdigit() for c in k)), 0)
+        f = next((num(raw[k]) for k in raw if k.lower().startswith("feml") and "cnt" in k.lower() and not any(c.isdigit() for c in k)), 0)
+        tot = m + f
+    return {"시도": sido, "시군구": nm, "행정기관코드": code, "총인구": tot, **raw}
+
+
+def run(ym=None):
+    key = os.environ.get("DATA_GO_KR_KEY")
+    today = dt.date.today()
+    ym = ym or (today.replace(day=1) - dt.timedelta(days=40)).strftime("%Y%m")   # 두 달 전(공표 여유)
+    out, errs = [], []
+    for code, sido in SIDO.items():
+        if not key:
+            errs.append("인증키 없음: DATA_GO_KR_KEY"); break
+        try:
+            for page in range(1, 6):
+                d = get({"serviceKey": key, "type": "json", "admmCd": code, "lv": "2", "regSeCd": "1",
+                         "srchFrYm": ym, "srchToYm": ym, "numOfRows": "100", "pageNo": str(page)})
+                got = rows_of(d)
+                out += [tidy(r, sido) for r in got]
+                if len(got) < 100:
+                    break
+        except Exception as e:  # noqa: BLE001
+            errs.append(f"{sido}: {redact(e)[:200]}")
+        time.sleep(0.3)
+    os.makedirs(ROOT, exist_ok=True)
+    if out:
+        cols = list(dict.fromkeys(k for r in out for k in r))
+        with open(os.path.join(ROOT, "by_sigungu.csv"), "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=cols); w.writeheader(); w.writerows(out)
+    meta = {"자료": "시군구 주민등록 인구(성·연령별)", "수집일": today.isoformat(), "기준연월": ym,
+            "상태": "성공" if out and not errs else ("일부" if out else "실패"), "시군구수": len(out),
+            "원천": SRC, "호출주소": URL, "오류": errs, "저장방식": "시군구별 집계(개인 정보 없음)", "이용조건": LICENSE}
+    with open(os.path.join(ROOT, "meta.json"), "w", encoding="utf-8") as f:
+        json.dump(meta, f, ensure_ascii=False, indent=2)
+    print(json.dumps({k: meta[k] for k in ("상태", "시군구수", "기준연월", "오류")}, ensure_ascii=False))
+    return meta
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--ym")
+    run(ap.parse_args().ym)
