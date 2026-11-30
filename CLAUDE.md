@@ -13,6 +13,10 @@
 - collectors/ 를 바꾸면 시험(`python3 -m unittest discover -s tests`)이 통과한 뒤에만 반영합니다.
 - 작업 지시·진행 기록은 비공개 저장소 altarry-prog/gov-ax-lab 의 handoff/tasks/H13 에 있습니다.
 
+## 저장소 나눔 (2026-11-30)
+- **수집은 이 저장소에서만** 한다(collectors/, 워크플로, 인증키). 결과는 분야별 저장소로: 표준데이터 → culture-standard, 파일데이터 → culture-files, 정책연구 원문 → culture-research(비공개). 작은 API 자료·정리층·색인은 이 저장소 data/·catalog/.
+- 판단·보고(근거 카드, 진단서, 브리핑)는 비공개 gov-ax-lab. 전체 표와 "새 자료를 어디에 두나"는 gov-ax-lab `docs/저장소-지도.md`.
+
 ## GitHub Actions 운영 규칙 (2026-11-30, 실수에서 배움 — 늘 지킨다)
 - **concurrency 줄은 워크플로마다 따로**(`group: ${{ github.workflow }}`). 여러 워크플로가 한 줄을 쓰면 GitHub 이 기다리던 실행을 취소한다.
 - **예약(cron)은 믿지 않는다.** 1~3시간 늦거나 빠진다. 밀린 일이 있는 수집은 끝에 "남았으면 다음 실행을 부르는" 이어 달리기를 둔다(성공 때만).
