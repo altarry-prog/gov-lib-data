@@ -50,9 +50,21 @@ def ymd(s):
 
 def search(query, collection, post=post, per=100, max_pages=100, delay=0.3, log=None):
     """쪽을 넘기며 모은다. 새 결과가 안 나오면(같은 쪽 반복) 멈춘다."""
-    out, seen, start = [], set(), 0
+    out, seen, start, part = [], set(), 0, {}
     for _ in range(max_pages):
-        r = post(PRTL + "/search/totalSearch.do", {"query": query, "collection": collection, "startCount": start, "listCount": per})
+        r = None
+        for i in range(4):   # 응답이 중간에 끊겨도(IncompleteRead 등) 다시 시도(2026-11-30: 한 번 끊겨 실행 전체가 멈춤)
+            try:
+                r = post(PRTL + "/search/totalSearch.do", {"query": query, "collection": collection, "startCount": start, "listCount": per})
+                break
+            except Exception as e:  # noqa: BLE001
+                if log:
+                    log(f"  다시 시도 {i + 1}: {query} {start} — {str(e)[:80]}")
+                time.sleep(5 * (i + 1))
+        if r is None:
+            if log:
+                log(f"  건너뜀: {collection} '{query}' {start}쪽(4번 실패) — 다음 실행에서 다시")
+            break
         part = (r.get(collection) or {})
         got = part.get("searchResultList") or []
         new = [x for x in got if x.get("DOCID") not in seen]
