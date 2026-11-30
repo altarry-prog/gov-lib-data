@@ -39,5 +39,34 @@ class T(unittest.TestCase):
         self.assertEqual(P.mask("전화 02-123-4567, a.b@korea.kr"), "전화 [전화], [메일]")
 
 
+class TRetry(unittest.TestCase):
+    def test_search_survives_cut_response(self):
+        import prism as P
+        calls = []
+        def post(url, data, timeout=0):
+            calls.append(1)
+            if len(calls) == 1:
+                raise OSError("IncompleteRead(0 bytes read)")
+            return {"task_inform": {"totalCount": 1, "searchResultList": [{"DOCID": "a"}]}}
+        old = P.time.sleep
+        P.time.sleep = lambda *a: None
+        try:
+            got = P.search("독서", "task_inform", post=post, log=lambda *a: None)
+        finally:
+            P.time.sleep = old
+        self.assertEqual(len(got), 1)
+
+    def test_search_gives_up_without_crash(self):
+        import prism as P
+        def post(url, data, timeout=0):
+            raise OSError("down")
+        old = P.time.sleep
+        P.time.sleep = lambda *a: None
+        try:
+            self.assertEqual(P.search("독서", "task_inform", post=post, log=lambda *a: None), [])
+        finally:
+            P.time.sleep = old
+
+
 if __name__ == "__main__":
     unittest.main()
