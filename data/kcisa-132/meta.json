@@ -1,0 +1,38 @@
+{
+  "자료": "국립민속박물관_도서(문화데이터광장 id 132)",
+  "수집일": "2026-11-30",
+  "상태": "성공",
+  "건수": 24118,
+  "받은건수": 24118,
+  "원천전체건수": 24118,
+  "앞선시도": [],
+  "시군구수": 1,
+  "원천": "https://www.culture.go.kr/data/openapi/openapiView.do?id=132",
+  "호출주소": "https://api.kcisa.kr/openapi/service/rest/meta/NFMbook",
+  "남긴칸": [
+    "alternativeTitle",
+    "collectionDb",
+    "creator",
+    "extent",
+    "issuedDate",
+    "modifiedDate",
+    "publisher",
+    "regDate",
+    "viewCnt"
+  ],
+  "필드": [
+    "alternativeTitle",
+    "collectionDb",
+    "creator",
+    "extent",
+    "issuedDate",
+    "modifiedDate",
+    "publisher",
+    "regDate",
+    "viewCnt"
+  ],
+  "버린칸": [],
+  "저장방식": "공공시설 목록(전화·좌표·개인 칸 제외)+시군구 개수",
+  "비고": "24118/24118건",
+  "이용조건": "각 원천 기관 이용조건(공공데이터포털 이용허락범위·공공누리)을 따른다"
+}

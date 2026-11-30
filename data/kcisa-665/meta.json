@@ -1,0 +1,34 @@
+{
+  "자료": "한국문화정보원_문화산업(문화데이터광장 id 665)",
+  "수집일": "2026-11-30",
+  "상태": "성공",
+  "건수": 1895,
+  "받은건수": 1895,
+  "원천전체건수": 1895,
+  "앞선시도": [],
+  "시군구수": 29,
+  "원천": "https://www.culture.go.kr/data/openapi/openapiView.do?id=665",
+  "호출주소": "https://api.kcisa.kr/openapi/API_CIA_104/request",
+  "남긴칸": [
+    "ADDRESS",
+    "COLLECTED_DATE",
+    "DESCRIPTION",
+    "ISSUED_DATE",
+    "LOCAL_ID",
+    "REG_DT",
+    "TITLE"
+  ],
+  "필드": [
+    "ADDRESS",
+    "COLLECTED_DATE",
+    "DESCRIPTION",
+    "ISSUED_DATE",
+    "LOCAL_ID",
+    "REG_DT",
+    "TITLE"
+  ],
+  "버린칸": [],
+  "저장방식": "공공시설 목록(전화·좌표·개인 칸 제외)+시군구 개수",
+  "비고": "1895/1895건",
+  "이용조건": "각 원천 기관 이용조건(공공데이터포털 이용허락범위·공공누리)을 따른다"
+}
