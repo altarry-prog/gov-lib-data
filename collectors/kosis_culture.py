@@ -1,0 +1,135 @@
+"""KOSIS(국가통계포털) 문화 분야 통계표를 찾아 표마다 최근 여러 해 값을 받아 둔다.
+
+원천: KOSIS 공유서비스 오픈API(https://kosis.kr/openapi/). 키 KOSIS_KEY(환경변수, 기록에서 가림).
+1) 통계표 찾기: statisticsSearch(문화 낱말마다) → data/kosis/tables.csv
+2) 값 받기: statisticsParameterData(itmId=ALL, 분류 ALL, 최근 10개 시점) → data/kosis/tables/<기관>_<표>.csv
+이미 받은 표는 30일 안에는 다시 받지 않는다(data/kosis/_state.csv). 시간이 다 되면 멈추고 다음 실행이 이어 받는다.
+"""
+import argparse, csv, datetime as dt, json, os, re, time, urllib.parse, urllib.request  # noqa: E401
+
+BASE = "https://kosis.kr/openapi/"
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "kosis")
+WORDS = ["문화기반시설", "공공도서관", "작은도서관", "도서관", "박물관", "미술관", "공연", "문화예술", "예술인", "문화향수", "여가", "독서",
+         "관광", "체육", "생활체육", "문화재", "국가유산", "콘텐츠", "출판", "영화", "지역축제", "생활문화", "문화시설", "문화재정", "평생교육"]
+NOT = re.compile(r"관광숙박업 종사자 임금|사업체노동")  # 문화 아닌 것이 섞이면 여기에 더함
+TITLE = re.compile(r"문화|예술|도서관|독서|도서|출판|박물관|미술관|공연|관광|체육|스포츠|여가|문화재|국가유산|유산|콘텐츠|영화|음악|게임|축제|평생교육|예술인|생활문화")  # 표 이름에 있어야 함
+
+
+def http_get(u, timeout=90):
+    with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "gov-lib-data"}), timeout=timeout) as r:
+        return r.read()
+
+
+def call(get, path, key, **q):
+    u = BASE + path + "?" + urllib.parse.urlencode({"method": "getList", "apiKey": key, "format": "json", "jsonVD": "Y"} | q)
+    last = ""
+    for i in range(3):
+        try:
+            d = json.loads(get(u).decode("utf-8", "replace"))
+            return d
+        except Exception as e:  # noqa: BLE001
+            last = str(e).replace(key, "***") if key else str(e)
+            time.sleep(3 * (i + 1))
+    return {"err": "net", "errMsg": last[:120]}
+
+
+def find_tables(get, key, words=WORDS, log=print):
+    seen = {}
+    for w in words:
+        d = call(get, "statisticsSearch.do", key, searchNm=w, resultCount=500, startCount=1)
+        if isinstance(d, dict):
+            log("찾기 실패", w, d.get("errMsg", ""))
+            continue
+        for r in d:
+            k = (r.get("ORG_ID", ""), r.get("TBL_ID", ""))
+            if not all(k) or NOT.search(r.get("TBL_NM", "")) or not TITLE.search(r.get("TBL_NM", "")):
+                continue
+            row = seen.setdefault(k, {"기관코드": k[0], "기관": r.get("ORG_NM", ""), "표ID": k[1], "표이름": r.get("TBL_NM", ""),
+                                      "통계명": r.get("STAT_NM", ""), "주제": r.get("MT_ATITLE", ""), "찾은 낱말": ""})
+            if w not in row["찾은 낱말"].split("/"):
+                row["찾은 낱말"] = "/".join(x for x in [row["찾은 낱말"], w] if x)
+        time.sleep(0.3)
+    return list(seen.values())
+
+
+PRD_CODE = {"년": "Y", "반기": "H", "분기": "Q", "월": "M", "일": "D", "부정기": "IR"}   # 그 밖(2년·3년·5년 등)은 F(다년)
+
+
+def fetch_table(get, key, org, tbl, log=print):
+    """표 정보(주기, 분류 단수)를 먼저 물은 뒤 한 번에 받는다. 셀이 많으면 시점 수를 줄인다. (줄들, 비고)"""
+    prd = call(get, "statisticsData.do", key, method="getMeta", type="PRD", orgId=org, tblId=tbl)
+    itm = call(get, "statisticsData.do", key, method="getMeta", type="ITM", orgId=org, tblId=tbl)
+    if not isinstance(prd, list) or not prd or not isinstance(itm, list):
+        e = prd if isinstance(prd, dict) else itm
+        return [], f"표 정보: {e.get('err', '')}:{e.get('errMsg', '')}"[:120] if isinstance(e, dict) else "표 정보 없음"
+    se = prd[0].get("PRD_SE", "")
+    code = PRD_CODE.get(se, "F")
+    depth = max([int(x.get("OBJ_ID_SN") or 0) for x in itm] or [0])
+    last = ""
+    for n in (10, 3, 1):
+        q = {"orgId": org, "tblId": tbl, "itmId": "ALL", "prdSe": code, "newEstPrdCnt": n}
+        q.update({f"objL{i}": "ALL" for i in range(1, depth + 1)})
+        d = call(get, "Param/statisticsParameterData.do", key, **q)
+        if isinstance(d, list):
+            return d, f"주기 {se}({code}), 최근 {n}개, 분류 {depth}단, {prd[0].get('STRT_PRD_DE', '')}~{prd[0].get('END_PRD_DE', '')}"
+        last = f"{d.get('err')}:{d.get('errMsg', '')}"[:120]
+        if str(d.get("err")) != "31":          # 31 = 4만 셀 넘음 → 시점 수 줄여 다시
+            break
+    return [], f"주기 {se}({code}), 분류 {depth}단 → {last}"
+
+
+KEEP = ["PRD_DE", "PRD_SE", "C1", "C1_NM", "C2", "C2_NM", "C3", "C3_NM", "C4", "C4_NM", "ITM_ID", "ITM_NM", "UNIT_NM", "DT", "LST_CHN_DE"]
+
+
+def load(p):
+    return list(csv.DictReader(open(p, encoding="utf-8-sig"))) if os.path.exists(p) else []
+
+
+def save(p, rows, cols):
+    with open(p, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(rows)
+
+
+def run(out=OUT, key=None, get=http_get, minutes=60, today=None, log=print, refind_days=30):
+    key = key or os.environ.get("KOSIS_KEY", "")
+    today = today or dt.date.today()
+    os.makedirs(os.path.join(out, "tables"), exist_ok=True)
+    tp = os.path.join(out, "tables.csv")
+    tables = load(tp)
+    if not tables:
+        tables = find_tables(get, key, log=log)
+        save(tp, tables, ["기관코드", "기관", "표ID", "표이름", "통계명", "주제", "찾은 낱말"])
+    sp = os.path.join(out, "_state.csv")
+    state = {(r["기관코드"], r["표ID"]): r for r in load(sp)}
+    t0 = time.time()
+    done_now = 0
+    for t in tables:
+        k = (t["기관코드"], t["표ID"])
+        s = state.get(k)
+        if s and s.get("받은날") and (today - dt.date.fromisoformat(s["받은날"])).days < refind_days:  # 다시 받을 때 아님
+            continue
+        if time.time() - t0 > minutes * 60:
+            break
+        rows, note = fetch_table(get, key, *k, log=log)
+        if rows:
+            save(os.path.join(out, "tables", f"{k[0]}_{k[1]}.csv"), rows, [c for c in KEEP if any(c in r for r in rows)])
+        state[k] = {"기관코드": k[0], "표ID": k[1], "표이름": t["표이름"], "받은날": today.isoformat(), "줄": len(rows), "상태": "성공" if rows else "실패", "비고": note}
+        done_now += 1
+        time.sleep(0.3)
+    save(sp, list(state.values()), ["기관코드", "표ID", "표이름", "받은날", "줄", "상태", "비고"])
+    left = sum(1 for t in tables if (t["기관코드"], t["표ID"]) not in state)
+    ok = sum(1 for s in state.values() if s["상태"] == "성공")
+    meta = {"자료": "KOSIS 문화 분야 통계표(찾은 낱말: " + ", ".join(WORDS) + ")", "원천": "https://kosis.kr/openapi/",
+            "호출": [BASE + "statisticsSearch.do", BASE + "Param/statisticsParameterData.do"], "수집일": today.isoformat(),
+            "기준일": "표마다 최근 10개 시점(셀이 많으면 3·1개)", "이용조건": "KOSIS 공유서비스 이용약관(출처: 통계청 KOSIS, 작성기관 표시)",
+            "상태": "일부" if left else "성공", "통계표": len(tables), "받은 표": ok, "실패 표": len(state) - ok, "남은 표": left, "이번에 받은 표": done_now}
+    json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    log(f"KOSIS 표 {len(tables)} 중 받음 {ok}, 실패 {len(state) - ok}, 남음 {left}")
+    return meta
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser(); ap.add_argument("--minutes", type=int, default=60); a = ap.parse_args()
+    run(minutes=a.minutes)

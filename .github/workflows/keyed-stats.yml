@@ -1,0 +1,41 @@
+name: keyed-stats
+# 키가 있어야 받는 통계: KOSIS 문화 통계표, 국회 문화 법률안, KOBIS 지역별 주간 박스오피스. 결과는 data/kosis, data/assembly, data/kobis.
+on:
+  schedule:
+    - cron: "50 */6 * * *"   # 6시간마다. KOSIS 첫 바퀴가 남으면 스스로 다음 실행을 부름
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency: { group: "${{ github.workflow }}", cancel-in-progress: false }   # 워크플로마다 따로 줄
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: 시험
+        run: python3 -m unittest discover -s tests
+      - name: 국회 문화 법률안(하루 한 번)
+        env: { ASSEMBLY_KEY: "${{ secrets.ASSEMBLY_KEY }}" }
+        run: |
+          if [ "$(python3 -c "import json;print(json.load(open('data/assembly/meta.json'))['수집일'])" 2>/dev/null)" = "$(date -u +%F)" ]; then echo "오늘 받음"; else python3 -u collectors/assembly_bills.py || echo "::warning::국회 실패"; fi
+      - name: KOBIS 지역별 주간 박스오피스(하루 2,400회까지)
+        env: { KOBIS_KEY: "${{ secrets.KOBIS_KEY }}" }
+        run: python3 -u collectors/kobis_area.py --minutes 25 || echo "::warning::KOBIS 실패"
+      - name: KOSIS 문화 통계표(이어받기, 70분)
+        env: { KOSIS_KEY: "${{ secrets.KOSIS_KEY }}" }
+        run: python3 -u collectors/kosis_culture.py --minutes 70 || echo "::warning::KOSIS 실패"
+      - name: 반영
+        run: |
+          git config user.name "gov-lib-data bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/kosis data/assembly data/kobis
+          git diff --cached --quiet || { git commit -qm "keyed-stats: $(date +%F) KOSIS·국회·KOBIS"; for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep $((i*10)); done; }
+      - name: 남았으면 바로 다음 실행(쉬지 않기, 성공했을 때만)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          LEFT=$(python3 -c "import json;print(json.load(open('data/kosis/meta.json'))['남은 표'])" 2>/dev/null || echo 0)
+          if [ "${LEFT:-0}" -gt 0 ]; then echo "KOSIS 남은 표 $LEFT → 다음 실행"; gh workflow run keyed-stats.yml --ref main -R "${{ github.repository }}"; else echo "KOSIS 다 받음(KOBIS 는 하루 한도라 예약으로만)"; fi
