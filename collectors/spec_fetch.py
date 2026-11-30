@@ -314,6 +314,11 @@ def fetch_one(pk, get=http_get, delay=1.5, today=None, dump=None):
 def run(root=".", only=None, get=http_get, delay=1.5, today=None, log=print, dump=None):
     with open(os.path.join(root, CANDIDATES), encoding="utf-8") as f:
         cands = json.load(f)["candidates"]
+    dg = os.path.join(root, "catalog", "dg_apis.json")   # 활용신청 승인된 문화 API(2026-11-30)도 명세 대상
+    if os.path.exists(dg):
+        seen = {str(c["pk"]) for c in cands}
+        with open(dg, encoding="utf-8") as f:
+            cands += [{"pk": x["pk"], "이름": x.get("이름", ""), "쓰는 곳": "dg-auto"} for x in json.load(f)["목록"] if str(x["pk"]) not in seen]
     if only:
         want = {x.strip() for x in only if x.strip()}
         cands = [c for c in cands if str(c["pk"]) in want]

@@ -121,7 +121,7 @@ def gather(sources, codes, today):
             continue
         for name in sorted(os.listdir(base)):
             d = os.path.join(base, name)
-            if not os.path.isdir(d) or name.startswith(("_", ".")) or name in ("codes", "unified"):
+            if not os.path.isdir(d) or name.startswith(("_", ".")) or name in ("codes", "unified", "dg"):
                 continue
             m = read_meta(d)
             title = pick(m, "자료", "name", "title") or name
@@ -133,7 +133,7 @@ def gather(sources, codes, today):
             n = pick(m, "건수", "rows", "count", "시군구수")
             bs = os.path.join(d, "by_sigungu.csv")
             has_bs = os.path.exists(bs)
-            index.append({"저장소": repo, "폴더": f"data/{name}", "자료": title, "분야": " / ".join(field_of(f"{title} {name}")), "원천": src,
+            index.append({"저장소": repo, "폴더": os.path.relpath(d, os.path.dirname(base)) if base.endswith(os.sep + "dg") else f"data/{name}", "자료": title, "분야": " / ".join(field_of(f"{title} {name}")), "원천": src,
                           "수집일": got, "기준일": basis, "이용조건": lic or "미확인", "상태": status, "건수": n, "시군구 자료": "있음" if has_bs else "없음"})
             if not has_bs or name == "population":
                 continue
@@ -200,7 +200,7 @@ def run(root=ROOT, others=(), today=None, log=print):
     code_rows = build_codes(root)
     write_csv(os.path.join(root, "data", "codes", "sigungu.csv"), code_rows, ["시도", "시군구", "시군구코드", "행정기관코드"])
     codes = Codes(code_rows)
-    sources = [("gov-lib-data", os.path.join(root, "data"))] + [(n, os.path.join(p, "data")) for n, p in others]
+    sources = [("gov-lib-data", os.path.join(root, "data")), ("gov-lib-data", os.path.join(root, "data", "dg"))] + [(n, os.path.join(p, "data")) for n, p in others]
     long, index, unmatched = gather(sources, codes, today)
     long += population_long(root, codes)
     fields = ["저장소", "자료id", "자료", "시도", "시군구", "시군구코드", "항목", "값", "기준일", "수집일", "이용조건", "원천"]
