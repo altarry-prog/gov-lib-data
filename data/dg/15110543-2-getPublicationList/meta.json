@@ -1,0 +1,34 @@
+{
+  "자료": "문화재청 국립해양문화재연구소_학술조사연구 출판물 정보 · 해양문화유산 학술조사연구 출판물 정보",
+  "수집일": "2026-11-30",
+  "상태": "성공",
+  "건수": 2315,
+  "받은건수": 2315,
+  "원천전체건수": null,
+  "앞선시도": [],
+  "시군구수": 1,
+  "원천": "https://www.data.go.kr/data/15110543/openapi.do",
+  "호출주소": "https://apis.data.go.kr/1550197/getPublication/getPublicationList",
+  "남긴칸": [
+    "pageUrl",
+    "resultCode",
+    "resultMsg",
+    "smpblcnClsf",
+    "smpblcnCnt",
+    "smpblcnDclsf",
+    "smpblcnNm"
+  ],
+  "필드": [
+    "pageUrl",
+    "resultCode",
+    "resultMsg",
+    "smpblcnClsf",
+    "smpblcnCnt",
+    "smpblcnDclsf",
+    "smpblcnNm"
+  ],
+  "버린칸": [],
+  "저장방식": "공공시설 목록(전화·좌표·개인 칸 제외)+시군구 개수",
+  "비고": "",
+  "이용조건": "각 원천 기관 이용조건(공공데이터포털 이용허락범위·공공누리)을 따른다"
+}
