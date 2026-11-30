@@ -1,0 +1,29 @@
+{
+  "자료": "민물고기 이동전시 운영 현황",
+  "수집일": "2026-11-30",
+  "상태": "성공",
+  "건수": 20,
+  "받은건수": 20,
+  "원천전체건수": null,
+  "앞선시도": [],
+  "시군구수": 13,
+  "원천": "https://data.gg.go.kr/portal/data/service/selectServicePage.do?infId=QAC8SH3YC5Z1P5CX70C81376748",
+  "호출주소": "https://openapi.gg.go.kr/FreshwaterFishMoveExhibitOp",
+  "남긴칸": [
+    "EVENT_CONT",
+    "EVENT_NM",
+    "EXHIBIT_PERD",
+    "EXHIBIT_PLC_NM",
+    "RM_MATR",
+    "SIGUN_CD",
+    "SIGUN_NM",
+    "SUM_YY",
+    "시군구",
+    "시도"
+  ],
+  "필드": [],
+  "버린칸": [],
+  "저장방식": "공공시설 목록(전화·좌표·개인 칸 제외)+시군구 개수",
+  "비고": "",
+  "이용조건": "경기데이터드림 공공데이터(공공누리 제1유형 원칙, 데이터별 확인). 출처: 경기데이터드림 data.gg.go.kr"
+}

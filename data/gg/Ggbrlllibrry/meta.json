@@ -1,0 +1,31 @@
+{
+  "자료": "점자도서관 현황",
+  "수집일": "2026-11-30",
+  "상태": "성공",
+  "건수": 5,
+  "받은건수": 5,
+  "원천전체건수": null,
+  "앞선시도": [],
+  "시군구수": 4,
+  "원천": "https://data.gg.go.kr/portal/data/service/selectServicePage.do?infId=FPO8Q9NPECXQMP7R0GT225384530",
+  "호출주소": "https://openapi.gg.go.kr/Ggbrlllibrry",
+  "남긴칸": [
+    "COPRTN_NM_INFO",
+    "HMPG_URL",
+    "INSTL_STATMNT_DE",
+    "INST_NM",
+    "REFINE_LOTNO_ADDR",
+    "REFINE_ROADNM_ADDR",
+    "REFINE_WGS84_LOGT",
+    "REFINE_ZIP_CD",
+    "SIGUN_CD",
+    "SIGUN_NM",
+    "시군구",
+    "시도"
+  ],
+  "필드": [],
+  "버린칸": [],
+  "저장방식": "공공시설 목록(전화·좌표·개인 칸 제외)+시군구 개수",
+  "비고": "",
+  "이용조건": "경기데이터드림 공공데이터(공공누리 제1유형 원칙, 데이터별 확인). 출처: 경기데이터드림 data.gg.go.kr"
+}
