@@ -1,0 +1,39 @@
+{
+ "자료": "KOPIS 공연 통계(지역별·장르별, 월별)",
+ "원천": "https://www.kopis.or.kr/por/cs/openapi/openApiInfo.do",
+ "호출": [
+  "http://www.kopis.or.kr/openApi/restful/prfstsArea",
+  "http://www.kopis.or.kr/openApi/restful/prfstsCate"
+ ],
+ "수집일": "2026-11-29",
+ "기준일": "2026-10까지 월별(최근 2달은 다시 받아 고침)",
+ "이용조건": "KOPIS 오픈API 이용약관(출처: 공연예술통합전산망 KOPIS 표시)",
+ "상태": "일부",
+ "결과": {
+  "area_monthly.csv": {
+   "줄": 1722,
+   "달": 82,
+   "실패": []
+  },
+  "genre_monthly.csv": {
+   "줄": 729,
+   "달": 81,
+   "실패": [
+    "2025-03: HTTP Error 400: Bad Request"
+   ]
+  }
+ },
+ "칸 뜻": {
+  "prfprocnt": "공연건수",
+  "prfdtcnt": "상연횟수",
+  "amount": "매출액",
+  "nmrs": "예매수",
+  "totnmrs": "총티켓판매수",
+  "seatcnt": "좌석수",
+  "prfcnt": "개막편수",
+  "nmrcancl": "취소수",
+  "fcltycnt": "공연시설수",
+  "area": "지역",
+  "cate": "장르"
+ }
+}
