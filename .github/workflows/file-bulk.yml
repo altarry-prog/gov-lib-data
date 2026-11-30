@@ -51,7 +51,13 @@ jobs:
           n=$(ls raw | wc -l); [ "$n" -gt 0 ] || exit 0
           tag="files-$(date +%F)"
           gh release view "$tag" -R altarry-prog/culture-files >/dev/null 2>&1 || gh release create "$tag" -R altarry-prog/culture-files -t "$tag 문화 파일데이터 원본" -n "공공데이터포털 문화 분야 파일데이터 원본 ${n}건. 목록·이용조건은 data/_state.csv, data/<번호>/meta.json"
-          find raw -type f -size -2000M -print0 | xargs -0 -n 50 gh release upload "$tag" -R altarry-prog/culture-files --clobber
+          # 파일마다 올리고, 하나가 실패해도 나머지·정리본 반영·이어 달리기는 계속한다(2026-11-30: 한 파일 Bad Content-Length 로 실행 전체가 멈춤)
+          bad=0
+          while IFS= read -r -d '' f; do
+            [ -s "$f" ] || { echo "빈 파일 건너뜀: $f"; continue; }
+            gh release upload "$tag" "$f" -R altarry-prog/culture-files --clobber || { sleep 10; gh release upload "$tag" "$f" -R altarry-prog/culture-files --clobber; } || { bad=$((bad+1)); echo "::warning::원본 올리기 실패: $f"; }
+          done < <(find raw -type f -size -2000M -print0)
+          echo "원본 올리기 실패 $bad 건(정리본은 그대로 반영)"
       - name: 남았으면 바로 다음 실행(쉬지 않기, 성공했을 때만)
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
