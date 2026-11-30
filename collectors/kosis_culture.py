@@ -12,7 +12,7 @@ OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "ko
 WORDS = ["문화기반시설", "공공도서관", "작은도서관", "도서관", "박물관", "미술관", "공연", "문화예술", "예술인", "문화향수", "여가", "독서",
          "관광", "체육", "생활체육", "문화재", "국가유산", "콘텐츠", "출판", "영화", "지역축제", "생활문화", "문화시설", "문화재정", "평생교육"]
 NOT = re.compile(r"관광숙박업 종사자 임금|사업체노동")  # 문화 아닌 것이 섞이면 여기에 더함
-PRDS = ["Y", "H", "Q", "M"]
+TITLE = re.compile(r"문화|예술|도서관|독서|도서|출판|박물관|미술관|공연|관광|체육|스포츠|여가|문화재|국가유산|유산|콘텐츠|영화|음악|게임|축제|평생교육|예술인|생활문화")  # 표 이름에 있어야 함
 
 
 def http_get(u, timeout=90):
@@ -21,7 +21,7 @@ def http_get(u, timeout=90):
 
 
 def call(get, path, key, **q):
-    u = BASE + path + "?" + urllib.parse.urlencode({"method": "getList", "apiKey": key, "format": "json", "jsonVD": "Y", **q})
+    u = BASE + path + "?" + urllib.parse.urlencode({"method": "getList", "apiKey": key, "format": "json", "jsonVD": "Y"} | q)
     last = ""
     for i in range(3):
         try:
@@ -42,7 +42,7 @@ def find_tables(get, key, words=WORDS, log=print):
             continue
         for r in d:
             k = (r.get("ORG_ID", ""), r.get("TBL_ID", ""))
-            if not all(k) or NOT.search(r.get("TBL_NM", "")):
+            if not all(k) or NOT.search(r.get("TBL_NM", "")) or not TITLE.search(r.get("TBL_NM", "")):
                 continue
             row = seen.setdefault(k, {"기관코드": k[0], "기관": r.get("ORG_NM", ""), "표ID": k[1], "표이름": r.get("TBL_NM", ""),
                                       "통계명": r.get("STAT_NM", ""), "주제": r.get("MT_ATITLE", ""), "찾은 낱말": ""})
@@ -52,28 +52,30 @@ def find_tables(get, key, words=WORDS, log=print):
     return list(seen.values())
 
 
+PRD_CODE = {"년": "Y", "반기": "H", "분기": "Q", "월": "M", "일": "D", "부정기": "IR"}   # 그 밖(2년·3년·5년 등)은 F(다년)
+
+
 def fetch_table(get, key, org, tbl, log=print):
-    """분류를 ALL 로 하나씩 늘려 가며, 주기(Y→H→Q→M)·시점 수를 바꿔 가며 받는다. (줄들, 비고)"""
+    """표 정보(주기, 분류 단수)를 먼저 물은 뒤 한 번에 받는다. 셀이 많으면 시점 수를 줄인다. (줄들, 비고)"""
+    prd = call(get, "statisticsData.do", key, method="getMeta", type="PRD", orgId=org, tblId=tbl)
+    itm = call(get, "statisticsData.do", key, method="getMeta", type="ITM", orgId=org, tblId=tbl)
+    if not isinstance(prd, list) or not prd or not isinstance(itm, list):
+        e = prd if isinstance(prd, dict) else itm
+        return [], f"표 정보: {e.get('err', '')}:{e.get('errMsg', '')}"[:120] if isinstance(e, dict) else "표 정보 없음"
+    se = prd[0].get("PRD_SE", "")
+    code = PRD_CODE.get(se, "F")
+    depth = max([int(x.get("OBJ_ID_SN") or 0) for x in itm] or [0])
     last = ""
-    for prd in PRDS:
-        for n in (10, 3, 1):
-            why = ""
-            for depth in (1, 2, 3, 4):
-                q = {"orgId": org, "tblId": tbl, "itmId": "ALL", "prdSe": prd, "newEstPrdCnt": n}
-                q.update({f"objL{i}": "ALL" for i in range(1, depth + 1)})
-                d = call(get, "Param/statisticsParameterData.do", key, **q)
-                if isinstance(d, list):
-                    return d, f"주기 {prd}, 최근 {n}개, 분류 {depth}단"
-                last = f"{d.get('err')}:{d.get('errMsg', '')}"[:120]
-                if str(d.get("err")) == "31":          # 4만 셀 넘음 → 시점 수 줄이기
-                    why = "cells"
-                    break
-                if str(d.get("err")) in ("30", "net"):  # 자료 없음·망 오류 → 다른 주기
-                    break
-                time.sleep(0.2)                        # 그 밖(분류 값 필요 등) → 분류 한 단 더
-            if why != "cells":
-                break
-    return [], last
+    for n in (10, 3, 1):
+        q = {"orgId": org, "tblId": tbl, "itmId": "ALL", "prdSe": code, "newEstPrdCnt": n}
+        q.update({f"objL{i}": "ALL" for i in range(1, depth + 1)})
+        d = call(get, "Param/statisticsParameterData.do", key, **q)
+        if isinstance(d, list):
+            return d, f"주기 {se}({code}), 최근 {n}개, 분류 {depth}단, {prd[0].get('STRT_PRD_DE', '')}~{prd[0].get('END_PRD_DE', '')}"
+        last = f"{d.get('err')}:{d.get('errMsg', '')}"[:120]
+        if str(d.get("err")) != "31":          # 31 = 4만 셀 넘음 → 시점 수 줄여 다시
+            break
+    return [], f"주기 {se}({code}), 분류 {depth}단 → {last}"
 
 
 KEEP = ["PRD_DE", "PRD_SE", "C1", "C1_NM", "C2", "C2_NM", "C3", "C3_NM", "C4", "C4_NM", "ITM_ID", "ITM_NM", "UNIT_NM", "DT", "LST_CHN_DE"]

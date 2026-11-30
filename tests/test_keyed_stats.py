@@ -45,10 +45,16 @@ class TKosis(unittest.TestCase):
     def get(self, u):
         x = q(u)
         if "statisticsSearch" in u:
-            return json.dumps([{"ORG_ID": "101", "TBL_ID": "T1", "TBL_NM": "문화기반시설수", "STAT_NM": "e-지방지표"}]).encode()
-        if x.get("prdSe") == "Y" and x.get("objL2"):
+            return json.dumps([{"ORG_ID": "101", "TBL_ID": "T1", "TBL_NM": "문화기반시설수", "STAT_NM": "e-지방지표"}, {"ORG_ID": "152", "TBL_ID": "T2", "TBL_NM": "범죄 발생", "STAT_NM": "x"}]).encode()
+        if x.get("type") == "PRD":
+            return json.dumps([{"PRD_SE": "년", "STRT_PRD_DE": "2015", "END_PRD_DE": "2024"}]).encode()
+        if x.get("type") == "ITM":
+            return json.dumps([{"OBJ_ID": "ITEM"}, {"OBJ_ID": "A", "OBJ_ID_SN": "1"}, {"OBJ_ID": "B", "OBJ_ID_SN": "2"}]).encode()
+        if x.get("prdSe") == "Y" and x.get("objL2") and not x.get("objL3") and x.get("newEstPrdCnt") == "3":
             return json.dumps([{"PRD_DE": "2024", "C1_NM": "부천시", "ITM_NM": "도서관수", "DT": "30"}]).encode()
-        return json.dumps({"err": "20", "errMsg": "필수요청변수값이 누락되었습니다."}).encode()
+        if x.get("newEstPrdCnt") == "10":
+            return json.dumps({"err": "31", "errMsg": "4만건 초과"}).encode()
+        return json.dumps({"err": "21", "errMsg": "잘못된 요청 변수"}).encode()
 
     def test_run(self):
         with tempfile.TemporaryDirectory() as d:

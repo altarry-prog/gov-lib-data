@@ -3,13 +3,13 @@ on: { push: { branches: [feat/kosis-assembly-kobis] } }
 jobs:
   p:
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 20
     steps:
-      - env: { K: "${{ secrets.KOSIS_KEY }}" }
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - env: { KOSIS_KEY: "${{ secrets.KOSIS_KEY }}" }
         run: |
-          B="https://kosis.kr/openapi"
-          for T in "101 DT_1YL20931" "113 DT_113_STBL_1029740"; do set -- $T
-          for ty in PRD ITM TBL; do echo "== $2 meta $ty"; curl -s -m 40 "$B/statisticsData.do?method=getMeta&type=$ty&apiKey=$K&orgId=$1&tblId=$2&format=json&jsonVD=Y" | head -c 900; echo; done
-          echo "== $2 data Y L1"; curl -s -m 40 "$B/Param/statisticsParameterData.do?method=getList&apiKey=$K&orgId=$1&tblId=$2&itmId=ALL&objL1=ALL&prdSe=Y&newEstPrdCnt=1&format=json&jsonVD=Y" | head -c 400; echo
-          echo "== $2 data Y L1L2"; curl -s -m 40 "$B/Param/statisticsParameterData.do?method=getList&apiKey=$K&orgId=$1&tblId=$2&itmId=ALL&objL1=ALL&objL2=ALL&prdSe=Y&newEstPrdCnt=1&format=json&jsonVD=Y" | head -c 400; echo
-          done
+          python3 -u collectors/kosis_culture.py --minutes 5
+          python3 -c "import csv,collections;r=list(csv.DictReader(open('data/kosis/tables.csv',encoding='utf-8-sig')));print(collections.Counter(x['기관'] for x in r).most_common(12))"
+          cut -d, -f3,5- data/kosis/_state.csv | head -25
