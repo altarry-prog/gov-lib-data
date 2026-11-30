@@ -13,7 +13,7 @@ CHECKS = {
     "KOPIS_KEY": "https://www.kopis.or.kr/openApi/restful/pblprfr?service={k}&stdate=" + D + "&eddate=" + D + "&cpage=1&rows=1",
     "KOBIS_KEY": "http://www.kobis.or.kr/kobisopenapi/webservice/rest/boxoffice/searchDailyBoxOfficeList.json?key={k}&targetDt=" + D,
     "SEOUL_KEY": "http://openapi.seoul.go.kr:8088/{k}/json/SeoulPublicLibraryInfo/1/1/",
-    "GG_KEY": "https://openapi.gg.go.kr/Tbggibllbrm?KEY={k}&Type=json&pIndex=1&pSize=1",
+    "GG_KEY": "https://openapi.gg.go.kr/TBGGIBLLBR?KEY={k}&Type=json&pIndex=1&pSize=1",
     "NL_KEY": "https://www.nl.go.kr/NL/search/openApi/search.do?key={k}&apiType=json&kwd=%EB%8F%84%EC%84%9C%EA%B4%80&pageSize=1&pageNum=1",
     "LAW_OC": "https://www.law.go.kr/DRF/lawSearch.do?OC={k}&target=ordin&type=JSON&query=%EB%8F%84%EC%84%9C%EA%B4%80&display=1",
     # 2026-11-26 추가. 매개변수는 gov-ax-lab scripts/open_api_collect.py 와 같음(그쪽도 아직 첫 성공 전이라 응답으로 확인)

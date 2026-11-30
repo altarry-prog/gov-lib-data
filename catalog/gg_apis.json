@@ -1,0 +1,25 @@
+{
+ "설명": "경기데이터드림(data.gg.go.kr) 문화 오픈API. 서비스 이름(apiRes)은 각 화면의 selectOpenApiMeta.do 에서 2026-11-30 확인(맥스2). 키는 Secrets GG_KEY 하나. 공공데이터포털 연결(LINK) pk 를 함께 적음.",
+ "목록": [
+  {"pk": "15058952", "inf": "KTXJ3XFDM1HBT2VTU8X431363607", "res": "TBGGIBLLBR", "이름": "경기도 공공도서관 현황"},
+  {"pk": "15058028", "inf": "4K9YEYMEGUD0N4ZIATSR24291536", "res": "Poplitloanbook", "이름": "경기도 공공-지역 도서관 인기대출도서 현황"},
+  {"pk": "15057002", "inf": "8E8IIJ6P51O0SUXQDCLA23473789", "res": "Schoollibrryuse", "이름": "학교도서관 현황(이용현황)"},
+  {"pk": "15058174", "inf": "OSL02MD6FXIBGCJGYHEM23487593", "res": "Schoollibrryopert", "이름": "학교도서관 현황(운영현황)"},
+  {"pk": "15058950", "inf": "YTT145F1BD9SI8GVWPY423493075", "res": "Schoollibrrydatahold", "이름": "학교도서관 현황(자료 보유현황)"},
+  {"pk": "15058561", "inf": "NHAKFMCWGIWC9DC8ZU3S21463402", "res": "Sllby", "이름": "전문도서관 현황"},
+  {"pk": "15059046", "inf": "FPO8Q9NPECXQMP7R0GT225384530", "res": "Ggbrlllibrry", "이름": "점자도서관 현황"},
+  {"pk": "15058392", "inf": "VZOIVNHZ1ZF7IF8O02JQ25392397", "res": "Gglibrryprovsnservc", "이름": "책나래서비스 제공도서관 현황"},
+  {"pk": "15059109", "inf": "SYYL5OZ4YWZXLUOOSWFR19052327", "res": "GgAdministlibrryRea", "이름": "경기도 행정도서관 구독목록 현황"},
+  {"pk": "15057809", "inf": "7ENDTO91HEH1GY7M732A443986", "res": "PublishingCompany", "이름": "출판사 현황"},
+  {"pk": "15057832", "inf": "U7PI3PTJTG4L28UN4V4012468867", "res": "CultureAssemblyRoom", "이름": "문화예술회관 현황"},
+  {"pk": "15058229", "inf": "ZBBS1ZR3HW2O5D7YKNOT13783108", "res": "Museumartglry", "이름": "박물관·미술관 현황"},
+  {"pk": "15058683", "inf": "N4LY6H5VP5047641W5DQ1742165", "res": "PerformPlace", "이름": "공연장 현황"},
+  {"pk": "15059318", "inf": "GCJHPFN1ABDLV192J7KJ13727403", "res": "Pblfcltyprfplc", "이름": "공중이용시설(공연장) 현황"},
+  {"pk": "15057402", "inf": "CZVZELY71TGTCHWNHKR224279132", "res": "Ggculturexhibit", "이름": "경기도 문화 전시 현황"},
+  {"pk": "15058892", "inf": "W98Q42DE675568Z085P21871574", "res": "CultureArtCorporation", "이름": "문화예술법인 현황"},
+  {"pk": "15059536", "inf": "773E7U47ZHMUX93940191013360", "res": "PerformanceArtGroupStatus", "이름": "예총지부현황"},
+  {"pk": "15057531", "inf": "27WQ8CD7P15SHYHN5ARI15111987", "res": "Lflrnngcty", "이름": "평생학습마을 현황"},
+  {"pk": "15058331", "inf": "CU6VDG26R72EM0J2598S1907977", "res": "CulturalAssetsRepair", "이름": "문화재 수리업체 현황"},
+  {"pk": "15059539", "inf": "QAC8SH3YC5Z1P5CX70C81376748", "res": "FreshwaterFishMoveExhibitOp", "이름": "민물고기 이동전시 운영 현황"}
+ ]
+}
