@@ -22,6 +22,8 @@ jobs:
       - name: 수집
         env:
           KCISA_KEYS: ${{ secrets.KCISA_KEYS }}
+          KCISA_KEYS2: ${{ secrets.KCISA_KEYS2 }}  # 11-30 신청분(덧붙이기용, 기존 키를 다시 넣지 않도록)
+          KCISA_KEYS3: ${{ secrets.KCISA_KEYS3 }}
           ONLY: ${{ github.event.inputs.only }}
         run: python3 collectors/kcisa.py ${ONLY:+--only "$ONLY"}
       - name: 반영

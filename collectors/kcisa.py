@@ -98,7 +98,7 @@ def match(apis, keys, get=quick_get, log=print, workers=8):
 
 
 def run(only=None, log=print):
-    keys = parse_keys(os.environ.get("KCISA_KEYS", ""))
+    keys = parse_keys("\n".join(os.environ.get(n, "") for n in ("KCISA_KEYS", "KCISA_KEYS2", "KCISA_KEYS3")))
     apis = json.load(open(CAT, encoding="utf-8"))["apis"]
     if only:
         apis = [a for a in apis if a["id"] in set(only.split(","))]
