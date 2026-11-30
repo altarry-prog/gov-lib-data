@@ -3,12 +3,9 @@ on: { push: { branches: [feat/survey] } }
 jobs:
   p:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
-      - run: |
-          B=https://www.bigdata-culture.kr
-          curl -s -m 30 -A "Mozilla/5.0" "$B/bigdata/user/data_market/detail.do?id=a8feb92a-1c97-4f2e-8faa-7d3fa51d7a45" > d.html
-          sed -n '1405,1560p' d.html | grep -vE "^\s*$" | cut -c1-200
-          curl -s -m 120 -A "Mozilla/5.0" -o all.bin -w "allListDown GET %{http_code} %{content_type} %{size_download}B\n" "$B/bigdata/data_market/allListDown.do"
-          curl -s -m 120 -A "Mozilla/5.0" -X POST -o all2.bin -w "allListDown POST %{http_code} %{content_type} %{size_download}B\n" "$B/bigdata/data_market/allListDown.do"
-          for f in all.bin all2.bin; do file $f; head -c 400 $f | iconv -f cp949 -t utf-8 2>/dev/null | head -3; echo; done
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: python3 -m unittest discover -s tests && python3 -u collectors/bigdata_culture.py && python3 -c "import json;m=json.load(open('catalog/bigdata_culture.meta.json'));print(m['칸']);print(m['뺀 칸'])" && head -c 1500 catalog/bigdata_culture.csv
