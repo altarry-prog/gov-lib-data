@@ -56,3 +56,10 @@ class TestDgAuto(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TCandidates(unittest.TestCase):
+    def test_uses_leaf_candidates_when_spec_empty(self):
+        spec = {"주소 후보": ["https://apis.data.go.kr/6300000/eventDataService", "https://apis.data.go.kr/6300000/eventDataService/eventDataListJson"],
+                "기능": [], "명세": []}
+        self.assertEqual([o["url"] for o in dg_auto.operations(spec)], ["https://apis.data.go.kr/6300000/eventDataService/eventDataListJson"])
