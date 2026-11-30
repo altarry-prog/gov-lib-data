@@ -60,9 +60,11 @@ class TTier2(unittest.TestCase):
     def test_class_only_comes_after_name(self):
         rows = LIST + [{"목록명": "어느군_마을 이야기 자료", "목록유형": "FILE", "분류체계": "문화관광 - 문화예술", "다운로드_활용신청건수": "999",
                         "목록 URL": "https://www.data.go.kr/data/1005/fileData.do"},
+                       {"목록명": "어느군_풍경 사진", "목록유형": "FILE", "분류체계": "문화관광", "데이터 확장자": "JPG", "목록 URL": "https://www.data.go.kr/data/1007/fileData.do"},
                        {"목록명": "어느군_장례식장 현황", "목록유형": "FILE", "분류체계": "문화관광", "목록 URL": "https://www.data.go.kr/data/1006/fileData.do"}]
         got = FB.pick(rows)
         pks = [x["pk"] for x in got]
         self.assertIn("1005", pks)                       # 분류체계만 문화관광 → 2순위로 들어옴
         self.assertNotIn("1006", pks)                    # 빼는 낱말은 그대로
+        self.assertNotIn("1007", pks)                    # 2순위 사진·영상은 뺌
         self.assertEqual(pks[-1], "1005")                # 내려받기 많아도 1순위 뒤

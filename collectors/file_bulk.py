@@ -30,6 +30,7 @@ import spec_fetch as sf  # noqa: E402
 DROP = re.compile(r"주차|가로등|보안등|CCTV|자동차|소방|제설|하수|폐기물|의료|약국|음식점|식품|담배|숙박업|미용|세탁|부동산|"
                   r"교통|버스|택시|어린이보호구역|횡단보도|과속|공무원|직원|인사|급여|채용|계약|입찰|민원|세금|과세|체납|"
                   r"게시판|게시글|댓글|회원|명단|뉴스빅데이터|장례|장사시설|과학")
+MEDIA = re.compile(r"\b(jpe?g|png|gif|tiff?|bmp|mp4|avi|mov|wmv|mkv|mp3|wav|obj|fbx|stl|glb|gltf|3ds|max)\b", re.I)
 CLASS2 = re.compile(r"^\s*문화(체육)?관광")
 LICENSE = re.compile(r"이용허락범위(?:</[^>]+>|<[^>]+>|\s)*([^<]{2,60})")
 
@@ -49,6 +50,8 @@ def pick(rows):
             if not CLASS2.search(ac.g(r, "분류체계")):
                 continue
             tier = 2
+            if MEDIA.search(ac.g(r, "데이터 확장자")):   # 2순위에서 사진·영상·3D 모델은 뺌(정책 근거가 아니고 용량만 큼)
+                continue
         try:
             used = int(float(ac.g(r, "다운로드_활용신청건수") or 0))
         except ValueError:

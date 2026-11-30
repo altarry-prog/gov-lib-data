@@ -12,13 +12,11 @@ jobs:
           for u in "https://www.bigdata-culture.kr/bigdata/user/data_market/list.do" "https://www.bigdata-culture.kr/bigdata/user/data_market/detail.do?id=a8feb92a-1c97-4f2e-8faa-7d3fa51d7a45" https://www.culture.go.kr/data/ https://stat.mcst.go.kr/ https://policydb.kcti.re.kr/ https://www.kcti.re.kr/ https://www.arko.or.kr/ https://www.nl.go.kr/ https://www.kmdb.or.kr/ https://www.kobis.or.kr/kobis/business/stat/offc/findYearlyBoxOfficeList.do; do
             echo "== $u"; curl -s -o /tmp/o -w "%{http_code} %{time_total}s %{size_download}B\n" -m 30 -A "Mozilla/5.0" "$u" || echo "실패"; done
           curl -s -m 30 -A "Mozilla/5.0" "https://www.bigdata-culture.kr/bigdata/user/data_market/detail.do?id=a8feb92a-1c97-4f2e-8faa-7d3fa51d7a45" | grep -oiE "(download|fileDown|atchFile|onclick)[^\"'>]{0,120}" | sort -u | head -20
-      - env: { DATA_GO_KR_KEY: "${{ secrets.DATA_GO_KR_KEY }}" }
-        run: |
-          python3 - <<'PY'
-          import sys, collections; sys.path.insert(0, "collectors")
-          import api_catalog as ac, file_bulk as fb
-          rows, _, _ = ac.fetch_rows(__import__("os").environ["DATA_GO_KR_KEY"], log=lambda *a: None)
-          got = fb.pick(rows); c = collections.Counter(x["순위"] for x in got)
-          print("file-bulk 고르기:", dict(c), "합", len(got))
-          ext = collections.Counter((x["순위"], x["확장자"]) for x in got); print(ext.most_common(20))
-          PY
+      - run: |
+          U=https://www.bigdata-culture.kr/bigdata/user/data_market
+          curl -s -m 30 -A "Mozilla/5.0" "$U/list.do" > l.html
+          grep -oE "(url|action|href)[ :=]+[\"'][^\"']*(\.do|/api/)[^\"']*" l.html | sort -u | head -40
+          grep -oE "(총|전체)[^<]{0,30}[0-9,]+[^<]{0,10}" l.html | head
+          grep -oE "detail\.do\?id=[0-9a-f-]+" l.html | sort -u | wc -l
+          curl -s -m 30 -A "Mozilla/5.0" "$U/detail.do?id=a8feb92a-1c97-4f2e-8faa-7d3fa51d7a45" > d.html
+          grep -nE "DownloadForm|multiType|download|무료|유료|라이선스|이용조건|공공누리" d.html | sed 's/^[[:space:]]*//' | cut -c1-220 | head -40
