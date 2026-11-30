@@ -38,3 +38,21 @@ class TestKcisa(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TKcisa429(unittest.TestCase):
+    def test_probe_retries_on_429(self):
+        calls = {"n": 0}
+        def get(url):
+            calls["n"] += 1
+            if calls["n"] == 1:
+                raise Exception("HTTP Error 429: Too Many Requests")
+            return json.dumps({"response": {"body": {"items": {"item": [{"t": "1", "u": "2"}]}, "totalCount": 1}}})
+        a = {"id": "1", "name": "가", "url": "https://x/a", "src": "s"}
+        orig = kcisa.time.sleep
+        kcisa.time.sleep = lambda s: None
+        try:
+            self.assertTrue(kcisa.probe(a, "K1", get))
+        finally:
+            kcisa.time.sleep = orig
+        self.assertEqual(calls["n"], 2)
