@@ -95,6 +95,7 @@ def table_rows(b, kind):
     return cols, rows
 
 
+RETRY_DAYS = 7
 BIG = int(os.environ.get("FILE_BULK_BIG_MB", "20")) * 1024 * 1024   # 이보다 큰 정리본은 본문에 두지 않고 Release 로만(2026-11-30 사용자 결정)
 
 
@@ -134,7 +135,14 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
             return False
         keep = json.load(open(mp, encoding="utf-8")).get("남긴 칸") or []
         return any(ca.DROP.search(str(k)) and not ca.KEEP.search(str(k)) for k in keep)
-    todo = [c for c in cand if state.get(c["pk"], {}).get("수정일") != c["수정일"] or state.get(c["pk"], {}).get("상태") == "실패" or leaked(c["pk"])]
+    def retry_due(st):   # 실패는 7일 지나야 다시(2026-11-30: 같은 실패 200건만 계속 다시 해서 수집이 멈췄음)
+        try:
+            return (datetime.date.fromisoformat(today) - datetime.date.fromisoformat(st.get("수집일", ""))).days >= RETRY_DAYS
+        except ValueError:
+            return True
+    fresh = [c for c in cand if state.get(c["pk"], {}).get("수정일") != c["수정일"] or leaked(c["pk"])]
+    again = [c for c in cand if c not in fresh and state.get(c["pk"], {}).get("상태") == "실패" and retry_due(state[c["pk"]])]
+    todo = fresh + again   # 새로 받을 것 먼저, 실패 다시 하기는 맨 끝
     log(f"문화 파일데이터 {len(cand)} — 이번에 볼 것 {len(todo)} (이미 같은 판 {len(cand) - len(todo)})")
     t0, done = time.time(), 0
     for c in todo[:max_n]:
