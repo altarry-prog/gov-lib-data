@@ -13,6 +13,7 @@ import argparse
 import csv
 import datetime
 import gzip
+import shutil
 import hashlib
 import io
 import json
@@ -94,6 +95,27 @@ def table_rows(b, kind):
     return cols, rows
 
 
+BIG = int(os.environ.get("FILE_BULK_BIG_MB", "20")) * 1024 * 1024   # 이보다 큰 정리본은 본문에 두지 않고 Release 로만(2026-11-30 사용자 결정)
+
+
+def offload(d, pk, raw_dir, today, log=print):
+    """정리본(latest.csv.gz)이 BIG 보다 크면 raw 로 옮겨(워크플로가 Release 에 올림) 본문에서 빼고 meta.json 에 위치를 적는다."""
+    lp = os.path.join(d, "latest.csv.gz")
+    if not os.path.exists(lp) or os.path.getsize(lp) <= BIG:
+        return False
+    size = os.path.getsize(lp)
+    name = f"{pk}-latest.csv.gz"
+    shutil.move(lp, os.path.join(raw_dir, name))
+    mp = os.path.join(d, "meta.json")
+    meta = json.load(open(mp, encoding="utf-8")) if os.path.exists(mp) else {}
+    meta.update({"정리본": f"Release files-{today} 첨부 {name} (본문에 두지 않음: {BIG // 1048576}MB 넘음)", "정리본 크기": size,
+                 "정리본 sha256": hashlib.sha256(open(os.path.join(raw_dir, name), "rb").read()).hexdigest()})
+    with open(mp, "w", encoding="utf-8") as f:
+        json.dump(meta, f, ensure_ascii=False, indent=1)
+    log(f"큰 정리본 Release 로: {pk} {size // 1048576}MB")
+    return True
+
+
 def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=200, minutes=60, today=None, log=print, delay=1.0):
     today = today or datetime.date.today().isoformat()
     if rows is None:
@@ -103,6 +125,9 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
     os.makedirs(raw_dir, exist_ok=True)
     sp = os.path.join(out, "_state.csv")
     state = load_state(sp)
+    moved = sum(offload(os.path.join(out, x), x, raw_dir, today, log) for x in sorted(os.listdir(out)) if os.path.isdir(os.path.join(out, x)))
+    if moved:
+        log(f"이미 본문에 있던 큰 정리본 {moved}개를 Release 로 옮김")
     def leaked(pk):   # 예전 판에서 남긴 칸 중 지금 기준으로 빼야 할 칸(사람 이름 등)이 있으면 다시 받는다
         mp = os.path.join(out, pk, "meta.json")
         if not os.path.exists(mp):
@@ -159,6 +184,7 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
                     meta.update({"상태": "성공(원본만)", "비고": f"{kind} 형식이라 표로 풀지 않음"})
                 with open(os.path.join(d, "meta.json"), "w", encoding="utf-8") as f:
                     json.dump(meta, f, ensure_ascii=False, indent=1)
+                offload(d, c["pk"], raw_dir, today, log)
                 st.update({"상태": meta["상태"], "지문": fp})
         except Exception as e:  # noqa: BLE001
             st.update({"상태": "실패", "비고": ca.redact(str(e), key)[:120] if key else str(e)[:120]})

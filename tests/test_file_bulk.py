@@ -52,6 +52,31 @@ class T(unittest.TestCase):
             self.assertEqual(s2["이번에 본 것"], 0)
 
 
+class TBigToRelease(unittest.TestCase):
+    def test_big_clean_file_goes_to_release(self):
+        old = FB.BIG
+        FB.BIG = 10                                            # 시험용: 10바이트 넘으면 큰 것
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                out, raw = os.path.join(d, "data"), os.path.join(d, "raw")
+                FB.run(out, raw, "K", get=get, post=post, rows=LIST, today="2026-11-30", log=lambda *a: None, delay=0)
+                self.assertFalse(os.path.exists(os.path.join(out, "1001", "latest.csv.gz")))   # 본문에서 빠짐
+                self.assertTrue(os.path.exists(os.path.join(raw, "1001-latest.csv.gz")))       # Release 로 올라갈 곳
+                self.assertTrue(os.path.exists(os.path.join(out, "1001", "by_sigungu.csv")))   # 집계는 본문에 남음
+                m = json.load(open(os.path.join(out, "1001", "meta.json"), encoding="utf-8"))
+                self.assertIn("files-2026-11-30", m["정리본"])
+                self.assertEqual(len(m["정리본 sha256"]), 64)
+                # 이미 본문에 있던 큰 정리본도 다음 실행 때 옮김
+                os.makedirs(os.path.join(out, "9999"))
+                with gzip.open(os.path.join(out, "9999", "latest.csv.gz"), "wt") as f:
+                    f.write("a,b\n" * 50)
+                FB.run(out, os.path.join(d, "raw2"), "K", get=get, post=post, rows=LIST, today="2026-12-01", log=lambda *a: None, delay=0)
+                self.assertFalse(os.path.exists(os.path.join(out, "9999", "latest.csv.gz")))
+                self.assertTrue(os.path.exists(os.path.join(d, "raw2", "9999-latest.csv.gz")))
+        finally:
+            FB.BIG = old
+
+
 if __name__ == "__main__":
     unittest.main()
 
