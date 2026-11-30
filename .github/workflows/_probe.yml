@@ -3,17 +3,20 @@ on: { push: { branches: [feat/kosis-assembly-kobis] } }
 jobs:
   p:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
       - env:
           KOSIS_KEY: "${{ secrets.KOSIS_KEY }}"
           ASSEMBLY_KEY: "${{ secrets.ASSEMBLY_KEY }}"
           KOBIS_KEY: "${{ secrets.KOBIS_KEY }}"
         run: |
-          for k in KOSIS_KEY ASSEMBLY_KEY KOBIS_KEY; do [ -n "${!k}" ] && echo "$k 있음(${#k})" || echo "$k 없음"; done
-          t(){ echo "== $1"; curl -s -m 40 -A "Mozilla/5.0" "$2" | head -c 400; echo; }
-          t KOSIS "https://kosis.kr/openapi/statisticsList.do?method=getList&apiKey=$KOSIS_KEY&vwCd=MT_ZTITLE&parentListId=&format=json&jsonVD=Y"
-          t KOSIS-search "https://kosis.kr/openapi/statisticsSearch.do?method=getList&apiKey=$KOSIS_KEY&searchNm=%EB%AC%B8%ED%99%94%EA%B8%B0%EB%B0%98%EC%8B%9C%EC%84%A4&format=json&jsonVD=Y&resultCount=5"
-          t ASSEMBLY "https://open.assembly.go.kr/portal/openapi/nzmimeepazxkubdpn?KEY=$ASSEMBLY_KEY&Type=json&AGE=22&pSize=1"
-          t ASSEMBLY-bill "https://open.assembly.go.kr/portal/openapi/nzmimeepazxkubdpn?KEY=$ASSEMBLY_KEY&Type=json&AGE=22&pSize=1&BILL_NAME=%EB%8F%84%EC%84%9C%EA%B4%80"
-          t KOBIS "https://www.kobis.or.kr/kobisopenapi/webservice/rest/boxoffice/searchDailyBoxOfficeList.json?key=$KOBIS_KEY&targetDt=20261129"
+          python3 -m unittest discover -s tests 2>&1 | tail -2
+          python3 -u collectors/assembly_bills.py
+          python3 -u collectors/kobis_area.py --minutes 2
+          python3 -u collectors/kosis_culture.py --minutes 6
+          head -3 data/kobis/area_weekly.csv; head -3 data/assembly/culture_bills.csv | cut -c1-200
+          wc -l data/kosis/tables.csv; cut -d, -f6- data/kosis/_state.csv | head -15
+          python3 -c "import csv,collections;r=list(csv.DictReader(open('data/kosis/tables.csv',encoding='utf-8-sig')));print(collections.Counter(x['기관'] for x in r).most_common(10))"
