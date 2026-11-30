@@ -364,7 +364,7 @@ def save(job, res, root=ROOT, today=None):
             "저장방식": {"facility": "공공시설 목록(전화·좌표·개인 칸 제외)+시군구 개수",
                        "business": "시군구별 개수만(업소 목록은 저장하지 않음)",
                        "series": "시군구별 합계"}[job["kind"]],
-            "비고": res.get("비고", ""), "이용조건": LICENSE}
+            "비고": res.get("비고", ""), "이용조건": job.get("license", LICENSE)}
     with open(os.path.join(out, "meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=2)
     return meta
