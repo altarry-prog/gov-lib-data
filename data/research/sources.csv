@@ -5,7 +5,7 @@
 3070327,국민권익위원회,국민권익위원회_정책연구용역과제 결과물,FILE,pdf,2025-04-18,https://www.data.go.kr/data/3070327/fileData.do,,0,목록만(보고서 파일),
 15038959,행정안전부 국립과학수사연구원,행정안전부 국립과학수사연구원_연구과제 결과보고서,FILE,csv,2025-04-07,https://www.data.go.kr/data/15038959/fileData.do,,438,성공,"{""제목칸"": ""보고서명(한글)"", ""연도칸"": ""발행년월"", ""금액칸"": null, ""수행기관칸"": ""주관연구기관""}"
 15044293,한국방송광고진흥공사,한국방송광고진흥공사 연구보고서 목록,FILE,csv,2025-03-25,https://www.data.go.kr/data/15044293/fileData.do,,0,칸 못 찾음,"{""제목칸"": null, ""칸"": [""연구보고서"", ""저자"", ""발행년도""]}"
-15063415,한국장애인고용공단,한국장애인고용공단_장애인 고용 연구보고서,FILE,csv,2025-02-28,https://www.data.go.kr/data/15063415/fileData.do,,0,실패,<urlopen error _ssl.c:994: The handshake operation timed out>
+15063415,한국장애인고용공단,한국장애인고용공단_장애인 고용 연구보고서,FILE,csv,2025-02-28,https://www.data.go.kr/data/15063415/fileData.do,,359,성공,"{""제목칸"": ""과제구분"", ""연도칸"": ""년도"", ""금액칸"": null, ""수행기관칸"": null}"
 15141914,한국방송광고진흥공사,한국방송광고진흥공사__광고제작현장 안전 및 보건 가이드라인 연구보고서 및 매뉴얼,FILE,pdf,2025-02-21,https://www.data.go.kr/data/15141914/fileData.do,,0,목록만(보고서 파일),
 15003442,한국국제교류재단,한국국제교류재단_해외정책연구지원 사업정보,FILE,csv,2025-02-21,https://www.data.go.kr/data/15003442/fileData.do,,398,성공,"{""제목칸"": ""사업명"", ""연도칸"": ""사업연도"", ""금액칸"": null, ""수행기관칸"": ""연구기관명""}"
 15052342,한국지역난방공사,한국지역난방공사_연도별 외부용역 현황,FILE,csv,2025-02-20,https://www.data.go.kr/data/15052342/fileData.do,,222,성공,"{""제목칸"": ""연구용역명"", ""연도칸"": ""연도"", ""금액칸"": null, ""수행기관칸"": ""수행기관""}"
@@ -25,10 +25,10 @@
 15126404,한전케이피에스주식회사,한전케이피에스주식회사_기술개발 연구보고서 요약문 목록_화력,FILE,csv,2024-12-23,https://www.data.go.kr/data/15126404/fileData.do,,91,성공,"{""제목칸"": ""과제명"", ""연도칸"": ""수행기간(From)"", ""금액칸"": null, ""수행기관칸"": null}"
 15126212,한전케이피에스주식회사,한전케이피에스주식회사_진행중인 연구과제 목록,FILE,csv,2024-12-23,https://www.data.go.kr/data/15126212/fileData.do,,32,성공,"{""제목칸"": ""과제구분"", ""연도칸"": ""수행기간(From)"", ""금액칸"": null, ""수행기관칸"": null}"
 15040811,한국가스공사,한국가스공사_연구보고서 현황,FILE,csv,2024-12-23,https://www.data.go.kr/data/15040811/fileData.do,,230,성공,"{""제목칸"": ""국문과제명"", ""연도칸"": ""발행년월"", ""금액칸"": null, ""수행기관칸"": null}"
-15140070,한국남부발전(주),한국남부발전(주)_자체 및 외부용역 연구보고서,FILE,csv,2024-12-18,https://www.data.go.kr/data/15140070/fileData.do,,9,성공,"{""제목칸"": ""과제명"", ""연도칸"": ""연구기간"", ""금액칸"": null, ""수행기관칸"": ""연구기관""}"
+15140070,한국남부발전(주),한국남부발전(주)_자체 및 외부용역 연구보고서,FILE,csv,2024-12-18,https://www.data.go.kr/data/15140070/fileData.do,,0,실패,내려받기 정보 요청 실패: <urlopen error _ssl.c:994: The handshake operation timed out>
 3045968,한국원자력연구원,한국원자력연구원_발행 연구보고서,FILE,csv,2024-12-04,https://www.data.go.kr/data/3045968/fileData.do,,2596,성공,"{""제목칸"": ""보고서명"", ""연도칸"": ""출판년도"", ""금액칸"": null, ""수행기관칸"": null}"
 15049424,정보통신정책연구원,정보통신정책연구원_ITSTAT_방송산업 사업자현황 정보,FILE,xlsx,2024-11-18,https://www.data.go.kr/data/15049424/fileData.do,,0,실패,내려받기 단추 못 찾음
-15049429,정보통신정책연구원,정보통신정책연구원_ITSTAT_방송통신광고비 현황 정보,FILE,xlsx,2024-11-18,https://www.data.go.kr/data/15049429/fileData.do,,0,실패,내려받기 단추 못 찾음
+15049429,정보통신정책연구원,정보통신정책연구원_ITSTAT_방송통신광고비 현황 정보,FILE,xlsx,2024-11-18,https://www.data.go.kr/data/15049429/fileData.do,,0,실패,<urlopen error _ssl.c:994: The handshake operation timed out>
 15049437,정보통신정책연구원,정보통신정책연구원_ITSTAT_정보화기반 및 인프라 정보,FILE,csv,2024-11-18,https://www.data.go.kr/data/15049437/fileData.do,,0,실패,내려받기 단추 못 찾음
 15049438,정보통신정책연구원,정보통신정책연구원_ITSTAT_정보기반 인터넷모바일뱅킹 정보,FILE,csv,2024-11-18,https://www.data.go.kr/data/15049438/fileData.do,,0,실패,내려받기 단추 못 찾음
 15087088,통계청,통계청_연구보고서_발간자료,FILE,csv,2024-11-08,https://www.data.go.kr/data/15087088/fileData.do,,0,실패,HTTP Error 500: Internal Server Error
@@ -39,7 +39,7 @@
 15042334,한국여성정책연구원,한국여성정책연구원_여성가족패널 정보_개인데이터,FILE,csv,2024-10-31,https://www.data.go.kr/data/15042334/fileData.do,,0,실패,내려받기 단추 못 찾음
 15049439,정보통신정책연구원,정보통신정책연구원_ITSTAT_연구개발인력(총괄) 정보,FILE,xlsx,2024-10-31,https://www.data.go.kr/data/15049439/fileData.do,,0,실패,내려받기 단추 못 찾음
 15049441,정보통신정책연구원,정보통신정책연구원_ITSTAT_연구개발비 총괄 정보,FILE,xlsx,2024-10-31,https://www.data.go.kr/data/15049441/fileData.do,,0,실패,내려받기 단추 못 찾음
-15049453,정보통신정책연구원,정보통신정책연구원_Special Section 정보,FILE,xlsx,2024-10-31,https://www.data.go.kr/data/15049453/fileData.do,,0,실패,내려받기 단추 못 찾음
+15049453,정보통신정책연구원,정보통신정책연구원_Special Section 정보,FILE,xlsx,2024-10-31,https://www.data.go.kr/data/15049453/fileData.do,,0,실패,<urlopen error _ssl.c:994: The handshake operation timed out>
 15049426,정보통신정책연구원,정보통신정책연구원_ITSTAT_유선통신서비스 가입자 정보,FILE,xlsx,2024-10-31,https://www.data.go.kr/data/15049426/fileData.do,,0,실패,내려받기 단추 못 찾음
 15021037,한국여성정책연구원,한국여성정책연구원_여성관리자패널조사_정보,FILE,txt,2024-10-31,https://www.data.go.kr/data/15021037/fileData.do,,0,목록만(보고서 파일),
 3057689,한국여성정책연구원,한국여성정책연구원_연구보고서,FILE,pdf,2024-10-31,https://www.data.go.kr/data/3057689/fileData.do,,0,목록만(보고서 파일),
@@ -59,7 +59,7 @@
 15049422,정보통신정책연구원,정보통신정책연구원_ITSTAT_ICT산업 생산(연보) 정보,FILE,xlsx,2024-10-29,https://www.data.go.kr/data/15049422/fileData.do,,0,실패,내려받기 단추 못 찾음
 15049431,정보통신정책연구원,정보통신정책연구원_ITSTAT_데이터산업 데이터유통현황 정보,FILE,xlsx,2024-10-29,https://www.data.go.kr/data/15049431/fileData.do,,0,실패,내려받기 단추 못 찾음
 15049455,정보통신정책연구원,정보통신정책연구원_미디어 이용행태 정보,FILE,xlsx,2024-10-24,https://www.data.go.kr/data/15049455/fileData.do,,0,실패,내려받기 단추 못 찾음
-3071328,정보통신정책연구원,정보통신정책연구원 정기간행물 DB,FILE,csv,2024-10-18,https://www.data.go.kr/data/3071328/fileData.do,,0,실패,내려받기 정보 요청 실패: <urlopen error _ssl.c:994: The handshake operation timed out>
+3071328,정보통신정책연구원,정보통신정책연구원 정기간행물 DB,FILE,csv,2024-10-18,https://www.data.go.kr/data/3071328/fileData.do,,0,칸 못 찾음,{}
 15050930,한국법제연구원,한국법제연구원_연구보고서발간목록,FILE,csv,2024-10-11,https://www.data.go.kr/data/15050930/fileData.do,,2135,성공,"{""제목칸"": ""연구보고서명"", ""연도칸"": ""발행일"", ""금액칸"": null, ""수행기관칸"": null}"
 15034495,육아정책연구소,육아정책연구소_한국아동패널 주요 특성 통계정보,FILE,xls,2024-09-26,https://www.data.go.kr/data/15034495/fileData.do,,0,실패,내려받기 단추 못 찾음
 3036181,한국건강증진개발원,한국건강증진개발원_보건복지 연구보고서,FILE,csv,2024-09-25,https://www.data.go.kr/data/3036181/fileData.do,,1016,성공,"{""제목칸"": ""과제명"", ""연도칸"": ""수행년도"", ""금액칸"": ""연구비"", ""수행기관칸"": ""연구수행기관""}"
@@ -161,7 +161,7 @@
 3075401,한국청소년정책연구원,한국청소년정책연구원 횡단조사,FILE,sav,2022-11-16,https://www.data.go.kr/data/3075401/fileData.do,,0,목록만(보고서 파일),
 15049459,정보통신정책연구원,정보통신정책연구원_주요 지표,FILE,xlsx,2022-11-10,https://www.data.go.kr/data/15049459/fileData.do,,0,실패,내려받기 단추 못 찾음
 15107012,한국항공우주연구원,한국항공우주연구원_우주정책연구,FILE,csv,2022-10-07,https://www.data.go.kr/data/15107012/fileData.do,,5,성공,"{""제목칸"": ""제목"", ""연도칸"": ""등록일자"", ""금액칸"": null, ""수행기관칸"": null}"
-3051938,한국표준과학연구원,한국표준과학연구원_연구과제 현황,FILE,csv,2022-09-29,https://www.data.go.kr/data/3051938/fileData.do,,0,칸 못 찾음,"{""제목칸"": null, ""칸"": [""사업구분"", ""예산명"", ""연구비"", ""시작일"", ""종료일"", ""책임자""]}"
+3051938,한국표준과학연구원,한국표준과학연구원_연구과제 현황,FILE,csv,2022-09-29,https://www.data.go.kr/data/3051938/fileData.do,,0,실패,<urlopen error _ssl.c:994: The handshake operation timed out>
 15086413,한국보건복지인재원,한국보건복지인재원_코로나-19 관련 연구보고서,FILE,csv,2022-09-22,https://www.data.go.kr/data/15086413/fileData.do,,3,성공,"{""제목칸"": ""제목(문서명)"", ""연도칸"": ""발행연도"", ""금액칸"": null, ""수행기관칸"": null}"
 3043419,한국한의학연구원,한국한의학연구원 연구과제 정보,FILE,csv,2022-09-21,https://www.data.go.kr/data/3043419/fileData.do,,30,성공,"{""제목칸"": ""사업명"", ""연도칸"": ""총연구기간 시작년월"", ""금액칸"": null, ""수행기관칸"": ""과제수행기관명""}"
 3042036,한국항공우주연구원,한국항공우주연구원_연구보고서목록,FILE,csv,2022-09-21,https://www.data.go.kr/data/3042036/fileData.do,,79,성공,"{""제목칸"": ""과제명"", ""연도칸"": ""연구기간"", ""금액칸"": null, ""수행기관칸"": null}"
@@ -215,7 +215,7 @@
 15087199,환경부 국립환경과학원,환경부 국립환경과학원_국립환경과학원 원보 2020 : 직접수행연구과제 요약본,FILE,pdf,2021-09-03,https://www.data.go.kr/data/15087199/fileData.do,,0,목록만(보고서 파일),
 3051944,한국표준과학연구원,한국표준과학연구원_연구보고서 DB,FILE,csv,2021-08-31,https://www.data.go.kr/data/3051944/fileData.do,,3978,성공,"{""제목칸"": ""국문보고서명"", ""연도칸"": ""발행년도"", ""금액칸"": null, ""수행기관칸"": null}"
 15027577,육아정책연구소,육아정책연구소_도서 보유 현황,FILE,csv,2021-06-29,https://www.data.go.kr/data/15027577/fileData.do,,0,칸 못 찾음,"{""제목칸"": null, ""칸"": [""��ȣ"", ""����"", ""����"", ""���ǻ�"", ""���ǳ�"", ""û����ȣ""]}"
-15039012,서울특별시,서울특별시_위탁형 학술용역 목록 정보,FILE,csv,2021-05-13,https://www.data.go.kr/data/15039012/fileData.do,,0,실패,내려받기 단추 못 찾음
+15039012,서울특별시,서울특별시_위탁형 학술용역 목록 정보,FILE,csv,2021-05-13,https://www.data.go.kr/data/15039012/fileData.do,,0,실패,<urlopen error _ssl.c:994: The handshake operation timed out>
 15054691,한국청소년정책연구원,한국청소년정책연구원_한국아동청소년패널조사,FILE,xlsx,2021-02-10,https://www.data.go.kr/data/15054691/fileData.do,,0,실패,내려받기 단추 못 찾음
 15054692,한국청소년정책연구원,한국청소년정책연구원_한국청소년패널조사,FILE,sav,2021-02-05,https://www.data.go.kr/data/15054692/fileData.do,,0,목록만(보고서 파일),
 15039127,정보통신정책연구원,정보통신정책연구원_영상보고서,FILE,csv,2020-11-19,https://www.data.go.kr/data/15039127/fileData.do,,0,칸 못 찾음,"{""제목칸"": null, ""칸"": [""일번"", ""동영상명"", ""발표자"", ""등록일"", ""유튜브 바로가기""]}"
@@ -240,10 +240,10 @@
 15062958,육아정책연구소,육아정책연구소_유아의 삶 놀이로 물들다,FILE,pdf,2020-08-10,https://www.data.go.kr/data/15062958/fileData.do,,0,목록만(보고서 파일),
 15062959,육아정책연구소,육아정책연구소_만들어가는 놀이 중심 유아교육,FILE,pdf,2020-08-10,https://www.data.go.kr/data/15062959/fileData.do,,0,목록만(보고서 파일),
 15047231,창업진흥원,창업진흥원_중소기업청 청년·시니어 공동창업 연구보고서,FILE,hwp,2020-08-06,https://www.data.go.kr/data/15047231/fileData.do,,0,목록만(보고서 파일),
-15027573,육아정책연구소,육아정책연구소_보고서 및 논문 현황,FILE,csv,2020-07-22,https://www.data.go.kr/data/15027573/fileData.do,,0,실패,내려받기 정보 요청 실패: <urlopen error _ssl.c:994: The handshake operation timed out>
+15027573,육아정책연구소,육아정책연구소_보고서 및 논문 현황,FILE,csv,2020-07-22,https://www.data.go.kr/data/15027573/fileData.do,,83,성공,"{""제목칸"": ""과제명"", ""연도칸"": ""과제시작일"", ""금액칸"": null, ""수행기관칸"": null}"
 15061584,육아정책연구소,육아정책연구소_도서 보유 현황,FILE,csv,2020-07-08,https://www.data.go.kr/data/15061584/fileData.do,,0,칸 못 찾음,{}
 15002743,국토연구원,국토연구원 연구보고서,FILE,hwp,2020-01-22,https://www.data.go.kr/data/15002743/fileData.do,,0,목록만(보고서 파일),
-3036625,육아정책연구소,육아정책연구소 연구과제 정보,FILE,csv,2019-11-28,https://www.data.go.kr/data/3036625/fileData.do,,83,성공,"{""제목칸"": ""과제명"", ""연도칸"": ""과제시작일"", ""금액칸"": null, ""수행기관칸"": null}"
+3036625,육아정책연구소,육아정책연구소 연구과제 정보,FILE,csv,2019-11-28,https://www.data.go.kr/data/3036625/fileData.do,,0,실패,<urlopen error _ssl.c:994: The handshake operation timed out>
 3038084,한국형사법무정책연구원,한국형사정책연구원_전국범죄피해조사,FILE,xls,2019-02-25,https://www.data.go.kr/data/3038084/fileData.do,,0,실패,내려받기 단추 못 찾음
 15021242,과학기술정책연구원,과학기술정책연구원_과학기술혁신(STI) 정책 활용 통계,FILE,hwp,2017-05-11,https://www.data.go.kr/data/15021242/fileData.do,,0,목록만(보고서 파일),
 15050765,한국여성정책연구원,한국여성정책연구원_성인지통계 주제별 정보 (수시),FILE,xls,2016-12-21,https://www.data.go.kr/data/15050765/fileData.do,,0,실패,내려받기 단추 못 찾음
