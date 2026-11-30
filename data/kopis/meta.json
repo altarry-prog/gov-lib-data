@@ -5,10 +5,10 @@
   "http://www.kopis.or.kr/openApi/restful/prfstsArea",
   "http://www.kopis.or.kr/openApi/restful/prfstsCate"
  ],
- "수집일": "2026-11-29",
+ "수집일": "2026-11-30",
  "기준일": "2026-10까지 월별(최근 2달은 다시 받아 고침)",
  "이용조건": "KOPIS 오픈API 이용약관(출처: 공연예술통합전산망 KOPIS 표시)",
- "상태": "일부",
+ "상태": "성공",
  "결과": {
   "area_monthly.csv": {
    "줄": 1722,
@@ -16,11 +16,9 @@
    "실패": []
   },
   "genre_monthly.csv": {
-   "줄": 729,
-   "달": 81,
-   "실패": [
-    "2025-03: HTTP Error 400: Bad Request"
-   ]
+   "줄": 738,
+   "달": 82,
+   "실패": []
   }
  },
  "칸 뜻": {
