@@ -1,0 +1,350 @@
+{
+ "pk": "15005172",
+ "원천": "https://www.data.go.kr/data/15005172/openapi.do",
+ "수집일": "2026-11-30",
+ "이용조건": "공공데이터포털 상세 화면의 이용허락범위를 따른다(아래 '이용허락범위' 칸). 이 파일은 명세 항목 이름·설명만 옮긴 것",
+ "상태": "일부",
+ "비고": [
+  "호출 주소를 화면에서 못 찾음(파일데이터·표준데이터 화면일 수 있음)"
+ ],
+ "제목": "경상남도 거제시 공연행사 현황",
+ "항목": {},
+ "주소 후보": [],
+ "명세 주소": [],
+ "표": [
+  {
+   "머리": [
+    "항목명(국문)",
+    "항목명(영문)",
+    "항목크기",
+    "항목구분",
+    "샘플데이터",
+    "항목설명"
+   ],
+   "줄": [
+    [
+     "공연/전시명",
+     "geojeshowexhibitionNm",
+     "50",
+     "0",
+     "샹송 뮤지션 MOURON 초청공연",
+     "공연/전시명"
+    ],
+    [
+     "분류코드",
+     "geojeshowexhibitionCd",
+     "20",
+     "0",
+     "perpormance1",
+     "perpormance1 : 공연 perporm_display : 전시"
+    ],
+    [
+     "페이지 크기",
+     "pageSize",
+     "4",
+     "0",
+     "10",
+     "페이지 크기(기본10)"
+    ],
+    [
+     "시작 페이지",
+     "startPage",
+     "4",
+     "0",
+     "1",
+     "시작 페이지(기본1)"
+    ]
+   ]
+  },
+  {
+   "머리": [
+    "항목명(국문)",
+    "항목명(영문)",
+    "항목크기",
+    "항목구분",
+    "샘플데이터",
+    "항목설명"
+   ],
+   "줄": [
+    [
+     "시작 페이지",
+     "startPage",
+     "4",
+     "0",
+     "1",
+     "시작 페이지"
+    ],
+    [
+     "전체 결과 수",
+     "totalCount",
+     "10",
+     "1",
+     "322",
+     "전체 결과 수"
+    ],
+    [
+     "고유코드",
+     "geojeshowexhibitionId",
+     "10",
+     "1",
+     "305509881",
+     "고유코드"
+    ],
+    [
+     "주소",
+     "geojeshowexhibitionAddr",
+     "30",
+     "1",
+     "경상남도 거제시 옥포동 660-4",
+     "주소"
+    ],
+    [
+     "분류코드",
+     "geojeshowexhibitionCd",
+     "15",
+     "0",
+     "perpormance",
+     "분류코드"
+    ],
+    [
+     "분류명",
+     "geojeshowexhibitionCdNm",
+     "50",
+     "1",
+     "공연/전시",
+     "분류명"
+    ],
+    [
+     "종료일",
+     "geojeshowexhibitionEnddate",
+     "20",
+     "1",
+     "2014-12-21 00:00:00",
+     "종료일"
+    ],
+    [
+     "공연/전시명",
+     "geojeshowexhibitionNm",
+     "20",
+     "1",
+     "가족무료영화상영",
+     "공연/전시명"
+    ],
+    [
+     "소개",
+     "geojeshowexhibitionDesc",
+     "255",
+     "1",
+     "*무료 애니메이션 관람*기념품, 다과 무료 증정",
+     "소개"
+    ],
+    [
+     "장소",
+     "geojeshowexhibitionPlace",
+     "20",
+     "1",
+     "옥포복지관 시청각실",
+     "장소"
+    ],
+    [
+     "등록일",
+     "geojeshowexhibitionRegdate",
+     "20",
+     "1",
+     "2014-11-24 00:00:00.0",
+     "등록일"
+    ],
+    [
+     "시작일",
+     "geojeshowexhibitionStartdate",
+     "20",
+     "1",
+     "2014-12-21 00:00:00",
+     "시작일"
+    ],
+    [
+     "전화번호",
+     "geojeshowexhibitionTel",
+     "15",
+     "0",
+     "[가림]",
+     "전화번호"
+    ],
+    [
+     "시간",
+     "geojeshowexhibitionTime",
+     "20",
+     "1",
+     "14:00~16:00",
+     "시간"
+    ],
+    [
+     "관련이미지수",
+     "geojeshowexhibitionImage",
+     "10",
+     "0",
+     "0",
+     "관련이미지수"
+    ],
+    [
+     "경도",
+     "geojeshowexhibitionXpos",
+     "20",
+     "0",
+     "데이터 없음",
+     "경도(WGS84좌표)"
+    ],
+    [
+     "위도",
+     "geojeshowexhibitionYpos",
+     "20",
+     "0",
+     "데이터 없음",
+     "위도(WGS84좌표)"
+    ],
+    [
+     "주관기관",
+     "geojeshowexhibitionSupervision",
+     "20",
+     "1",
+     "SBS",
+     "주관기관"
+    ],
+    [
+     "주최기관",
+     "geojeshowexhibitionHost",
+     "20",
+     "1",
+     "SBS",
+     "주최기관"
+    ],
+    [
+     "요금정보",
+     "geojeshowexhibitionPayInfo",
+     "250",
+     "1",
+     "Y",
+     "유료 : Y 무료 : N"
+    ],
+    [
+     "후원기관",
+     "geojeshowexhibitionSupport",
+     "20",
+     "0",
+     "거제시청",
+     "후원기관"
+    ],
+    [
+     "객석수",
+     "geojeshowexhibitionSeat",
+     "10",
+     "0",
+     "300",
+     "객석수"
+    ],
+    [
+     "관람요금",
+     "geojeshowexhibitionPay",
+     "15",
+     "0",
+     "성인 : 10000원 학생: 5000원",
+     "관람요금"
+    ],
+    [
+     "입장연령",
+     "geojeshowexhibitionAge",
+     "10",
+     "0",
+     "15서 이상",
+     "입장연령"
+    ],
+    [
+     "할인정보",
+     "geojeshowexhibitionDC",
+     "250",
+     "0",
+     "홈페이지 참조",
+     "할인정보"
+    ],
+    [
+     "유의사항",
+     "geojeshowexhibitionNote",
+     "250",
+     "0",
+     "주류반입 금지",
+     "유의사항"
+    ],
+    [
+     "홈페이지",
+     "geojeshowexhibitionHP",
+     "30",
+     "0",
+     "http://www.d3art.co.kr",
+     "홈페이지"
+    ],
+    [
+     "메인이미지",
+     "geojeshowexhibitionMainImg",
+     "200",
+     "0",
+     "/upload_data/board_data/FESTIVAL/thumbnail/",
+     "메인이미지"
+    ],
+    [
+     "예매정보",
+     "geojeshowexhibitionReserveInfo",
+     "250",
+     "0",
+     "http://www.interpark.com",
+     "예매정보"
+    ],
+    [
+     "주차장보유여부",
+     "geojeshowexhibitionPark",
+     "10",
+     "0",
+     "Y",
+     "주차장보유여부"
+    ],
+    [
+     "결과코드",
+     "resultCode",
+     "2",
+     "1",
+     "00",
+     "결과코드"
+    ],
+    [
+     "결과메세지",
+     "resultMsg",
+     "50",
+     "1",
+     "success",
+     "결과메세지"
+    ],
+    [
+     "쿼리 페이지 시작점",
+     "pageIndex",
+     "4",
+     "0",
+     "0",
+     "쿼리페이지 시작점"
+    ],
+    [
+     "페이지 크기",
+     "pageSize",
+     "4",
+     "0",
+     "10",
+     "페이지 크기"
+    ]
+   ]
+  }
+ ],
+ "이용허락범위": "화면에서 못 찾음",
+ "기능": [],
+ "명세": [],
+ "참고문서": [],
+ "후보 이름": "경상남도 거제시 공연행사 현황",
+ "쓰는 곳": "dg-auto"
+}

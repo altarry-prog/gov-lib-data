@@ -1,0 +1,40 @@
+{
+  "자료": "문화재청 국립해양문화재연구소_수중 발굴 및 조사 연구 영상 정보 · 해양문화유산 수중 발굴 및 조사연〮구 영상 정보",
+  "수집일": "2026-11-30",
+  "상태": "성공",
+  "건수": 183,
+  "받은건수": 183,
+  "원천전체건수": null,
+  "앞선시도": [],
+  "시군구수": 1,
+  "원천": "https://www.data.go.kr/data/15110530/openapi.do",
+  "호출주소": "https://apis.data.go.kr/1550197/getVideo/getVideoView",
+  "남긴칸": [
+    "items",
+    "numOfRows",
+    "pageNo",
+    "pageUrl",
+    "resultCode",
+    "resultMsg",
+    "smvideoNm",
+    "smvideoPT",
+    "totalCount",
+    "totalPage"
+  ],
+  "필드": [
+    "items",
+    "numOfRows",
+    "pageNo",
+    "pageUrl",
+    "resultCode",
+    "resultMsg",
+    "smvideoNm",
+    "smvideoPT",
+    "totalCount",
+    "totalPage"
+  ],
+  "버린칸": [],
+  "저장방식": "공공시설 목록(전화·좌표·개인 칸 제외)+시군구 개수",
+  "비고": "",
+  "이용조건": "각 원천 기관 이용조건(공공데이터포털 이용허락범위·공공누리)을 따른다"
+}

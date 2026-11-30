@@ -1,0 +1,30 @@
+{
+  "자료": "서울특별시교육청_평생학습포털 에버러닝 강좌정보 서비스 · 서울특별시교육청 평생학습강좌정보",
+  "수집일": "2026-11-30",
+  "상태": "일부",
+  "건수": 50,
+  "받은건수": 50,
+  "원천전체건수": null,
+  "앞선시도": [],
+  "시군구수": 1,
+  "원천": "https://www.data.go.kr/data/15126482/openapi.do",
+  "호출주소": "https://everlearning.sen.go.kr/service/openapi/getLectureList.do",
+  "남긴칸": [
+    "numOfRows",
+    "pageNo",
+    "resultCode",
+    "resultMsg",
+    "totalCnt"
+  ],
+  "필드": [
+    "numOfRows",
+    "pageNo",
+    "resultCode",
+    "resultMsg",
+    "totalCnt"
+  ],
+  "버린칸": [],
+  "저장방식": "공공시설 목록(전화·좌표·개인 칸 제외)+시군구 개수",
+  "비고": "페이지 한도 50쪽 도달",
+  "이용조건": "각 원천 기관 이용조건(공공데이터포털 이용허락범위·공공누리)을 따른다"
+}
