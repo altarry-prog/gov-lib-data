@@ -153,6 +153,7 @@ def run(only=None, minutes=90, max_pages=50, out=OUT, specs=SPECS, cat=CAT, get=
         if not ops:
             state[pk] = {"상태": "호출 주소 없음", "수집일": today.isoformat(), "이름": item.get("이름", ""), "명세 상태": spec.get("상태")}
             continue
+        state.pop(pk, None)   # 예전에 "명세 없음/호출 주소 없음"으로 남긴 줄은 기능별 줄로 바뀌었으니 지운다(요약 숫자가 부풀지 않게)
         for i, op in enumerate(ops):
             setup, need = plan(op)
             job = job_for(item, op, i, setup, max_pages)
