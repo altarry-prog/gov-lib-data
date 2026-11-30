@@ -39,7 +39,8 @@ def parse(text, res):
     return rows, total, "" if code in ("", "INFO-000") else code
 
 
-def fetch(res, key, get=ca.http_get, size=1000, max_pages=200, log=print):
+def fetch(res, key, get=None, size=300, max_pages=600, log=print):
+    get = get or (lambda u: ca.http_get(u, timeout=150))   # 2026-11-30: 1000줄씩은 학교도서관·전문도서관·출판사에서 시간 초과 → 300줄, 150초
     rows, total, note = [], None, ""
     for p in range(1, max_pages + 1):
         q = urllib.parse.urlencode({"KEY": key, "Type": "json", "pIndex": p, "pSize": size})
