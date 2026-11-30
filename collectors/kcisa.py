@@ -69,10 +69,15 @@ def probe(a, key, get):
     """키 하나로 1쪽만 받아 본다. 환경변수 대신 주소를 직접 만든다(여러 갈래로 동시에 돌리므로)."""
     job = job_of(a)
     url = ca.build_url(job, a["url"], key, {"pageNo": 1, "numOfRows": 5})
-    try:
-        text = get(url)
-    except Exception:  # noqa: BLE001
-        return False
+    for i in range(4):   # 2026-11-30: 키 68개를 동시에 시험하다 429(요청 과다)로 맞는 키를 "없음"으로 잘못 판정 → 429 면 쉬었다 다시
+        try:
+            text = get(url)
+            break
+        except Exception as e:  # noqa: BLE001
+            if "429" in str(e) and i < 3:
+                time.sleep(15 * (i + 1))
+                continue
+            return False
     try:
         rows = ca.xml_items(text) if text.lstrip().startswith("<") else ca.find_items(json.loads(text))
     except Exception:  # noqa: BLE001
@@ -80,7 +85,7 @@ def probe(a, key, get):
     return looks_ok(rows)
 
 
-def match(apis, keys, get=quick_get, log=print, workers=8):
+def match(apis, keys, get=quick_get, log=print, workers=3):
     """API마다 맞는 키의 순번을 찾는다. API 하나에 키들을 동시에 시험하고, 한 번 맞은 키는 다음 API에서 먼저 본다."""
     from concurrent.futures import ThreadPoolExecutor
     found, hits = {}, []
