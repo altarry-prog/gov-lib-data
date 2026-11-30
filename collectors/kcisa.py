@@ -17,15 +17,20 @@ BUDGET = 100 * 60   # 한 번 실행에 쓰는 시간(초). 넘으면 남은 API
 
 
 def parse_keys(text):
-    """한 줄에 하나. "이름=키", "이름: 키" 처럼 적어도 마지막 토막만 쓴다. 빈 줄·중복은 뺀다."""
+    """키 묶음을 읽는다. 한 줄에 하나("이름=키" 처럼 적어도 됨)도 되고, 서비스키 메일 본문을 통째로 붙여도 된다
+    (2026-11-30 사용자 결정: 메일을 그대로 붙여 넣음). 주소(URL)는 먼저 지우고, 숫자와 글자가 섞인 20자 넘는
+    토막(UUID 포함)만 키로 본다. 중복은 뺀다."""
     out = []
-    for line in (text or "").splitlines():
+    body = re.sub(r"https?://\S+", " ", text or "")
+    for line in body.splitlines():
         line = line.strip().strip('"\'')
         if not line or line.startswith("#"):
             continue
-        tok = re.split(r"[=:\s]+", line)[-1].strip()
-        if len(tok) >= 16 and tok not in out:
-            out.append(tok)
+        for tok in re.findall(r"[A-Za-z0-9%+/_-]{20,}={0,2}", line):
+            uuid = re.fullmatch(r"[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}", tok)
+            mixed = re.search(r"\d", tok) and re.search(r"[A-Za-z]", tok)
+            if len(tok) >= 20 and (uuid or mixed) and tok not in out:
+                out.append(tok)
     return out
 
 

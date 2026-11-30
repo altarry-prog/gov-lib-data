@@ -238,6 +238,318 @@
    "url": "https://api.kcisa.kr/openapi/API_LIB_052/request",
    "kind": "facility",
    "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=674"
+  },
+  {
+   "id": "44",
+   "name": "국립현대미술관_문화예술(문화데이터광장 id 44)",
+   "url": "https://api.kcisa.kr/openapi/service/rest/moca/docMeta",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=44",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "54",
+   "name": "국립중앙박물관_문화유산(문화데이터광장 id 54)",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta/museum1",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=54",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "55",
+   "name": "국립경주박물관_문화유산(문화데이터광장 id 55)",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta/kyoungjumu",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=55",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "56",
+   "name": "국립광주박물관_문화유산(문화데이터광장 id 56)",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta/kwangjumu",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=56",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "57",
+   "name": "국립전주박물관_문화유산(문화데이터광장 id 57)",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta/jeonjumu",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=57",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "59",
+   "name": "국립대구박물관_문화유산(문화데이터광장 id 59)",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta/daegumu",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=59",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "60",
+   "name": "국립청주박물관_문화유산(문화데이터광장 id 60)",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta/chuengjumu",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=60",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "61",
+   "name": "국립김해박물관_문화유산(문화데이터광장 id 61)",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta/kimhaemu",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=61",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "62",
+   "name": "국립제주박물관_문화유산(문화데이터광장 id 62)",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta/jaejumu",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=62",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "63",
+   "name": "국립춘천박물관_문화유산(문화데이터광장 id 63)",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta/chuncheonmu",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=63",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "64",
+   "name": "국립진주박물관_문화유산(문화데이터광장 id 64)",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta/jinjumu",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=64",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "65",
+   "name": "국립공주박물관_문화유산(문화데이터광장 id 65)",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta/kongjumu",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=65",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "66",
+   "name": "국립중앙극장_문화예술(문화데이터광장 id 66)",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta/NTKperf",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=66",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "78",
+   "name": "국립국악원_문화예술(문화데이터광장 id 78)",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta/NGCperf",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=78",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "79",
+   "name": "국립민속국악원_문화예술(문화데이터광장 id 79)",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta/NMKperf",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=79",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "80",
+   "name": "국립남도국악원_문화예술(문화데이터광장 id 80)",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta/NNKperf",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=80",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "81",
+   "name": "국립부산국악원_문화예술(문화데이터광장 id 81)",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta/NBKperf",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=81",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "82",
+   "name": "국립중앙박물관_문화유산(문화데이터광장 id 82)",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta/MPKreli",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=82",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "96",
+   "name": "한국체육산업개발_문화예술(문화데이터광장 id 96)",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta/KSCperf",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=96",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "131",
+   "name": "국립민속박물관_문화유산(문화데이터광장 id 131)",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta/NFMphot",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=131",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "132",
+   "name": "국립민속박물관_도서(문화데이터광장 id 132)",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta/NFMbook",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=132",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "134",
+   "name": "국립민속박물관_문화유산(문화데이터광장 id 134)",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta/NFMfiel",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=134",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "137",
+   "name": "국립어린이청소년도서관_문화예술(문화데이터광장 id 137)",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta2/NLCFexhi",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=137",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "157",
+   "name": "한국영상자료원_문화산업(문화데이터광장 id 157)",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta/KFAbook",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=157",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "182",
+   "name": "국립고궁박물관_문화유산(문화데이터광장 id 182)",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta8/getGOGB3401",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=182",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "192",
+   "name": "국립중앙도서관_도서(문화데이터광장 id 192)",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta6/getNLKF0203",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=192",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "330",
+   "name": "국립현대미술관_문화유산(문화데이터광장 id 330)",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta10/get20150041",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=330",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "355",
+   "name": "국립한글박물관_문화유산(문화데이터광장 id 355)",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta12/getNHMB35121",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=355",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "405",
+   "name": "한국체육산업개발_도서(문화데이터광장 id 405)",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta2018/getKSCD0820181",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=405",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "487",
+   "name": "국립한글박물관_문화예술(문화데이터광장 id 487)",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta2020/getNHMBex",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=487",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "488",
+   "name": "국립한글박물관_문화유산(문화데이터광장 id 488)",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta2020/getNHMBrelic",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=488",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "496",
+   "name": "대한민국역사박물관_문화예술(문화데이터광장 id 496)",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta2020/getMCHBspecial",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=496",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "516",
+   "name": "국립세종도서관_도서(문화데이터광장 id 516)",
+   "url": "https://api.kcisa.kr/openapi/service/rest/meta2020/getNLSFdb",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=516",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "539",
+   "name": "국립중앙박물관 등_문화유산(문화데이터광장 id 539)",
+   "url": "https://api.kcisa.kr/openapi/service/CNV/API_CNV_042/request",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=539",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "540",
+   "name": "국립중앙박물관_문화유산(문화데이터광장 id 540)",
+   "url": "https://api.kcisa.kr/openapi/service/CNV/API_CNV_043/request",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=540",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "548",
+   "name": "예술경영지원센터_문화홍보(문화데이터광장 id 548)",
+   "url": "https://api.kcisa.kr/API_CIA_077/request",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=548",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "552",
+   "name": "국립중앙박물관_문화유산(문화데이터광장 id 552)",
+   "url": "https://api.kcisa.kr/API_CNV_049/request",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=552",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "580",
+   "name": "문화체육관광부_문화예술(문화데이터광장 id 580)",
+   "url": "https://api.kcisa.kr/openapi/CNV_060/request",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=580",
+   "added": "2026-11-30"
+  },
+  {
+   "id": "665",
+   "name": "한국문화정보원_문화산업(문화데이터광장 id 665)",
+   "url": "https://api.kcisa.kr/openapi/API_CIA_104/request",
+   "kind": "facility",
+   "src": "https://www.culture.go.kr/data/openapi/openapiView.do?id=665",
+   "added": "2026-11-30"
   }
  ]
 }
