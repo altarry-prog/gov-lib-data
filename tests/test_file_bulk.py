@@ -68,3 +68,14 @@ class TTier2(unittest.TestCase):
         self.assertNotIn("1006", pks)                    # 빼는 낱말은 그대로
         self.assertNotIn("1007", pks)                    # 2순위 사진·영상은 뺌
         self.assertEqual(pks[-1], "1005")                # 내려받기 많아도 1순위 뒤
+
+
+class TBucheonFirst(unittest.TestCase):
+    def test_bucheon_then_gyeonggi_first(self):
+        rows = [{"목록명": "서울특별시_도서관 현황", "목록유형": "FILE", "기관명": "서울특별시", "다운로드_활용신청건수": "900",
+                 "목록 URL": "https://www.data.go.kr/data/2001/fileData.do"},
+                {"목록명": "경기도 수원시_도서관 현황", "목록유형": "FILE", "기관명": "경기도 수원시", "다운로드_활용신청건수": "5",
+                 "목록 URL": "https://www.data.go.kr/data/2002/fileData.do"},
+                {"목록명": "경기도 부천시_도서관 현황", "목록유형": "FILE", "기관명": "경기도 부천시", "다운로드_활용신청건수": "1",
+                 "목록 URL": "https://www.data.go.kr/data/2003/fileData.do"}]
+        self.assertEqual([x["pk"] for x in FB.pick(rows)], ["2003", "2002", "2001"])
