@@ -59,7 +59,10 @@ def pick(rows):
         out.append({"pk": (re.search(r"/data/(\d+)/", ac.g(r, "목록 URL")) or [None, ""])[1], "목록명": name, "기관": ac.g(r, "기관명"),
                     "분류체계": ac.g(r, "분류체계"), "분야": " / ".join(axes) or "문화관광(분류)", "확장자": ac.g(r, "데이터 확장자").lower(),
                     "수정일": ac.g(r, "목록 수정일"), "내려받기수": used, "원천": ac.g(r, "목록 URL"), "순위": tier})
-    out.sort(key=lambda x: (x["순위"], -x["내려받기수"]))
+    def near(x):   # 2026-11-30: 부천 문화 브리핑에 먼저 쓰려고 부천 → 경기 → 전국 순서로 받는다(순위·내려받기 순서는 그 안에서 그대로)
+        t = x["기관"] + " " + x["목록명"]
+        return 0 if "부천" in t else (1 if ("경기" in t or "경기도" in x["기관"]) else 2)
+    out.sort(key=lambda x: (near(x), x["순위"], -x["내려받기수"]))
     return [x for x in out if x["pk"]]
 
 
