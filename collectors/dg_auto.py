@@ -1,0 +1,207 @@
+"""공공데이터포털 문화 오픈API를 명세대로 자동으로 받는다(dg-auto).
+
+2026-11-30 활용신청이 승인된 문화 API 159건(catalog/dg_apis.json)을 하나씩 수집기를 짜지 않고 받으려는 것이다.
+- 호출 주소·요청 변수는 spec_fetch 가 모은 명세(catalog/specs/<pk>.json)에서 읽는다. 짐작하지 않는다.
+- 쪽 넘김·응답 형식 변수만 채운다. 그 밖에 '필수' 변수가 있는 기능은 받지 않고 "조건 필요"로 남긴다(사람이 값을 정함).
+- 받기·저장은 culture_api.run_job / save 를 그대로 쓴다(전화·좌표·사람 이름 칸 빼기, 시군구 개수).
+- 키는 Secrets DATA_GO_KR_KEY 하나. 키는 어떤 파일·기록에도 남기지 않는다.
+- 한 번에 --minutes 분까지. 남은 것은 다음 실행에서(_state.json 으로 이어받기).
+
+사용: python3 collectors/dg_auto.py run [--minutes 90] [--only 15063500] [--max-pages 50]
+      python3 collectors/dg_auto.py missing-specs   # 명세가 아직 없는 pk 를 쉼표로
+"""
+import argparse
+import datetime as dt
+import json
+import os
+import re
+import sys
+import time
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import culture_api as ca  # noqa: E402
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+CAT = os.path.join(ROOT, "catalog", "dg_apis.json")
+SPECS = os.path.join(ROOT, "catalog", "specs")
+OUT = os.path.join(ROOT, "data", "dg")
+KEY = "DATA_GO_KR_KEY"
+REFRESH_DAYS = 30
+
+KEYP = {"servicekey", "service_key", "authkey", "apikey"}
+PAGING = [("pageNo", "numOfRows"), ("page", "perPage"), ("pageIndex", "pageUnit"), ("page_no", "num_of_rows"), ("startPage", "pageSize")]
+TYPEP = {"resulttype": "json", "_type": "json", "type": "json", "returntype": "json", "datatype": "JSON", "responsetype": "json"}
+
+
+def load_catalog(path=CAT):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)["목록"]
+
+
+def load_spec(pk, specs=SPECS):
+    p = os.path.join(specs, f"{pk}.json")
+    if not os.path.exists(p):
+        return None
+    with open(p, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _url(u):
+    u = (u or "").strip().split("?")[0].rstrip("/")
+    if u and not u.startswith("http"):
+        u = "https://" + u
+    return u.replace("http://apis.data.go.kr", "https://apis.data.go.kr")
+
+
+def operations(spec):
+    """명세에서 (주소, 기능 이름, 요청 변수 목록) 을 뽑는다. 같은 주소는 한 번만."""
+    ops, seen = [], set()
+    for o in spec.get("기능", []) or []:
+        u = _url(o.get("주소"))
+        if u and u not in seen:
+            seen.add(u)
+            ops.append({"url": u, "name": o.get("기능") or u.rsplit("/", 1)[-1], "req": o.get("요청", []) or []})
+    for s in spec.get("명세", []) or []:
+        base = _url(s.get("주소"))
+        for p in s.get("경로", []) or []:
+            if str(p.get("방식", "GET")).upper() != "GET":
+                continue
+            u = base + "/" + str(p.get("경로", "")).lstrip("/")
+            if u not in seen:
+                seen.add(u)
+                ops.append({"url": u, "name": p.get("요약") or u.rsplit("/", 1)[-1], "req": p.get("요청", []) or []})
+    return ops
+
+
+def plan(op):
+    """요청 변수를 보고 쪽 넘김·형식 변수를 정한다. 못 채우는 필수 변수가 있으면 그 이름들을 돌려준다."""
+    names = [str(r.get("이름", "")).strip() for r in op["req"] if r.get("이름")]
+    low = {n.lower(): n for n in names}
+    page = ("pageNo", "numOfRows", 1000)
+    for a, b in PAGING:
+        if a.lower() in low and b.lower() in low:
+            page = (low[a.lower()], low[b.lower()], 1000)
+            break
+    params = {}
+    for k, v in TYPEP.items():
+        if k in low:
+            params[low[k]] = v
+    filled = {n.lower() for n in params} | {page[0].lower(), page[1].lower()} | KEYP
+    need = [str(r.get("이름")).strip() for r in op["req"]
+            if "필수" in str(r.get("구분", "")) and str(r.get("이름", "")).strip().lower() not in filled]
+    keyparam = next((low[k] for k in KEYP if k in low), "serviceKey")
+    return {"params": params, "page": page, "keyparam": keyparam}, need
+
+
+def slug(text):
+    s = re.sub(r"[^0-9A-Za-z가-힣]+", "-", str(text)).strip("-")
+    return s[:40] or "op"
+
+
+def job_for(item, op, i, setup, max_pages):
+    pk = str(item["pk"])
+    return {"id": f"{pk}-{i + 1}-{slug(op['url'].rsplit('/', 1)[-1])}", "name": f"{item.get('이름') or pk} · {op['name']}"[:120],
+            "kind": "facility", "key": KEY, "url": op["url"], "params": setup["params"], "page": setup["page"],
+            "keyparam": setup["keyparam"], "max_pages": max_pages, "src": f"https://www.data.go.kr/data/{pk}/openapi.do"}
+
+
+def load_state(out=OUT):
+    p = os.path.join(out, "_state.json")
+    if os.path.exists(p):
+        with open(p, encoding="utf-8") as f:
+            return json.load(f)
+    return {}
+
+
+def save_state(state, out=OUT):
+    os.makedirs(out, exist_ok=True)
+    with open(os.path.join(out, "_state.json"), "w", encoding="utf-8") as f:
+        json.dump(state, f, ensure_ascii=False, indent=1, sort_keys=True)
+
+
+def fresh(rec, today):
+    if not rec or not str(rec.get("상태", "")).startswith("성공"):
+        return False
+    try:
+        return (today - dt.date.fromisoformat(rec["수집일"])).days < REFRESH_DAYS
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def run(only=None, minutes=90, max_pages=50, out=OUT, specs=SPECS, cat=CAT, get=ca.http_get, log=print, today=None):
+    today = today or dt.date.today()
+    items = load_catalog(cat)
+    if only:
+        items = [x for x in items if str(x["pk"]) in set(only)]
+    state = load_state(out)
+    t0, done = time.time(), 0
+    for item in items:
+        pk = str(item["pk"])
+        spec = load_spec(pk, specs)
+        if spec is None:
+            state[pk] = {"상태": "명세 없음", "수집일": today.isoformat(), "이름": item.get("이름", "")}
+            continue
+        ops = operations(spec)
+        if not ops:
+            state[pk] = {"상태": "호출 주소 없음", "수집일": today.isoformat(), "이름": item.get("이름", ""), "명세 상태": spec.get("상태")}
+            continue
+        for i, op in enumerate(ops):
+            setup, need = plan(op)
+            job = job_for(item, op, i, setup, max_pages)
+            if fresh(state.get(job["id"]), today):
+                continue
+            if time.time() - t0 > minutes * 60:
+                save_state(state, out)
+                return summarize(state, items, out, today, stopped=True)
+            if need:
+                state[job["id"]] = {"상태": "조건 필요", "필요한 변수": need, "수집일": today.isoformat(), "이름": job["name"]}
+                continue
+            res = ca.run_job(job, get=get, log=log)
+            if res.get("상태") in ("성공", "일부") and res.get("rows"):
+                ca.save(job, res, root=out, today=today.isoformat())
+            state[job["id"]] = {"상태": res.get("상태"), "건수": len(res.get("rows", []) or []), "수집일": today.isoformat(),
+                                "이름": job["name"], "비고": str(res.get("비고", ""))[:200]}
+            done += 1
+            log(f"{job['id']} {res.get('상태')} {len(res.get('rows', []) or [])}")
+            save_state(state, out)
+    save_state(state, out)
+    return summarize(state, items, out, today, stopped=False)
+
+
+def summarize(state, items, out, today, stopped):
+    count = {}
+    for v in state.values():
+        count[v.get("상태")] = count.get(v.get("상태"), 0) + 1
+    s = {"갱신": today.isoformat(), "대상 API": len(items), "기능별 상태": count, "남음": stopped,
+         "이용조건": ca.LICENSE, "설명": "공공데이터포털 문화 오픈API 자동 수집(collectors/dg_auto.py). 폴더 이름은 <pk>-<순번>-<기능>"}
+    with open(os.path.join(out, "_summary.json"), "w", encoding="utf-8") as f:
+        json.dump(s, f, ensure_ascii=False, indent=1)
+    return s
+
+
+def missing_specs(cat=CAT, specs=SPECS):
+    return [str(x["pk"]) for x in load_catalog(cat) if load_spec(x["pk"], specs) is None]
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("run")
+    r.add_argument("--minutes", type=int, default=90)
+    r.add_argument("--max-pages", type=int, default=50)
+    r.add_argument("--only", default="")
+    sub.add_parser("missing-specs")
+    a = ap.parse_args(argv)
+    if a.cmd == "missing-specs":
+        print(",".join(missing_specs()))
+        return 0
+    s = run(only=[x for x in a.only.split(",") if x.strip()] or None, minutes=a.minutes, max_pages=a.max_pages)
+    print(json.dumps(s, ensure_ascii=False))
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+            f.write(f"more={'true' if s['남음'] else 'false'}\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

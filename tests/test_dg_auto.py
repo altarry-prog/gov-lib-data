@@ -1,0 +1,58 @@
+import json, os, sys, tempfile, unittest, datetime as dt
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "collectors"))
+import dg_auto  # noqa: E402
+
+SPEC = {"pk": "1", "상태": "성공",
+        "기능": [{"주소": "http://apis.data.go.kr/B1/svc/getList", "기능": "목록",
+                  "요청": [{"이름": "serviceKey", "구분": "필수"}, {"이름": "pageNo", "구분": "필수"}, {"이름": "numOfRows", "구분": "필수"},
+                           {"이름": "resultType", "구분": "옵션"}]},
+                 {"주소": "https://apis.data.go.kr/B1/svc/getDetail", "기능": "상세",
+                  "요청": [{"이름": "serviceKey", "구분": "필수"}, {"이름": "itemId", "구분": "필수"}]}],
+        "명세": [{"주소": "apis.data.go.kr/B1/svc", "경로": [{"경로": "/getList", "방식": "GET"}, {"경로": "/getStat", "방식": "GET", "요청": []}]}]}
+
+
+class TestDgAuto(unittest.TestCase):
+    def test_operations_dedupe(self):
+        ops = dg_auto.operations(SPEC)
+        self.assertEqual([o["url"] for o in ops], ["https://apis.data.go.kr/B1/svc/getList", "https://apis.data.go.kr/B1/svc/getDetail",
+                                                  "https://apis.data.go.kr/B1/svc/getStat"])
+
+    def test_plan_paging_and_need(self):
+        ops = dg_auto.operations(SPEC)
+        setup, need = dg_auto.plan(ops[0])
+        self.assertEqual(setup["page"][:2], ("pageNo", "numOfRows"))
+        self.assertEqual(setup["params"], {"resultType": "json"})
+        self.assertEqual(need, [])
+        _, need = dg_auto.plan(ops[1])
+        self.assertEqual(need, ["itemId"])
+
+    def test_run_saves_and_skips_need(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "specs"))
+            json.dump(SPEC, open(os.path.join(d, "specs", "1.json"), "w"))
+            json.dump({"목록": [{"pk": "1", "이름": "시험 API"}, {"pk": "2", "이름": "명세 없음"}]}, open(os.path.join(d, "cat.json"), "w"))
+            def get(url):
+                if "pageNo=1&" in url or url.endswith("pageNo=1"):
+                    return json.dumps({"response": {"body": {"items": {"item": [{"signguNm": "부천시", "ctprvnNm": "경기도", "nm": "가", "telno": "000"}]}, "totalCount": 1}}})
+                return json.dumps({"response": {"body": {"items": {"item": []}, "totalCount": 1}}})
+            os.environ["DATA_GO_KR_KEY"] = "TESTKEY123"
+            try:
+                s = dg_auto.run(out=os.path.join(d, "out"), specs=os.path.join(d, "specs"), cat=os.path.join(d, "cat.json"),
+                                get=get, log=lambda *a: None, today=dt.date(2026, 11, 30))
+            finally:
+                del os.environ["DATA_GO_KR_KEY"]
+            st = json.load(open(os.path.join(d, "out", "_state.json")))
+            self.assertEqual(st["2"]["상태"], "명세 없음")
+            self.assertEqual(st["1-2-getDetail"]["상태"], "조건 필요")
+            self.assertEqual(st["1-1-getList"]["상태"], "성공")
+            self.assertFalse(s["남음"])
+            saved = open(os.path.join(d, "out", "1-1-getList", "list.csv"), encoding="utf-8-sig").read()
+            self.assertNotIn("000", saved)            # 전화 칸 빠짐
+            self.assertNotIn("TESTKEY123", json.dumps(st, ensure_ascii=False))
+            for root, _, files in os.walk(os.path.join(d, "out")):
+                for fn in files:
+                    self.assertNotIn("TESTKEY123", open(os.path.join(root, fn), encoding="utf-8-sig").read())
+
+
+if __name__ == "__main__":
+    unittest.main()
