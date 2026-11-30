@@ -70,6 +70,14 @@ def operations(spec):
             if u not in seen:
                 seen.add(u)
                 ops.append({"url": u, "name": p.get("요약") or u.rsplit("/", 1)[-1], "req": p.get("요청", []) or []})
+    if not ops:   # 2026-11-30: 명세 표가 비어 있는 화면이 많음(159건 중 84건) → 화면의 "주소 후보" 중 기능까지 붙은 주소를 쓴다
+        cands = [_url(u) for u in spec.get("주소 후보", []) or [] if u]
+        for u in cands:
+            if any(o != u and o.startswith(u + "/") for o in cands):   # 다른 후보의 앞부분(서비스 주소)이면 건너뜀
+                continue
+            if u not in seen and u.count("/") >= 4:
+                seen.add(u)
+                ops.append({"url": u, "name": u.rsplit("/", 1)[-1], "req": []})
     return ops
 
 
