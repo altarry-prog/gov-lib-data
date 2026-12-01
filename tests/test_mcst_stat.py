@@ -1,4 +1,5 @@
 import csv
+import gzip
 import json
 import os
 import sys
@@ -33,10 +34,12 @@ def fake_get(fail=(), boom=()):
         if "getStatsInfo" in u:
             tid = u.split("statsMngNo=")[1].split("&")[0]
             if tid in fail:
-                return json.dumps({"err": "NODATA_ERROR", "errMsg": "데이터없음"}).encode()
-            return json.dumps({"result": {"rows": [
-                {"지역": "경기", "연도": "2024", "값": "300", "userMgmNo": "stc_x"},
-                {"지역": "서울", "연도": "2024", "값": "200", "userMgmNo": "stc_x"}]}}).encode()
+                return json.dumps({"rspnsResult": {"rspnsCd": "3", "rspnsMsg": "NODATA_ERROR"}}).encode()
+            return json.dumps({"rspnsResult": {"rspnsCd": "0", "rspnsMsg": "NORMAL_SERVICE", "rspnsData": [
+                {"statsMngNo": tid, "artcVlList": [
+                    {"ROW1": "경기", "COL1": "도서관 수(관)", "년도": "2024", "artcDataVl": "300", "ROW1_SORT": "10", "SORT_ORD": "1",
+                     "userMgmNo": "stc_x"},
+                    {"ROW1": "서울", "COL1": "도서관 수(관)", "년도": "2024", "artcDataVl": "200", "ROW1_SORT": "2"}]}]}}).encode()
         raise AssertionError(u)
     return get
 
@@ -44,7 +47,7 @@ def fake_get(fail=(), boom=()):
 class T(unittest.TestCase):
     def test_list_without_key(self):
         with tempfile.TemporaryDirectory() as d:
-            meta = m.run(out=d, get=fake_get(), key="", log=lambda *a: None, wait=0)
+            meta = m.run(out=d, get=fake_get(), key="", log=lambda *a: None, wait=0, post=None)
             self.assertEqual(meta["통계표"], 2)
             self.assertEqual(meta["상태"], "일부")
             rows = list(csv.DictReader(open(os.path.join(d, "tables.csv"), encoding="utf-8-sig")))
@@ -58,18 +61,54 @@ class T(unittest.TestCase):
             meta = m.run(out=d, get=fake_get(fail=("T2",)), key="SECRETKEY123", log=lambda *a: None, wait=0)
             self.assertEqual(meta["통계표자료"]["받음"], 1)
             self.assertEqual(meta["통계표자료"]["실패"], 1)
-            t1 = open(os.path.join(d, "tables", "T1.csv"), encoding="utf-8-sig").read()
+            t1 = gzip.open(os.path.join(d, "tables", "T1.csv.gz"), "rt", encoding="utf-8-sig").read()
             self.assertIn("경기", t1)
+            self.assertTrue(t1.splitlines()[0].startswith("년도,"))
+            self.assertTrue(t1.splitlines()[0].endswith(",값"))
             self.assertNotIn("stc_x", t1)
+            self.assertNotIn("SORT", t1)
             for f in os.listdir(d):
                 p = os.path.join(d, f)
                 if os.path.isfile(p):
                     self.assertNotIn("SECRETKEY123", open(p, encoding="utf-8-sig").read())
 
+    def test_issue_key_at_runtime_never_saved(self):
+        calls = []
+
+        def post(u, body):
+            calls.append(json.loads(body))
+            return b"AUTOKEY0123456789XYZ"
+        with tempfile.TemporaryDirectory() as d:
+            meta = m.run(out=d, get=fake_get(), key="", log=lambda *a: None, wait=0, post=post)
+            self.assertEqual(meta["인증값"], "실행 때 발급")
+            self.assertEqual(calls[0]["organization"], m.ORG)
+            self.assertEqual(meta["통계표자료"]["받음"], 2)
+            for root, _, fs in os.walk(d):
+                for f in fs:
+                    p = os.path.join(root, f)
+                    raw = gzip.open(p, "rb").read() if p.endswith(".gz") else open(p, "rb").read()
+                    self.assertNotIn(b"AUTOKEY0123456789XYZ", raw)
+
+    def test_issue_failure_lists_only(self):
+        def post(u, body):
+            raise OSError("막힘")
+        with tempfile.TemporaryDirectory() as d:
+            meta = m.run(out=d, get=fake_get(), key="", log=lambda *a: None, wait=0, post=post)
+            self.assertEqual(meta["통계표"], 2)
+            self.assertIn("목록만", meta["통계표자료"])
+
+    def test_size_guard(self):
+        with tempfile.TemporaryDirectory() as d:
+            tables = [{"관리번호": f"T{i}", "표이름": "x", "조사": ""} for i in (1, 2)]
+            r = m.fetch_data(fake_get(), "K", tables, d, 5, log=lambda *a: None, wait=0, max_mb=0)
+            self.assertTrue(r["용량초과"])
+            self.assertEqual(r["받음"], 1)
+
     def test_network_error_does_not_stop(self):
         # 한 가지(S2)와 보고서 목록이 끊겨도 끝까지 가고, 나머지는 남는다
         with tempfile.TemporaryDirectory() as d:
-            meta = m.run(out=d, get=fake_get(boom=("upMgmNo=S2", "statReport")), key="", log=lambda *a: None, wait=0)
+            meta = m.run(out=d, get=fake_get(boom=("upMgmNo=S2", "statReport")), key="", log=lambda *a: None, wait=0,
+                         post=None)
             self.assertEqual(meta["통계표"], 1)
             self.assertEqual(len(meta["건너뛴가지"]), 1)
             self.assertTrue(str(meta["통계보고서"]).startswith("실패"))

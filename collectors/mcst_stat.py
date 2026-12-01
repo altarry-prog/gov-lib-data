@@ -4,8 +4,11 @@
 - 통계표 목록: /portal/api/menu/sub/items?type=STBL&upMgmNo=<상위>  (분야 6개 → 조사 → 표, 2,800여 개)
 - 통계보고서 목록: /portal/api/statReport/home/list?count=1000  (조사 보고서 340여 건, 제목·등록일)
 - 통계표 자료: /portal/openapi/stats/getStatsInfo?statsType=01&statsMngNo=<표>&ctfcnVl=<인증값>
-  인증값은 문화셈터 '자료 공유 > Open API'에서 사람이 발급해 Actions Secrets MCST_STAT_KEY 에 넣는다.
-  키가 없으면 목록만 받고 자료는 건너뛴다(실패로 치지 않음).
+  인증값: Secrets MCST_STAT_KEY 가 있으면 그것을, 없으면 실행할 때마다 누리집의 발급 주소
+  (POST /portal/openapi/accessKey/issue, 소속·사용목적만 넣음, 누리집 Open API 단추와 같은 방식)로 새로 받아 그 실행에서만 쓴다.
+  키는 파일·기록 어디에도 남기지 않는다(오류 문구에서도 가림). 발급이 안 되면 목록만 받는다.
+- 표 자료는 길게 편 표(년도·행·열·값)로 data/mcst/tables/<표>.csv.gz 에 둔다. 정렬용 칸은 버린다.
+  저장소 크기를 지키려고 tables/ 가 MAX_MB 를 넘으면 그 실행은 자료 받기를 멈추고 meta 에 적는다.
 
 지킬 것(CLAUDE.md):
 - 원천 응답의 담당자 칸(등록자·수정자·변경 이력 등)은 남기지 않는다. 표 이름·분류·단위·주석만 둔다.
@@ -18,6 +21,7 @@
 import argparse
 import csv
 import datetime as dt
+import gzip
 import json
 import os
 import re
@@ -36,6 +40,10 @@ TOPS = {"STBL-1014250": "문화", "STBL-1030638": "예술", "STBL-1014252": "콘
 FIRST = re.compile(r"도서관|독서|지역문화|문화예술활동|문화예술교육|여가|문화기반|박물관|미술관|공연")
 # 원천 칸 중 사람을 가리키는 것: 남기지 않는다.
 PERSON = re.compile(r"Nm$|NmString$|userMgm|chgHis|fstReg|lstChn|userName", re.I)
+ORG = "부천시립상동도서관"
+PURPOSE = "문화정책 근거 통계 수집(공공 통계 원자료 정리)"
+MAX_MB = 450
+SORT = re.compile(r"_SORT$|^SORT_ORD$", re.I)
 KEEP_INFO = {"tblMgmNo": "관리번호", "tblKorNm": "표이름", "upPath": "분류경로", "svyMgmNm": "조사",
              "tblKndNm": "통계종류", "tblTypeNm": "작성유형", "cmmtDesc": "주석"}
 
@@ -57,6 +65,28 @@ def get_json(get, u, key="", tries=3, wait=2):
                 last = last.replace(key, "***")
             time.sleep(wait * (i + 1))
     raise RuntimeError(last or "응답 없음")
+
+
+def issue_key(post, tries=3, wait=2):
+    """누리집 Open API 단추와 같은 발급 주소로 인증값을 받는다. 실패하면 빈 문자열."""
+    for i in range(tries):
+        try:
+            raw = post(f"{BASE}/portal/openapi/accessKey/issue",
+                       json.dumps({"organization": ORG, "purpose": PURPOSE}).encode("utf-8"))
+            k = raw.decode("utf-8", "replace").strip().strip('"')
+            if re.fullmatch(r"[A-Za-z0-9]{8,64}", k):
+                return k
+        except Exception:  # noqa: BLE001
+            pass
+        time.sleep(wait * (i + 1))
+    return ""
+
+
+def http_post(u, body, timeout=60):
+    req = urllib.request.Request(u, data=body, headers={"User-Agent": "gov-lib-data (public stats collector)",
+                                                         "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read()
 
 
 def children(get, up, wait=2):
@@ -96,6 +126,20 @@ def reports(get, wait=2):
              "등록일": r.get("createDate", ""), "첨부ID": r.get("attachmentId", "")} for r in rows]
 
 
+def table_rows(d):
+    """getStatsInfo 응답(rspnsResult.rspnsData[].artcVlList)을 년도·행·열·값 줄로 편다."""
+    out = []
+    data = ((d or {}).get("rspnsResult") or {}).get("rspnsData") or []
+    for t in data if isinstance(data, list) else []:
+        for r in t.get("artcVlList") or []:
+            row = {k: v for k, v in r.items() if not SORT.search(str(k)) and not isinstance(v, (dict, list))
+                   and not PERSON.search(str(k))}
+            if "artcDataVl" in row:
+                row["값"] = row.pop("artcDataVl")
+            out.append(row)
+    return out or flatten(d)
+
+
 def flatten(d):
     """Open API 응답에서 줄(사전) 목록을 찾아 낸다. 모양을 모를 때도 가장 긴 사전 목록을 고른다."""
     best = []
@@ -116,6 +160,9 @@ def flatten(d):
 
 def api_error(d):
     if isinstance(d, dict):
+        rr = d.get("rspnsResult")
+        if isinstance(rr, dict) and str(rr.get("rspnsCd", "0")) not in ("0", "00"):
+            return str(rr.get("rspnsMsg") or rr.get("rspnsCd"))
         for k in ("err", "error", "resultCode", "code", "errorCode"):
             v = d.get(k)
             if v and str(v) not in ("NORMAL_SERVICE", "00", "0", "200", "SUCCESS"):
@@ -125,7 +172,9 @@ def api_error(d):
 
 def write_csv(p, rows, cols=None):
     cols = cols or sorted({k for r in rows for k in r})
-    with open(p, "w", encoding="utf-8-sig", newline="") as f:
+    opener = (lambda: gzip.open(p, "wt", encoding="utf-8-sig", newline="")) if p.endswith(".gz") else \
+        (lambda: open(p, "w", encoding="utf-8-sig", newline=""))
+    with opener() as f:
         w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
         w.writeheader()
         w.writerows(rows)
@@ -145,7 +194,11 @@ def order(tables, failed, today):
     return out
 
 
-def fetch_data(get, key, tables, out, minutes, log=print, today=None, wait=2):
+def dir_mb(d):
+    return sum(os.path.getsize(os.path.join(d, f)) for f in os.listdir(d)) / 1e6 if os.path.isdir(d) else 0
+
+
+def fetch_data(get, key, tables, out, minutes, log=print, today=None, wait=2, max_mb=MAX_MB):
     today = today or dt.date.today()
     dd = os.path.join(out, "tables")
     os.makedirs(dd, exist_ok=True)
@@ -153,12 +206,13 @@ def fetch_data(get, key, tables, out, minutes, log=print, today=None, wait=2):
     failed = json.load(open(fp, encoding="utf-8")) if os.path.exists(fp) else {}
     sp = os.path.join(out, "_state.json")
     state = json.load(open(sp, encoding="utf-8")) if os.path.exists(sp) else {}
-    t0, got, fails, left = time.time(), 0, 0, 0
+    t0, got, fails, left, full = time.time(), 0, 0, 0, False
+    size = dir_mb(dd)
     for t in order(tables, failed, today):
         tid = t["관리번호"]
         if tid in state and (today - dt.date.fromisoformat(state[tid])).days < 30:
             continue
-        if time.time() - t0 > minutes * 60:
+        if time.time() - t0 > minutes * 60 or full:
             left += 1
             continue
         u = f"{BASE}/portal/openapi/stats/getStatsInfo?" + urllib.parse.urlencode(
@@ -168,9 +222,15 @@ def fetch_data(get, key, tables, out, minutes, log=print, today=None, wait=2):
             err = api_error(d)
             if err:
                 raise RuntimeError(err)
-            rows = flatten(d)
+            rows = table_rows(d)
             if rows:
-                write_csv(os.path.join(dd, f"{tid}.csv"), rows)
+                fp_ = os.path.join(dd, f"{tid}.csv.gz")
+                cols = ["년도"] + sorted(k for k in {k for r in rows for k in r} if k not in ("년도", "값")) + ["값"]
+                write_csv(fp_, rows, [c for c in cols if any(c in r for r in rows)])
+                size += os.path.getsize(fp_) / 1e6
+                if size > max_mb:
+                    full = True
+                    log(f"  tables/ 가 {max_mb}MB 를 넘어 이번 실행은 자료 받기를 멈춤")
             state[tid] = today.isoformat()
             failed.pop(tid, None)
             got += 1
@@ -180,11 +240,16 @@ def fetch_data(get, key, tables, out, minutes, log=print, today=None, wait=2):
             log(f"  자료 건너뜀 {tid}: {failed[tid]['오류'][:80]}")
     json.dump(state, open(sp, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     json.dump(failed, open(fp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    return {"받음": got, "실패": fails, "남음": left, "누적": len(state)}
+    return {"받음": got, "실패": fails, "남음": 0 if full else left, "누적": len(state), "용량MB": round(size, 1),
+            "용량초과": full}
 
 
-def run(out=OUT, get=http_get, key=None, minutes=40, data=True, log=print, today=None, wait=2):
+def run(out=OUT, get=http_get, key=None, minutes=40, data=True, log=print, today=None, wait=2, post=http_post):
     key = os.environ.get("MCST_STAT_KEY", "") if key is None else key
+    how = "Secrets" if key else ""
+    if data and not key and post is not None:
+        key = issue_key(post, wait=wait)
+        how = "실행 때 발급" if key else ""
     today = today or dt.date.today()
     os.makedirs(out, exist_ok=True)
     meta = {"원천": "문화체육관광부 문화셈터", "원천주소": SRC, "수집일": today.isoformat(), "이용조건": LICENSE,
@@ -209,13 +274,14 @@ def run(out=OUT, get=http_get, key=None, minutes=40, data=True, log=print, today
     if data and key and tables:
         r = fetch_data(get, key, tables, out, minutes, log=log, today=today, wait=wait)
         meta["통계표자료"] = r
+        meta["인증값"] = how
         if r["남음"]:
             json.dump({"남음": r["남음"], "날짜": today.isoformat()}, open(rp_resume, "w", encoding="utf-8"), ensure_ascii=False)
         elif os.path.exists(rp_resume):
             os.remove(rp_resume)
         meta["상태"] = "일부" if r["남음"] or r["실패"] else "완료"
     else:
-        meta["통계표자료"] = "인증값(MCST_STAT_KEY) 없음 — 목록만 받음" if not key else "건너뜀"
+        meta["통계표자료"] = "인증값 없음(발급 실패) — 목록만 받음" if not key else "건너뜀"
         meta["상태"] = "일부"
         if os.path.exists(rp_resume):
             os.remove(rp_resume)
