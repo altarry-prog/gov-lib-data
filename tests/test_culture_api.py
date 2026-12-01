@@ -102,18 +102,36 @@ class TPagesAndLabels(unittest.TestCase):
         return j
 
     def test_page_cap_without_total_is_partial(self):
-        full = json.dumps({"items": [{"a": 1}, {"a": 2}]})
-        res = ca.run_job(self.job(), get=lambda u: full, max_pages=3)
+        def get(u):
+            n = int(u.split("pageNo=")[1].split("&")[0])
+            return json.dumps({"items": [{"a": n * 10 + 1}, {"a": n * 10 + 2}]})
+        res = ca.run_job(self.job(), get=get, max_pages=3)
         self.assertEqual(res["상태"], "일부")
         self.assertIn("페이지 한도 3쪽", res["비고"])
         self.assertEqual(len(res["rows"]), 6)
 
     def test_page_cap_with_total_is_partial(self):
-        full = json.dumps({"totalCount": 100, "items": [{"a": 1}, {"a": 2}]})
-        res = ca.run_job(self.job(max_pages=2), get=lambda u: full)
+        def get(u):
+            n = int(u.split("pageNo=")[1].split("&")[0])
+            return json.dumps({"totalCount": 100, "items": [{"a": n * 10 + 1}, {"a": n * 10 + 2}]})
+        res = ca.run_job(self.job(max_pages=2), get=get)
         self.assertEqual(res["상태"], "일부")
         self.assertIn("4/100건", res["비고"])
         self.assertEqual(res["전체건수"], 100)
+
+    def test_repeated_page_stops(self):
+        full = json.dumps({"items": [{"a": 1}, {"a": 2}]})
+        res = ca.run_job(self.job(max_pages=50), get=lambda u: full)
+        self.assertEqual(len(res["rows"]), 2)
+        self.assertIn("같은 쪽 반복", res["비고"])
+
+    def test_grow_cap_with_total(self):
+        def get(u):
+            n = int(u.split("pageNo=")[1].split("&")[0])
+            return json.dumps({"totalCount": 10, "items": [{"a": n * 10 + 1}, {"a": n * 10 + 2}]})
+        res = ca.run_job(self.job(max_pages=2, grow=True), get=get)
+        self.assertEqual(res["상태"], "성공")
+        self.assertEqual(len(res["rows"]), 10)
 
     def test_complete_with_total_is_success(self):
         pages = {1: [{"a": 1}, {"a": 2}], 2: [{"a": 3}]}

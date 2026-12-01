@@ -255,8 +255,10 @@ def run_job(job, get=http_get, max_pages=None, log=print):
     for url in urls:
         for yr in years:
             rows, fields, note, total, partial, first_len = [], set(), "", None, False, None
-            reached_end = False
-            for page in range(1, cap + 1):
+            reached_end, prev_sig, page_cap = False, None, cap
+            page = 0
+            while page < page_cap:
+                page += 1
                 if job.get("seoul"):
                     full = url.format(key=urllib.parse.quote(key, safe=""), start=(page - 1) * size + 1, end=page * size)
                 else:
@@ -288,11 +290,19 @@ def run_job(job, get=http_get, max_pages=None, log=print):
                         note = "빈 응답: " + redact(text, key)[:200].replace("\n", " ")
                     reached_end = True
                     break
+                sig = json.dumps(items, ensure_ascii=False, sort_keys=True, default=str)
+                if sig == prev_sig:   # 2026-12-01: 쪽 번호를 무시하고 같은 쪽을 계속 주는 원천(같은 줄이 50번 쌓이던 문제)
+                    note = "쪽 넘김이 안 되는 원천(같은 쪽 반복) — 한 쪽만 남김"
+                    reached_end = True
+                    break
+                prev_sig = sig
                 rows += items
                 for it in items:
                     fields.update(it.keys())
                 if first_len is None:
                     first_len = len(items)
+                    if job.get("grow") and not max_pages and total and first_len:   # 전체 건수를 알면 필요한 쪽 수만큼 한도를 늘린다(최대 2,000쪽)
+                        page_cap = max(page_cap, min(2000, -(-total // first_len) + 1))
                 if total is not None and len(rows) >= total:
                     reached_end = True
                     break
@@ -300,9 +310,9 @@ def run_job(job, get=http_get, max_pages=None, log=print):
                     reached_end = True
                     break
                 time.sleep(0.3)
-            else:
+            if not reached_end and not note and page >= page_cap:
                 # 페이지 한도까지 다 돌았는데 끝에 닿지 못함
-                note = f"페이지 한도 {cap}쪽 도달"
+                note = f"페이지 한도 {page_cap}쪽 도달"
                 partial = True
             if rows and total is not None and len(rows) < total and not partial:
                 note = (note + " / " if note else "") + "전체 건수보다 적음"
