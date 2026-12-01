@@ -23,6 +23,39 @@ class TAssembly(unittest.TestCase):
             self.assertIn("지역문화진흥법", body)
 
 
+class TAssemblyDetail(unittest.TestCase):
+    def get(self, u):
+        if "ALLBILL" in u:
+            return json.dumps({"ALLBILL": [{"head": [{"list_total_count": 1}]}, {"row": [
+                {"ERACO": "제22대", "BILL_NO": "2218534", "BILL_NM": "도서관법 일부개정법률안(대안)", "PPSR_KND": "위원장",
+                 "PPSR_NM": "문화체육관광위원장", "PPSL_DT": "2026-04-22", "RGS_CONF_RSLT": "원안가결", "PROM_NO": "21745"}]}]}).encode()
+        if "BPMBILLSUMMARY" in u:
+            if "2218534" in u:
+                return json.dumps({"BPMBILLSUMMARY": [{"head": [{"list_total_count": 1}]}, {"row": [
+                    {"BILL_NO": "2218534", "BILL_NAME": "도서관법 일부개정법률안(대안)", "AGE": "22",
+                     "SUMMARY": "생성형 인공지능(AI)을\n활용한 자료의 납본을 제한"}]}]}).encode()
+            raise OSError("끊김")
+        rows = [{"AGE": "22", "BILL_NO": "2218436", "BILL_NAME": "도서관법 일부개정법률안", "COMMITTEE": "문화체육관광위원회",
+                 "PROPOSER": "홍길동의원 등 10인", "PROPOSE_DT": "2026-04-20"}]
+        return json.dumps({"nzmimeepazxkubdpn": [{"head": [{"list_total_count": 1}]}, {"row": rows}]}).encode()
+
+    def test_committee_and_summary(self):
+        A.time.sleep, s = (lambda x: None), A.time.sleep
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                m = A.run(out=d, key="K", get=self.get, ages=(22,), log=lambda *a: None)
+                self.assertEqual(m["위원장 대안"]["건수"], 1)
+                cmt = open(os.path.join(d, "committee_bills.csv"), encoding="utf-8-sig").read()
+                self.assertIn("2218534", cmt)
+                sm = open(os.path.join(d, "summaries.csv"), encoding="utf-8-sig").read()
+                self.assertIn("납본을 제한", sm)
+                self.assertIn("(AI)을 활용", sm)                    # 줄바꿈 정리
+                self.assertEqual(m["제안이유·주요내용"]["누적"], 1)     # 끊긴 건 건너뛰고 계속
+                self.assertNotIn("홍길동", open(os.path.join(d, "culture_bills.csv"), encoding="utf-8-sig").read())
+        finally:
+            A.time.sleep = s
+
+
 class TKobis(unittest.TestCase):
     def get(self, u):
         if "searchCodeList" in u:
