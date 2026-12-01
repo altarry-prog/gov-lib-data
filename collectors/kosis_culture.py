@@ -10,9 +10,10 @@ import argparse, csv, datetime as dt, json, os, re, time, urllib.parse, urllib.r
 BASE = "https://kosis.kr/openapi/"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "kosis")
 WORDS = ["문화기반시설", "공공도서관", "작은도서관", "도서관", "박물관", "미술관", "공연", "문화예술", "예술인", "문화향수", "여가", "독서",
-         "관광", "체육", "생활체육", "문화재", "국가유산", "콘텐츠", "출판", "영화", "지역축제", "생활문화", "문화시설", "문화재정", "평생교육"]
+         "관광", "체육", "생활체육", "문화재", "국가유산", "콘텐츠", "출판", "영화", "지역축제", "생활문화", "문화시설", "문화재정", "평생교육",
+         "기능별 세출", "분야별 세출", "세출결산", "재정자립도"]   # 2026-12-01: 지방재정365가 막혀 시군구 재정은 KOSIS 로
 NOT = re.compile(r"관광숙박업 종사자 임금|사업체노동")  # 문화 아닌 것이 섞이면 여기에 더함
-TITLE = re.compile(r"문화|예술|도서관|독서|도서|출판|박물관|미술관|공연|관광|체육|스포츠|여가|문화재|국가유산|유산|콘텐츠|영화|음악|게임|축제|평생교육|예술인|생활문화")  # 표 이름에 있어야 함
+TITLE = re.compile(r"기능별|분야별 세출|세출결산|재정자립도|재정자주도|문화|예술|도서관|독서|도서|출판|박물관|미술관|공연|관광|체육|스포츠|여가|문화재|국가유산|유산|콘텐츠|영화|음악|게임|축제|평생교육|예술인|생활문화")  # 표 이름에 있어야 함
 
 
 def http_get(u, timeout=90):
@@ -98,9 +99,20 @@ def run(out=OUT, key=None, get=http_get, minutes=60, today=None, log=print, refi
     os.makedirs(os.path.join(out, "tables"), exist_ok=True)
     tp = os.path.join(out, "tables.csv")
     tables = load(tp)
+    cols = ["기관코드", "기관", "표ID", "표이름", "통계명", "주제", "찾은 낱말"]
     if not tables:
         tables = find_tables(get, key, log=log)
-        save(tp, tables, ["기관코드", "기관", "표ID", "표이름", "통계명", "주제", "찾은 낱말"])
+        save(tp, tables, cols)
+    else:   # 낱말을 새로 더했으면 그 낱말만 찾아 덧붙인다(2026-12-01 지방재정 낱말)
+        used = {w for t in tables for w in (t.get("찾은 낱말") or "").split("/") if w}
+        new_words = [w for w in WORDS if w not in used]
+        if new_words:
+            have = {(t["기관코드"], t["표ID"]) for t in tables}
+            add = [t for t in find_tables(get, key, words=new_words, log=log) if (t["기관코드"], t["표ID"]) not in have]
+            if add:
+                tables += add
+                save(tp, tables, cols)
+                log(f"  새 낱말로 표 {len(add)}개 더함")
     sp = os.path.join(out, "_state.csv")
     state = {(r["기관코드"], r["표ID"]): r for r in load(sp)}
     t0 = time.time()

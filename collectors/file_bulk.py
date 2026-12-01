@@ -61,10 +61,13 @@ def pick(rows):
                     "분류체계": ac.g(r, "분류체계"), "분야": " / ".join(axes) or "문화관광(분류)", "확장자": ac.g(r, "데이터 확장자").lower(),
                     "수정일": ac.g(r, "목록 수정일"), "내려받기수": used, "원천": ac.g(r, "목록 URL"), "순위": tier})
     def near(x):   # 2026-11-30: 부천 문화 브리핑에 먼저 쓰려고 부천 → 경기 → 전국 순서로 받는다(순위·내려받기 순서는 그 안에서 그대로)
-        t = x["기관"] + " " + x["목록명"]
-        return 0 if "부천" in t else (1 if ("경기" in t or "경기도" in x["기관"]) else 2)
+        t = x["기관"] + " " + x["목록명"]   # 2026-12-01: 전국 단위 정책 핵심 자료(문화누리카드 실적 등)는 부천 다음으로
+        return 0 if "부천" in t else (0.5 if POLICY_FIRST.search(t) else (1 if ("경기" in t or "경기도" in x["기관"]) else 2))
     out.sort(key=lambda x: (near(x), x["순위"], -x["내려받기수"]))
     return [x for x in out if x["pk"]]
+
+
+POLICY_FIRST = re.compile(r"문화누리카드 발급실적|사용통계|문화예술위원회_공모사업|지역문화|문화기반시설|도서관 통계|독서")
 
 
 def load_state(path):
