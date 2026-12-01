@@ -16,7 +16,12 @@
 - 자료는 시간 안에서 받을 만큼만 받고, 남으면 _resume.json 을 남겨 다음 실행이 잇는다.
 - 실패한 표는 _failed.json 에 적고 맨 뒤로 미룬다(7일 지나야 다시 시도).
 
-사용: python3 collectors/mcst_stat.py run [--minutes 40] [--no-data]
+- MDSS(조사 원자료 서비스) 목록·항목정의(코드북):
+  /portal/api/mdss/selectMdssFileList?anlClsId=<번호> 로 조사·연도·제공 파일을 찾고(번호 1~MDSS_MAX),
+  Open API getArtclList(statsId=번호, statsYr=연도)로 문항·변수명·보기 코드를 받는다 → data/mcst/mdss/.
+  응답자 단위 원자료(데이터 파일)는 누리집에서 이용약관 동의가 필요해 여기서는 받지 않는다(목록에 파일 이름·크기만).
+
+사용: python3 collectors/mcst_stat.py run [--minutes 40] [--no-data] [--no-mdss]
 """
 import argparse
 import csv
@@ -194,6 +199,86 @@ def order(tables, failed, today):
     return out
 
 
+MDSS_MAX = 600
+UPLOAD = re.compile(r"(_\d{10,})?\.upload$")
+
+
+def mdss_catalog(get, log=print, wait=1, max_id=MDSS_MAX):
+    rows, skipped = [], []
+    for i in range(1, max_id + 1):
+        try:
+            d = get_json(get, f"{BASE}/portal/api/mdss/selectMdssFileList?anlClsId={i}", wait=wait)
+        except Exception as e:  # noqa: BLE001
+            skipped.append({"번호": i, "오류": str(e)[:120]})
+            continue
+        for f in d.get("data") or []:
+            name = UPLOAD.sub("", (f.get("fileNm") or "").strip())
+            rows.append({"번호": str(i), "연도": f.get("creTme") or "", "파일종류": f.get("cdNm") or "",
+                         "파일이름": name, "크기": f.get("fileSize") or "", "형식코드": f.get("fileType") or ""})
+    return rows, skipped
+
+
+def survey_name(fname):
+    n = re.sub(r"^(항목정의서|원시자료|데이터)_", "", fname)
+    n = re.split(r"_(?:\d{4}|항목정의서|데이터)", n)[0]
+    return re.sub(r"\.(txt|xlsx?|zip|csv)$", "", n)
+
+
+def codebook(get, key, sid, yr, wait=1):
+    u = f"{BASE}/portal/openapi/mdss/getArtclList?" + urllib.parse.urlencode({"statsId": sid, "statsYr": yr, "ctfcnVl": key})
+    d = get_json(get, u, key=key, wait=wait)
+    err = api_error(d)
+    if err:
+        raise RuntimeError(err)
+    data = ((d or {}).get("rspnsResult") or {}).get("rspnsData") or []
+    return [{"문항ID": r.get("artcId", ""), "문항": r.get("artcNm", ""), "변수명": r.get("vrblNm", ""),
+             "코드값": r.get("cdVl", ""), "코드명": r.get("cdNm", "")} for r in data if isinstance(r, dict)]
+
+
+def run_mdss(get, key, out, log=print, today=None, wait=1, max_id=MDSS_MAX, minutes=10):
+    today = today or dt.date.today()
+    md = os.path.join(out, "mdss")
+    os.makedirs(os.path.join(md, "codebook"), exist_ok=True)
+    rows, skipped = mdss_catalog(get, log=log, wait=wait, max_id=max_id)
+    sets = {}
+    for r in rows:
+        k = (r["번호"], r["연도"])
+        s = sets.setdefault(k, {"번호": r["번호"], "연도": r["연도"], "조사": "", "제공파일": [], "원자료크기": ""})
+        s["제공파일"].append(r["파일종류"])
+        if not s["조사"] or r["형식코드"] == "01":
+            s["조사"] = survey_name(r["파일이름"])
+        if r["형식코드"] in ("02", "06", "07"):
+            s["원자료크기"] = r["크기"]
+    t0, got, fail = time.time(), 0, []
+    for (sid, yr), s in sorted(sets.items(), key=lambda kv: (0 if FIRST.search(kv[1]["조사"]) else 1, kv[0])):
+        s["제공파일"] = " · ".join(dict.fromkeys(s["제공파일"]))
+        p = os.path.join(md, "codebook", f"{sid}_{yr}.csv.gz")
+        if os.path.exists(p):
+            s["코드북"] = "있음"
+            continue
+        if not key or time.time() - t0 > minutes * 60:
+            s["코드북"] = ""
+            continue
+        try:
+            cb = codebook(get, key, sid, yr, wait=wait)
+            if cb:
+                write_csv(p, cb, ["문항ID", "문항", "변수명", "코드값", "코드명"])
+                s["코드북"] = "있음"
+                got += 1
+            else:
+                s["코드북"] = "비어 있음"
+        except Exception as e:  # noqa: BLE001
+            s["코드북"] = "실패"
+            fail.append(f"{sid}_{yr}: {str(e).replace(key, '***')[:100]}")
+    lst = list(sets.values())
+    if rows:
+        write_csv(os.path.join(md, "files.csv"), rows, ["번호", "연도", "파일종류", "파일이름", "크기", "형식코드"])
+        write_csv(os.path.join(md, "catalog.csv"), lst, ["번호", "연도", "조사", "제공파일", "원자료크기", "코드북"])
+    return {"조사연도": len(lst), "파일": len(rows), "코드북새로": got, "코드북실패": fail[:30],
+            "코드북누적": sum(1 for x in lst if x.get("코드북") == "있음"), "건너뜀": skipped[:30],
+            "원자료": "누리집 이용약관 동의가 필요해 받지 않음(목록만)"}
+
+
 def dir_mb(d):
     return sum(os.path.getsize(os.path.join(d, f)) for f in os.listdir(d)) / 1e6 if os.path.isdir(d) else 0
 
@@ -244,10 +329,11 @@ def fetch_data(get, key, tables, out, minutes, log=print, today=None, wait=2, ma
             "용량초과": full}
 
 
-def run(out=OUT, get=http_get, key=None, minutes=40, data=True, log=print, today=None, wait=2, post=http_post):
+def run(out=OUT, get=http_get, key=None, minutes=40, data=True, log=print, today=None, wait=2, post=http_post,
+        mdss=True, mdss_max=MDSS_MAX):
     key = os.environ.get("MCST_STAT_KEY", "") if key is None else key
     how = "Secrets" if key else ""
-    if data and not key and post is not None:
+    if (data or mdss) and not key and post is not None:
         key = issue_key(post, wait=wait)
         how = "실행 때 발급" if key else ""
     today = today or dt.date.today()
@@ -256,8 +342,18 @@ def run(out=OUT, get=http_get, key=None, minutes=40, data=True, log=print, today
             "주소": {"통계표목록": f"{BASE}/portal/api/menu/sub/items?type=STBL&upMgmNo=<상위>",
                    "보고서목록": f"{BASE}/portal/api/statReport/home/list?count=1000",
                    "통계표자료": f"{BASE}/portal/openapi/stats/getStatsInfo?statsType=01&statsMngNo=<표>&ctfcnVl=<인증값>"}}
-    tables, skipped = walk(get, log=log, wait=wait)
-    if tables:
+    tp = os.path.join(out, "tables.csv")
+    mp = os.path.join(out, "meta.json")
+    prev = json.load(open(mp, encoding="utf-8")) if os.path.exists(mp) else {}
+    fresh = prev.get("목록일") and (today - dt.date.fromisoformat(prev["목록일"])).days < 30 and os.path.exists(tp)
+    if fresh:   # 이어 달리기 때마다 9,500개 목록을 다시 돌지 않는다(30일 안이면 지난 목록을 씀)
+        tables = list(csv.DictReader(open(tp, encoding="utf-8-sig")))
+        skipped = prev.get("건너뛴가지", [])
+        meta["목록일"] = prev["목록일"]
+    else:
+        tables, skipped = walk(get, log=log, wait=wait)
+        meta["목록일"] = today.isoformat()
+    if tables and not fresh:
         write_csv(os.path.join(out, "tables.csv"), tables,
                   ["관리번호", "표이름", "분야", "조사", "분류경로", "KOSIS연계"])
     meta["통계표"] = len(tables)
@@ -285,6 +381,11 @@ def run(out=OUT, get=http_get, key=None, minutes=40, data=True, log=print, today
         meta["상태"] = "일부"
         if os.path.exists(rp_resume):
             os.remove(rp_resume)
+    if mdss:
+        try:
+            meta["MDSS"] = run_mdss(get, key, out, log=log, today=today, wait=wait, max_id=mdss_max)
+        except Exception as e:  # noqa: BLE001
+            meta["MDSS"] = f"실패: {str(e)[:120]}"
     json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     log(f"문화셈터: 통계표 {len(tables)}개, 보고서 {meta['통계보고서']}, 자료 {meta['통계표자료']}")
     return meta
@@ -295,9 +396,10 @@ def main():
     ap.add_argument("cmd", choices=["run"])
     ap.add_argument("--minutes", type=float, default=40)
     ap.add_argument("--no-data", action="store_true")
+    ap.add_argument("--no-mdss", action="store_true")
     ap.add_argument("--out", default=OUT)
     a = ap.parse_args()
-    run(out=a.out, minutes=a.minutes, data=not a.no_data)
+    run(out=a.out, minutes=a.minutes, data=not a.no_data, mdss=not a.no_mdss)
 
 
 if __name__ == "__main__":

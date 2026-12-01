@@ -31,6 +31,18 @@ def fake_get(fail=(), boom=()):
         if "statReport/home/list" in u:
             return json.dumps([{"reportId": "RPT-1", "title": "2026년 공공도서관 통계조사", "createDate": "2026-11-26",
                                 "attachmentId": "SRF-1"}]).encode()
+        if "selectMdssFileList" in u:
+            i = u.split("anlClsId=")[1]
+            if i == "3":
+                return json.dumps({"data": [
+                    {"creTme": "2023", "cdNm": "항목정의서", "fileNm": "국민독서실태조사_성인_2023_항목정의서.xlsx_1508909338386.upload",
+                     "fileSize": "34258", "fileType": "01", "regId": "담당자"},
+                    {"creTme": "2023", "cdNm": "데이터파일(txt)", "fileNm": "국민독서실태조사_성인_2023_데이터.txt", "fileSize": "998618",
+                     "fileType": "02"}]}).encode()
+            return json.dumps({"data": []}).encode()
+        if "getArtclList" in u:
+            return json.dumps({"rspnsResult": {"rspnsCd": "0", "rspnsData": [
+                {"artcId": "3", "artcNm": "지역", "vrblNm": "R3", "cdVl": "1", "cdNm": "서울"}]}}).encode()
         if "getStatsInfo" in u:
             tid = u.split("statsMngNo=")[1].split("&")[0]
             if tid in fail:
@@ -47,7 +59,7 @@ def fake_get(fail=(), boom=()):
 class T(unittest.TestCase):
     def test_list_without_key(self):
         with tempfile.TemporaryDirectory() as d:
-            meta = m.run(out=d, get=fake_get(), key="", log=lambda *a: None, wait=0, post=None)
+            meta = m.run(out=d, get=fake_get(), key="", log=lambda *a: None, wait=0, post=None, mdss=False)
             self.assertEqual(meta["통계표"], 2)
             self.assertEqual(meta["상태"], "일부")
             rows = list(csv.DictReader(open(os.path.join(d, "tables.csv"), encoding="utf-8-sig")))
@@ -58,7 +70,7 @@ class T(unittest.TestCase):
 
     def test_data_with_key_masks_and_drops_person(self):
         with tempfile.TemporaryDirectory() as d:
-            meta = m.run(out=d, get=fake_get(fail=("T2",)), key="SECRETKEY123", log=lambda *a: None, wait=0)
+            meta = m.run(out=d, get=fake_get(fail=("T2",)), key="SECRETKEY123", log=lambda *a: None, wait=0, mdss_max=5)
             self.assertEqual(meta["통계표자료"]["받음"], 1)
             self.assertEqual(meta["통계표자료"]["실패"], 1)
             t1 = gzip.open(os.path.join(d, "tables", "T1.csv.gz"), "rt", encoding="utf-8-sig").read()
@@ -79,8 +91,18 @@ class T(unittest.TestCase):
             calls.append(json.loads(body))
             return b"AUTOKEY0123456789XYZ"
         with tempfile.TemporaryDirectory() as d:
-            meta = m.run(out=d, get=fake_get(), key="", log=lambda *a: None, wait=0, post=post)
+            meta = m.run(out=d, get=fake_get(), key="", log=lambda *a: None, wait=0, post=post, mdss_max=5)
             self.assertEqual(meta["인증값"], "실행 때 발급")
+            self.assertEqual(meta["MDSS"]["조사연도"], 1)
+            self.assertEqual(meta["MDSS"]["코드북누적"], 1)
+            cat = list(csv.DictReader(open(os.path.join(d, "mdss", "catalog.csv"), encoding="utf-8-sig")))
+            self.assertEqual(cat[0]["조사"], "국민독서실태조사_성인")
+            self.assertEqual(cat[0]["원자료크기"], "998618")
+            files = open(os.path.join(d, "mdss", "files.csv"), encoding="utf-8-sig").read()
+            self.assertNotIn(".upload", files)
+            self.assertNotIn("담당자", files)
+            cb = gzip.open(os.path.join(d, "mdss", "codebook", "3_2023.csv.gz"), "rt", encoding="utf-8-sig").read()
+            self.assertIn("R3", cb)
             self.assertEqual(calls[0]["organization"], m.ORG)
             self.assertEqual(meta["통계표자료"]["받음"], 2)
             for root, _, fs in os.walk(d):
@@ -93,9 +115,17 @@ class T(unittest.TestCase):
         def post(u, body):
             raise OSError("막힘")
         with tempfile.TemporaryDirectory() as d:
-            meta = m.run(out=d, get=fake_get(), key="", log=lambda *a: None, wait=0, post=post)
+            meta = m.run(out=d, get=fake_get(), key="", log=lambda *a: None, wait=0, post=post, mdss_max=5)
             self.assertEqual(meta["통계표"], 2)
+            self.assertEqual(meta["MDSS"]["코드북누적"], 0)
             self.assertIn("목록만", meta["통계표자료"])
+
+    def test_list_reused_within_30_days(self):
+        with tempfile.TemporaryDirectory() as d:
+            m.run(out=d, get=fake_get(), key="", log=lambda *a: None, wait=0, post=None, mdss=False)
+            meta = m.run(out=d, get=fake_get(boom=("menu/sub/items",)), key="", log=lambda *a: None, wait=0, post=None,
+                         mdss=False)
+            self.assertEqual(meta["통계표"], 2)
 
     def test_size_guard(self):
         with tempfile.TemporaryDirectory() as d:
