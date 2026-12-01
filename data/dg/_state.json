@@ -144,9 +144,9 @@
   "이름": "대구광역시_평생학습포털_강좌조회서비스 · 강좌목록조회"
  },
  "15061491-3-lectureDetailV3": {
-  "건수": 0,
-  "비고": "https://apis.data.go.kr/6270000/lectureServiceV3/lectureDetailV3: 1쪽에서 끊김: HTTP Error 429: Too Many Requests",
-  "상태": "실패",
+  "건수": 1,
+  "비고": "쪽 넘김이 안 되는 원천(같은 쪽 반복) — 한 쪽만 남김",
+  "상태": "성공",
   "수집일": "2026-12-01",
   "이름": "대구광역시_평생학습포털_강좌조회서비스 · 강좌상세조회"
  },
@@ -166,9 +166,9 @@
   "이름": "대구광역시_평생학습포털_기관조회서비스 · 기관목록 조회"
  },
  "15061492-3-organDetailV3": {
-  "건수": 0,
-  "비고": "https://apis.data.go.kr/6270000/organServiceV3/organDetailV3: 1쪽에서 끊김: HTTP Error 429: Too Many Requests",
-  "상태": "실패",
+  "건수": 1,
+  "비고": "쪽 넘김이 안 되는 원천(같은 쪽 반복) — 한 쪽만 남김",
+  "상태": "성공",
   "수집일": "2026-12-01",
   "이름": "대구광역시_평생학습포털_기관조회서비스 · 기관상세 조회"
  },
@@ -620,9 +620,9 @@
   "이름": "국가유산청 국립무형유산원_공예품 정보 목록 조회 서비스"
  },
  "15094340-1-wshopFdList": {
-  "건수": 0,
-  "비고": "https://apis.data.go.kr/1550246/wshopFdView/wshopFdList: 1쪽에서 끊김: HTTP Error 429: Too Many Requests",
-  "상태": "실패",
+  "건수": 59,
+  "비고": "쪽 넘김이 안 되는 원천(같은 쪽 반복) — 한 쪽만 남김",
+  "상태": "성공",
   "수집일": "2026-12-01",
   "이름": "국가유산청 국립무형유산원_공방 정보 목록 조회 서비스 · wshopFdList"
  },
@@ -634,9 +634,9 @@
   "이름": "국가유산청 국립무형유산원_무형유산 기록화 사진 정보 목록 조회 서비스 · 무형유산 기록화 사진 정보 목록 조회"
  },
  "15094342-2-recordImageList": {
-  "건수": 0,
-  "비고": "https://apis.data.go.kr/1550246/recordImageView/recordImageList: 1쪽에서 끊김: HTTP Error 429: Too Many Requests",
-  "상태": "실패",
+  "건수": 100050,
+  "비고": "페이지 한도 50쪽 도달",
+  "상태": "일부",
   "수집일": "2026-12-01",
   "이름": "국가유산청 국립무형유산원_무형유산 기록화 사진 정보 목록 조회 서비스 · 무형유산 기록화 사진 정보 목록 조회"
  },
@@ -1124,7 +1124,7 @@
  },
  "15108783-1-getdatalist-do": {
   "건수": 0,
-  "비고": "http://opendata-cheonan.kr/openapi/stationmarket/getdatalist.do: 빈 응답: {\"resultCode\":\"54\",\"resultMsg\":\"SIGNUP_REQUIRED\",\"numOfRows\":0,\"pageNo\":0,\"totalCount\":0}",
+  "비고": "http://opendata-cheonan.kr/openapi/stationmarket/getdatalist.do: 1쪽에서 끊김: HTTP Error 522: <none>",
   "상태": "실패",
   "수집일": "2026-12-01",
   "이름": "충청남도 천안시_천안역전시장 · 천안역전시장 상세 조회"
