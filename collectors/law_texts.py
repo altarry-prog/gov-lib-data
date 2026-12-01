@@ -120,10 +120,18 @@ def run(out=OUT, key=None, get=http_get, laws=LAWS, log=print, today=None):
             skipped.append(f"{name}: {str(e)[:120]}")
             log(f"  건너뜀 {name}")
             continue
-        if not cur and not fut:
+        allv = {r["MST"]: r for r in old + cur + fut if r["MST"]}.values()
+        if not allv:
             skipped.append(f"{name}: 같은 이름 법령 없음")
-        hist += old + cur + fut
-        for r in cur + fut:
+        # 2026-12-01: API 의 nw 구분과 실제가 어긋나(12-03 시행분이 '연혁'으로 옴) 시행일로 다시 나눈다
+        td = today.replace("-", "")
+        allv = sorted(allv, key=lambda r: (r["시행일자"], r["MST"]))
+        past = [r for r in allv if r["시행일자"] and r["시행일자"] <= td]
+        cur_mst = past[-1]["MST"] if past else ""
+        for r in allv:
+            r["구분"] = "시행예정" if r["시행일자"] > td else ("현행" if r["MST"] == cur_mst else "연혁")
+        hist += list(allv)
+        for r in [r for r in allv if r["구분"] in ("현행", "시행예정")]:
             p = os.path.join(out, safe(r["법령명"]), f"{r['시행일자']}_{r['MST']}.md")
             if not os.path.exists(p):
                 try:

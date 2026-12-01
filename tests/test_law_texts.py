@@ -43,7 +43,8 @@ class T(unittest.TestCase):
 
     def test_current_future_history(self):
         with tempfile.TemporaryDirectory() as d:
-            m = L.run(out=d, key="SECRETOC", get=fake(), laws=["도서관법", "없는법"], log=lambda *a: None)
+            import datetime as dt
+            m = L.run(out=d, key="SECRETOC", get=fake(), laws=["도서관법", "없는법"], log=lambda *a: None, today=dt.date(2026, 12, 1))
             idx = list(csv.DictReader(open(os.path.join(d, "index.csv"), encoding="utf-8-sig")))
             self.assertEqual(sorted(r["구분"] for r in idx), ["시행예정", "현행"])
             md = open(os.path.join(d, idx[0]["원문파일"]), encoding="utf-8").read()
@@ -52,6 +53,7 @@ class T(unittest.TestCase):
             self.assertIn("공포 후 시행", md)
             hist = list(csv.DictReader(open(os.path.join(d, "history.csv"), encoding="utf-8-sig")))
             self.assertEqual([r["MST"] for r in hist], ["100", "111", "222"])
+            self.assertEqual([r["구분"] for r in hist], ["연혁", "현행", "시행예정"])   # API 구분이 아니라 시행일로
             self.assertTrue(all(r["법령명"] == "도서관법" for r in hist))
             self.assertIn("없는법: 같은 이름 법령 없음", m["건너뜀"])
             for f in os.listdir(d):
