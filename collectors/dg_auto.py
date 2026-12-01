@@ -110,7 +110,7 @@ def job_for(item, op, i, setup, max_pages):
     pk = str(item["pk"])
     return {"id": f"{pk}-{i + 1}-{slug(op['url'].rsplit('/', 1)[-1])}", "name": f"{item.get('이름') or pk} · {op['name']}"[:120],
             "kind": "facility", "key": KEY, "url": op["url"], "params": setup["params"], "page": setup["page"],
-            "keyparam": setup["keyparam"], "max_pages": max_pages, "src": f"https://www.data.go.kr/data/{pk}/openapi.do"}
+            "keyparam": setup["keyparam"], "max_pages": max_pages, "grow": True, "src": f"https://www.data.go.kr/data/{pk}/openapi.do"}
 
 
 def load_state(out=OUT):
