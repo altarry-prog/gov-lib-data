@@ -1,0 +1,35 @@
+name: rfp-pack
+# 정책용역 근거 묶음(H23): 시군구 229곳마다 용역 근거(지역 지표·시설·법정 기준·검증 기준값)를 미리 계산해 bundles/rfp/ 에 둔다.
+# 키 없는 MCP(gov-ax-mcp, Cloudflare)가 이 파일을 읽는다. 수집이 아니라 이미 모인 공개 자료를 다시 계산만 한다(인증키 안 씀).
+on:
+  workflow_run:
+    workflows: ["unify"]          # 정리층이 바뀐 뒤
+    types: [completed]
+  schedule:
+    - cron: "40 22 * * 1"         # 월 07:40 KST(예약은 늦거나 빠질 수 있어 위 연결이 주된 길)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: "${{ github.workflow }}", cancel-in-progress: false }   # 워크플로마다 따로 줄 섬
+jobs:
+  pack:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: 시험
+        run: python3 -m unittest discover -s tests
+      - name: 공개 저장소 받기(도서관 표준데이터)
+        run: |
+          for i in 1 2 3; do git clone -q --depth 1 https://github.com/altarry-prog/culture-standard.git ../culture-standard && break; sleep $((i*15)); done || true
+      - name: 근거 묶음 만들기
+        run: python3 -u tools/rfp_pack.py --culture-standard ../culture-standard
+      - name: 반영
+        run: |
+          git config user.name "gov-lib-data bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add bundles/rfp
+          git diff --cached --quiet || { git commit -qm "rfp-pack: $(date +%F) 정책용역 근거 묶음"; for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep $((i*10)); done; }
