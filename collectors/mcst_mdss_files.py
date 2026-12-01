@@ -134,19 +134,29 @@ def run(out, req=http, minutes=40, max_id=600, log=print, wait=2, pause=3, today
     fp = os.path.join(out, "_failed.json")
     failed = json.load(open(fp, encoding="utf-8")) if os.path.exists(fp) else {}
     t0, got, fails, left = time.time(), 0, 0, 0
-    todo = []
+    # 파일 목록은 _list.json 에 쌓아 두고, 다음 실행은 못 본 번호부터 잇는다(목록 도는 데 시간이 많이 듦).
+    lp = os.path.join(out, "_list.json")
+    cache = json.load(open(lp, encoding="utf-8")) if os.path.exists(lp) else {}
+    if cache.get("날짜") and (dt.date.fromisoformat(today) - dt.date.fromisoformat(cache["날짜"])).days >= 30:
+        cache = {}
+    cache.setdefault("날짜", today)
+    seen = cache.setdefault("번호", {})
     for i in range(1, max_id + 1):
+        if str(i) in seen:
+            continue
         if time.time() - t0 > minutes * 60 / 3:
             left += 1
             continue
         try:
-            for f in file_list(req, i, wait=wait):
-                if (f.get("fileType") or "") in DATA_TYPES:
-                    todo.append((i, f))
+            seen[str(i)] = [f for f in file_list(req, i, wait=wait) if (f.get("fileType") or "") in DATA_TYPES]
         except Exception as e:  # noqa: BLE001
             log(f"  목록 건너뜀 {i}: {str(e)[:80]}")
+    json.dump(cache, open(lp, "w", encoding="utf-8"), ensure_ascii=False)
+    todo = [(int(i), f) for i, fs in seen.items() for f in fs]
+    prio = re.compile(r"독서|도서관|문화예술활동|문화향수|여가|문화예술교육|지역문화|예술인|공연")
+    todo.sort(key=lambda x: (0 if prio.search(real_name(x[1].get("fileNm"))) else 1, -int(x[1].get("creTme") or 0), x[0]))
     recent = {k for k, v in failed.items() if (dt.date.fromisoformat(today) - dt.date.fromisoformat(v["날짜"])).days < 3}
-    todo.sort(key=lambda x: f"{x[0]}|{x[1].get('creTme')}" in recent)   # 최근 실패는 맨 뒤
+    todo.sort(key=lambda x: f"{x[0]}|{x[1].get('creTme')}" in recent)   # 최근 실패는 맨 뒤(안정 정렬이라 우선순위 유지)
     for i, f in todo:
         key = (str(i), f.get("creTme") or "", real_name(f.get("fileNm")))
         fk = "|".join(key[:2]) + "|" + key[2]
