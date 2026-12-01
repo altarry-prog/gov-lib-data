@@ -1,0 +1,55 @@
+import csv
+import json
+import os
+import sys
+import tempfile
+import unittest
+import urllib.parse
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "collectors"))
+import openfiscal as F  # noqa: E402
+
+
+def fake(boom=()):
+    def get(u):
+        if any(b in u for b in boom):
+            raise OSError("끊김")
+        q = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(u).query))
+        svc = urllib.parse.urlparse(u).path.strip("/")
+        if q["FSCL_YY"] != "2026":
+            return json.dumps({"RESULT": {"CODE": "INFO-200", "MESSAGE": "해당하는 데이터가 없습니다."}})
+        rows = [{"OFFC_NM": "문화체육관광부", "SACTV_NM": "작은도서관 순회사서 지원", "Y_YY_DFN_KCUR_AMT": "1000"},
+                {"OFFC_NM": "문화체육관광부", "SACTV_NM": "관광 홍보", "Y_YY_DFN_KCUR_AMT": "5"}]
+        if q.get("OFFC_NM") and q["OFFC_NM"] != "문화체육관광부":
+            rows = []
+        return json.dumps({svc: [{"head": [{"list_total_count": len(rows)}, {"RESULT": {"CODE": "INFO-000"}}]}, {"row": rows}]})
+    return get
+
+
+class T(unittest.TestCase):
+    def setUp(self):
+        self._s = F.time.sleep
+        F.time.sleep = lambda s: None
+
+    def tearDown(self):
+        F.time.sleep = self._s
+
+    def test_focus_and_no_key_leak(self):
+        with tempfile.TemporaryDirectory() as d:
+            m = F.run(out=d, key="FISCALKEY123", get=fake(), years=[2025, 2026], log=lambda *a: None)
+            self.assertEqual(m["상태"], "완료")
+            focus = list(csv.DictReader(open(os.path.join(d, "focus.csv"), encoding="utf-8-sig")))
+            self.assertTrue(all("도서관" in r["SACTV_NM"] for r in focus))
+            for root, _, fs in os.walk(d):
+                for f in fs:
+                    self.assertNotIn("FISCALKEY123", open(os.path.join(root, f), encoding="utf-8-sig").read())
+
+    def test_network_error_does_not_stop(self):
+        with tempfile.TemporaryDirectory() as d:
+            m = F.run(out=d, key="K", get=fake(boom=("ExpenditureBudgetAdd7",)), years=[2026], log=lambda *a: None)
+            self.assertEqual(m["상태"], "일부")
+            self.assertTrue(os.path.exists(os.path.join(d, "ExpenditureBudgetInit5", "2026_문화체육관광부.csv")))
+
+
+if __name__ == "__main__":
+    unittest.main()
