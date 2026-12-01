@@ -198,8 +198,19 @@ def region_of(row):
 KEEP = re.compile(r"^lon_?(co|daycnt)$", re.I)   # 대출 가능 권수·일수(LON_CO, LON_DAYCNT)는 좌표가 아님
 
 
+EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+PHONE = re.compile(r"(?<![0-9])(?:0(?:2|[3-6][1-5]|1[016789]|70|50[0-9]?)[-.)\s]{0,2}[0-9]{3,4}[-.\s][0-9]{4}|1(?:5|6|8)[0-9]{2}-[0-9]{4})(?![0-9])")
+
+
+def scrub(v):
+    """칸 이름으로 못 거르는 글 속 연락처를 지운다(2026-12-01 보안 점검: 공연·채용 안내 본문에 개인 메일·전화가 섞여 있었음)."""
+    if not isinstance(v, str) or not v:
+        return v
+    return PHONE.sub("[전화 지움]", EMAIL.sub("[메일 지움]", v))
+
+
 def clean_row(row):
-    return {k: v for k, v in row.items() if (KEEP.search(str(k)) or not DROP.search(str(k))) and not isinstance(v, (dict, list))}
+    return {k: scrub(v) for k, v in row.items() if (KEEP.search(str(k)) or not DROP.search(str(k))) and not isinstance(v, (dict, list))}
 
 
 def fetch_kcisa_url(page_id, get=http_get):

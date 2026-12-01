@@ -160,3 +160,15 @@ class TPagesAndLabels(unittest.TestCase):
         self.assertEqual(res["상태"], "실패")
         self.assertIn("1쪽에서 끊김", res["비고"])
         self.assertNotIn("SECRETKEY123", res["비고"])
+
+
+class TScrub(unittest.TestCase):
+    def test_scrub_contacts_in_text(self):
+        import culture_api as ca
+        row = {"설명": "문의: hong123@naver.com / 010-1234-5678, 02-123-4567, 대표 1588-1234", "기간": "1990-2000 2026-12-01", "이름": "국립극장"}
+        out = ca.clean_row(row)
+        self.assertNotIn("naver.com", out["설명"])
+        self.assertNotIn("1234-5678", out["설명"])
+        self.assertNotIn("123-4567", out["설명"])
+        self.assertNotIn("1588-1234", out["설명"])
+        self.assertEqual(out["기간"], "1990-2000 2026-12-01")
