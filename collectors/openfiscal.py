@@ -47,11 +47,13 @@ def rows_total(d, svc):
                 rows = b["row"]
         return rows, total, msg
     res = d.get("RESULT") if isinstance(d, dict) else None
-    return [], 0, str((res or {}).get("MESSAGE", "")) or "응답 모양 모름"
+    if isinstance(res, dict) and res.get("MESSAGE"):
+        return [], 0, f"{res.get('CODE', '')} {res.get('MESSAGE')}"
+    return [], 0, "응답 모양 모름: " + json.dumps(d, ensure_ascii=False)[:200]
 
 
 def call(get, key, svc, **q):
-    u = BASE + svc + "?" + urllib.parse.urlencode({"Key": key, "Type": "json", **q})
+    u = BASE + svc + "?" + urllib.parse.urlencode({"KEY": key, "Type": "json", **q})   # 2026-12-01: 열린국회와 같은 KEY
     last = ""
     for i in range(3):
         try:
@@ -111,7 +113,7 @@ def run(out=OUT, key=None, get=http_get, years=None, offices=OFFICES, log=print,
                     continue
                 if not rows:
                     if note and "없" not in note:
-                        skipped.append(f"{svc} {y} {off}: {note[:100]}")
+                        skipped.append(f"{svc} {y} {off}: {note.replace(key, '***')[:220]}")
                     continue
                 write(os.path.join(out, svc, f"{y}_{off}.csv"), rows)
                 done.append(f"{svc} {y} {off} {len(rows)}")
