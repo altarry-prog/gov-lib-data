@@ -30,5 +30,9 @@
  "STBL-1022320": {
   "날짜": "2026-12-01",
   "오류": "<urlopen error _ssl.c:994: The handshake operation timed out>"
+ },
+ "STBL-1029727": {
+  "날짜": "2026-12-01",
+  "오류": "<urlopen error [Errno 111] Connection refused>"
  }
 }
