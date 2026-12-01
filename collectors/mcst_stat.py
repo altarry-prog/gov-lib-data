@@ -203,9 +203,14 @@ MDSS_MAX = 600
 UPLOAD = re.compile(r"(_\d{10,})?\.upload$")
 
 
-def mdss_catalog(get, log=print, wait=1, max_id=MDSS_MAX):
+def mdss_catalog(get, log=print, wait=1, max_id=MDSS_MAX, deadline=None, done_ids=()):
     rows, skipped = [], []
     for i in range(1, max_id + 1):
+        if str(i) in done_ids:
+            continue
+        if deadline and time.time() > deadline:
+            skipped.append({"번호": i, "오류": "시간 다 됨(다음 실행에서 이어서)"})
+            break
         try:
             d = get_json(get, f"{BASE}/portal/api/mdss/selectMdssFileList?anlClsId={i}", wait=wait)
         except Exception as e:  # noqa: BLE001
@@ -239,7 +244,19 @@ def run_mdss(get, key, out, log=print, today=None, wait=1, max_id=MDSS_MAX, minu
     today = today or dt.date.today()
     md = os.path.join(out, "mdss")
     os.makedirs(os.path.join(md, "codebook"), exist_ok=True)
-    rows, skipped = mdss_catalog(get, log=log, wait=wait, max_id=max_id)
+    deadline = time.time() + minutes * 60
+    fp = os.path.join(md, "files.csv")
+    old = list(csv.DictReader(open(fp, encoding="utf-8-sig"))) if os.path.exists(fp) else []
+    mp = os.path.join(md, "_listed.json")
+    listed = json.load(open(mp, encoding="utf-8")) if os.path.exists(mp) else {}
+    if listed.get("날짜") and (today - dt.date.fromisoformat(listed["날짜"])).days >= 30:
+        listed, old = {}, []
+    done_ids = set(listed.get("번호", []))
+    new, skipped = mdss_catalog(get, log=log, wait=wait, max_id=max_id, deadline=deadline, done_ids=done_ids)
+    last = max([int(x["번호"]) for x in skipped if "시간" in x.get("오류", "")] or [max_id + 1])
+    done_ids |= {str(i) for i in range(1, last) if str(i) not in {str(x["번호"]) for x in skipped}}
+    json.dump({"날짜": listed.get("날짜") or today.isoformat(), "번호": sorted(done_ids, key=int)}, open(mp, "w", encoding="utf-8"))
+    rows = old + new
     sets = {}
     for r in rows:
         k = (r["번호"], r["연도"])
@@ -249,14 +266,14 @@ def run_mdss(get, key, out, log=print, today=None, wait=1, max_id=MDSS_MAX, minu
             s["조사"] = survey_name(r["파일이름"])
         if r["형식코드"] in ("02", "06", "07"):
             s["원자료크기"] = r["크기"]
-    t0, got, fail = time.time(), 0, []
+    got, fail = 0, []
     for (sid, yr), s in sorted(sets.items(), key=lambda kv: (0 if FIRST.search(kv[1]["조사"]) else 1, kv[0])):
         s["제공파일"] = " · ".join(dict.fromkeys(s["제공파일"]))
         p = os.path.join(md, "codebook", f"{sid}_{yr}.csv.gz")
         if os.path.exists(p):
             s["코드북"] = "있음"
             continue
-        if not key or time.time() - t0 > minutes * 60:
+        if not key or time.time() > deadline:
             s["코드북"] = ""
             continue
         try:
@@ -283,7 +300,7 @@ def dir_mb(d):
     return sum(os.path.getsize(os.path.join(d, f)) for f in os.listdir(d)) / 1e6 if os.path.isdir(d) else 0
 
 
-def fetch_data(get, key, tables, out, minutes, log=print, today=None, wait=2, max_mb=MAX_MB):
+def fetch_data(get, key, tables, out, minutes, log=print, today=None, wait=2, max_mb=MAX_MB, workers=3):
     today = today or dt.date.today()
     dd = os.path.join(out, "tables")
     os.makedirs(dd, exist_ok=True)
@@ -293,39 +310,56 @@ def fetch_data(get, key, tables, out, minutes, log=print, today=None, wait=2, ma
     state = json.load(open(sp, encoding="utf-8")) if os.path.exists(sp) else {}
     t0, got, fails, left, full = time.time(), 0, 0, 0, False
     size = dir_mb(dd)
-    for t in order(tables, failed, today):
+    todo = [t for t in order(tables, failed, today)
+            if not (t["관리번호"] in state and (today - dt.date.fromisoformat(state[t["관리번호"]])).days < 30)]
+
+    def one(t):
         tid = t["관리번호"]
-        if tid in state and (today - dt.date.fromisoformat(state[tid])).days < 30:
-            continue
-        if time.time() - t0 > minutes * 60 or full:
-            left += 1
-            continue
         u = f"{BASE}/portal/openapi/stats/getStatsInfo?" + urllib.parse.urlencode(
             {"statsType": "01", "statsMngNo": tid, "ctfcnVl": key})
-        try:
-            d = get_json(get, u, key=key, wait=wait)
-            err = api_error(d)
-            if err:
-                raise RuntimeError(err)
-            rows = table_rows(d)
-            if rows:
-                fp_ = os.path.join(dd, f"{tid}.csv.gz")
-                cols = ["년도"] + sorted(k for k in {k for r in rows for k in r} if k not in ("년도", "값")) + ["값"]
-                write_csv(fp_, rows, [c for c in cols if any(c in r for r in rows)])
-                size += os.path.getsize(fp_) / 1e6
-                if size > max_mb:
-                    full = True
-                    log(f"  tables/ 가 {max_mb}MB 를 넘어 이번 실행은 자료 받기를 멈춤")
-            state[tid] = today.isoformat()
-            failed.pop(tid, None)
-            got += 1
-            if got % 50 == 0:   # 도중에 끊겨도 받은 만큼은 남게
-                json.dump(state, open(sp, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
-                log(f"  {got}개 받음({round(size, 1)}MB)")
-        except Exception as e:  # noqa: BLE001
-            failed[tid] = {"날짜": today.isoformat(), "오류": str(e).replace(key, "***")[:200]}
-            fails += 1
-            log(f"  자료 건너뜀 {tid}: {failed[tid]['오류'][:80]}")
+        d = get_json(get, u, key=key, wait=wait)
+        err = api_error(d)
+        if err:
+            raise RuntimeError(err)
+        return tid, table_rows(d)
+
+    import concurrent.futures as cf
+    with cf.ThreadPoolExecutor(max_workers=workers) as ex:
+        pending = {}
+        it = iter(todo)
+        while True:
+            while len(pending) < workers and not full and time.time() - t0 < minutes * 60:
+                t = next(it, None)
+                if t is None:
+                    break
+                pending[ex.submit(one, t)] = t
+            if not pending:
+                break
+            done_, _ = cf.wait(pending, return_when=cf.FIRST_COMPLETED)
+            for fu in done_:
+                t = pending.pop(fu)
+                tid = t["관리번호"]
+                try:
+                    _, rows = fu.result()
+                    if rows:
+                        fp_ = os.path.join(dd, f"{tid}.csv.gz")
+                        cols = ["년도"] + sorted(k for k in {k for r in rows for k in r} if k not in ("년도", "값")) + ["값"]
+                        write_csv(fp_, rows, [c for c in cols if any(c in r for r in rows)])
+                        size += os.path.getsize(fp_) / 1e6
+                        if size > max_mb:
+                            full = True
+                            log(f"  tables/ 가 {max_mb}MB 를 넘어 이번 실행은 자료 받기를 멈춤")
+                    state[tid] = today.isoformat()
+                    failed.pop(tid, None)
+                    got += 1
+                    if got % 50 == 0:   # 도중에 끊겨도 받은 만큼은 남게
+                        json.dump(state, open(sp, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+                        log(f"  {got}개 받음({round(size, 1)}MB, {round((time.time() - t0) / 60)}분)")
+                except Exception as e:  # noqa: BLE001
+                    failed[tid] = {"날짜": today.isoformat(), "오류": str(e).replace(key, "***")[:200]}
+                    fails += 1
+                    log(f"  자료 건너뜀 {tid}: {failed[tid]['오류'][:80]}")
+    left = len(todo) - got - fails
     json.dump(state, open(sp, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
     json.dump(failed, open(fp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     return {"받음": got, "실패": fails, "남음": 0 if full else left, "누적": len(state), "용량MB": round(size, 1),
@@ -372,7 +406,7 @@ def run(out=OUT, get=http_get, key=None, minutes=40, data=True, log=print, today
         log(f"  보고서 목록 건너뜀: {str(e)[:80]}")
     rp_resume = os.path.join(out, "_resume.json")
     if data and key and tables:
-        left_min = max(1.0, minutes - (time.time() - t_start) / 60 - (5 if mdss else 0))   # 목록 도는 시간까지 한 예산으로
+        left_min = max(1.0, minutes - (time.time() - t_start) / 60 - (8 if mdss else 0))   # 목록 도는 시간까지 한 예산으로
         r = fetch_data(get, key, tables, out, left_min, log=log, today=today, wait=wait)
         meta["통계표자료"] = r
         meta["인증값"] = how
@@ -388,7 +422,8 @@ def run(out=OUT, get=http_get, key=None, minutes=40, data=True, log=print, today
             os.remove(rp_resume)
     if mdss:
         try:
-            meta["MDSS"] = run_mdss(get, key, out, log=log, today=today, wait=wait, max_id=mdss_max)
+            meta["MDSS"] = run_mdss(get, key, out, log=log, today=today, wait=wait, max_id=mdss_max,
+                                    minutes=max(2.0, minutes - (time.time() - t_start) / 60))
         except Exception as e:  # noqa: BLE001
             meta["MDSS"] = f"실패: {str(e)[:120]}"
     json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)

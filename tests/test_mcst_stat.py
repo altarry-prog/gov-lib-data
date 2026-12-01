@@ -130,7 +130,7 @@ class T(unittest.TestCase):
     def test_size_guard(self):
         with tempfile.TemporaryDirectory() as d:
             tables = [{"관리번호": f"T{i}", "표이름": "x", "조사": ""} for i in (1, 2)]
-            r = m.fetch_data(fake_get(), "K", tables, d, 5, log=lambda *a: None, wait=0, max_mb=0)
+            r = m.fetch_data(fake_get(), "K", tables, d, 5, log=lambda *a: None, wait=0, max_mb=0, workers=1)
             self.assertTrue(r["용량초과"])
             self.assertEqual(r["받음"], 1)
 

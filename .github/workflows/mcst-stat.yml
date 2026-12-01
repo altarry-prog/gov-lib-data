@@ -19,6 +19,7 @@ jobs:
       - name: 시험
         run: python3 -m unittest discover -s tests
       - name: 수집
+        timeout-minutes: 75   # 작업 전체가 취소되지 않게 단계에서 먼저 끊어, 반영 단계가 받은 만큼 올리게 함
         env: { MCST_STAT_KEY: "${{ secrets.MCST_STAT_KEY }}" }
         run: python3 -u collectors/mcst_stat.py run --minutes 60
       - name: 반영(수집이 끊겨도 받은 만큼은 올림)
