@@ -66,6 +66,19 @@ def find_path(raw):
     return sorted(set(paths))[-1] if paths else None
 
 
+def get_retry(get, url, tries=4, wait=(5, 15, 30), log=print):
+    """한 쪽 요청이 5xx·끊김으로 실패하면 쉬었다가 다시(2026-12-01 file-bulk 가 odcloud 500 한 번에 실행째 멈춤)."""
+    for i in range(tries):
+        try:
+            return get(url)
+        except Exception as e:  # noqa: BLE001
+            code = getattr(e, "code", None)
+            if (code is not None and code < 500 and code != 429) or i == tries - 1:
+                raise
+            log(f"목록 쪽 다시 시도 {i + 1}/{tries - 1}: {str(e)[:60]}")
+            time.sleep(wait[min(i, len(wait) - 1)])
+
+
 def fetch_rows(key, get=http_get, per=1000, delay=0.3, log=print):
     raw = get(SRC).decode("utf-8", "replace")
     path = find_path(raw)
@@ -82,7 +95,7 @@ def fetch_rows(key, get=http_get, per=1000, delay=0.3, log=print):
     rows, page, total = [], 1, None
     while True:
         q = urllib.parse.urlencode({"page": page, "perPage": per, "returnType": "JSON", "serviceKey": key})
-        data = json.loads(get(f"https://api.odcloud.kr/api{path}?{q}").decode("utf-8", "replace"))
+        data = json.loads(get_retry(get, f"https://api.odcloud.kr/api{path}?{q}", log=log).decode("utf-8", "replace"))
         total = data.get("totalCount", total)
         got = data.get("data") or []
         rows += got
