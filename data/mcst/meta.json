@@ -21,11 +21,11 @@
  "건너뛴가지": [],
  "통계보고서": 347,
  "통계표자료": {
-  "받음": 603,
-  "실패": 0,
-  "남음": 414,
-  "누적": 9092,
-  "용량MB": 103.0,
+  "받음": 408,
+  "실패": 6,
+  "남음": 0,
+  "누적": 9500,
+  "용량MB": 103.9,
   "용량초과": false
  },
  "인증값": "실행 때 발급",
@@ -37,7 +37,10 @@
   "코드북실패": [
    "127_2018: The read operation timed out",
    "135_2018: The read operation timed out",
-   "136_2017: The read operation timed out"
+   "136_2017: The read operation timed out",
+   "141_2018: The read operation timed out",
+   "145_2019: The read operation timed out",
+   "165_2019: The read operation timed out"
   ],
   "코드북누적": 0,
   "건너뜀": [],
