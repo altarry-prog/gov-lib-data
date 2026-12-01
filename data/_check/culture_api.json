@@ -24,6 +24,7 @@
     "reading-rooms": "성공 235건 235/235건",
     "tour-culture-venues": "성공 2805건 2805/2805건",
     "tour-festivals": "성공 887건 887/887건",
-    "tour-visitors": "성공 3228건 3228/3228건"
+    "tour-visitors": "성공 3228건 3228/3228건",
+    "seoul-libraries": "실패 0건 http://openapi.seoul.go.kr:8088/{key}/json/SeoulPublicLibrar"
   }
 }
