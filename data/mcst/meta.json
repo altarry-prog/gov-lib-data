@@ -1,0 +1,24 @@
+{
+ "원천": "문화체육관광부 문화셈터",
+ "원천주소": "https://stat.mcst.go.kr/portal/main",
+ "수집일": "2026-12-01",
+ "이용조건": "문화체육관광부 문화셈터 공개 통계(출처 표시: 문화체육관광부 문화셈터). 개별 통계는 작성기관의 이용 조건을 따름",
+ "주소": {
+  "통계표목록": "https://stat.mcst.go.kr/portal/api/menu/sub/items?type=STBL&upMgmNo=<상위>",
+  "보고서목록": "https://stat.mcst.go.kr/portal/api/statReport/home/list?count=1000",
+  "통계표자료": "https://stat.mcst.go.kr/portal/openapi/stats/getStatsInfo?statsType=01&statsMngNo=<표>&ctfcnVl=<인증값>"
+ },
+ "통계표": 9540,
+ "분야": {
+  "문화": 2340,
+  "예술": 323,
+  "콘텐츠": 2162,
+  "관광": 3234,
+  "체육": 1389,
+  "종합": 92
+ },
+ "건너뛴가지": [],
+ "통계보고서": 347,
+ "통계표자료": "인증값(MCST_STAT_KEY) 없음 — 목록만 받음",
+ "상태": "일부"
+}
