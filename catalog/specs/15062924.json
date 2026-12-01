@@ -1,0 +1,123 @@
+{
+ "pk": "15062924",
+ "원천": "https://www.data.go.kr/data/15062924/openapi.do",
+ "수집일": "2026-12-01",
+ "이용조건": "공공데이터포털 상세 화면의 이용허락범위를 따른다(아래 '이용허락범위' 칸). 이 파일은 명세 항목 이름·설명만 옮긴 것",
+ "상태": "성공",
+ "비고": [],
+ "제목": "경상남도_티켓판매 고객구분 내역",
+ "항목": {},
+ "주소 후보": [
+  "https://apis.data.go.kr/6480000/gyeongnamticketsellcustomerdivision"
+ ],
+ "명세 주소": [],
+ "표": [],
+ "이용허락범위": "화면에서 못 찾음",
+ "기능": [
+  {
+   "주소": "https://bigdata.gyeongnam.go.kr/opendata/services/gyeongnamticketsellcustomerdivision/gyeongnamticketsellcustomertypedb",
+   "기능": "경상남도 티켓판매 고객구분 내역DB",
+   "설명": "경상남도 도립미술관 일자별 내,외국인 티켓 판매 수량 조회",
+   "요청": [
+    {
+     "이름": "serviceKey",
+     "구분": "필수",
+     "설명": "공공데이터포털에서 받은 인증키"
+    },
+    {
+     "이름": "pageNo",
+     "구분": "필수",
+     "설명": "페이지번호"
+    },
+    {
+     "이름": "numOfRows",
+     "구분": "필수",
+     "설명": "한 페이지 결과 수"
+    },
+    {
+     "이름": "resultType",
+     "구분": "옵션",
+     "설명": "자료요청형식"
+    }
+   ]
+  }
+ ],
+ "명세": [
+  {
+   "주소": "apis.data.go.kr/6480000/gyeongnamticketsellcustomerdivision",
+   "경로": [
+    {
+     "경로": "/gyeongnamticketsellcustomertypedb",
+     "방식": "GET",
+     "요약": "경상남도 티켓판매 고객구분 내역DB",
+     "요청": [],
+     "응답": [
+      {
+       "이름": "header",
+       "설명": "header"
+      },
+      {
+       "이름": "resultCode",
+       "설명": "결과코드"
+      },
+      {
+       "이름": "resultMsg",
+       "설명": "결과메세지"
+      },
+      {
+       "이름": "body",
+       "설명": "body"
+      },
+      {
+       "이름": "pageNo",
+       "설명": "페이지번호"
+      },
+      {
+       "이름": "totalCount",
+       "설명": "전체 결과 수"
+      },
+      {
+       "이름": "numOfRows",
+       "설명": "한 페이지 결과 수"
+      },
+      {
+       "이름": "items",
+       "설명": "items"
+      },
+      {
+       "이름": "item",
+       "설명": "item"
+      },
+      {
+       "이름": "sellDate",
+       "설명": "일자"
+      },
+      {
+       "이름": "koreanCnt",
+       "설명": "내국인"
+      },
+      {
+       "이름": "foreignCnt",
+       "설명": "외국인"
+      },
+      {
+       "이름": "institutionNm",
+       "설명": "관리기관명"
+      },
+      {
+       "이름": "institutionTel",
+       "설명": "관리기관 연락처"
+      },
+      {
+       "이름": "referenceDate",
+       "설명": "데이터 기준일자"
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "참고문서": [],
+ "후보 이름": "경상남도_티켓판매 고객구분 내역",
+ "쓰는 곳": "dg-auto"
+}
