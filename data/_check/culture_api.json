@@ -25,6 +25,7 @@
     "tour-culture-venues": "성공 2805건 2805/2805건",
     "tour-festivals": "성공 887건 887/887건",
     "tour-visitors": "성공 3228건 3228/3228건",
-    "seoul-libraries": "실패 0건 http://openapi.seoul.go.kr:8088/{key}/json/SeoulPublicLibrar"
+    "seoul-libraries": "실패 0건 http://openapi.seoul.go.kr:8088/{key}/json/SeoulPublicLibrar",
+    "kopis-venues": "실패 0건 https://www.kopis.or.kr/openApi/restful/prfplc: 1쪽에서 끊김: <ur"
   }
 }
