@@ -1,0 +1,30 @@
+{
+  "자료": "부산광역시_강서구 평생학습센터 강사 주요경력 활동 내역 · 평생학습센터 강사 주요경력 활동 내역 조회",
+  "수집일": "2026-12-01",
+  "상태": "성공",
+  "건수": 557,
+  "받은건수": 557,
+  "원천전체건수": 557,
+  "앞선시도": [],
+  "시군구수": 1,
+  "원천": "https://www.data.go.kr/data/15142117/openapi.do",
+  "호출주소": "https://data.busan.go.kr/open/services/InstrCrrDsctnService/getInstrCrrDsctn",
+  "남긴칸": [
+    "lctrNm",
+    "prdBgngYmd",
+    "prdEndYmd",
+    "sn",
+    "sprvsnInstNm"
+  ],
+  "필드": [
+    "lctrNm",
+    "prdBgngYmd",
+    "prdEndYmd",
+    "sn",
+    "sprvsnInstNm"
+  ],
+  "버린칸": [],
+  "저장방식": "공공시설 목록(전화·좌표·개인 칸 제외)+시군구 개수",
+  "비고": "557/557건",
+  "이용조건": "각 원천 기관 이용조건(공공데이터포털 이용허락범위·공공누리)을 따른다"
+}

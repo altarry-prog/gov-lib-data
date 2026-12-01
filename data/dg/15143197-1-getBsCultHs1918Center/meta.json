@@ -1,0 +1,35 @@
+{
+  "자료": "부산광역시_부산문화재단 한성1918홈페이지 문화센터 정보 · 부산문화재단 한성1918홈페이지 문화센터 정보 조회",
+  "수집일": "2026-12-01",
+  "상태": "성공",
+  "건수": 25,
+  "받은건수": 25,
+  "원천전체건수": 25,
+  "앞선시도": [],
+  "시군구수": 1,
+  "원천": "https://www.data.go.kr/data/15143197/openapi.do",
+  "호출주소": "https://data.busan.go.kr/open/services/BsCultHs1918CenterService/getBsCultHs1918Center",
+  "남긴칸": [
+    "clturCntrInfoCn",
+    "clturCntrNm",
+    "lctnAddr",
+    "rprsTlphnNo",
+    "sn"
+  ],
+  "필드": [
+    "clturCntrInfoCn",
+    "clturCntrNm",
+    "lat",
+    "lctnAddr",
+    "lot",
+    "rprsTlphnNo",
+    "sn"
+  ],
+  "버린칸": [
+    "lat",
+    "lot"
+  ],
+  "저장방식": "공공시설 목록(전화·좌표·개인 칸 제외)+시군구 개수",
+  "비고": "25/25건",
+  "이용조건": "각 원천 기관 이용조건(공공데이터포털 이용허락범위·공공누리)을 따른다"
+}
