@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>문화정책 원자료 수집 현황</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1d1d1b;--mute:#6b6a65;--line:#e4e2dc;--ok:#2f7d4f;--run:#2563a8;--warn:#a26a09;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#1f1f1e;--ink:#ededea;--mute:#a3a29c;--line:#34332f;--ok:#6cc08f;--run:#7fb0e6;--warn:#e0a948;--bad:#f08b84}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+main{max-width:960px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:22px;font-weight:600;margin:0}h2{font-size:16px;font-weight:600;margin:28px 0 10px}
+.sub{color:var(--mute);font-size:13px;margin:4px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.lab{font-size:13px;color:var(--mute)}.num{font-size:26px;font-weight:600;margin:2px 0}.note{font-size:12px;color:var(--mute)}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:6px}.bar i{display:block;height:6px;background:var(--run);border-radius:3px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:9px 12px;border-top:1px solid var(--line);vertical-align:top}th{font-size:12px;color:var(--mute);font-weight:500;border-top:0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.ok{background:var(--ok)}.run{background:var(--run)}.warn{background:var(--warn)}.bad{background:var(--bad)}
+.tag{font-size:12px;color:var(--mute)}a{color:var(--run)}
+button{font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;cursor:pointer}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px}
+</style>
+</head>
+<body>
+<main>
+<h1>문화정책 원자료 수집 현황</h1>
+<p class="sub">gov-lib-data(공개) GitHub Actions 실행과 수집 결과를 열 때마다 새로 읽습니다. 인증키·개인정보는 이 화면에 없습니다.</p>
+<div class="row"><button id="reload">새로 읽기</button><span class="tag" id="stamp">읽는 중…</span></div>
+
+<div class="grid" id="cards"></div>
+
+<h2>워크플로 상태 (가장 최근 실행)</h2>
+<table><thead><tr><th>수집</th><th>상태</th><th>마지막 실행</th><th>지난 24시간</th></tr></thead><tbody id="wf"></tbody></table>
+<p class="note"><span class="dot run"></span>진행·대기 <span class="dot ok"></span>성공 <span class="dot warn"></span>6시간 넘게 실행 없음 또는 취소 <span class="dot bad"></span>실패 — 하루 2번(07:51·19:51) 점검이 멈춘 것을 다시 돌립니다.</p>
+
+<h2>세부</h2>
+<table><thead><tr><th>자료</th><th>상태</th></tr></thead><tbody id="detail"></tbody></table>
+
+<p class="note" style="margin-top:24px">원천: <a href="https://github.com/altarry-prog/gov-lib-data/actions">gov-lib-data Actions</a> · <a href="https://github.com/altarry-prog/culture-files">culture-files</a> · <a href="https://github.com/altarry-prog/culture-standard">culture-standard</a>. GitHub 공개 API는 1시간에 60번까지 읽을 수 있어 너무 자주 새로 읽으면 잠시 막힐 수 있습니다.</p>
+</main>
+<script>
+const OWNER="altarry-prog",REPO="gov-lib-data";
+const RAW=(r,p)=>`https://raw.githubusercontent.com/${OWNER}/${r}/main/${p}`;
+const WF={"file-bulk":"문화 파일데이터","dg-auto":"공공데이터포털 API","research":"정책연구 보고서","standard":"표준데이터","culture-stats":"문화통계(KOPIS·도서관)","keyed-stats":"KOSIS·국회·KOBIS","heritage":"국가유산","kcisa":"문화데이터광장","gg":"경기데이터드림","unify":"정리층(시군구 한 표)","population":"인구","culture-api":"문화 API(총람 등)","ordinance":"자치법규","survey":"총조사(목록)"};
+const fmt=n=>Number(n).toLocaleString("ko-KR");
+const ago=t=>{const h=(Date.now()-new Date(t))/36e5;return h<1?Math.round(h*60)+"분 전":h<48?Math.round(h)+"시간 전":Math.round(h/24)+"일 전"};
+async function j(u){const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new Error(r.status+" "+u);return r.json()}
+async function t(u){const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new Error(r.status+" "+u);return r.text()}
+function card(lab,num,note,pct){return `<div class="card"><div class="lab">${lab}</div><div class="num">${num}</div>${pct!=null?`<div class="bar"><i style="width:${Math.min(100,pct)}%"></i></div>`:""}<div class="note">${note||""}</div></div>`}
+function parseCSV(s){const rows=[];let row=[],f="",q=false;for(let i=0;i<s.length;i++){const c=s[i];if(q){if(c=='"'){if(s[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){row.push(f);f=""}else if(c=='\n'){row.push(f);rows.push(row);row=[];f=""}else if(c!='\r')f+=c}if(f||row.length){row.push(f);rows.push(row)}return rows}
+async function load(){
+ document.getElementById("stamp").textContent="읽는 중…";
+ const cards=[],detail=[];
+ try{
+  const runs=(await j(`https://api.github.com/repos/${OWNER}/${REPO}/actions/runs?per_page=100`)).workflow_runs;
+  const by={};runs.forEach(r=>{(by[r.name]=by[r.name]||[]).push(r)});
+  const rows=Object.keys(WF).filter(k=>by[k]).map(k=>{const L=by[k],r=L[0];const day=L.filter(x=>Date.now()-new Date(x.created_at)<864e5);
+   const c={};day.forEach(x=>{const s=x.conclusion||x.status;c[s]=(c[s]||0)+1});
+   let cls="ok",st="성공";if(r.status!=="completed"){cls="run";st=r.status==="queued"||r.status==="pending"?"대기":"진행 중"}else if(r.conclusion==="failure"){cls="bad";st="실패"}else if(r.conclusion==="cancelled"){cls="warn";st="취소"}
+   if(r.status==="completed"&&Date.now()-new Date(r.updated_at)>6*36e5&&cls==="ok"){cls="warn";st="성공(6시간 넘게 쉼)"}
+   const sum=Object.entries(c).map(([s,n])=>({success:"성공",failure:"실패",cancelled:"취소",in_progress:"진행",queued:"대기"}[s]||s)+" "+n).join(" · ");
+   return `<tr><td>${WF[k]}<div class="tag">${k}</div></td><td><span class="dot ${cls}"></span>${st}</td><td><a href="${r.html_url}">${ago(r.created_at)}</a></td><td class="tag">${sum||"-"}</td></tr>`});
+  document.getElementById("wf").innerHTML=rows.join("");
+ }catch(e){document.getElementById("wf").innerHTML=`<tr><td colspan="4">워크플로를 읽지 못했어요(${e.message}). 잠시 뒤 다시 읽어 주세요.</td></tr>`}
+ try{const idx=await j(RAW(REPO,"catalog/all_index.json"));cards.push(card("자료 색인",fmt(idx["자료 수"])+"건","갱신 "+(idx["갱신"]||"")))}catch(e){}
+ try{const rows=parseCSV(await t(RAW("culture-files","data/_state.csv")));const h=rows[0],si=h.indexOf("상태");const body=rows.slice(1).filter(r=>r.length>1);const ok=body.filter(r=>(r[si]||"").startsWith("성공")).length,bad=body.filter(r=>(r[si]||"").startsWith("실패")).length;
+  cards.push(card("문화 파일데이터",fmt(body.length)+" / 약 9,100","성공 "+fmt(ok)+" · 실패 "+fmt(bad),body.length/91))}catch(e){}
+ try{const s=await j(RAW(REPO,"data/dg/_summary.json"));const c=s["기능별 상태"]||{};const got=(c["성공"]||0)+(c["일부"]||0);
+  cards.push(card("공공데이터포털 API",fmt(s["대상 API"])+"건 대상","자료 받은 기능 "+fmt(got)+" · 실패 "+fmt(c["실패"]||0)+" · 조건 필요 "+fmt(c["조건 필요"]||0)));
+  detail.push(`<tr><td>공공데이터포털 API(dg-auto)</td><td>${Object.entries(c).map(([k,v])=>k+" "+v).join(" · ")} · 갱신 ${s["갱신"]}${s["남음"]?" · 남은 것 있음":""}</td></tr>`)}catch(e){}
+ try{const k=await j(RAW(REPO,"data/_check/kcisa.json"));const c={};Object.values(k["결과"]).forEach(v=>{const s=String(v["상태"]).slice(0,6);c[s]=(c[s]||0)+1});
+  cards.push(card("문화데이터광장",fmt((c["성공"]||0)+(c["일부"]||0))+" / "+fmt(Object.keys(k["결과"]).length)+"종","키 "+k["키수"]+"개 · 수집일 "+k["수집일"]));
+  detail.push(`<tr><td>문화데이터광장(kcisa)</td><td>${Object.entries(c).map(([a,b])=>a+" "+b).join(" · ")}</td></tr>`)}catch(e){}
+ try{const g=await j(RAW(REPO,"data/gg/_summary.json"));const c={};Object.values(g["결과"]).forEach(v=>{c[v["상태"]]=(c[v["상태"]]||0)+1});
+  detail.push(`<tr><td>경기데이터드림(gg)</td><td>${Object.entries(c).map(([a,b])=>a+" "+b).join(" · ")} · 수집일 ${g["수집일"]}</td></tr>`)}catch(e){}
+ document.getElementById("cards").innerHTML=cards.join("");
+ document.getElementById("detail").innerHTML=detail.join("")||`<tr><td colspan="2">세부 자료를 읽지 못했어요.</td></tr>`;
+ document.getElementById("stamp").textContent="읽은 시각 "+new Date().toLocaleString("ko-KR");
+}
+document.getElementById("reload").onclick=load;load();
+</script>
+</body>
+</html>
