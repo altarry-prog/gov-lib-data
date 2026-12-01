@@ -20,6 +20,7 @@
     "license-tour-performance": "성공 15건 29/29건",
     "nl-libraries": "성공 14054건 14054/14054건",
     "sports-facilities": "성공 35989건 45217/45217건",
-    "arte-groups": "실패 0건 https://apis.data.go.kr/B551463/arteApiService/getGroupInfo:"
+    "arte-groups": "실패 0건 https://apis.data.go.kr/B551463/arteApiService/getGroupInfo:",
+    "reading-rooms": "성공 235건 235/235건"
   }
 }
