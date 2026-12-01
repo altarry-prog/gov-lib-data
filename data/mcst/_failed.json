@@ -66,5 +66,41 @@
  "STBL-1028267": {
   "날짜": "2026-12-01",
   "오류": "<urlopen error timed out>"
+ },
+ "STBL-1028603": {
+  "날짜": "2026-12-01",
+  "오류": "<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
+ },
+ "STBL-1028619": {
+  "날짜": "2026-12-01",
+  "오류": "<urlopen error timed out>"
+ },
+ "STBL-1029006": {
+  "날짜": "2026-12-01",
+  "오류": "<urlopen error timed out>"
+ },
+ "STBL-1029105": {
+  "날짜": "2026-12-01",
+  "오류": "<urlopen error _ssl.c:994: The handshake operation timed out>"
+ },
+ "STBL-1029231": {
+  "날짜": "2026-12-01",
+  "오류": "<urlopen error _ssl.c:994: The handshake operation timed out>"
+ },
+ "STBL-1029249": {
+  "날짜": "2026-12-01",
+  "오류": "<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
+ },
+ "STBL-1029257": {
+  "날짜": "2026-12-01",
+  "오류": "<urlopen error _ssl.c:994: The handshake operation timed out>"
+ },
+ "STBL-1029280": {
+  "날짜": "2026-12-01",
+  "오류": "<urlopen error timed out>"
+ },
+ "STBL-1029309": {
+  "날짜": "2026-12-01",
+  "오류": "<urlopen error timed out>"
  }
 }
