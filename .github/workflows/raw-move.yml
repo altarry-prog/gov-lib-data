@@ -22,16 +22,23 @@ jobs:
           # 2026-12-01: 첫 실행이 API 한도(시간당 5,000회)를 다 써서 실패하고 다른 수집도 막음 → 남은 횟수가 1,500 아래면 초기화까지 쉰다
           guard() { r=$(gh api rate_limit --jq '.resources.core|"\(.remaining) \(.reset)"' 2>/dev/null || echo "9999 0"); set -- $r
             if [ "$1" -lt 1500 ]; then w=$(( $2 - $(date +%s) + 60 )); [ "$w" -gt 0 ] && { echo "API 남은 횟수 $1 → ${w}초 쉼"; sleep "$w"; }; fi; }
+          # 2026-12-01: GitHub Release 하나에 첨부는 1,000개까지 → 차면 <태그>-2, -3 … 로 넘긴다(422 Validation Failed 원인)
+          pick() { local base=$1 i=1 c; TAG=$base
+            while :; do c=$(gh release view "$TAG" -R "$DST" --json assets --jq '.assets|length' 2>/dev/null || echo new)
+              if [ "$c" = new ]; then gh release create "$TAG" -R "$DST" -t "$TAG 문화 파일데이터 원본(옮김)" -n "공개 culture-files 에서 옮긴 정리 전 원본(비공개)." >/dev/null; CNT=0; return; fi
+              [ "$c" -lt 990 ] && { CNT=$c; return; }
+              i=$((i+1)); TAG="$base-$i"; done; }
+          have() { gh release list -R "$DST" --limit 300 --json tagName --jq '.[].tagName' | grep -E "^$1(-[0-9]+)?$" | while read -r t; do
+              gh release view "$t" -R "$DST" --json assets --jq '.assets[]|"\(.name)\t\(.size)"'; done > have.tsv || true; }
           for tag in $(gh release list -R "$SRC" --limit 200 --json tagName --jq '.[].tagName'); do
             guard
-            gh release view "$tag" -R "$DST" >/dev/null 2>&1 || gh release create "$tag" -R "$DST" -t "$tag 문화 파일데이터 원본(옮김)" -n "공개 culture-files 에서 옮긴 정리 전 원본(비공개)."
-            gh release view "$tag" -R "$DST" --json assets --jq '.assets[]|"\(.name)\t\(.size)"' > have.tsv || true
+            have "$tag"; pick "$tag"
             gh release view "$tag" -R "$SRC" --json assets --jq '.assets[]|"\(.name)\t\(.size)"' | while IFS=$'\t' read -r name size; do
               if grep -qxF "$(printf '%s\t%s' "$name" "$size")" have.tsv; then echo "$tag/$name" >> report/copied.txt; continue; fi
               guard
               rm -f "w/$name"
               if gh release download "$tag" -R "$SRC" -p "$name" -D w --clobber && [ "$(stat -c%s "w/$name")" = "$size" ] \
-                 && gh release upload "$tag" "w/$name" -R "$DST" --clobber; then echo "$tag/$name" >> report/copied.txt; else echo "::warning::복사 실패 $tag/$name"; echo "$tag/$name" >> report/failed.txt; fi
+                 && { [ "$CNT" -lt 990 ] || pick "$tag"; gh release upload "$TAG" "w/$name" -R "$DST" --clobber; }; then CNT=$((CNT+1)); echo "$tag/$name -> $TAG" >> report/copied.txt; else echo "::warning::복사 실패 $tag/$name"; echo "$tag/$name" >> report/failed.txt; fi
               rm -f "w/$name"
             done
           done
@@ -42,8 +49,10 @@ jobs:
           set -u; n=0
           guard() { r=$(gh api rate_limit --jq '.resources.core|"\(.remaining) \(.reset)"' 2>/dev/null || echo "9999 0"); set -- $r
             if [ "$1" -lt 1500 ]; then w=$(( $2 - $(date +%s) + 60 )); [ "$w" -gt 0 ] && { echo "API 남은 횟수 $1 → ${w}초 쉼"; sleep "$w"; }; fi; }
+          have() { gh release list -R "$DST" --limit 300 --json tagName --jq '.[].tagName' | grep -E "^$1(-[0-9]+)?$" | while read -r t; do
+              gh release view "$t" -R "$DST" --json assets --jq '.assets[]|"\(.name)\t\(.size)"'; done > have.tsv || true; }
           for tag in $(gh release list -R "$SRC" --limit 200 --json tagName --jq '.[].tagName'); do
-            gh release view "$tag" -R "$DST" --json assets --jq '.assets[]|"\(.name)\t\(.size)"' > have.tsv
+            have "$tag"
             gh release view "$tag" -R "$SRC" --json assets --jq '.assets[]|"\(.name)\t\(.size)"' | while IFS=$'\t' read -r name size; do
               guard; grep -qxF "$(printf '%s\t%s' "$name" "$size")" have.tsv && gh release delete-asset "$tag" "$name" -R "$SRC" -y && echo "지움 $tag/$name"
             done

@@ -50,12 +50,19 @@ jobs:
         env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}" }
         run: |
           n=$(ls raw | wc -l); [ "$n" -gt 0 ] || exit 0
-          tag="files-$(date +%F)"; R=altarry-prog/culture-research
-          gh release view "$tag" -R "$R" >/dev/null 2>&1 || gh release create "$tag" -R "$R" -t "$tag 문화 파일데이터 원본" -n "공공데이터포털 문화 분야 파일데이터 원본 ${n}건(비공개). 정리본·목록·이용조건은 공개 culture-files data/_state.csv, data/<번호>/meta.json"
+          R=altarry-prog/culture-research
+          # 2026-12-01: Release 하나에 첨부는 1,000개까지(넘으면 422) → 차면 files-날짜-2, -3 … 로 넘긴다
+          pick() { local base="files-$(date +%F)" i=1 c; tag=$base
+            while :; do c=$(gh release view "$tag" -R "$R" --json assets --jq '.assets|length' 2>/dev/null || echo new)
+              if [ "$c" = new ]; then gh release create "$tag" -R "$R" -t "$tag 문화 파일데이터 원본" -n "공공데이터포털 문화 분야 파일데이터 원본(비공개). 정리본·목록·이용조건은 공개 culture-files data/_state.csv, data/<번호>/meta.json" >/dev/null; cnt=0; return; fi
+              [ "$c" -lt 990 ] && { cnt=$c; return; }
+              i=$((i+1)); tag="$base-$i"; done; }
+          pick
           # 파일마다 올리고, 하나가 실패해도 나머지·정리본 반영·이어 달리기는 계속한다(2026-11-30: 한 파일 Bad Content-Length 로 실행 전체가 멈춤)
           bad=0
           while IFS= read -r -d '' f; do
             [ -s "$f" ] || { echo "빈 파일 건너뜀: $f"; continue; }
+            [ "$cnt" -lt 990 ] || pick; cnt=$((cnt+1))
             gh release upload "$tag" "$f" -R "$R" --clobber || { sleep 10; gh release upload "$tag" "$f" -R "$R" --clobber; } || { bad=$((bad+1)); echo "::warning::원본 올리기 실패: $f"; }
           done < <(find raw -type f -size -2000M -print0)
           echo "원본 올리기 실패 $bad 건(정리본은 그대로 반영)"
