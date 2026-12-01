@@ -28,12 +28,23 @@ class TLibsta(unittest.TestCase):
             with open(os.path.join(root, "data", "population", "by_sigungu.csv"), "w", encoding="utf-8-sig") as f:
                 f.write("시도,시군구,총인구\n경기도,부천시,1\n경기도,부천시 원미구,1\n경기도,경기도,1\n")
             def get(name, p):
-                return {"result": [{"libCode": "1", "도서관명": "상동도서관", "담당자명": "홍길동", "장서": "5"}]} if p["page"] == 1 else {"result": []}
+                if p["page"] != 1:
+                    return {"result": []}
+                if p["region"] == "경기" and p["city"] == "부천시":
+                    return {"result": [{"libCode": "1", "도서관명": "상동도서관", "담당자명": "홍길동", "장서": "5"}]}
+                if p["region"] == "경기" and p["city"] == "":
+                    return {"result": {"list": [{"libCode": "1", "도서관명": "상동도서관"}, {"libCode": "2", "도서관명": "어딘가도서관"}]}}
+                if p["region"] == "광주" and p["city"] == "":
+                    return {"result": {"list": [{"libCode": "9", "도서관명": "광주어느도서관"}]}}
+                return {"result": []}
             out = os.path.join(root, "data", "libsta")
             m = L.run([2024, 2025], out=out, root=root, get=get, today=dt.date(2026, 11, 30), log=lambda *a: None)
-            self.assertEqual(m["받은 (연도,시군구)"], 2)
             t = open(os.path.join(out, "2025", "경기-부천시.csv"), encoding="utf-8-sig").read()
             self.assertIn("상동도서관", t); self.assertNotIn("홍길동", t)
+            other = open(os.path.join(out, "2025", "경기-" + L.OTHER + ".csv"), encoding="utf-8-sig").read()
+            self.assertIn("어딘가도서관", other); self.assertNotIn("상동도서관", other)   # 시군구에 없는 것만
+            self.assertTrue(os.path.exists(os.path.join(out, "2025", "광주-" + L.OTHER + ".csv")))   # 인구 파일에 없는 시도도
+            self.assertEqual(m["연도별 받은 관 수(시도 전체 기준)"]["2025"]["합계"], 3)
 
 
 if __name__ == "__main__":
