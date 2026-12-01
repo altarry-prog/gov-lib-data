@@ -59,7 +59,9 @@ const WF={
 "population":["인구","주민등록 인구(시군구, 성·연령별) — 1인당 비교의 분모"],
 "culture-api":["문화 API(총람 등)","공공시설 목록, 문화 관련 업소 시군구별 개수"],
 "ordinance":["자치법규","전국 지자체 도서관·독서 조례 목록과 본문"],
-"survey":["총조사(목록)","포털 전체에서 문화 분야 자료를 세고 빠진 것 찾기"]};
+"survey":["총조사(목록)","포털 전체에서 문화 분야 자료를 세고 빠진 것 찾기"],
+"mcst-stat":["문화셈터(문체부 통계)","문체부 통계표 2,800여 개 목록·통계보고서 목록(인증값 있으면 표 숫자까지)"],
+"agency-reports":["기관 발간 보고서","출판문화산업진흥원·문화관광연구원 보고서 목록(제목·날짜·주소)"]};
 const fmt=n=>Number(n).toLocaleString("ko-KR");
 const ago=t=>{const h=(Date.now()-new Date(t))/36e5;return h<1?Math.round(h*60)+"분 전":h<48?Math.round(h)+"시간 전":Math.round(h/24)+"일 전"};
 async function j(u){const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new Error(r.status+" "+u);return r.json()}
