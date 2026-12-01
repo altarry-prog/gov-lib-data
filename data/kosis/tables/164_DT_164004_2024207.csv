@@ -1,0 +1,121 @@
+﻿PRD_DE,PRD_SE,C1,C1_NM,ITM_ID,ITM_NM,UNIT_NM,DT,LST_CHN_DE
+2024,A,001,전체,T001,사례수,명,1062,2025-05-14
+2024,A,001,전체,T002,텍스트 생성(챗GPT Google Gemini Anthropic Claude Meta Llama 3 등),%,65.1,2025-05-14
+2024,A,001,전체,T003,음성·음악 생성(Suno AI Synthesizer V VALL-E Voicemod AI 등),%,39.9,2025-05-14
+2024,A,001,전체,T004,이미지 생성(DALL-E 3 Midjourney V6 Stable Diffusion 3 Medium Adobe Firefly 등),%,30.6,2025-05-14
+2024,A,001,전체,T005,동영상 생성(Runway Gen-3 Alpha Pika Labs AI Synthesia D-ID 등),%,19.3,2025-05-14
+2024,A,001,전체,T006,코드 생성(GitHub Copilot Amazon Q Developer Replit Ghostwriter 등),%,4.1,2025-05-14
+2024,A,002001,남자,T001,사례수,명,582,2025-05-14
+2024,A,002001,남자,T002,텍스트 생성(챗GPT Google Gemini Anthropic Claude Meta Llama 3 등),%,65.6,2025-05-14
+2024,A,002001,남자,T003,음성·음악 생성(Suno AI Synthesizer V VALL-E Voicemod AI 등),%,39.5,2025-05-14
+2024,A,002001,남자,T004,이미지 생성(DALL-E 3 Midjourney V6 Stable Diffusion 3 Medium Adobe Firefly 등),%,31.3,2025-05-14
+2024,A,002001,남자,T005,동영상 생성(Runway Gen-3 Alpha Pika Labs AI Synthesia D-ID 등),%,20.5,2025-05-14
+2024,A,002001,남자,T006,코드 생성(GitHub Copilot Amazon Q Developer Replit Ghostwriter 등),%,4.7,2025-05-14
+2024,A,002002,여자,T001,사례수,명,480,2025-05-14
+2024,A,002002,여자,T002,텍스트 생성(챗GPT Google Gemini Anthropic Claude Meta Llama 3 등),%,64.5,2025-05-14
+2024,A,002002,여자,T003,음성·음악 생성(Suno AI Synthesizer V VALL-E Voicemod AI 등),%,40.5,2025-05-14
+2024,A,002002,여자,T004,이미지 생성(DALL-E 3 Midjourney V6 Stable Diffusion 3 Medium Adobe Firefly 등),%,29.8,2025-05-14
+2024,A,002002,여자,T005,동영상 생성(Runway Gen-3 Alpha Pika Labs AI Synthesia D-ID 등),%,18,2025-05-14
+2024,A,002002,여자,T006,코드 생성(GitHub Copilot Amazon Q Developer Replit Ghostwriter 등),%,3.3,2025-05-14
+2024,A,003001,17-19세,T001,사례수,명,62,2025-05-14
+2024,A,003001,17-19세,T002,텍스트 생성(챗GPT Google Gemini Anthropic Claude Meta Llama 3 등),%,74.7,2025-05-14
+2024,A,003001,17-19세,T003,음성·음악 생성(Suno AI Synthesizer V VALL-E Voicemod AI 등),%,37,2025-05-14
+2024,A,003001,17-19세,T004,이미지 생성(DALL-E 3 Midjourney V6 Stable Diffusion 3 Medium Adobe Firefly 등),%,15,2025-05-14
+2024,A,003001,17-19세,T005,동영상 생성(Runway Gen-3 Alpha Pika Labs AI Synthesia D-ID 등),%,18.8,2025-05-14
+2024,A,003001,17-19세,T006,코드 생성(GitHub Copilot Amazon Q Developer Replit Ghostwriter 등),%,6.6,2025-05-14
+2024,A,003002,20-29세,T001,사례수,명,237,2025-05-14
+2024,A,003002,20-29세,T002,텍스트 생성(챗GPT Google Gemini Anthropic Claude Meta Llama 3 등),%,67,2025-05-14
+2024,A,003002,20-29세,T003,음성·음악 생성(Suno AI Synthesizer V VALL-E Voicemod AI 등),%,44.1,2025-05-14
+2024,A,003002,20-29세,T004,이미지 생성(DALL-E 3 Midjourney V6 Stable Diffusion 3 Medium Adobe Firefly 등),%,33.9,2025-05-14
+2024,A,003002,20-29세,T005,동영상 생성(Runway Gen-3 Alpha Pika Labs AI Synthesia D-ID 등),%,20.2,2025-05-14
+2024,A,003002,20-29세,T006,코드 생성(GitHub Copilot Amazon Q Developer Replit Ghostwriter 등),%,2.9,2025-05-14
+2024,A,003003,30-39세,T001,사례수,명,281,2025-05-14
+2024,A,003003,30-39세,T002,텍스트 생성(챗GPT Google Gemini Anthropic Claude Meta Llama 3 등),%,74.3,2025-05-14
+2024,A,003003,30-39세,T003,음성·음악 생성(Suno AI Synthesizer V VALL-E Voicemod AI 등),%,31.7,2025-05-14
+2024,A,003003,30-39세,T004,이미지 생성(DALL-E 3 Midjourney V6 Stable Diffusion 3 Medium Adobe Firefly 등),%,24.3,2025-05-14
+2024,A,003003,30-39세,T005,동영상 생성(Runway Gen-3 Alpha Pika Labs AI Synthesia D-ID 등),%,12,2025-05-14
+2024,A,003003,30-39세,T006,코드 생성(GitHub Copilot Amazon Q Developer Replit Ghostwriter 등),%,3.7,2025-05-14
+2024,A,003004,40-49세,T001,사례수,명,241,2025-05-14
+2024,A,003004,40-49세,T002,텍스트 생성(챗GPT Google Gemini Anthropic Claude Meta Llama 3 등),%,58.3,2025-05-14
+2024,A,003004,40-49세,T003,음성·음악 생성(Suno AI Synthesizer V VALL-E Voicemod AI 등),%,36.9,2025-05-14
+2024,A,003004,40-49세,T004,이미지 생성(DALL-E 3 Midjourney V6 Stable Diffusion 3 Medium Adobe Firefly 등),%,41.8,2025-05-14
+2024,A,003004,40-49세,T005,동영상 생성(Runway Gen-3 Alpha Pika Labs AI Synthesia D-ID 등),%,26.3,2025-05-14
+2024,A,003004,40-49세,T006,코드 생성(GitHub Copilot Amazon Q Developer Replit Ghostwriter 등),%,6.6,2025-05-14
+2024,A,003005,50-59세,T001,사례수,명,155,2025-05-14
+2024,A,003005,50-59세,T002,텍스트 생성(챗GPT Google Gemini Anthropic Claude Meta Llama 3 등),%,59.8,2025-05-14
+2024,A,003005,50-59세,T003,음성·음악 생성(Suno AI Synthesizer V VALL-E Voicemod AI 등),%,45.3,2025-05-14
+2024,A,003005,50-59세,T004,이미지 생성(DALL-E 3 Midjourney V6 Stable Diffusion 3 Medium Adobe Firefly 등),%,30,2025-05-14
+2024,A,003005,50-59세,T005,동영상 생성(Runway Gen-3 Alpha Pika Labs AI Synthesia D-ID 등),%,18.4,2025-05-14
+2024,A,003005,50-59세,T006,코드 생성(GitHub Copilot Amazon Q Developer Replit Ghostwriter 등),%,2.5,2025-05-14
+2024,A,003006,60세 이상,T001,사례수,명,86,2025-05-14
+2024,A,003006,60세 이상,T002,텍스트 생성(챗GPT Google Gemini Anthropic Claude Meta Llama 3 등),%,51.4,2025-05-14
+2024,A,003006,60세 이상,T003,음성·음악 생성(Suno AI Synthesizer V VALL-E Voicemod AI 등),%,56,2025-05-14
+2024,A,003006,60세 이상,T004,이미지 생성(DALL-E 3 Midjourney V6 Stable Diffusion 3 Medium Adobe Firefly 등),%,23.8,2025-05-14
+2024,A,003006,60세 이상,T005,동영상 생성(Runway Gen-3 Alpha Pika Labs AI Synthesia D-ID 등),%,23.2,2025-05-14
+2024,A,003006,60세 이상,T006,코드 생성(GitHub Copilot Amazon Q Developer Replit Ghostwriter 등),%,2.2,2025-05-14
+2024,A,004001,서울,T001,사례수,명,262,2025-05-14
+2024,A,004001,서울,T002,텍스트 생성(챗GPT Google Gemini Anthropic Claude Meta Llama 3 등),%,80.3,2025-05-14
+2024,A,004001,서울,T003,음성·음악 생성(Suno AI Synthesizer V VALL-E Voicemod AI 등),%,33.1,2025-05-14
+2024,A,004001,서울,T004,이미지 생성(DALL-E 3 Midjourney V6 Stable Diffusion 3 Medium Adobe Firefly 등),%,20.9,2025-05-14
+2024,A,004001,서울,T005,동영상 생성(Runway Gen-3 Alpha Pika Labs AI Synthesia D-ID 등),%,11.8,2025-05-14
+2024,A,004001,서울,T006,코드 생성(GitHub Copilot Amazon Q Developer Replit Ghostwriter 등),%,5.9,2025-05-14
+2024,A,004002,인천·경기,T001,사례수,명,404,2025-05-14
+2024,A,004002,인천·경기,T002,텍스트 생성(챗GPT Google Gemini Anthropic Claude Meta Llama 3 등),%,70.4,2025-05-14
+2024,A,004002,인천·경기,T003,음성·음악 생성(Suno AI Synthesizer V VALL-E Voicemod AI 등),%,31.5,2025-05-14
+2024,A,004002,인천·경기,T004,이미지 생성(DALL-E 3 Midjourney V6 Stable Diffusion 3 Medium Adobe Firefly 등),%,34,2025-05-14
+2024,A,004002,인천·경기,T005,동영상 생성(Runway Gen-3 Alpha Pika Labs AI Synthesia D-ID 등),%,13.9,2025-05-14
+2024,A,004002,인천·경기,T006,코드 생성(GitHub Copilot Amazon Q Developer Replit Ghostwriter 등),%,3.9,2025-05-14
+2024,A,004003,대전·세종·충청·강원,T001,사례수,명,154,2025-05-14
+2024,A,004003,대전·세종·충청·강원,T002,텍스트 생성(챗GPT Google Gemini Anthropic Claude Meta Llama 3 등),%,45.1,2025-05-14
+2024,A,004003,대전·세종·충청·강원,T003,음성·음악 생성(Suno AI Synthesizer V VALL-E Voicemod AI 등),%,55.7,2025-05-14
+2024,A,004003,대전·세종·충청·강원,T004,이미지 생성(DALL-E 3 Midjourney V6 Stable Diffusion 3 Medium Adobe Firefly 등),%,57.4,2025-05-14
+2024,A,004003,대전·세종·충청·강원,T005,동영상 생성(Runway Gen-3 Alpha Pika Labs AI Synthesia D-ID 등),%,42.7,2025-05-14
+2024,A,004003,대전·세종·충청·강원,T006,코드 생성(GitHub Copilot Amazon Q Developer Replit Ghostwriter 등),%,7,2025-05-14
+2024,A,004004,광주·전라·제주,T001,사례수,명,59,2025-05-14
+2024,A,004004,광주·전라·제주,T002,텍스트 생성(챗GPT Google Gemini Anthropic Claude Meta Llama 3 등),%,46.5,2025-05-14
+2024,A,004004,광주·전라·제주,T003,음성·음악 생성(Suno AI Synthesizer V VALL-E Voicemod AI 등),%,56.9,2025-05-14
+2024,A,004004,광주·전라·제주,T004,이미지 생성(DALL-E 3 Midjourney V6 Stable Diffusion 3 Medium Adobe Firefly 등),%,18.3,2025-05-14
+2024,A,004004,광주·전라·제주,T005,동영상 생성(Runway Gen-3 Alpha Pika Labs AI Synthesia D-ID 등),%,30.9,2025-05-14
+2024,A,004004,광주·전라·제주,T006,코드 생성(GitHub Copilot Amazon Q Developer Replit Ghostwriter 등),%,0,2025-05-14
+2024,A,004005,부산·울산·경남,T001,사례수,명,108,2025-05-14
+2024,A,004005,부산·울산·경남,T002,텍스트 생성(챗GPT Google Gemini Anthropic Claude Meta Llama 3 등),%,60.2,2025-05-14
+2024,A,004005,부산·울산·경남,T003,음성·음악 생성(Suno AI Synthesizer V VALL-E Voicemod AI 등),%,50.7,2025-05-14
+2024,A,004005,부산·울산·경남,T004,이미지 생성(DALL-E 3 Midjourney V6 Stable Diffusion 3 Medium Adobe Firefly 등),%,25,2025-05-14
+2024,A,004005,부산·울산·경남,T005,동영상 생성(Runway Gen-3 Alpha Pika Labs AI Synthesia D-ID 등),%,18.3,2025-05-14
+2024,A,004005,부산·울산·경남,T006,코드 생성(GitHub Copilot Amazon Q Developer Replit Ghostwriter 등),%,1,2025-05-14
+2024,A,004006,대구·경북,T001,사례수,명,74,2025-05-14
+2024,A,004006,대구·경북,T002,텍스트 생성(챗GPT Google Gemini Anthropic Claude Meta Llama 3 등),%,45.4,2025-05-14
+2024,A,004006,대구·경북,T003,음성·음악 생성(Suno AI Synthesizer V VALL-E Voicemod AI 등),%,48.4,2025-05-14
+2024,A,004006,대구·경북,T004,이미지 생성(DALL-E 3 Midjourney V6 Stable Diffusion 3 Medium Adobe Firefly 등),%,9.2,2025-05-14
+2024,A,004006,대구·경북,T005,동영상 생성(Runway Gen-3 Alpha Pika Labs AI Synthesia D-ID 등),%,19.2,2025-05-14
+2024,A,004006,대구·경북,T006,코드 생성(GitHub Copilot Amazon Q Developer Replit Ghostwriter 등),%,0,2025-05-14
+2024,A,005001,중졸 이하,T001,사례수,명,25,2025-05-14
+2024,A,005001,중졸 이하,T002,텍스트 생성(챗GPT Google Gemini Anthropic Claude Meta Llama 3 등),%,66.4,2025-05-14
+2024,A,005001,중졸 이하,T003,음성·음악 생성(Suno AI Synthesizer V VALL-E Voicemod AI 등),%,47.5,2025-05-14
+2024,A,005001,중졸 이하,T004,이미지 생성(DALL-E 3 Midjourney V6 Stable Diffusion 3 Medium Adobe Firefly 등),%,6.3,2025-05-14
+2024,A,005001,중졸 이하,T005,동영상 생성(Runway Gen-3 Alpha Pika Labs AI Synthesia D-ID 등),%,0,2025-05-14
+2024,A,005001,중졸 이하,T006,코드 생성(GitHub Copilot Amazon Q Developer Replit Ghostwriter 등),%,0,2025-05-14
+2024,A,005002,고등학교,T001,사례수,명,244,2025-05-14
+2024,A,005002,고등학교,T002,텍스트 생성(챗GPT Google Gemini Anthropic Claude Meta Llama 3 등),%,59.7,2025-05-14
+2024,A,005002,고등학교,T003,음성·음악 생성(Suno AI Synthesizer V VALL-E Voicemod AI 등),%,47.9,2025-05-14
+2024,A,005002,고등학교,T004,이미지 생성(DALL-E 3 Midjourney V6 Stable Diffusion 3 Medium Adobe Firefly 등),%,27.2,2025-05-14
+2024,A,005002,고등학교,T005,동영상 생성(Runway Gen-3 Alpha Pika Labs AI Synthesia D-ID 등),%,20.8,2025-05-14
+2024,A,005002,고등학교,T006,코드 생성(GitHub Copilot Amazon Q Developer Replit Ghostwriter 등),%,2.3,2025-05-14
+2024,A,005003,2 3년제 전문대학,T001,사례수,명,215,2025-05-14
+2024,A,005003,2 3년제 전문대학,T002,텍스트 생성(챗GPT Google Gemini Anthropic Claude Meta Llama 3 등),%,60.1,2025-05-14
+2024,A,005003,2 3년제 전문대학,T003,음성·음악 생성(Suno AI Synthesizer V VALL-E Voicemod AI 등),%,40.2,2025-05-14
+2024,A,005003,2 3년제 전문대학,T004,이미지 생성(DALL-E 3 Midjourney V6 Stable Diffusion 3 Medium Adobe Firefly 등),%,31.8,2025-05-14
+2024,A,005003,2 3년제 전문대학,T005,동영상 생성(Runway Gen-3 Alpha Pika Labs AI Synthesia D-ID 등),%,18.5,2025-05-14
+2024,A,005003,2 3년제 전문대학,T006,코드 생성(GitHub Copilot Amazon Q Developer Replit Ghostwriter 등),%,4.2,2025-05-14
+2024,A,005004,4년제 이상 대학,T001,사례수,명,568,2025-05-14
+2024,A,005004,4년제 이상 대학,T002,텍스트 생성(챗GPT Google Gemini Anthropic Claude Meta Llama 3 등),%,69.7,2025-05-14
+2024,A,005004,4년제 이상 대학,T003,음성·음악 생성(Suno AI Synthesizer V VALL-E Voicemod AI 등),%,36,2025-05-14
+2024,A,005004,4년제 이상 대학,T004,이미지 생성(DALL-E 3 Midjourney V6 Stable Diffusion 3 Medium Adobe Firefly 등),%,33,2025-05-14
+2024,A,005004,4년제 이상 대학,T005,동영상 생성(Runway Gen-3 Alpha Pika Labs AI Synthesia D-ID 등),%,19.7,2025-05-14
+2024,A,005004,4년제 이상 대학,T006,코드 생성(GitHub Copilot Amazon Q Developer Replit Ghostwriter 등),%,4.9,2025-05-14
+2024,A,005005,대학원 이상,T001,사례수,명,9,2025-05-14
+2024,A,005005,대학원 이상,T002,텍스트 생성(챗GPT Google Gemini Anthropic Claude Meta Llama 3 등),%,33.1,2025-05-14
+2024,A,005005,대학원 이상,T003,음성·음악 생성(Suno AI Synthesizer V VALL-E Voicemod AI 등),%,43.8,2025-05-14
+2024,A,005005,대학원 이상,T004,이미지 생성(DALL-E 3 Midjourney V6 Stable Diffusion 3 Medium Adobe Firefly 등),%,13.1,2025-05-14
+2024,A,005005,대학원 이상,T005,동영상 생성(Runway Gen-3 Alpha Pika Labs AI Synthesia D-ID 등),%,29.3,2025-05-14
+2024,A,005005,대학원 이상,T006,코드 생성(GitHub Copilot Amazon Q Developer Replit Ghostwriter 등),%,7.7,2025-05-14
