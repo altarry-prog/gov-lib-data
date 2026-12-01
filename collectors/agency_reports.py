@@ -89,9 +89,18 @@ def kpipa_list(page_html, board):
 
 
 def kpipa_files(detail_html, board, wid):
-    files = re.findall(r"href=\"(/p/download/%s/%s/\d+/?)\"[^>]*>\s*<strong>(.*?)</strong>" % (re.escape(board), re.escape(wid)),
-                       detail_html, re.S)
-    return [(KPIPA + u, ext_of(n)) for u, n in files]
+    """첨부 주소: 새 글은 /p/download/..., 예전 글은 e.kpipa.or.kr fileDown.do. 파일 이름 인자(file_nm)는 버린다."""
+    out = []
+    for u, n in re.findall(r"href=[\"']([^\"']+)[\"'][^>]*class=[\"']view_file_download[\"'][^>]*>\s*<strong>(.*?)</strong>",
+                           detail_html, re.S):
+        u = html.unescape(u)
+        if u.startswith("/"):
+            u = KPIPA + u
+        pu = urllib.parse.urlsplit(u)
+        q = [(k, v) for k, v in urllib.parse.parse_qsl(pu.query) if k.lower() not in ("file_nm", "filename", "orignl_file_nm")]
+        u = urllib.parse.urlunsplit((pu.scheme, pu.netloc, pu.path, urllib.parse.urlencode(q), ""))
+        out.append((u, ext_of(n)))
+    return out
 
 
 def kpipa(get, have, minutes, log, today, wait=2, max_pages=60):
@@ -130,7 +139,7 @@ def kpipa(get, have, minutes, log, today, wait=2, max_pages=60):
 
 
 # ---------- KCTI ----------
-LI = re.compile(r"<li>\s*(?:<div class=\"thumbnaillist_img\">.*?</div>)?\s*<a href=\"javascript:contentsView\('([0-9a-f]+)'\)\"(.*?)</a>\s*</li>", re.S)
+LI = re.compile(r"<li>\s*(?:<div class=\"thumbnaillist_img\">.*?</div>)?\s*<a href=\"javascript:contentsView\('([0-9A-Za-z_]+)'\)\"(.*?)</a>\s*</li>", re.S)
 
 
 def dl_pairs(block):
