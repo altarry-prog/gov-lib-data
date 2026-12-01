@@ -37,6 +37,8 @@ def fake(boom=()):
             if "/p/g3_1/148" in u:
                 return "<p>첨부 없음</p>"
             return "<ul></ul>"
+        if "kcti" in u and "boardContentsView" in u:
+            return "<a onclick=\"showData('/commonfile/fileidDownLoad.do?file_id=F2_1_1224&board_id=2&contents_id=2_1224')\">미리보기</a>"
         if "kcti" in u:
             return KC_LIST if data and data["miv_pageNo"] == "1" else "<ul></ul>"
         raise AssertionError(u)
@@ -60,7 +62,8 @@ class T(unittest.TestCase):
             self.assertIn("e.kpipa.or.kr/common/fileDown.do?file_url=", r142["첨부주소"])
             self.assertNotIn("file_nm", r142["첨부주소"])
             kc = read(os.path.join(d, "kcti.csv"))
-            self.assertIn("2_1224", [r["글ID"] for r in kc])
+            old = next(r for r in kc if r["글ID"] == "2_1224")
+            self.assertIn("file_id=F2_1_1224", old["첨부주소"])
             self.assertEqual(kc[0]["제목"], "K-뷰티 관광 현황 및 정책 추진 방안")
             self.assertEqual(kc[0]["분류"], "관광")
             self.assertIn("file_id=60B1CD5A1D1821D2E06338DA16AC41F7", kc[0]["첨부주소"])
