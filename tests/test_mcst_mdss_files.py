@@ -45,7 +45,7 @@ class T(unittest.TestCase):
             meta = mf.run(d, req=fake(log), max_id=5, log=lambda *a: None, wait=0, pause=0)
             self.assertEqual(meta["받음"], 2)
             idx = list(csv.DictReader(open(os.path.join(d, "index.csv"), encoding="utf-8-sig")))
-            self.assertEqual([r["번호"] for r in idx], ["3", "4"])
+            self.assertEqual(sorted(r["번호"] for r in idx), ["3", "4"])
             self.assertEqual(idx[0]["요청형식"], "CSV")
             self.assertEqual(idx[1]["요청형식"], "텍스트")        # CSV 가 안 되면 텍스트로 다시
             self.assertNotIn(".upload", idx[0]["원본파일"])
@@ -64,6 +64,19 @@ class T(unittest.TestCase):
             meta2 = mf.run(d, req=fake(log), max_id=5, log=lambda *a: None, wait=0, pause=0)
             self.assertEqual(meta2["받음"], 0)
             self.assertFalse(any("file/download" in u for _, u, _ in log))
+
+    def test_list_cached_and_priority(self):
+        log = []
+        with tempfile.TemporaryDirectory() as d:
+            mf.run(d, req=fake(log), max_id=5, log=lambda *a: None, wait=0, pause=0)
+            log.clear()
+            mf.run(d, req=fake(log), max_id=5, log=lambda *a: None, wait=0, pause=0)
+            self.assertFalse(any("selectMdssFileList" in u for _, u, _ in log))   # 두 번째는 목록을 다시 안 돎
+        log = []
+        with tempfile.TemporaryDirectory() as d:
+            mf.run(d, req=fake(log), max_id=5, log=lambda *a: None, wait=0, pause=0)
+            dl = [u for _, u, _ in log if "file/download" in u]
+            self.assertIn("anlClsId=3", dl[0])   # 독서실태조사가 먼저
 
     def test_network_error_does_not_stop(self):
         log = []
