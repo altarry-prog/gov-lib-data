@@ -1124,7 +1124,7 @@
  },
  "15108783-1-getdatalist-do": {
   "건수": 0,
-  "비고": "http://opendata-cheonan.kr/openapi/stationmarket/getdatalist.do: 빈 응답: {\"resultCode\":\"54\",\"resultMsg\":\"SIGNUP_REQUIRED\",\"numOfRows\":0,\"pageNo\":0,\"totalCount\":0}",
+  "비고": "http://opendata-cheonan.kr/openapi/stationmarket/getdatalist.do: 1쪽에서 끊김: HTTP Error 522: <none>",
   "상태": "실패",
   "수집일": "2026-12-01",
   "이름": "충청남도 천안시_천안역전시장 · 천안역전시장 상세 조회"
