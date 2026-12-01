@@ -23,7 +23,7 @@ import xml.etree.ElementTree as ET
 ROOT = "data"
 TODAY = dt.date.today()
 DROP = re.compile(r"(tel|phone|fax|전화|팩스|연락처|contact|mail|이메일|lat|lon|lng|위도|경도|mapx|mapy|좌표|crd|_x$|_y$|^x$|^y$|lot$|_lat$|^lat$|geo_|coordinat|_la$|_lo$|"
-                  r"rprsv|대표자|ceo|owner|담당자|관리자명|"
+                  r"rprsv|대표자|ceo|owner|담당자|관리자명|소유자|보유자|"
                   r"^\ufeff?\s*이름\s*$|인명|instrctr|강사|성명|작성자|등록자|신청자|기안자|저자명|^author|writer|personNm|psnNm|chrgr|charger)", re.I)   # 사람 이름 칸
 ADDR_KEYS = ("ROAD_NM_ADDR", "LOTNO_ADDR", "rdnmadr", "lnmadr", "addr1", "address", "ADRES", "adres", "addr",
              "instAddr", "ADDRESS", "FCLTY_ROAD_NM_ADDR", "EDC_RDNMADR", "EDC_LNMADR", "faci_road_addr", "faci_addr", "소재지도로명주소", "소재지지번주소", "주소", "도로명주소", "지번주소",
@@ -198,8 +198,19 @@ def region_of(row):
 KEEP = re.compile(r"^lon_?(co|daycnt)$", re.I)   # 대출 가능 권수·일수(LON_CO, LON_DAYCNT)는 좌표가 아님
 
 
+EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
+PHONE = re.compile(r"(?<![0-9])(?:0(?:2|[3-6][1-5]|1[016789]|70|50[0-9]?)[-.)\s]{0,2}[0-9]{3,4}[-.\s][0-9]{4}|1(?:5|6|8)[0-9]{2}-[0-9]{4})(?![0-9])")
+
+
+def scrub(v):
+    """칸 이름으로 못 거르는 글 속 연락처를 지운다(2026-12-01 보안 점검: 공연·채용 안내 본문에 개인 메일·전화가 섞여 있었음)."""
+    if not isinstance(v, str) or not v:
+        return v
+    return PHONE.sub("[전화 지움]", EMAIL.sub("[메일 지움]", v))
+
+
 def clean_row(row):
-    return {k: v for k, v in row.items() if (KEEP.search(str(k)) or not DROP.search(str(k))) and not isinstance(v, (dict, list))}
+    return {k: scrub(v) for k, v in row.items() if (KEEP.search(str(k)) or not DROP.search(str(k))) and not isinstance(v, (dict, list))}
 
 
 def fetch_kcisa_url(page_id, get=http_get):

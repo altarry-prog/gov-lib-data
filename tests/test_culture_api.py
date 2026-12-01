@@ -160,3 +160,31 @@ class TPagesAndLabels(unittest.TestCase):
         self.assertEqual(res["상태"], "실패")
         self.assertIn("1쪽에서 끊김", res["비고"])
         self.assertNotIn("SECRETKEY123", res["비고"])
+
+
+class TScrub(unittest.TestCase):
+    def test_scrub_contacts_in_text(self):
+        import culture_api as ca
+        row = {"설명": "문의: hong123@naver.com / 010-1234-5678, 02-123-4567, 대표 1588-1234", "기간": "1990-2000 2026-12-01", "이름": "국립극장"}
+        out = ca.clean_row(row)
+        self.assertNotIn("naver.com", out["설명"])
+        self.assertNotIn("1234-5678", out["설명"])
+        self.assertNotIn("123-4567", out["설명"])
+        self.assertNotIn("1588-1234", out["설명"])
+        self.assertEqual(out["기간"], "1990-2000 2026-12-01")
+
+
+class TScrubGz(unittest.TestCase):
+    def test_scrub_public_gz_drops_owner_col(self):
+        import gzip, csv, tempfile, os, subprocess, sys
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "latest.csv.gz")
+            with gzip.open(p, "wt", encoding="utf-8-sig", newline="") as f:
+                csv.writer(f).writerows([["명칭", "소유자 (보유자)", "비고"], ["가", "홍길동", "문의 010-1111-2222"]])
+            root = os.path.join(os.path.dirname(__file__), "..")
+            subprocess.run([sys.executable, os.path.join(root, "tools", "scrub_public.py"), d], check=True, capture_output=True)
+            with gzip.open(p, "rt", encoding="utf-8-sig") as f:
+                t = f.read()
+            self.assertNotIn("홍길동", t)
+            self.assertNotIn("1111-2222", t)
+            self.assertIn("명칭", t)
