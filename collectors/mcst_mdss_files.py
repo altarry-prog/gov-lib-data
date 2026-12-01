@@ -1,0 +1,203 @@
+"""문화셈터 MDSS 조사 원자료 파일을 누리집의 정식 요청서를 거쳐 받는다(사용자 결정 2026-12-01: 227개 모두 정식 요청).
+
+누리집 MDSS 화면과 같은 순서로 한 파일씩:
+1) 요청서 제출  POST /portal/api/mdss/savePostRequest  (소속·사용목적·파일 형식 등, 누리집 '요청서 작성' 창과 같은 칸)
+2) 내려받기     GET  /portal/api/file/download?type=MDSS&anlClsId=&fileMgmNo=&creTme=&reqFileType=
+3) 내려받기 기록 GET  /portal/api/insertExcelDownLog?downMenu=MDSS&downCntn=<파일 이름>
+- 파일 형식은 CSV(07)로 요청하고, 안 되면 텍스트(02)로 한 번 더 요청한다.
+- 응답자 단위 원자료이므로 결과는 비공개 저장소(culture-research)에만 둔다. 공개 저장소에는 두지 않는다.
+- 파일마다 쉬었다가(기본 3초) 받는다. 망 오류는 3번 다시 시도하고, 그래도 안 되면 그 파일만 건너뛰고 기록한다.
+- 받은 파일은 index.csv 에 적고 다시 받지 않는다. 시간이 다 되면 _resume.json 을 남겨 다음 실행이 잇는다.
+- gzip 해도 95MB 넘는 파일은 저장소에 두지 않고 '큼'으로 적는다.
+
+사용: python3 collectors/mcst_mdss_files.py run --out <culture-research>/mdss [--minutes 40] [--max-id 600]
+"""
+import argparse
+import csv
+import datetime as dt
+import gzip
+import json
+import os
+import re
+import time
+import urllib.parse
+import urllib.request
+import uuid
+
+BASE = "https://stat.mcst.go.kr"
+ORG = "부천시립상동도서관"
+PURPOSE = "문화정책(도서관·문화예술·관광·체육 등) 수립을 위한 실태 분석, 행정 내부 활용"
+DATA_TYPES = ("02", "06", "07")   # 누리집이 요청서를 띄우는 원자료 파일 종류
+MAX_BYTES = 95 * 1024 * 1024
+UPLOAD = re.compile(r"_\d{10,}\.upload$|\.upload$")
+COLS = ["번호", "연도", "조사", "원본파일", "저장파일", "요청형식", "바이트", "받은날", "상태"]
+UA = {"User-Agent": "gov-lib-data (MDSS formal request)"}
+
+
+def http(method, u, body=None, headers=None, timeout=300):
+    h = dict(UA)
+    h.update(headers or {})
+    with urllib.request.urlopen(urllib.request.Request(u, data=body, headers=h, method=method), timeout=timeout) as r:
+        return r.status, dict(r.headers), r.read()
+
+
+def multipart(fields):
+    b = "----govlib" + uuid.uuid4().hex
+    out = []
+    for k, v in fields.items():
+        out.append(f"--{b}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n")
+    out.append(f"--{b}--\r\n")
+    return "".join(out).encode("utf-8"), {"Content-Type": f"multipart/form-data; boundary={b}"}
+
+
+def retry(fn, tries=3, wait=2):
+    last = ""
+    for i in range(tries):
+        try:
+            return fn()
+        except Exception as e:  # noqa: BLE001
+            last = str(e)
+            time.sleep(wait * (i + 1))
+    raise RuntimeError(last or "응답 없음")
+
+
+def real_name(n):
+    return UPLOAD.sub("", (n or "").strip())
+
+
+def survey_name(fname):
+    n = re.sub(r"^(항목정의서|원시자료|데이터)_", "", fname)
+    n = re.split(r"_(?:\d{4}|항목정의서|데이터)", n)[0]
+    return re.sub(r"\.(txt|xlsx?|zip|csv)$", "", n)
+
+
+def file_list(req, i, wait=2):
+    st, _, raw = retry(lambda: req("GET", f"{BASE}/portal/api/mdss/selectMdssFileList?anlClsId={i}"), wait=wait)
+    return (json.loads(raw).get("data") or []) if st == 200 else []
+
+
+def safe(s):
+    return re.sub(r"[^0-9A-Za-z가-힣()._-]+", "_", s)[:120]
+
+
+def fetch_one(req, i, f, out, wait=2, pause=3):
+    name = real_name(f.get("fileNm"))
+    yr = f.get("creTme") or ""
+    title = survey_name(name)
+    fields = {"anlClsId": str(i), "startCreTme": yr, "endCreTme": yr, "creTme": yr, "rqstDivCd": "1",
+              "usePurpose": PURPOSE, "rqstGb": "01", "anlClsNm": title, "orgNm": ORG, "ettCmlptFlg": "Y",
+              "fileType": f.get("fileType") or "", "rstFileNm4": name, "rstFilePathNm4": f.get("filePathNm") or "",
+              "rstFileSize4": f.get("fileSize") or ""}
+    body, h = multipart(fields)
+    retry(lambda: req("POST", f"{BASE}/portal/api/mdss/savePostRequest", body, h), wait=wait)
+    last = ""
+    for rtype in ("07", "02"):
+        q = urllib.parse.urlencode({"type": "MDSS", "anlClsId": i, "fileMgmNo": f.get("fileSeqNo") or "",
+                                    "creTme": yr, "reqFileType": rtype})
+        try:
+            st, hd, raw = retry(lambda: req("GET", f"{BASE}/portal/api/file/download?{q}"), wait=wait)
+        except Exception as e:  # noqa: BLE001
+            last = str(e)
+            continue
+        ct = (hd.get("Content-Type") or hd.get("content-type") or "").lower()
+        if st != 200 or not raw or ("json" in ct and len(raw) < 2000):
+            last = f"응답 {st} {ct} {raw[:80]!r}"
+            continue
+        cd = hd.get("Content-Disposition") or hd.get("content-disposition") or ""
+        m = re.search(r"filename\*?=(?:UTF-8'')?\"?([^\";]+)", cd)
+        ext = os.path.splitext(urllib.parse.unquote(m.group(1)) if m else name)[1].lower() or (".csv" if rtype == "07" else ".txt")
+        gz = gzip.compress(raw)
+        fn = f"{i}_{safe(yr)}_{safe(f.get('fileSeqNo') or '1')}{ext}.gz"
+        row = {"번호": str(i), "연도": yr, "조사": title, "원본파일": name, "요청형식": "CSV" if rtype == "07" else "텍스트",
+               "바이트": str(len(raw)), "받은날": dt.date.today().isoformat()}
+        if len(gz) > MAX_BYTES:
+            row.update({"저장파일": "", "상태": "큼(저장 안 함)"})
+        else:
+            os.makedirs(os.path.join(out, "files"), exist_ok=True)
+            open(os.path.join(out, "files", fn), "wb").write(gz)
+            row.update({"저장파일": f"files/{fn}", "상태": "받음"})
+        try:
+            req("GET", f"{BASE}/portal/api/insertExcelDownLog?" + urllib.parse.urlencode({"downMenu": "MDSS", "downCntn": name}))
+        except Exception:  # noqa: BLE001
+            pass
+        time.sleep(pause)
+        return row
+    raise RuntimeError(last or "내려받기 실패")
+
+
+def run(out, req=http, minutes=40, max_id=600, log=print, wait=2, pause=3, today=None):
+    today = (today or dt.date.today()).isoformat()
+    os.makedirs(out, exist_ok=True)
+    ip = os.path.join(out, "index.csv")
+    rows = list(csv.DictReader(open(ip, encoding="utf-8-sig"))) if os.path.exists(ip) else []
+    done = {(r["번호"], r["연도"], r["원본파일"]) for r in rows if r.get("상태") in ("받음", "큼(저장 안 함)")}
+    fp = os.path.join(out, "_failed.json")
+    failed = json.load(open(fp, encoding="utf-8")) if os.path.exists(fp) else {}
+    t0, got, fails, left = time.time(), 0, 0, 0
+    todo = []
+    for i in range(1, max_id + 1):
+        if time.time() - t0 > minutes * 60 / 3:
+            left += 1
+            continue
+        try:
+            for f in file_list(req, i, wait=wait):
+                if (f.get("fileType") or "") in DATA_TYPES:
+                    todo.append((i, f))
+        except Exception as e:  # noqa: BLE001
+            log(f"  목록 건너뜀 {i}: {str(e)[:80]}")
+    recent = {k for k, v in failed.items() if (dt.date.fromisoformat(today) - dt.date.fromisoformat(v["날짜"])).days < 3}
+    todo.sort(key=lambda x: f"{x[0]}|{x[1].get('creTme')}" in recent)   # 최근 실패는 맨 뒤
+    for i, f in todo:
+        key = (str(i), f.get("creTme") or "", real_name(f.get("fileNm")))
+        fk = "|".join(key[:2]) + "|" + key[2]
+        if key in done:
+            continue
+        if f"{i}|{f.get('creTme')}" in recent or fk in recent:
+            continue
+        if time.time() - t0 > minutes * 60:
+            left += 1
+            continue
+        try:
+            row = fetch_one(req, i, f, out, wait=wait, pause=pause)
+            rows = [r for r in rows if (r["번호"], r["연도"], r["원본파일"]) != key] + [row]
+            done.add(key)
+            failed.pop(fk, None)
+            got += 1
+            log(f"  받음 {i} {row['연도']} {row['조사']} ({row['바이트']}B)")
+        except Exception as e:  # noqa: BLE001
+            failed[fk] = {"날짜": today, "오류": str(e)[:200]}
+            fails += 1
+            log(f"  건너뜀 {i} {f.get('creTme')}: {str(e)[:80]}")
+    rows.sort(key=lambda r: (int(r["번호"]), r["연도"]))
+    with open(ip, "w", encoding="utf-8-sig", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=COLS, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(rows)
+    json.dump(failed, open(fp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    rp = os.path.join(out, "_resume.json")
+    if left:
+        json.dump({"남음": left, "날짜": today}, open(rp, "w", encoding="utf-8"), ensure_ascii=False)
+    elif os.path.exists(rp):
+        os.remove(rp)
+    meta = {"원천": "문화체육관광부 문화셈터 MDSS", "원천주소": BASE + "/portal/main", "수집일": today,
+            "받는방법": "누리집 요청서(소속·사용목적) 제출 후 내려받기", "소속": ORG, "사용목적": PURPOSE,
+            "이용조건": "문화셈터 MDSS 이용 조건을 따름. 응답자 단위 원자료이므로 비공개 저장소에만 둠",
+            "받음": got, "실패": fails, "남음": left, "누적": sum(1 for r in rows if r.get("상태") == "받음"),
+            "상태": "일부" if left or failed else "완료"}
+    json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    log(f"MDSS 원자료: 이번 {got}개, 실패 {fails}, 남음 {left}, 누적 {meta['누적']}")
+    return meta
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["run"])
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--minutes", type=float, default=40)
+    ap.add_argument("--max-id", type=int, default=600)
+    a = ap.parse_args()
+    run(a.out, minutes=a.minutes, max_id=a.max_id)
+
+
+if __name__ == "__main__":
+    main()
