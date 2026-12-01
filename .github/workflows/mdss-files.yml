@@ -1,0 +1,39 @@
+name: mdss-files
+# 문화셈터 MDSS 조사 원자료를 누리집 정식 요청서(소속·사용목적)를 거쳐 받아 비공개 culture-research/mdss 에 둔다.
+# 사용자 결정(2026-12-01): 227개 모두 정식 요청. 수동 실행 + 매월 16일(새 연도 확인). 남으면 이어 달리기(성공 때만).
+on:
+  schedule: [{ cron: "43 20 15 * *" }]   # 매월 16일 05:43(한국 시각)
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency: { group: "${{ github.workflow }}", cancel-in-progress: false }   # 워크플로마다 따로 줄 섬
+jobs:
+  mdss:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: 시험
+        run: python3 -m unittest discover -s tests
+      - name: 비공개 저장소 받기
+        env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}" }
+        run: |
+          [ -n "$GH_TOKEN" ] || { echo "::error::DATA_REPOS_TOKEN 없음"; exit 1; }
+          kb=$(gh api repos/altarry-prog/culture-research --jq .size)
+          echo "culture-research 크기 ${kb}KB"; [ "$kb" -lt 4000000 ] || { echo "::error::4GB 넘음"; exit 1; }
+          git clone -q --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/altarry-prog/culture-research.git" cr
+      - name: 요청서 내고 받기
+        run: python3 -u collectors/mcst_mdss_files.py run --out cr/mdss --minutes 40
+      - name: 반영(비공개)
+        run: |
+          cd cr
+          git config user.name "gov-lib-data bot"; git config user.email "actions@users.noreply.github.com"
+          git add -A mdss
+          git diff --cached --quiet || { git commit -qm "mdss: $(date +%F) 조사 원자료(정식 요청)"; for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep $((i*10)); done; }
+      - name: 남았으면 바로 다음 실행(성공했을 때만)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          if [ -f cr/mdss/_resume.json ]; then echo "남음 → 다음 실행"; gh workflow run mdss-files.yml --ref main -R "${{ github.repository }}"; else echo "다 받음"; fi
