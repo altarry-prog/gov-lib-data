@@ -932,7 +932,7 @@
  },
  "15112146-1-getEventList": {
   "건수": 0,
-  "비고": "http://api2.chuncheon.go.kr/cctr/getEventList: 1쪽에서 끊김: HTTP Error 406: ",
+  "비고": "http://api2.chuncheon.go.kr/cctr/getEventList: 1쪽에서 끊김: <urlopen error timed out>",
   "상태": "실패",
   "수집일": "2026-12-01",
   "이름": "강원도 춘천시_관내_공연행사_데이터_조회_서비스 · 춘천시청 관내 공연행사 데이터"
