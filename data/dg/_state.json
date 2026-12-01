@@ -798,9 +798,9 @@
   "이름": "국가유산청 국립무형유산원_무형유산 기록화 사진 정보 목록 조회 서비스 · 무형유산 기록화 사진 정보 목록 조회"
  },
  "15094342-2-recordImageList": {
-  "건수": 100050,
-  "비고": "페이지 한도 50쪽 도달",
-  "상태": "일부",
+  "건수": 0,
+  "비고": "https://apis.data.go.kr/1550246/recordImageView/recordImageList: 1쪽에서 끊김: The read operation timed out",
+  "상태": "실패",
   "수집일": "2026-11-30",
   "이름": "국가유산청 국립무형유산원_무형유산 기록화 사진 정보 목록 조회 서비스 · 무형유산 기록화 사진 정보 목록 조회"
  },
@@ -1288,7 +1288,7 @@
  },
  "15110435-2-getGjCollectionList": {
   "건수": 0,
-  "비고": "https://apis.data.go.kr/6290000/gjCollection/getGjCollectionList: 1쪽에서 끊김: The read operation timed out",
+  "비고": "https://apis.data.go.kr/6290000/gjCollection/getGjCollectionList: 1쪽에서 끊김: HTTP Error 504: Gateway Timeout",
   "상태": "실패",
   "수집일": "2026-11-30",
   "이름": "광주광역시_미술관 소장품 · 광주시립미술관 소장작품 정보"
