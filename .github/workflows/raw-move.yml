@@ -19,11 +19,16 @@ jobs:
       - name: 복사(공개 → 비공개)
         run: |
           set -u; mkdir -p w report; ok=0; bad=0
+          # 2026-12-01: 첫 실행이 API 한도(시간당 5,000회)를 다 써서 실패하고 다른 수집도 막음 → 남은 횟수가 1,500 아래면 초기화까지 쉰다
+          guard() { r=$(gh api rate_limit --jq '.resources.core|"\(.remaining) \(.reset)"' 2>/dev/null || echo "9999 0"); set -- $r
+            if [ "$1" -lt 1500 ]; then w=$(( $2 - $(date +%s) + 60 )); [ "$w" -gt 0 ] && { echo "API 남은 횟수 $1 → ${w}초 쉼"; sleep "$w"; }; fi; }
           for tag in $(gh release list -R "$SRC" --limit 200 --json tagName --jq '.[].tagName'); do
+            guard
             gh release view "$tag" -R "$DST" >/dev/null 2>&1 || gh release create "$tag" -R "$DST" -t "$tag 문화 파일데이터 원본(옮김)" -n "공개 culture-files 에서 옮긴 정리 전 원본(비공개)."
             gh release view "$tag" -R "$DST" --json assets --jq '.assets[]|"\(.name)\t\(.size)"' > have.tsv || true
             gh release view "$tag" -R "$SRC" --json assets --jq '.assets[]|"\(.name)\t\(.size)"' | while IFS=$'\t' read -r name size; do
               if grep -qxF "$(printf '%s\t%s' "$name" "$size")" have.tsv; then echo "$tag/$name" >> report/copied.txt; continue; fi
+              guard
               rm -f "w/$name"
               if gh release download "$tag" -R "$SRC" -p "$name" -D w --clobber && [ "$(stat -c%s "w/$name")" = "$size" ] \
                  && gh release upload "$tag" "w/$name" -R "$DST" --clobber; then echo "$tag/$name" >> report/copied.txt; else echo "::warning::복사 실패 $tag/$name"; echo "$tag/$name" >> report/failed.txt; fi
@@ -35,10 +40,12 @@ jobs:
         if: ${{ github.event.inputs.confirm == '지움' }}
         run: |
           set -u; n=0
+          guard() { r=$(gh api rate_limit --jq '.resources.core|"\(.remaining) \(.reset)"' 2>/dev/null || echo "9999 0"); set -- $r
+            if [ "$1" -lt 1500 ]; then w=$(( $2 - $(date +%s) + 60 )); [ "$w" -gt 0 ] && { echo "API 남은 횟수 $1 → ${w}초 쉼"; sleep "$w"; }; fi; }
           for tag in $(gh release list -R "$SRC" --limit 200 --json tagName --jq '.[].tagName'); do
             gh release view "$tag" -R "$DST" --json assets --jq '.assets[]|"\(.name)\t\(.size)"' > have.tsv
             gh release view "$tag" -R "$SRC" --json assets --jq '.assets[]|"\(.name)\t\(.size)"' | while IFS=$'\t' read -r name size; do
-              grep -qxF "$(printf '%s\t%s' "$name" "$size")" have.tsv && gh release delete-asset "$tag" "$name" -R "$SRC" -y && echo "지움 $tag/$name"
+              guard; grep -qxF "$(printf '%s\t%s' "$name" "$size")" have.tsv && gh release delete-asset "$tag" "$name" -R "$SRC" -y && echo "지움 $tag/$name"
             done
             left=$(gh release view "$tag" -R "$SRC" --json assets --jq '.assets|length')
             [ "$left" = 0 ] && gh release delete "$tag" -R "$SRC" -y && echo "빈 Release 지움 $tag"
