@@ -159,6 +159,16 @@ def kcti_list(page_html, board):
     return out
 
 
+def kcti_files(detail_html, board, cid):
+    ids = re.findall(r"fileidDownLoad\.do\?file_id=([0-9A-Za-z_]+)&(?:amp;)?board_id=%s&(?:amp;)?contents_id=%s"
+                     % (re.escape(board), re.escape(cid)), detail_html)
+    seen = []
+    for f in ids:
+        if f not in seen:
+            seen.append(f)
+    return " ".join(f"{KCTI}/commonfile/fileidDownLoad.do?file_id={f}&board_id={board}&contents_id={cid}" for f in seen)
+
+
 def kcti(get, have, minutes, log, today, wait=2, size=50, max_pages=200):
     rows, skipped, t0 = [], [], time.time()
     for board, bname in KCTI_BOARDS.items():
@@ -181,6 +191,14 @@ def kcti(get, have, minutes, log, today, wait=2, size=50, max_pages=200):
             for it in new:
                 seen.add(it["글ID"])
                 old = have.get(("kcti", board, it["글ID"])) or {}
+                if not it["첨부주소"]:
+                    it["첨부주소"] = old.get("첨부주소", "")
+                if not it["첨부주소"] and time.time() - t0 < minutes * 60:
+                    try:
+                        it["첨부주소"] = kcti_files(fetch(get, f"{KCTI}/web/board/boardContentsView.do?board_id={board}"
+                                                          f"&contents_id={it['글ID']}", wait=wait), board, it["글ID"])
+                    except Exception as e:  # noqa: BLE001
+                        skipped.append(f"KCTI {it['글ID']}: {str(e)[:120]}")
                 rows.append({"기관": "한국문화관광연구원", "게시판": bname, **it,
                              "원천주소": f"{KCTI}/web/board/boardContentsView.do?board_id={board}&contents_id={it['글ID']}",
                              "첨부형식": "pdf" if it["첨부주소"] else "", "수집일": old.get("수집일") or today})
