@@ -53,7 +53,7 @@ KEEP_INFO = {"tblMgmNo": "관리번호", "tblKorNm": "표이름", "upPath": "분
              "tblKndNm": "통계종류", "tblTypeNm": "작성유형", "cmmtDesc": "주석"}
 
 
-def http_get(u, timeout=60):
+def http_get(u, timeout=45):
     req = urllib.request.Request(u, headers={"User-Agent": "gov-lib-data (public stats collector)"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
@@ -319,6 +319,9 @@ def fetch_data(get, key, tables, out, minutes, log=print, today=None, wait=2, ma
             state[tid] = today.isoformat()
             failed.pop(tid, None)
             got += 1
+            if got % 50 == 0:   # 도중에 끊겨도 받은 만큼은 남게
+                json.dump(state, open(sp, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+                log(f"  {got}개 받음({round(size, 1)}MB)")
         except Exception as e:  # noqa: BLE001
             failed[tid] = {"날짜": today.isoformat(), "오류": str(e).replace(key, "***")[:200]}
             fails += 1
@@ -331,6 +334,7 @@ def fetch_data(get, key, tables, out, minutes, log=print, today=None, wait=2, ma
 
 def run(out=OUT, get=http_get, key=None, minutes=40, data=True, log=print, today=None, wait=2, post=http_post,
         mdss=True, mdss_max=MDSS_MAX):
+    t_start = time.time()
     key = os.environ.get("MCST_STAT_KEY", "") if key is None else key
     how = "Secrets" if key else ""
     if (data or mdss) and not key and post is not None:
@@ -368,7 +372,8 @@ def run(out=OUT, get=http_get, key=None, minutes=40, data=True, log=print, today
         log(f"  보고서 목록 건너뜀: {str(e)[:80]}")
     rp_resume = os.path.join(out, "_resume.json")
     if data and key and tables:
-        r = fetch_data(get, key, tables, out, minutes, log=log, today=today, wait=wait)
+        left_min = max(1.0, minutes - (time.time() - t_start) / 60 - (5 if mdss else 0))   # 목록 도는 시간까지 한 예산으로
+        r = fetch_data(get, key, tables, out, left_min, log=log, today=today, wait=wait)
         meta["통계표자료"] = r
         meta["인증값"] = how
         if r["남음"]:
