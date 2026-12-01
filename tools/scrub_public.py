@@ -2,6 +2,7 @@
 사용: python3 tools/scrub_public.py data   → 바뀐 파일 수와 지운 개수를 보여 줌
 """
 import csv
+import gzip
 import json
 import os
 import sys
@@ -31,6 +32,18 @@ def main(root):
                 new = [[ca.scrub(c) for c in r] for r in rows]
                 if new != rows:
                     with open(p, "w", encoding="utf-8-sig", newline="") as f:
+                        csv.writer(f).writerows(new)
+                    changed += 1
+            elif fn.endswith(".csv.gz"):
+                with gzip.open(p, "rt", encoding="utf-8-sig", newline="") as f:
+                    rows = list(csv.reader(f))
+                if not rows:
+                    continue
+                head = rows[0]
+                keep = [i for i, h in enumerate(head) if ca.KEEP.search(h) or not ca.DROP.search(h)]   # 사람 이름 칸(소유자·보유자 등)도 뺀다
+                new = [[ca.scrub(r[i]) if i < len(r) else "" for i in keep] for r in rows]
+                if new != rows:
+                    with gzip.open(p, "wt", encoding="utf-8-sig", newline="") as f:
                         csv.writer(f).writerows(new)
                     changed += 1
             elif fn.endswith(".json") and not fn.startswith("_"):

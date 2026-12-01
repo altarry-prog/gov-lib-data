@@ -23,7 +23,7 @@ import xml.etree.ElementTree as ET
 ROOT = "data"
 TODAY = dt.date.today()
 DROP = re.compile(r"(tel|phone|fax|전화|팩스|연락처|contact|mail|이메일|lat|lon|lng|위도|경도|mapx|mapy|좌표|crd|_x$|_y$|^x$|^y$|lot$|_lat$|^lat$|geo_|coordinat|_la$|_lo$|"
-                  r"rprsv|대표자|ceo|owner|담당자|관리자명|"
+                  r"rprsv|대표자|ceo|owner|담당자|관리자명|소유자|보유자|"
                   r"^\ufeff?\s*이름\s*$|인명|instrctr|강사|성명|작성자|등록자|신청자|기안자|저자명|^author|writer|personNm|psnNm|chrgr|charger)", re.I)   # 사람 이름 칸
 ADDR_KEYS = ("ROAD_NM_ADDR", "LOTNO_ADDR", "rdnmadr", "lnmadr", "addr1", "address", "ADRES", "adres", "addr",
              "instAddr", "ADDRESS", "FCLTY_ROAD_NM_ADDR", "EDC_RDNMADR", "EDC_LNMADR", "faci_road_addr", "faci_addr", "소재지도로명주소", "소재지지번주소", "주소", "도로명주소", "지번주소",
