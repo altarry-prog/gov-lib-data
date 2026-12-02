@@ -1,0 +1,22 @@
+name: _probe
+on: { push: { branches: [fix/population-gwangju-jeonnam] } }
+jobs:
+  p:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - env: { K: "${{ secrets.DATA_GO_KR_KEY }}" }
+        run: |
+          U=https://apis.data.go.kr/1741000/admmSexdAgePpltn/selectAdmmSexdAgePpltn
+          for ym in 202609 202610; do echo "== lv1 $ym"; curl -s -m 60 -G "$U" --data-urlencode "serviceKey=$K" -d type=json -d lv=1 -d regSeCd=1 -d srchFrYm=$ym -d srchToYm=$ym -d numOfRows=100 -d pageNo=1 | python3 -c "
+          import json,sys
+          d=json.load(sys.stdin)
+          def walk(x):
+              if isinstance(x,dict):
+                  if 'admmCd' in x: print(x.get('admmCd'),x.get('ctpvNm'),x.get('sggNm'),x.get('totNmprCnt'))
+                  for v in x.values(): walk(v)
+              elif isinstance(x,list):
+                  for v in x: walk(v)
+          walk(d)
+          print('head', str(d)[:300])"; done
+          for c in 4600000000 2900000000 4700000000 5300000000 5400000000 5500000000 4500000000; do echo "== lv2 $c"; curl -s -m 60 -G "$U" --data-urlencode "serviceKey=$K" -d type=json -d admmCd=$c -d lv=2 -d regSeCd=1 -d srchFrYm=202609 -d srchToYm=202609 -d numOfRows=100 -d pageNo=1 | head -c 300; echo; done
