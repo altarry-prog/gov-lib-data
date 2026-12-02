@@ -1,6 +1,7 @@
 import json, os, sys, tempfile, unittest, datetime as dt
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "collectors"))
 import dg_auto  # noqa: E402
+D = dg_auto
 
 SPEC = {"pk": "1", "상태": "성공",
         "기능": [{"주소": "http://apis.data.go.kr/B1/svc/getList", "기능": "목록",
@@ -52,6 +53,39 @@ class TestDgAuto(unittest.TestCase):
             for root, _, files in os.walk(os.path.join(d, "out")):
                 for fn in files:
                     self.assertNotIn("TESTKEY123", open(os.path.join(root, fn), encoding="utf-8-sig").read())
+
+
+class Causes(unittest.TestCase):
+    def test_cause(self):
+        self.assertEqual(D.cause('빈 응답: {"errMsg": "HTTP_ERROR"}'), "원천 서버 오류")
+        self.assertEqual(D.cause("1쪽에서 끊김: <urlopen error timed out>"), "원천 서버 오류")
+        self.assertEqual(D.cause('빈 응답: {"resultMsg":"SIGNUP_REQUIRED"}'), "권한·신청")
+        self.assertEqual(D.cause('빈 응답: {"resultMsg" : "INVALID_REQUEST_PARAMETER_ERROR"}'), "요청 변수")
+
+    def test_failed_waits_then_retries(self):
+        today = D.dt.date(2026, 12, 10)
+        self.assertTrue(D.fresh({"상태": "실패", "수집일": "2026-12-09"}, today))
+        self.assertFalse(D.fresh({"상태": "실패", "수집일": "2026-12-01"}, today))
+        self.assertFalse(D.fresh({"상태": "일부", "수집일": "2026-12-09"}, today))
+
+    def test_summary_splits_covered_and_excluded(self):
+        import tempfile, json, os
+        state = {"1-1-a": {"상태": "실패", "비고": "timed out"}, "1-2-b": {"상태": "성공"},
+                 "2-1-a": {"상태": "실패", "비고": "HTTP_ERROR"}}
+        with tempfile.TemporaryDirectory() as d:
+            s = D.summarize(state, [], d, D.dt.date(2026, 12, 1), False)
+        self.assertEqual(s["실패 원인"], {"다른 기능으로 받음": 1, "원천 서버 오류": 1})
+        self.assertEqual(s["못 받은 기능"], ["2-1-a 원천 서버 오류"])
+
+    def test_excluded_item_not_called(self):
+        import tempfile, json, os
+        with tempfile.TemporaryDirectory() as d:
+            cat = os.path.join(d, "c.json")
+            json.dump({"목록": [{"pk": "9", "이름": "x", "제외": "무관"}]}, open(cat, "w"))
+            calls = []
+            s = D.run(out=d, specs=d, cat=cat, get=lambda *a, **k: calls.append(a), log=lambda *a: None)
+            self.assertEqual(calls, [])
+            self.assertEqual(s["기능별 상태"], {"제외": 1})
 
 
 if __name__ == "__main__":

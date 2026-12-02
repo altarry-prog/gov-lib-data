@@ -127,11 +127,32 @@ def save_state(state, out=OUT):
         json.dump(state, f, ensure_ascii=False, indent=1, sort_keys=True)
 
 
+FAIL_RETRY_DAYS = 3   # 2026-12-01: 실패한 기능은 며칠 뒤에만 다시(매번 시간 초과를 기다리며 앞을 막지 않게)
+
+
+def cause(note):
+    """실패 비고를 원인 갈래로. 원천 쪽 문제인지 우리가 고칠 것인지 나눈다."""
+    n = str(note or "")
+    if re.search(r"HTTP_ERROR|HTTP Error 5\d\d|timed out|read operation|<!DOCTYPE|WRONG_APPROACH", n):
+        return "원천 서버 오류"
+    if re.search(r"SIGNUP_REQUIRED|ACCESS_DENIED|접근이 거절|SERVICE_KEY|HTTP Error 40[13]", n):
+        return "권한·신청"
+    if re.search(r"INVALID_REQUEST|요청이 잘못|값이 없습니다|PARAMETER|HTTP Error 40[046]", n):
+        return "요청 변수"
+    if "빈 응답" in n:
+        return "빈 응답"
+    return "기타"
+
+
 def fresh(rec, today):
-    if not rec or not str(rec.get("상태", "")).startswith("성공"):
+    if not rec:
+        return False
+    st = str(rec.get("상태", ""))
+    days = REFRESH_DAYS if st.startswith("성공") else FAIL_RETRY_DAYS if st == "실패" else None
+    if days is None:
         return False
     try:
-        return (today - dt.date.fromisoformat(rec["수집일"])).days < REFRESH_DAYS
+        return (today - dt.date.fromisoformat(rec["수집일"])).days < days
     except Exception:  # noqa: BLE001
         return False
 
@@ -145,6 +166,11 @@ def run(only=None, minutes=90, max_pages=50, out=OUT, specs=SPECS, cat=CAT, get=
     t0, done = time.time(), 0
     for item in items:
         pk = str(item["pk"])
+        if item.get("제외"):   # 문화 정책과 관계없는 API(발전소·교통 시설 등) — 승인은 받았지만 받지 않는다
+            state[pk] = {"상태": "제외", "사유": item["제외"], "수집일": today.isoformat(), "이름": item.get("이름", "")}
+            for k in [k for k in state if k.startswith(pk + "-")]:
+                state.pop(k)
+            continue
         spec = load_spec(pk, specs)
         if spec is None:
             state[pk] = {"상태": "명세 없음", "수집일": today.isoformat(), "이름": item.get("이름", "")}
@@ -170,6 +196,8 @@ def run(only=None, minutes=90, max_pages=50, out=OUT, specs=SPECS, cat=CAT, get=
                 ca.save(job, res, root=out, today=today.isoformat())
             state[job["id"]] = {"상태": res.get("상태"), "건수": len(res.get("rows", []) or []), "수집일": today.isoformat(),
                                 "이름": job["name"], "비고": str(res.get("비고", ""))[:200]}
+            if res.get("상태") == "실패":
+                state[job["id"]]["원인"] = cause(res.get("비고"))
             done += 1
             log(f"{job['id']} {res.get('상태')} {len(res.get('rows', []) or [])}")
             save_state(state, out)
@@ -181,7 +209,16 @@ def summarize(state, items, out, today, stopped):
     count = {}
     for v in state.values():
         count[v.get("상태")] = count.get(v.get("상태"), 0) + 1
-    s = {"갱신": today.isoformat(), "대상 API": len(items), "기능별 상태": count, "남음": stopped,
+    ok = {k.split("-")[0] for k, v in state.items() if v.get("상태") in ("성공", "일부")}
+    causes, gaps = {}, []
+    for k, v in state.items():
+        if v.get("상태") != "실패":
+            continue
+        c = "다른 기능으로 받음" if k.split("-")[0] in ok else (v.get("원인") or cause(v.get("비고")))
+        causes[c] = causes.get(c, 0) + 1
+        if c != "다른 기능으로 받음":
+            gaps.append(f"{k} {c}")
+    s = {"갱신": today.isoformat(), "대상 API": len(items), "기능별 상태": count, "실패 원인": causes, "못 받은 기능": sorted(gaps), "남음": stopped,
          "이용조건": ca.LICENSE, "설명": "공공데이터포털 문화 오픈API 자동 수집(collectors/dg_auto.py). 폴더 이름은 <pk>-<순번>-<기능>"}
     with open(os.path.join(out, "_summary.json"), "w", encoding="utf-8") as f:
         json.dump(s, f, ensure_ascii=False, indent=1)
