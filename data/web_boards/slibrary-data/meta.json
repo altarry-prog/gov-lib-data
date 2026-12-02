@@ -10,8 +10,8 @@
  "원천주소": "https://www.mcst.go.kr/slibrary/helper/data?&type=&title=&currentPage=1",
  "이용조건": "원천 누리집 공개 게시물 목록(제목·날짜·주소). 본문·첨부 이용은 원천의 저작권 정책을 따름",
  "뺀 칸": "심사위원·대표자·담당자 이름, 전화·이메일, 본문 원문",
- "상태": "실패",
- "비고": "1쪽 실패: 'latin-1' codec can't encode characters in position 61-62: ordinal not in range(256)",
- "건수": 0,
+ "상태": "완료",
+ "비고": "",
+ "건수": 275,
  "수집일": "2026-12-02"
 }
