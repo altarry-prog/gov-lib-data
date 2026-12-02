@@ -72,3 +72,19 @@ class T(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TArea(unittest.TestCase):
+    def test_area_tags(self):
+        self.assertEqual(F.area_of("작은도서관 조성 지원"), "B1·B2 도서관")
+        self.assertEqual(F.area_of("국립중앙박물관 운영"), "B3·B4 박물관·미술관")
+        self.assertEqual(F.area_of("국가유산 보수정비"), "D 국가유산·기록")
+        self.assertEqual(F.area_of("생활체육 활성화"), "F 체육")
+        self.assertEqual(F.area_of("기본경비"), "기타(행정·공통)")
+
+    def test_office_name_not_tagged(self):
+        with tempfile.TemporaryDirectory() as d:
+            F.run(out=d, key="K", get=fake(), years=[2026], log=lambda *a: None)
+            rows = list(csv.DictReader(open(os.path.join(d, "by_area.csv"), encoding="utf-8-sig")))
+            self.assertTrue(rows)
+            self.assertTrue(all(r["세분화 영역"] != "E 관광" or "관광" in r["SACTV_NM"] for r in rows))
