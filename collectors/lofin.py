@@ -4,6 +4,8 @@
 - 세부사업별 세출현황 QWGJK (fyr, exe_ymd 필수, dbiz_nm 으로 거름): 사업명에 '도서관'·'독서' 가 든 세부사업
   해마다 12월 31일 기준(올해는 어제 기준). 예산현액·국비·시도비·시군구비·지출액·편성액, 분야·부문.
   → data/lofin/library_projects/<연도>.csv  (2016~올해, 한 해 3,500줄 남짓)
+- 공공시설운영현황 HHRNV(2024~)·RHDTJF(2021~2023): 건립비 일정 이상 공공시설(공립도서관·문화예술회관·박물관 등)의
+  시설마다 연간 이용인원·관리인력·비용(인건비·유지관리비)·수익(입장료·대관료) → data/lofin/public_facilities.csv (2026-12-02 추가)
 - 기능별 단체별 세출예산 BEDDH (fyr) : 시도 × 분야(문화및관광 등) 세출예산 총계·순계 → data/lofin/function_by_sido.csv (2008~올해)
 담당자·전화 칸은 원천에 없음. 부서코드는 남긴다(공개 행정코드).
 지난해까지는 한 번 받으면 다시 안 받는다(올해만 매번). 망 오류는 3번 다시 시도, 안 되면 그 해만 건너뛰고 기록.
@@ -134,16 +136,30 @@ def run(out=OUT, key=None, get=http_get, today=None, log=print, first_year=2016,
     if fn:
         write(os.path.join(out, "function_by_sido.csv"), fn)
         done.append(f"분야 {len(fn)}")
+    fac = []
+    for y in range(2021, today.year + 1):
+        svc = "HHRNV" if y >= 2024 else "RHDTJF"
+        try:
+            got, note = fetch_all(get, key, svc, wait=wait, fyr=y)
+        except Exception as e:  # noqa: BLE001
+            skipped.append(f"공공시설 {y}: {str(e)[:120]}")
+            continue
+        if note and "없" not in note:
+            skipped.append(f"공공시설 {y}: {note.replace(key, '***')[:200]}")
+        fac += [dict(r, 원천=svc) for r in got]
+    if fac:
+        write(os.path.join(out, "public_facilities.csv"), fac)
+        done.append(f"공공시설 {len(fac)}")
     old = {}
     try:
         old = json.load(open(os.path.join(out, "meta.json"), encoding="utf-8"))
     except (OSError, ValueError):
         pass
     meta = {"원천": "지방재정365 OPEN API", "원천주소": "https://www.lofin365.go.kr/portal/LF5100000.do",
-            "호출": [BASE + "QWGJK", BASE + "BEDDH"], "수집일": today.isoformat(), "이용조건": LICENSE,
+            "호출": [BASE + "QWGJK", BASE + "BEDDH", BASE + "HHRNV", BASE + "RHDTJF"], "수집일": today.isoformat(), "이용조건": LICENSE,
             "세부사업 낱말": WORDS, "세부사업 기준일": "해마다 12월 31일(올해는 어제)",
             "세부사업 연도별 줄": {**old.get("세부사업 연도별 줄", {}), **counts},
-            "분야별(시도) 줄": len(fn), "받음": done, "건너뜀": skipped[:40],
+            "분야별(시도) 줄": len(fn), "공공시설 줄": len(fac), "받음": done, "건너뜀": skipped[:40],
             "주의": "세부사업은 사업명 낱말로 고른 것이라 '도서관'이 이름에 없는 도서관 사업(예: 청사관리 이름이 다른 것)은 빠질 수 있음",
             "상태": "일부" if skipped else ("완료" if done else "자료 없음")}
     json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
