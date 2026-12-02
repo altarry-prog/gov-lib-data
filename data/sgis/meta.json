@@ -1,0 +1,21 @@
+{
+ "원천": "SGIS 통계지리정보서비스 OpenAPI(인구주택총조사)",
+ "원천주소": "https://sgis.mods.go.kr/developer/html/newOpenApi/api/dataApi/census.html",
+ "호출": [
+  "https://sgisapi.mods.go.kr/OpenAPI3/stats/searchpopulation.json",
+  "https://sgisapi.mods.go.kr/OpenAPI3/stats/household.json"
+ ],
+ "수집일": "2026-12-02",
+ "이용조건": "SGIS 통계지리정보서비스 OpenAPI(출처: 국가데이터처 SGIS). 출처표시 후 이용",
+ "단위": "읍면동",
+ "연도별 줄": {
+  "2024": 3553,
+  "2023": 3554,
+  "2022": 3554,
+  "2021": 3554,
+  "2020": 3553
+ },
+ "건너뜀": [],
+ "주의": "행정구역코드는 SGIS 체계(행안부 코드와 다름)",
+ "상태": "완료"
+}
