@@ -45,7 +45,7 @@ button{font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--line)
 <p class="tag">지금 돌고 있거나, 아직 다 받지 못했거나(진행률 100% 미만), 마지막 실행이 실패·취소된 것</p>
 <table><thead><tr><th>수집</th><th>받는 것</th><th>진행률</th><th>상태</th><th>마지막 실행</th><th>지난 24시간</th></tr></thead><tbody id="wf"></tbody></table>
 <h2>수집 완료 <span class="tag" id="wfn2"></span></h2>
-<p class="tag">다 받았고 마지막 실행이 성공한 것 — 무엇을 얼마나 받았는지만 적음(예약에 따라 새 자료만 다시 받음)</p>
+<p class="tag">다 받았고 마지막 실행이 성공한 것 — 받은 것: [형태] 수량 — 주제별 대략 수(예약에 따라 새 자료만 다시 받음)</p>
 <table><thead><tr><th>수집</th><th>받는 것</th><th>받은 것(대략)</th></tr></thead><tbody id="wfdone"></tbody></table>
 <p class="note"><span class="dot run"></span>진행·대기 <span class="dot ok"></span>성공 <span class="dot warn"></span>6시간 넘게 실행 없음 또는 취소 <span class="dot bad"></span>실패 — 하루 2번(07:51·19:51) 점검이 멈춘 것을 다시 돌립니다.</p>
 
@@ -108,9 +108,9 @@ async function load(){
    const sum=Object.entries(c).map(([s,n])=>({success:"성공",failure:"실패",cancelled:"취소",in_progress:"진행",queued:"대기"}[s]||s)+" "+n).join(" · ");
    const pp=P[k]&&typeof P[k]["진행률"]==="number"?P[k]["진행률"]:null;
    const done=r.status==="completed"&&r.conclusion==="success"&&(pp===null||pp>=100);
-   const Pk=P[k]||{};const got=(Pk["받음"]!=null?fmt(Pk["받음"])+" "+(Pk["단위"]||"")+(Pk["전체"]!=null&&Pk["전체"]!==Pk["받음"]?" / "+fmt(Pk["전체"]):""):"")+(Pk["비고"]?(Pk["받음"]!=null?" · ":"")+Pk["비고"]:"");
+   const Pk=P[k]||{};const got=Pk["받은 것"]||(Pk["받음"]!=null?fmt(Pk["받음"])+" "+(Pk["단위"]||"")+(Pk["전체"]!=null&&Pk["전체"]!==Pk["받음"]?" / "+fmt(Pk["전체"]):""):"")+(Pk["비고"]?(Pk["받음"]!=null?" · ":"")+Pk["비고"]:"");
    const doneHtml=`<tr><td>${WF[k][0]}<div class="tag">${k}</div></td><td class="desc">${WF[k][1]}</td><td>${got||"-"}</td></tr>`;
-   return {done,doneHtml,html:`<tr><td>${WF[k][0]}<div class="tag">${k}</div></td><td class="desc">${WF[k][1]}</td><td>${pctCell(P[k])}</td><td><span class="dot ${cls}"></span>${st}</td><td><a href="${r.html_url}">${ago(r.created_at)}</a></td><td class="tag">${sum||"-"}</td></tr>`}});
+   return {done,doneHtml,html:`<tr><td>${WF[k][0]}<div class="tag">${k}</div></td><td class="desc">${WF[k][1]}${Pk["받은 것"]?`<div class="tag" style="margin-top:4px">받은 것: ${Pk["받은 것"]}</div>`:""}</td><td>${pctCell(P[k])}</td><td><span class="dot ${cls}"></span>${st}</td><td><a href="${r.html_url}">${ago(r.created_at)}</a></td><td class="tag">${sum||"-"}</td></tr>`}});
   const going=rows.filter(x=>!x.done),fin=rows.filter(x=>x.done);
   document.getElementById("wf").innerHTML=going.map(x=>x.html).join("")||'<tr><td colspan="6">지금 수집 중인 것이 없어요.</td></tr>';
   document.getElementById("wfdone").innerHTML=fin.map(x=>x.doneHtml).join("")||'<tr><td colspan="6">아직 다 받은 것이 없어요.</td></tr>';
