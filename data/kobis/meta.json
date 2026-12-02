@@ -2,7 +2,7 @@
  "자료": "KOBIS 지역별 주간 박스오피스(상위 10편, 2020~)",
  "원천": "https://www.kobis.or.kr/kobisopenapi/",
  "호출": "https://www.kobis.or.kr/kobisopenapi/webservice/rest/boxoffice/searchWeeklyBoxOfficeList.json",
- "수집일": "2026-12-01",
+ "수집일": "2026-12-02",
  "기준일": "2026-11-29 끝나는 주까지(최근 2주는 다시 받음)",
  "이용조건": "KOBIS 오픈API 이용약관(출처: 영화진흥위원회 영화관입장권통합전산망 표시)",
  "상태": "일부",
@@ -26,15 +26,9 @@
   "광주시",
   "세종시"
  ],
- "받은 (주,지역)": 3493,
- "남은 (주,지역)": 3005,
+ "받은 (주,지역)": 4013,
+ "남은 (주,지역)": 2485,
  "멈춘 까닭": "시간",
- "오늘 호출": 1106,
- "실패": [
-  "20230730 전라남도: <urlopen error timed out>",
-  "20230924 경기도: <urlopen error timed out>",
-  "20230924 강원도: <urlopen error timed out>",
-  "20230924 충청북도: <urlopen error timed out>",
-  "20230924 충청남도: <urlopen error timed out>"
- ]
+ "오늘 호출": 521,
+ "실패": []
 }

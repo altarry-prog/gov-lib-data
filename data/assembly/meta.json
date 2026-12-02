@@ -2,11 +2,11 @@
  "자료": "국회 문화 분야 의원발의 법률안(20~22대)",
  "원천": "https://open.assembly.go.kr",
  "호출": "https://open.assembly.go.kr/portal/openapi/nzmimeepazxkubdpn",
- "수집일": "2026-12-01",
- "기준일": "2026-12-01",
+ "수집일": "2026-12-02",
+ "기준일": "2026-12-02",
  "이용조건": "열린국회정보 오픈API 이용약관(출처: 국회사무처 열린국회정보)",
  "상태": "성공",
- "건수": 2991,
+ "건수": 2992,
  "대수별": {
   "20대": {
    "전체 발의": 21594,
@@ -17,24 +17,25 @@
    "문화": 1022
   },
   "22대": {
-   "전체 발의": 21390,
-   "문화": 911
+   "전체 발의": 21450,
+   "문화": 912
   }
  },
  "뺀 칸": "발의자·공동발의자 이름(PROPOSER, RST_PROPOSER, PUBL_PROPOSER, MEMBER_LIST)",
  "판정": "문체위 = 소관위원회가 문화체육관광위원회 / 이름 = 법률안 이름에 문화 낱말",
  "비고": [],
  "위원장 대안": {
-  "건수": 0,
-  "호출": "https://open.assembly.go.kr/portal/openapi/ALLBILL",
-  "비고": [
-   "대안 1쪽: 필수 값이 누락되어 있습니다. 요청인자를 참고 하십시오."
-  ]
+  "건수": 198,
+  "호출": [
+   "https://open.assembly.go.kr/portal/openapi/TVBPMBILL11",
+   "https://open.assembly.go.kr/portal/openapi/ALLBILL"
+  ],
+  "비고": []
  },
  "제안이유·주요내용": {
-  "새로": 1500,
-  "누적": 1500,
-  "주요내용 있음": 1497,
+  "새로": 632,
+  "누적": 2132,
+  "주요내용 있음": 2128,
   "비고": [],
   "호출": "https://open.assembly.go.kr/portal/openapi/BPMBILLSUMMARY"
  }
