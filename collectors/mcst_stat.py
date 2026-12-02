@@ -19,7 +19,8 @@
 - MDSS(조사 원자료 서비스) 목록·항목정의(코드북):
   /portal/api/mdss/selectMdssFileList?anlClsId=<번호> 로 조사·연도·제공 파일을 찾고(번호 1~MDSS_MAX),
   Open API getArtclList(statsId=번호, statsYr=연도)로 문항·변수명·보기 코드를 받는다 → data/mcst/mdss/.
-  응답자 단위 원자료(데이터 파일)는 누리집에서 이용약관 동의가 필요해 여기서는 받지 않는다(목록에 파일 이름·크기만).
+  응답자 단위 원자료(데이터 파일)는 정식 요청(이용약관 동의)이 필요해 여기서는 받지 않는다. 받는 일은 mdss-files 워크플로가
+  정식 요청서로 해서 비공개 culture-research mdss/ 에 둔다(2026-12-01).
 
 사용: python3 collectors/mcst_stat.py run [--minutes 40] [--no-data] [--no-mdss]
 """
@@ -293,7 +294,7 @@ def run_mdss(get, key, out, log=print, today=None, wait=1, max_id=MDSS_MAX, minu
         write_csv(os.path.join(md, "catalog.csv"), lst, ["번호", "연도", "조사", "제공파일", "원자료크기", "코드북"])
     return {"조사연도": len(lst), "파일": len(rows), "코드북새로": got, "코드북실패": fail[:30],
             "코드북누적": sum(1 for x in lst if x.get("코드북") == "있음"), "건너뜀": skipped[:30],
-            "원자료": "누리집 이용약관 동의가 필요해 받지 않음(목록만)"}
+            "원자료": "이 수집은 목록만. 원자료 파일은 mdss-files 워크플로가 정식 요청으로 받아 비공개 culture-research mdss/ 에 둠"}
 
 
 def dir_mb(d):
