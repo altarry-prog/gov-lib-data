@@ -88,6 +88,36 @@ class Causes(unittest.TestCase):
             self.assertEqual(s["기능별 상태"], {"제외": 1})
 
 
+class Shards(unittest.TestCase):
+    def test_two_shards_then_merge(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "specs"))
+            for pk in ("1", "2", "3"):
+                json.dump(dict(SPEC, pk=pk), open(os.path.join(d, "specs", f"{pk}.json"), "w"))
+            json.dump({"목록": [{"pk": "1"}, {"pk": "2"}, {"pk": "3"}]}, open(os.path.join(d, "cat.json"), "w"))
+            def get(url):
+                return json.dumps({"response": {"body": {"items": {"item": [{"signguNm": "부천시", "ctprvnNm": "경기도", "nm": "가"}]}, "totalCount": 1}}})
+            out = os.path.join(d, "out")
+            os.environ["DATA_GO_KR_KEY"] = "K"
+            try:
+                kw = dict(out=out, specs=os.path.join(d, "specs"), cat=os.path.join(d, "cat.json"), get=get, log=lambda *a: None, today=dt.date(2026, 12, 2))
+                a = D.run(shard=(0, 2), **kw)
+                b = D.run(shard=(1, 2), **kw)
+            finally:
+                del os.environ["DATA_GO_KR_KEY"]
+            self.assertEqual((a["맡은 API"], b["맡은 API"]), (2, 1))
+            s0 = json.load(open(os.path.join(out, "_state.shard0.json")))
+            s1 = json.load(open(os.path.join(out, "_state.shard1.json")))
+            self.assertEqual({k.split("-")[0] for k in s0}, {"1", "3"})   # 자기 몫만
+            self.assertEqual({k.split("-")[0] for k in s1}, {"2"})
+            self.assertFalse(os.path.exists(os.path.join(out, "_state.json")))
+            summ = D.merge(out=out, cat=os.path.join(d, "cat.json"), today=dt.date(2026, 12, 2))
+            st = json.load(open(os.path.join(out, "_state.json")))
+            self.assertEqual({k.split("-")[0] for k in st}, {"1", "2", "3"})
+            self.assertFalse([f for f in os.listdir(out) if f.startswith("_state.shard")])
+            self.assertEqual(summ["대상 API"], 3)
+
+
 if __name__ == "__main__":
     unittest.main()
 
