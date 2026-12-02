@@ -47,6 +47,26 @@ PORTALS = {
                "orgs": r".", "title": r"Bibliothek|Bücherei|Museum|Museen|Kultur|Theater|Denkmal|Musikschule|Volkshochschule|Archiv|Kino|Oper",
                "exclude": r"Personal|Gehalt|Haushalt.*Einzel|Vergabe|Sponsoring|Spende",
                "license": "독일 공개 라이선스(dl-de/by-2-0 등) — 자료마다 catalog.csv 이용조건 칸"},
+    # 해외 ④ 캐나다·호주·핀란드: 정부 포털(CKAN). 행정 공개(출장·접대·계약·브리핑) 자료는 제목으로 뺌
+    "ca-gov": {"type": "ckan", "base": "https://open.canada.ca", "api": "/data/api/3/action/package_search", "dir": "ca",
+               "name": "캐나다 정부 공개자료(open.canada.ca) 중 도서관·박물관·문화유산·예술 자료",
+               "queries": ["public libraries", "museums", "heritage", "arts", "culture statistics", "Library and Archives Canada", "Canada Council"],
+               "orgs": r"Canadian Heritage|Library and Archives|Statistics Canada|Canada Council|Museum|Parks Canada|Heritage",
+               "title": r"librar|museum|heritage|\barts?\b|cultur|archive|theatre|music|book|patrimoine|biblioth|musée|culture",
+               "exclude": r"spend|transaction|procurement|contract|salar|staff|travel|hospitality|expense|organi[sz]ation chart|briefing|proactive disclosure|access to information|grants? and contributions",
+               "license": "캐나다 Open Government Licence – Canada 등"},
+    "au-gov": {"type": "ckan", "base": "https://data.gov.au", "api": "/data/api/3/action/package_search", "dir": "au",
+               "name": "호주 정부 공개자료(data.gov.au) 중 도서관·박물관·예술·문화유산 자료",
+               "queries": ["public libraries", "library statistics", "museums", "arts participation", "heritage", "cultural funding"],
+               "orgs": r".", "title": r"librar|museum|heritage|\barts?\b|cultur|archive|theatre|music|gallery",
+               "exclude": r"spend|transaction|procurement|contract|salar|staff|travel|hospitality|expense|organi[sz]ation chart|briefing|proactive disclosure|access to information|grants? and contributions",
+               "license": "호주 Creative Commons Attribution 등 — 자료마다 이용조건 칸"},
+    "fi-gov": {"type": "ckan", "base": "https://www.avoindata.fi", "api": "/data/api/3/action/package_search", "dir": "fi",
+               "name": "핀란드 정부 공개자료(avoindata.fi) 중 도서관·박물관·문화 자료",
+               "queries": ["kirjasto", "kirjastotilasto", "museo", "kulttuuri", "library statistics"],
+               "orgs": r".", "title": r"kirjasto|museo|kulttuur|taide|teatteri|library|museum|culture",
+               "exclude": r"spend|transaction|procurement|contract|salar|staff|travel|hospitality|expense|organi[sz]ation chart|briefing|proactive disclosure|access to information|grants? and contributions|palkka|matka|hankinta",
+               "license": "핀란드 CC BY 4.0 등 — 자료마다 이용조건 칸"},
 }
 DROP = re.compile(r"(^|\b)(name|names|minister|adviser|advisor|official|forename|surname|full name)(\b|$)|t[ée]l[ée]phone|\btel\b|phone|fax|e-?mail|courriel|mail|contact|latitude|longitude|coordonn|geo_?point|geo_?shape|geolocalisation|"
                   r"\bnom\b.*(responsable|directeur|contact)|responsable|directeur|siret|adresse_?mail", re.I)
