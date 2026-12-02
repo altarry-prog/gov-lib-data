@@ -44,6 +44,14 @@ class T(unittest.TestCase):
                 for f in fs:
                     self.assertNotIn("FISCALKEY123", open(os.path.join(root, f), encoding="utf-8-sig").read())
 
+    def test_double_encoded_json(self):
+        g = fake()
+        wrapped = lambda u: json.dumps(g(u))   # 실제 응답처럼 JSON 이 문자열로 한 번 더 싸임
+        with tempfile.TemporaryDirectory() as d:
+            m = F.run(out=d, key="K", get=wrapped, years=[2026], log=lambda *a: None)
+            self.assertEqual(m["상태"], "완료")
+            self.assertGreater(m["받음"], 0)
+
     def test_network_error_does_not_stop(self):
         with tempfile.TemporaryDirectory() as d:
             m = F.run(out=d, key="K", get=fake(boom=("ExpenditureBudgetAdd7",)), years=[2026], log=lambda *a: None)

@@ -57,7 +57,10 @@ def call(get, key, svc, **q):
     last = ""
     for i in range(3):
         try:
-            return json.loads(get(u))
+            d = json.loads(get(u))
+            if isinstance(d, str):   # 2026-12-01 실제 응답: JSON 이 문자열로 한 번 더 싸여 옴
+                d = json.loads(d)
+            return d
         except Exception as e:  # noqa: BLE001
             last = str(e).replace(key, "***") if key else str(e)
             time.sleep(2 * (i + 1))
