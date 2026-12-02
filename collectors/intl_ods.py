@@ -94,10 +94,20 @@ def catalog_ckan(p, get=http, wait=5):
     return list(seen.values())
 
 
+def jload(b, url):
+    """JSON 이 아니면(막힘 화면·이사 안내 등) 앞 글자를 오류에 담는다(2026-12-02 프랑스 첫 실행: 'Expecting value')."""
+    try:
+        return json.loads(b)
+    except ValueError:
+        head = re.sub(r"\s+", " ", b[:160].decode("utf-8", "replace"))
+        raise RuntimeError(f"JSON 아님({url[:80]}): {head}")
+
+
 def catalog(base, get=http, wait=5):
     out, off = [], 0
     while True:
-        d = json.loads(get(f"{base}/api/explore/v2.1/catalog/datasets?limit=100&offset={off}", wait=wait))
+        u = f"{base}/api/explore/v2.1/catalog/datasets?limit=100&offset={off}"
+        d = jload(get(u, wait=wait), u)
         res = d.get("results") or []
         out += [meta_of(x) for x in res]
         off += len(res)
