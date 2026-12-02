@@ -22,7 +22,7 @@ import urllib.robotparser
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 CAT = os.path.join(ROOT, "catalog", "web_boards.json")
 OUT = os.path.join(ROOT, "data", "web_boards")
-UA = "gov-lib-data (+https://github.com/altarry-prog/gov-lib-data; 공공 게시판 목록 수집)"
+UA = "gov-lib-data/1.0 (+https://github.com/altarry-prog/gov-lib-data; public board list collector)"   # 머리글은 ASCII 만(2026-12-02 첫 실행: 한글 머리글로 latin-1 오류)
 DATE = re.compile(r"(20\d\d|19\d\d)[.\-/년]\s*(\d{1,2})[.\-/월]\s*(\d{1,2})")
 PERSONAL = re.compile(r"심사위원|대표자|대표|담당자|전화|연락처|성명|이메일|e-?mail", re.I)
 
