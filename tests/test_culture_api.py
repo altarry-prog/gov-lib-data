@@ -217,3 +217,13 @@ class TScrubGz(unittest.TestCase):
             self.assertNotIn("홍길동", t)
             self.assertNotIn("1111-2222", t)
             self.assertIn("명칭", t)
+
+
+class DropBareLaLo(unittest.TestCase):
+    def test_bare_la_lo_are_coordinates(self):
+        # 2026-12-02 점검: 세종 보물 현황(15098414)·교육시설(15098473)에 좌표 칸 'la'·'lo' 가 남았음
+        import culture_api as ca
+        for c in ("la", "lo", "LA", "Lo"):
+            self.assertTrue(ca.DROP.search(c), c)
+        for c in ("addr", "dc", "trsureNm", "ercEra", "fcltyNm", "local", "class"):
+            self.assertFalse(ca.DROP.search(c), c)
