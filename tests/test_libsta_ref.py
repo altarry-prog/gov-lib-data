@@ -21,8 +21,12 @@ class T(unittest.TestCase):
     def test_run(self):
         x = book()
         def get(u):
+            if "evalref/list.do" in u and "pageNo=1" in u:
+                return json.dumps({"total_cnt": 1, "board_list": [{"BRD_SEQ": 3, "TITLE": "운영평가 결과보고서", "FST_REG_DE": "2026-01-12"}]}).encode()
+            if u.endswith("evalref/detail/3"):
+                return b'<a href="/libsta/filemanager/FILE_ID_000000000009/1">r.pdf</a>'
             if "list.do" in u:
-                if "pageNo=1" in u:
+                if "statref" in u and "pageNo=1" in u:
                     return json.dumps({"total_cnt": 2, "board_list": [
                         {"BRD_SEQ": 1, "TITLE": "2010년 - 2011년 공공도서관 통계조사 결과표", "FST_REG_DE": "2022-07-04"},
                         {"BRD_SEQ": 2, "TITLE": "결과보고서", "FST_REG_DE": "2023-01-01"}]}).encode()
@@ -47,7 +51,8 @@ class T(unittest.TestCase):
             self.assertEqual(nat[0]["도서관 수"], "2")
             self.assertIn("연도(실적)", nat[0])
             idx = list(csv.DictReader(open(os.path.join(d, "index.csv"), encoding="utf-8-sig")))
-            self.assertEqual(len(idx), 2)
+            self.assertEqual(len(idx), 3)
+            self.assertEqual(m["게시판별 글"]["평가 자료실"], 1)
 
 
 class Year(unittest.TestCase):
