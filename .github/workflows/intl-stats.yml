@@ -38,6 +38,10 @@ jobs:
         timeout-minutes: 40
         continue-on-error: true
         run: python3 -u collectors/intl_dk.py
+      - name: UNESCO UIS 문화 지표(키 없음)
+        timeout-minutes: 20
+        continue-on-error: true
+        run: python3 -u collectors/intl_uis.py
       - name: 반영
         if: ${{ !cancelled() }}
         run: |
