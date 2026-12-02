@@ -17,6 +17,9 @@ def fake(boom_year=None):
             if q["dbiz_nm"] == "독서":
                 rows = rows[1:]
             return json.dumps({"QWGJK": [{"head": [{"list_total_count": len(rows)}, {"RESULT": {"CODE": "INFO-000"}}]}, {"row": rows}]}).encode()
+        if svc in ("HHRNV", "RHDTJF"):
+            rows = [{"fyr": q["fyr"], "laf_hg_nm": "경기안산시", "fcl_dv_nm": "공립도서관", "fcl_epl_cn": "중앙도서관", "ann_utzt_nop": 100}]
+            return json.dumps({svc: [{"head": [{"list_total_count": 1}]}, {"row": rows}]}).encode()
         rows = [{"fyr": q["fyr"], "wa_laf_cd": "4100000", "fld_cd": "060", "fld_nm": "문화및관광", "bfae_totl_amt": 1}]
         return json.dumps({"BEDDH": [{"head": [{"list_total_count": 1}]}, {"row": rows}]}).encode()
     return get
@@ -30,6 +33,8 @@ class T(unittest.TestCase):
             self.assertEqual(len(rows), 2)                     # 두 낱말에 겹친 사업은 한 번만
             self.assertEqual(m["상태"], "일부")                 # 2024 끊김은 건너뛰고 계속
             self.assertTrue(os.path.exists(os.path.join(d, "function_by_sido.csv")))
+            fac = list(csv.DictReader(open(os.path.join(d, "public_facilities.csv"), encoding="utf-8-sig")))
+            self.assertEqual({r["원천"] for r in fac}, {"RHDTJF", "HHRNV"})
             for root, _, fs in os.walk(d):
                 for f in fs:
                     self.assertNotIn("LOFINKEY9", open(os.path.join(root, f), encoding="utf-8-sig").read())
