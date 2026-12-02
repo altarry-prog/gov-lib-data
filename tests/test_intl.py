@@ -90,3 +90,28 @@ class TEstat(unittest.TestCase):
                 for f in fs:
                     body = gzip.open(os.path.join(root, f), "rt", encoding="utf-8-sig").read() if f.endswith(".gz") else open(os.path.join(root, f), encoding="utf-8-sig").read()
                     self.assertNotIn("SECRETID", body)
+
+
+class TOds(unittest.TestCase):
+    def test_catalog_export_drops_contact_and_continues(self):
+        import intl_ods as O
+        cat = {"total_count": 3, "results": [
+            {"dataset_id": "bibliotheques", "metas": {"default": {"title": "Bibliothèques", "records_count": 2, "license": "Licence Ouverte", "modified": "2026-11-01", "theme": ["Livre"]}}},
+            {"dataset_id": "casse", "metas": {"default": {"title": "x", "records_count": 1, "modified": "2026-11-01"}}},
+            {"dataset_id": "enorme", "metas": {"default": {"title": "y", "records_count": 900000, "modified": "2026-11-01"}}}]}
+        csvb = "nom,commune,telephone,courriel,latitude,surface\nMédiathèque A,Lyon,0102,a@b.fr,45.7,1200\nB,Paris,03,c@d.fr,48.8,800\n".encode()
+
+        def get(u, timeout=120, tries=3, wait=0):
+            if "catalog/datasets?" in u:
+                return json.dumps(cat).encode()
+            if "/casse/" in u:
+                raise OSError("reset")
+            return csvb
+        with tempfile.TemporaryDirectory() as d:
+            r = O.run(get=get, log=lambda *a: None, wait=0, root=d)
+            self.assertEqual(r["fr-culture"], "일부")
+            rows = list(csv.reader(gzip.open(os.path.join(d, "data", "intl", "fr", "bibliotheques.csv.gz"), "rt", encoding="utf-8-sig")))
+            self.assertEqual(rows[0], ["nom", "commune", "surface"])
+            c = {x["id"]: x for x in csv.DictReader(open(os.path.join(d, "data", "intl", "fr", "catalog.csv"), encoding="utf-8-sig"))}
+            self.assertEqual(c["enorme"]["받음"], "목록만(줄 많음)")
+            self.assertEqual(c["casse"]["받음"], "실패")

@@ -1,0 +1,148 @@
+"""해외 정부 공개자료 포털(Opendatasoft 방식) — 프랑스 문화부 data.culture.gouv.fr 등 (세분화 해외 지도 FR, 2026-12-02).
+
+원천 API(Opendatasoft Explore v2.1, 키 없음):
+- 목록  {base}/api/explore/v2.1/catalog/datasets?limit=100&offset=
+- 자료  {base}/api/explore/v2.1/catalog/datasets/{id}/exports/csv?delimiter=,
+포털마다 자료 목록 전부(catalog.csv: id·제목·주제·줄 수·이용조건·갱신일)를 남기고, 줄 수가 한도 아래인 자료는 CSV 를 받아
+data/intl/<나라>/<id>.csv.gz 로 둔다(전화·이메일·연락처·좌표·개인 이름 칸은 버림, 파일 하나 20MB 넘으면 목록만).
+갱신일이 그대로면 다시 받지 않는다. 자료 하나가 실패해도 계속(meta 에 기록).
+사용: python3 collectors/intl_ods.py [--only fr-culture] [--max 300]
+"""
+import argparse
+import csv
+import datetime as dt
+import gzip
+import io
+import json
+import os
+import re
+import time
+import urllib.parse
+import urllib.request
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+PORTALS = {
+    "fr-culture": {"base": "https://data.culture.gouv.fr", "dir": "fr", "name": "프랑스 문화부 공개자료 포털(data.culture.gouv.fr)",
+                   "license": "프랑스 공개 라이선스(Licence Ouverte/Etalab) 등 — 자료마다 catalog.csv 이용조건 칸"},
+}
+DROP = re.compile(r"t[ée]l[ée]phone|\btel\b|phone|fax|e-?mail|courriel|mail|contact|latitude|longitude|coordonn|geo_?point|geo_?shape|geolocalisation|"
+                  r"\bnom\b.*(responsable|directeur|contact)|responsable|directeur|siret|adresse_?mail", re.I)
+MAX_ROWS = 200000
+MAX_BYTES = 20 * 1024 * 1024
+
+
+def http(url, timeout=120, tries=3, wait=5):
+    last = None
+    for i in range(tries):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "gov-lib-data intl"}), timeout=timeout) as r:
+                return r.read()
+        except Exception as e:  # noqa: BLE001
+            last = e
+            time.sleep(wait * (i + 1))
+    raise RuntimeError(str(last)[:150])
+
+
+def meta_of(d):
+    m = (d.get("metas") or {}).get("default") or {}
+    theme = m.get("theme") or []
+    return {"id": d.get("dataset_id", ""), "제목": m.get("title", ""), "주제": " / ".join(theme) if isinstance(theme, list) else str(theme),
+            "줄 수": m.get("records_count") or 0, "이용조건": m.get("license", ""), "갱신일": m.get("modified", ""),
+            "키워드": " / ".join(m.get("keyword") or []) if isinstance(m.get("keyword"), list) else str(m.get("keyword") or "")}
+
+
+def catalog(base, get=http, wait=5):
+    out, off = [], 0
+    while True:
+        d = json.loads(get(f"{base}/api/explore/v2.1/catalog/datasets?limit=100&offset={off}", wait=wait))
+        res = d.get("results") or []
+        out += [meta_of(x) for x in res]
+        off += len(res)
+        if not res or off >= int(d.get("total_count") or 0) or off >= 5000:
+            return out
+
+
+def clean_csv(raw):
+    text = raw.decode("utf-8-sig", "replace")
+    r = csv.reader(io.StringIO(text))
+    try:
+        header = next(r)
+    except StopIteration:
+        return [], []
+    keep = [i for i, h in enumerate(header) if not DROP.search(h)]
+    rows = [[row[i] if i < len(row) else "" for i in keep] for row in r]
+    return [header[i] for i in keep], rows
+
+
+def run(only=None, get=http, log=print, today=None, max_n=300, wait=5, root=ROOT):
+    today = today or dt.date.today().isoformat()
+    result = {}
+    for pid, p in PORTALS.items():
+        if only and pid not in only.split(","):
+            continue
+        out = os.path.join(root, "data", "intl", p["dir"])
+        os.makedirs(out, exist_ok=True)
+        cp = os.path.join(out, "catalog.csv")
+        old = {r["id"]: r for r in csv.DictReader(open(cp, encoding="utf-8-sig"))} if os.path.exists(cp) else {}
+        skipped, done = [], 0
+        try:
+            cat = catalog(p["base"], get=get, wait=wait)
+        except Exception as e:  # noqa: BLE001
+            json.dump({"자료": p["name"], "상태": "접속 안 됨", "비고": str(e)[:200], "수집일": today},
+                      open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+            log(f"{pid}: 접속 안 됨 {e}")
+            result[pid] = "접속 안 됨"
+            continue
+        for m in cat:
+            prev = old.get(m["id"], {})
+            f = os.path.join(out, f"{m['id']}.csv.gz")
+            m["받음"] = prev.get("받음", "")
+            if int(m["줄 수"] or 0) > MAX_ROWS:
+                m["받음"] = "목록만(줄 많음)"
+                continue
+            if prev.get("갱신일") == m["갱신일"] and os.path.exists(f):
+                continue
+            if done >= max_n:
+                continue
+            try:
+                raw = get(f"{p['base']}/api/explore/v2.1/catalog/datasets/{urllib.parse.quote(m['id'])}/exports/csv?delimiter=%2C", wait=wait)
+                cols, rows = clean_csv(raw)
+                if not rows:
+                    m["받음"] = "빈 자료"
+                    continue
+                buf = io.BytesIO()
+                with gzip.GzipFile(fileobj=buf, mode="wb") as gz:
+                    s = io.StringIO()
+                    w = csv.writer(s)
+                    w.writerow(cols)
+                    w.writerows(rows)
+                    gz.write(s.getvalue().encode("utf-8-sig"))
+                if buf.tell() > MAX_BYTES:
+                    m["받음"] = "목록만(20MB 넘음)"
+                    continue
+                open(f, "wb").write(buf.getvalue())
+                m["받음"] = today
+                done += 1
+            except Exception as e:  # noqa: BLE001
+                skipped.append(f"{m['id']}: {str(e)[:80]}")
+                m["받음"] = "실패"
+            time.sleep(0.5)
+        with open(cp, "w", encoding="utf-8-sig", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=["id", "제목", "주제", "키워드", "줄 수", "이용조건", "갱신일", "받음"])
+            w.writeheader()
+            w.writerows(cat)
+        meta = {"자료": p["name"], "원천주소": p["base"], "수집일": today, "이용조건": p["license"], "목록": len(cat),
+                "이번에 받음": done, "건너뜀": skipped[:30], "뺀 칸": "전화·팩스·이메일·연락처·좌표·책임자 이름",
+                "세분화": "해외 지도(나라 약칭 + 국내 칸, 예: FR-B1-1)", "상태": "일부" if skipped else "완료"}
+        json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        log(f"{pid}: 목록 {len(cat)}, 받음 {done}, 건너뜀 {len(skipped)}")
+        result[pid] = meta["상태"]
+    return result
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only")
+    ap.add_argument("--max", type=int, default=300)
+    a = ap.parse_args()
+    run(a.only, max_n=a.max)
