@@ -21,11 +21,16 @@ jobs:
         run: |
           git clone -q --depth 1 https://github.com/altarry-prog/culture-standard.git ../culture-standard || true
           git clone -q --depth 1 https://github.com/altarry-prog/culture-files.git ../culture-files || true
+      - name: 세분화 지표 다시 만들기(문화시설·도서관 공간, 망 요청 없음)
+        continue-on-error: true
+        run: |
+          python3 -u collectors/facility_space.py
+          python3 -u collectors/lib_facility.py
       - name: 합치기
         run: python3 -u collectors/unify.py --other culture-standard=../culture-standard --other culture-files=../culture-files
       - name: 반영
         run: |
           git config user.name "gov-lib-data bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data/codes data/unified catalog/all_index.json catalog/coverage.md
+          git add data/codes data/unified data/facility_space data/library_facility catalog/all_index.json catalog/coverage.md
           git diff --cached --quiet || { git commit -qm "unify: $(date +%F) 정리층·색인·분야 채움 표"; for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep $((i*10)); done; }
