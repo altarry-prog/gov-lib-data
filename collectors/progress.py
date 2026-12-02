@@ -11,8 +11,10 @@ import io
 import json
 import os
 import urllib.request
+import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "docs", "progress.json")
 RAW = "https://raw.githubusercontent.com/altarry-prog/{repo}/main/{path}"
 FILE_BULK_TOTAL = 9100   # 공공데이터포털 문화 분야 파일데이터 후보 수(대략, file_bulk.pick 기준)
@@ -51,6 +53,139 @@ def done_item(wf, meta, note=""):
     if not st and (meta or {}).get("수집일"):   # 상태 칸 없이 수집일만 남기는 수집(조례 등)은 받은 것으로 본다
         return {"워크플로": wf, "받음": None, "전체": None, "단위": "", "진행률": 100, "비고": note or f"수집일 {meta['수집일']}", "셈법": "완료형"}
     return {"워크플로": wf, "받음": None, "전체": None, "단위": "", "진행률": status_pct(st), "비고": note or f"마지막 상태 {st or '없음'}", "셈법": "완료형"}
+
+
+# ---- 2026-12-02 사용자 요청: "무엇을(어떤 형태의 파일·자료를) 얼마나 받았는지 대략 범주로" ----
+GROUPS = [   # 세분화 지도 칸 → 보기 쉬운 묶음
+    ("도서관·독서", ("B1", "B2")), ("박물관·미술관", ("B3", "B4")), ("공연·예술", ("A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "B5")),
+    ("생활문화·지역문화", ("B6", "B7", "H1")), ("출판·콘텐츠·영화", ("C1", "C2", "C3", "C4")), ("국가유산·기록", ("D1", "D2")),
+    ("관광", ("E1",)), ("체육", ("F1",)), ("문화복지·교육", ("H2", "H3")), ("재정·법·인구", ("H4",)), ("국어·종교", ("G1",)),
+]
+
+
+def topics(names, top=5):
+    """이름 목록을 세분화 묶음으로 세어 '도서관·독서 120 · 관광 80 …' 로."""
+    try:
+        import culture_map as cm
+    except ImportError:
+        return ""
+    cnt = {}
+    for nm in names:
+        cells, _ = cm.classify(nm)
+        hit = {g for g, cs in GROUPS if any(c in cs for c in cells)} or {"기타"}
+        for g in hit:
+            cnt[g] = cnt.get(g, 0) + 1
+    items = sorted(cnt.items(), key=lambda x: -x[1])
+    return " · ".join(f"{g} {v:,}" for g, v in items[:top])
+
+
+def csv_rows(rel):
+    p = os.path.join(ROOT, rel)
+    return list(csv.DictReader(open(p, encoding="utf-8-sig"))) if os.path.exists(p) else []
+
+
+def received(get_text=None):
+    """워크플로별 '받은 것' 한 줄: [형태] 수량 — 주제 묶음."""
+    out = {}
+    try:
+        st = list(csv.DictReader(io.StringIO((get_text or http_text)(RAW.format(repo="culture-files", path="data/_state.csv")))))
+        ok = [r for r in st if str(r.get("상태", "")).startswith("성공")]
+        ext = {}
+        for r in ok:
+            ext[(r.get("확장자") or "?").lower()] = ext.get((r.get("확장자") or "?").lower(), 0) + 1
+        out["file-bulk"] = (f"표 파일 {len(ok):,}개(" + " · ".join(f"{k} {v:,}" for k, v in sorted(ext.items(), key=lambda x: -x[1])[:3]) + ") — "
+                            + topics([r.get("목록명", "") for r in ok]))
+    except Exception:  # noqa: BLE001
+        pass
+    dg = jload("data/dg/_state.json") or {}
+    if dg:
+        got = {k for k, v in dg.items() if v.get("상태") in ("성공", "일부")}
+        out["dg-auto"] = f"API 응답 표 {len(got):,}개(기능별) — " + topics([str(v.get("이름") or v.get("자료") or k) for k, v in dg.items() if k in got])
+    t = csv_rows("data/mcst/tables.csv")
+    if t:
+        sv = {}
+        for r in t:
+            sv[r.get("조사", "")] = sv.get(r.get("조사", ""), 0) + 1
+        out["mcst-stat"] = f"통계표 {len(t):,}개(CSV) · 조사 {len(sv)}종 — " + " · ".join(f"{k} {v:,}" for k, v in sorted(sv.items(), key=lambda x: -x[1])[:5])
+    rf = csv_rows("data/mcst/report_files.csv")
+    if rf:
+        mb = sum(int(r.get("크기") or 0) for r in rf) / 1e6
+        out["mcst-reports"] = f"보고서 원문 PDF {len(rf):,}개(약 {mb:,.0f}MB, 비공개 저장소) — " + topics([r.get("제목", "") for r in rf])
+    m = jload("data/_check/kcisa.json")
+    if m and isinstance(m.get("결과"), dict):
+        ok = {k: v for k, v in m["결과"].items() if str(v.get("상태", "")).startswith(("성공", "일부"))}
+        rows = sum(int(v.get("건수") or 0) for v in ok.values())
+        out["kcisa"] = f"API 목록 {len(ok)}종 {rows:,}줄 — " + topics([v.get("자료", "") for v in ok.values()])
+    pf = csv_rows("data/research/prism_files.csv")
+    pm = jload("data/research/meta.json") or {}
+    if pf or pm:
+        gb = sum(int(r.get("크기") or 0) for r in pf) / 1e9
+        out["research"] = (f"정책연구 보고서 원문 PDF·HWP {len(pf):,}개(약 {gb:,.0f}GB, 비공개) · 연구용역 목록 {int(pm.get('과제') or 0):,}건 — "
+                           + topics([r.get("파일명", "") for r in pf]))
+    kt = csv_rows("data/kosis/tables.csv")
+    if kt:
+        sv = {}
+        for r in kt:
+            sv[r.get("통계명", "")] = sv.get(r.get("통계명", ""), 0) + 1
+        out["keyed-stats"] = f"KOSIS 통계표 {len(kt):,}개(CSV) · 통계 {len(sv)}종 — " + " · ".join(f"{k} {v:,}" for k, v in sorted(sv.items(), key=lambda x: -x[1])[:5])
+    lm = jload("data/libsta_ref/meta.json") or {}
+    if lm:
+        ys = lm.get("결과표 연도") or []
+        lf = jload("data/library_facility/meta.json") or {}
+        out["libsta-ref"] = (f"공공도서관 통계 결과표(엑셀→CSV) {len(ys)}년치({min(ys) if ys else ''}~{max(ys) if ys else ''}) · 자료실 글 {lm.get('글', '')}건"
+                             + (f" · 시설·공간 지표 {sum(v.get('도서관', 0) for v in (lf.get('연도') or {}).values()):,}줄" if lf else ""))
+    om = jload("data/openfiscal/meta.json") or {}
+    if om:
+        ar = om.get("영역별 줄(by_area.csv)") or {}
+        out["openfiscal"] = f"중앙정부 세부사업 예산 표 {om.get('받음', '')}묶음 — 문화 사업 {sum(ar.values()):,}줄: " + " · ".join(
+            f"{k.split(' ', 1)[-1]} {v:,}" for k, v in sorted(ar.items(), key=lambda x: -x[1])[:5] if v)
+    hm = jload("data/heritage/meta.json") or {}
+    if hm:
+        out["heritage"] = f"국가유산 목록 {int(hm.get('건수') or 0):,}건(종목·지정번호·시군구)"
+    od = jload("data/ordinance/meta.json") or {}
+    if od:
+        out["ordinance"] = f"자치법규 목록·본문 {int(od.get('건수') or 0):,}건(도서관·독서 조례·규칙, 광역 {len(od.get('광역별') or {})}곳)"
+    pm2 = jload("data/population/meta.json") or {}
+    if pm2:
+        out["population"] = f"시군구 {pm2.get('시군구수', '')}곳 성·연령별 인구 표(기준 {pm2.get('기준연월', '')})"
+    ag = jload("data/agency_reports/meta.json") or {}
+    if ag:
+        src = ag.get("원천") or {}
+        nm = {"kpipa": "출판진흥원", "kcti": "문화관광연구원"}
+        out["agency-reports"] = "기관 보고서 목록(PDF 링크) " + " · ".join(f"{nm.get(k, k)} {int((v or {}).get('건수') or 0):,}건" for k, v in src.items() if isinstance(v, dict))
+    um = jload("data/unified/meta.json") or {}
+    if um:
+        out["unify"] = f"시군구 한 표 {int(um.get('줄') or 0):,}줄(자료 {int(um.get('자료 수') or 0):,}개를 시도·시군구·항목·값으로) + 세분화 지도 자동 집계"
+    parts = []
+    for c, nmk in (("imls", "미국 IMLS 도서관 조사"), ("eurostat", "Eurostat 문화 표"), ("estat", "일본 e-Stat 도서관 표"), ("fr", "프랑스"), ("us", "미국 정부 포털"),
+                   ("uk", "영국"), ("de", "독일"), ("ca", "캐나다"), ("au", "호주"), ("fi", "핀란드"), ("dk", "덴마크 통계청")):
+        mm = jload(f"data/intl/{c}/meta.json") or {}
+        d = os.path.join(ROOT, "data", "intl", c)
+        n = len([f for f in os.listdir(d) if f.endswith((".csv", ".csv.gz"))]) if os.path.isdir(d) else 0
+        if n:
+            parts.append(f"{nmk} {n:,}개")
+    if parts:
+        out["intl-stats"] = "해외 표 파일(CSV) — " + " · ".join(parts)
+    wb = csv_rows("data/web_boards/index.csv")
+    if wb:
+        out["web-boards"] = f"공공 게시판 글 목록 {sum(int(r.get('건수') or 0) for r in wb if str(r.get('건수', '')).isdigit()):,}건(제목·날짜·주소) — " + " · ".join(
+            f"{r.get('자료', '').split('(')[0]} {int(r.get('건수')):,}" for r in wb if str(r.get("건수", "")).isdigit() and int(r["건수"]) > 0)
+    lo = jload("data/lofin/meta.json") or {}
+    if lo:
+        out["lofin"] = f"지방재정 표 — {lo.get('상태', '')}" + (f" · 분야별 {lo.get('분야별(시도) 줄', 0)}줄 · 공공시설 {lo.get('공공시설 줄', 0)}줄" if lo.get("상태") not in ("접속 안 됨",) else "(해외 IP 막힘, 국내 PC 경로 필요)")
+    sl, sg = jload("data/schoollib/meta.json") or {}, jload("data/sgis/meta.json") or {}
+    if sl or sg:
+        out["area-stats"] = f"학교도서관 현황 표 {len(sl.get('줄 수') or {})}묶음 · 읍면동 인구 표 {len(sg.get('연도별 줄') or {})}년치"
+    cm = csv_rows("data/council_minutes/items.csv")
+    if cm:
+        out["research"] = out.get("research", "") + f" · 지방의회 문화 안건 {len(cm):,}건"
+    fs = csv_rows("data/facility_space/facilities.csv")
+    if fs:
+        out["unify"] = out.get("unify", "") + f" · 문화시설 공간 지표 {len(fs):,}곳"
+    kp, kb = jload("data/kopis/meta.json"), jload("data/kobis/meta.json")
+    if kp or kb:
+        out["culture-stats"] = "KOPIS 공연 통계 표(지역·장르 월별) · KOBIS 지역별 주간 박스오피스 표"
+    return out
 
 
 def build(get_text=http_text, today=None):
@@ -169,6 +304,13 @@ def build(get_text=http_text, today=None):
     except (OSError, ValueError):
         pass
 
+    try:
+        rec = received(get_text)
+    except Exception:  # noqa: BLE001
+        rec = {}
+    for r in rows:
+        if r.get("워크플로") in rec:
+            r["받은 것"] = rec[r["워크플로"]]
     known = [r["진행률"] for r in rows if isinstance(r.get("진행률"), (int, float))]
     return {"갱신": dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime("%Y-%m-%d %H:%M"),
             "전체 진행률": round(sum(known) / len(known), 1) if known else None, "워크플로 수": len(rows),
