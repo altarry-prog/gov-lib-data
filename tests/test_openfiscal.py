@@ -16,6 +16,11 @@ def fake(boom=()):
             raise OSError("끊김")
         q = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(u).query))
         svc = urllib.parse.urlparse(u).path.strip("/")
+        if svc == "ExpenditureBudgetAdd7":
+            if "SBUDG_DGR" not in q:
+                return json.dumps({"RESULT": {"CODE": "ERROR-300", "MESSAGE": "필수 값이 누락되어 있습니다."}})
+            if q["SBUDG_DGR"] != "1":
+                return json.dumps({"RESULT": {"CODE": "INFO-200", "MESSAGE": "해당하는 데이터가 없습니다."}})
         if q["FSCL_YY"] != "2026":
             return json.dumps({"RESULT": {"CODE": "INFO-200", "MESSAGE": "해당하는 데이터가 없습니다."}})
         rows = [{"OFFC_NM": "문화체육관광부", "SACTV_NM": "작은도서관 순회사서 지원", "Y_YY_DFN_KCUR_AMT": "1000"},
@@ -43,6 +48,12 @@ class T(unittest.TestCase):
             for root, _, fs in os.walk(d):
                 for f in fs:
                     self.assertNotIn("FISCALKEY123", open(os.path.join(root, f), encoding="utf-8-sig").read())
+
+    def test_supplementary_needs_degree(self):
+        with tempfile.TemporaryDirectory() as d:
+            m = F.run(out=d, key="K", get=fake(), years=[2026], log=lambda *a: None)
+            self.assertEqual(m["상태"], "완료")
+            self.assertTrue(os.path.exists(os.path.join(d, "ExpenditureBudgetAdd7", "2026_문화체육관광부.csv")))
 
     def test_double_encoded_json(self):
         g = fake()

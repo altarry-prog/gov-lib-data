@@ -24,7 +24,7 @@ SERVICES = {"ExpenditureBudgetInit5": "세부사업 예산편성현황(총액)",
 OFFICES = ["문화체육관광부", "과학기술정보통신부", "교육부", "행정안전부"]
 FOCUS = re.compile(r"도서관|독서|책\s*읽|출판|디지털배움터|디지털\s*역량|디지털\s*포용|정보격차|작은도서관|지역문화|문화기반|생활문화|"
                    r"실감형|창작공간|메이커|인공지능\s*(교육|체험|활용)|AI\s*(교육|체험)")
-LICENSE = "열린재정 공공데이터(출처: 기획예산처·한국재정정보원 열린재정). 공공누리·공공데이터 이용정책을 따름"
+LICENSE = "열린재정 공공데이터(출처: 기획예산처·한국재정정보원 열린재정). 공공누리 제3유형(출처표시+변경금지) — 원값을 고치지 않고 출처를 붙여 씀"
 
 
 def http_get(u, timeout=90):
@@ -68,16 +68,24 @@ def call(get, key, svc, **q):
 
 
 def fetch(get, key, svc, year, office, size=1000, max_pages=50):
+    """추경(ExpenditureBudgetAdd7)은 추경차수 SBUDG_DGR 가 필수(2026-12-02 명세 확인) → 1차부터 빈 차수가 나올 때까지."""
+    if svc != "ExpenditureBudgetAdd7":
+        return fetch_one(get, key, svc, {"FSCL_YY": year, **({"OFFC_NM": office} if office else {})}, size, max_pages)
+    out, note = [], ""
+    for dgr in range(1, 6):
+        rows, note = fetch_one(get, key, svc, {"FSCL_YY": year, "SBUDG_DGR": dgr, **({"OFFC_NM": office} if office else {})}, size, max_pages)
+        if not rows:
+            break
+        out += rows
+    return out, ("" if out else note)
+
+
+def fetch_one(get, key, svc, q, size, max_pages):
     out, page = [], 1
-    q = {"FSCL_YY": year}
-    if office and svc == "ExpenditureBudgetInit5":
-        q["OFFC_NM"] = office
     while page <= max_pages:
         rows, total, msg = rows_total(call(get, key, svc, pIndex=page, pSize=size, **q), svc)
         if not rows:
             return out, (msg if not out else "")
-        if office and svc != "ExpenditureBudgetInit5":
-            rows = [r for r in rows if office in json.dumps(r, ensure_ascii=False)]
         out += rows
         if total is not None and page * size >= total:
             break
