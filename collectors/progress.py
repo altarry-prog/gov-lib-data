@@ -176,6 +176,14 @@ def received(get_text=None):
     sl, sg = jload("data/schoollib/meta.json") or {}, jload("data/sgis/meta.json") or {}
     if sl or sg:
         out["area-stats"] = f"학교도서관 현황 표 {len(sl.get('줄 수') or {})}묶음 · 읍면동 인구 표 {len(sg.get('연도별 줄') or {})}년치"
+    ld = {}
+    dd = os.path.join(ROOT, "data", "_check", "localdata")
+    for f in (os.listdir(dd) if os.path.isdir(dd) else []):
+        if f.endswith(".json"):
+            ld.update((jload(f"data/_check/localdata/{f}") or {}).get("결과") or {})
+    if ld:
+        ok = {k: v for k, v in ld.items() if str(v.get("상태", "")).startswith(("성공", "일부"))}
+        out["localdata"] = f"인허가 업종 {len(ok)}/{len(ld)}종 — 사업장 {sum(int(v.get('건수') or 0) for v in ok.values()):,}곳(영업 중, 시군구 개수)"
     cm = csv_rows("data/council_minutes/items.csv")
     if cm:
         out["research"] = out.get("research", "") + f" · 지방의회 문화 안건 {len(cm):,}건"
