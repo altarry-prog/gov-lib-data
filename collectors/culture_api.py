@@ -342,6 +342,18 @@ def save(job, res, root=ROOT, today=None):
     out = os.path.join(root, job["id"])
     os.makedirs(out, exist_ok=True)
     rows = res.get("rows", [])
+    mp = os.path.join(out, "meta.json")
+    if not rows and os.path.exists(mp):
+        # 2026-12-02: 원천이 잠깐 막혀(503·시간 초과) 한 건도 못 받으면 앞서 받은 정리본을 빈 표로 덮지 않는다
+        try:
+            old = json.load(open(mp, encoding="utf-8"))
+        except (OSError, ValueError):
+            old = {}
+        if int(old.get("건수") or 0) > 0:
+            old["마지막 실패"] = {"날짜": today, "상태": res.get("상태"), "비고": str(res.get("비고", ""))[:200]}
+            with open(mp, "w", encoding="utf-8") as f:
+                json.dump(old, f, ensure_ascii=False, indent=2)
+            return old | {"상태": f"{res.get('상태')}(앞선 정리본 유지)"}
     if job["kind"] == "business":
         def active(r):
             code = str(r.get("SALS_STTS_CD", r.get("DTL_SALS_STTS_CD", ""))).strip()
