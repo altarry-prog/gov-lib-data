@@ -63,7 +63,8 @@ const WF={
 "mcst-stat":["문화셈터(문체부 통계)","문체부 통계표 2,800여 개 목록·통계보고서 목록(인증값 있으면 표 숫자까지)"],
 "agency-reports":["기관 발간 보고서","출판문화산업진흥원·문화관광연구원 보고서 목록(제목·날짜·주소)"],
 "openfiscal":["중앙정부 사업 예산","열린재정 문체부·과기정통부·교육부·행안부 세부사업 예산(2020~)"],
-"libsta-ref":["도서관 통계 결과표","국가도서관통계시스템 공공도서관 결과표 2007~ 와 결과보고서 목록"]};
+"libsta-ref":["도서관 통계 결과표","국가도서관통계시스템 공공도서관 결과표 2007~ 와 통계·평가 자료실 목록"],
+"mcst-reports":["문화셈터 통계보고서 원문","문체부 통계보고서 PDF(비공개 보관, 목록은 공개)"]};
 const fmt=n=>Number(n).toLocaleString("ko-KR");
 const ago=t=>{const h=(Date.now()-new Date(t))/36e5;return h<1?Math.round(h*60)+"분 전":h<48?Math.round(h)+"시간 전":Math.round(h/24)+"일 전"};
 async function j(u){const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new Error(r.status+" "+u);return r.json()}
