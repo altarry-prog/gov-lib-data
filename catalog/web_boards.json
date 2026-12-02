@@ -1,0 +1,29 @@
+{
+ "설명": "공공 누리집 게시판 목록 수집 대상(collectors/web_boards.py). cells 는 세분화 지도 칸(gov-ax-lab handoff/세분화-지도.md). 2026-12-02 시작: 묶음 1 도서관 건립·공간.",
+ "boards": [
+  {"id": "seoul-competition-result", "org": "서울특별시 도시공간개선단", "name": "공공건축물 설계공모 심사결과(2016~2018, 문화·체육시설만)",
+   "cells": ["B1-4", "B3-4", "B5-4", "B7-4", "F1-4"],
+   "url": "https://news.seoul.go.kr/citybuild/archives/category/build-news_c1/build_public_c1/build_public_result-n1?paged={page}",
+   "pages": 20, "item": "/citybuild/archives/\\d+",
+   "filter": "도서관|문학관|미술관|박물관|문화|공연|아트|예술|생활문화|체육|스포츠|수영장|체험관|기념관",
+   "fields": {"위치": "위\\s*치", "대지면적": "대지\\s*면적", "연면적": "연\\s*면적", "공모방식": "공모\\s*방식", "설계용역비": "설계\\s*용역비"},
+   "license": "서울시 누리집 공개 게시물(사업개요 칸만, 심사위원·대표자 이름 제외). 원문은 원천 주소에서"},
+  {"id": "seoul-competition-plan", "org": "서울특별시 도시공간개선단", "name": "공공건축물 설계공모 현황(문화·체육시설만)",
+   "cells": ["B1-4", "B3-4", "B5-4", "B7-4", "F1-4"],
+   "url": "https://news.seoul.go.kr/citybuild/archives/category/build-news_c1/build_public_c1/build_public_plan?paged={page}",
+   "pages": 20, "item": "/citybuild/archives/\\d+",
+   "filter": "도서관|문학관|미술관|박물관|문화|공연|아트|예술|생활문화|체육|스포츠|수영장|체험관|기념관"},
+  {"id": "slibrary-data", "org": "문화체육관광부 작은도서관 누리집", "name": "작은도서관 운영정보 자료실(매뉴얼·연구·통계·법령)",
+   "cells": ["B2-3", "B2-4", "B2-5", "B2-8"],
+   "url": "https://www.mcst.go.kr/slibrary/helper/data?&type=&title=&currentPage={page}",
+   "pages": 40, "item": "/slibrary/helper/data/\\d+"},
+  {"id": "slibrary-notice", "org": "문화체육관광부 작은도서관 누리집", "name": "작은도서관 공지사항(공모사업 선정 결과·실태조사)",
+   "cells": ["B2-7", "B2-2"],
+   "url": "https://www.mcst.go.kr/slibrary/helper/notice?currentPage={page}",
+   "pages": 120, "item": "/slibrary/helper/notice/\\d+"},
+  {"id": "slibrary-best", "org": "문화체육관광부 작은도서관 누리집", "name": "작은도서관 추천 운영사례",
+   "cells": ["B2-7", "B2-8"],
+   "url": "https://www.mcst.go.kr/slibrary/program/bestPractice?currentPage={page}",
+   "pages": 30, "item": "/slibrary/program/bestPractice/\\d+"}
+ ]
+}
