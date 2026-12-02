@@ -180,6 +180,22 @@ class TDk(unittest.TestCase):
             self.assertEqual(rows[1], ["All Denmark", "2024", "12345"])
 
 
+class TUis(unittest.TestCase):
+    def test_uis_culture_only(self):
+        import intl_uis as U
+        defs = [{"indicatorCode": "220174", "name": "Total number of indoor cinemas", "theme": "CULTURE", "lastDataUpdate": "x"},
+                {"indicatorCode": "10", "name": "Entrance age", "theme": "EDUCATION"},
+                {"indicatorCode": "BAD", "name": "x", "theme": "CULTURE"}]
+
+        def get(u, timeout=120, tries=3, wait=0):
+            if "definitions" in u:
+                return json.dumps(defs).encode()
+            if "BAD" in u:
+                raise OSError("reset")
+            return json.dumps({"records": [{"geoUnit": "KOR", "year": 2020, "value": 500}]}).encode()
+        with tempfile.TemporaryDirectory() as d:
+            m = U.run(get=get, log=lambda *a: None, wait=0, root=d)
+            self.assertEqual((m["지표"], m["줄"], m["한국 줄"], m["상태"]), (2, 1, 1, "일부"))
 class TBea(unittest.TestCase):
     def test_bea_zip(self):
         import intl_bea as B, io as _io, zipfile as _zf
