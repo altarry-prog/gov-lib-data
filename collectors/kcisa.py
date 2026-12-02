@@ -113,6 +113,8 @@ def run_big(aid, log=print, get=None, root=ROOT):
         r = {"자료": a["name"], "상태": "맞는 키 없음"}
     else:
         job = job_of(a, big=True)
+        # 2026-12-03: kcisa-big 갈래 일 제한은 150분. 429 로 오래 쉬면 제한에 걸려 받은 것까지 잃으므로 130분에 멈추고 저장
+        job["deadline"] = time.time() + int(os.environ.get("KCISA_BIG_BUDGET_MIN", "130")) * 60
         os.environ[ENV] = keys[found[aid]]
         try:
             res = ca.run_job(job, get=get or patient_get, log=lambda *x: None)
