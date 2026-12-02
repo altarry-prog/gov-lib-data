@@ -108,10 +108,39 @@ class TOds(unittest.TestCase):
                 raise OSError("reset")
             return csvb
         with tempfile.TemporaryDirectory() as d:
-            r = O.run(get=get, log=lambda *a: None, wait=0, root=d)
+            r = O.run(only="fr-culture", get=get, log=lambda *a: None, wait=0, root=d)
             self.assertEqual(r["fr-culture"], "일부")
             rows = list(csv.reader(gzip.open(os.path.join(d, "data", "intl", "fr", "bibliotheques.csv.gz"), "rt", encoding="utf-8-sig")))
             self.assertEqual(rows[0], ["nom", "commune", "surface"])
             c = {x["id"]: x for x in csv.DictReader(open(os.path.join(d, "data", "intl", "fr", "catalog.csv"), encoding="utf-8-sig"))}
             self.assertEqual(c["enorme"]["받음"], "목록만(줄 많음)")
             self.assertEqual(c["casse"]["받음"], "실패")
+
+
+class TPortals(unittest.TestCase):
+    def test_socrata_and_ckan(self):
+        import intl_ods as O
+        soc = {"resultSetSize": 1, "results": [{"resource": {"id": "abcd-1234", "name": "Museum Data Files", "data_updated_at": "2026-10-01"},
+                                                "classification": {"categories": ["Museums"]}, "metadata": {"license": "Public Domain"}}]}
+        ck = {"result": {"results": [
+            {"name": "public-libraries-england", "title": "Public libraries in England", "organization": {"title": "Department for Culture, Media and Sport"},
+             "license_title": "OGL", "metadata_modified": "2026-09-01", "resources": [{"format": "CSV", "url": "https://x.test/libs.csv"}]},
+            {"name": "roads", "title": "Roads", "organization": {"title": "Department for Transport"}, "resources": [{"format": "CSV", "url": "https://x.test/r.csv"}]},
+            {"name": "museum-xls", "title": "Museums", "organization": {"title": "Arts Council England"}, "resources": [{"format": "XLSX", "url": "https://x.test/m.xlsx"}]}]}}
+        body = "name,city,email,visits\nMuseum A,Boston,a@b.org,100\n".encode()
+
+        def get(u, timeout=120, tries=3, wait=0):
+            if "api.us.socrata.com" in u:
+                return json.dumps(soc).encode()
+            if "package_search" in u:
+                return json.dumps(ck).encode()
+            return body
+        with tempfile.TemporaryDirectory() as d:
+            r = O.run(only="us-imls,uk-gov", get=get, log=lambda *a: None, wait=0, root=d)
+            self.assertEqual(r, {"us-imls": "완료", "uk-gov": "완료"})
+            rows = list(csv.reader(gzip.open(os.path.join(d, "data", "intl", "us_imls_portal", "abcd-1234.csv.gz"), "rt", encoding="utf-8-sig")))
+            self.assertEqual(rows[0], ["name", "city", "visits"])
+            uk = {x["id"]: x for x in csv.DictReader(open(os.path.join(d, "data", "intl", "uk", "catalog.csv"), encoding="utf-8-sig"))}
+            self.assertIn("public-libraries-england", uk)
+            self.assertNotIn("roads", uk)
+            self.assertEqual(uk["museum-xls"]["받음"], "목록만(CSV 없음)")

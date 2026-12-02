@@ -1,4 +1,4 @@
-"""해외 정부 공개자료 포털(Opendatasoft 방식) — 프랑스 문화부 data.culture.gouv.fr 등 (세분화 해외 지도 FR, 2026-12-02).
+"""해외 정부 공개자료 포털 — 프랑스 문화부(Opendatasoft), 미국 IMLS(Socrata), 영국 data.gov.uk(CKAN) (세분화 해외 지도 FR, 2026-12-02).
 
 원천 API(Opendatasoft Explore v2.1, 키 없음):
 - 목록  {base}/api/explore/v2.1/catalog/datasets?limit=100&offset=
@@ -22,8 +22,15 @@ import urllib.request
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PORTALS = {
-    "fr-culture": {"base": "https://data.culture.gouv.fr", "dir": "fr", "name": "프랑스 문화부 공개자료 포털(data.culture.gouv.fr)",
+    "fr-culture": {"type": "ods", "base": "https://data.culture.gouv.fr", "dir": "fr", "name": "프랑스 문화부 공개자료 포털(data.culture.gouv.fr)",
                    "license": "프랑스 공개 라이선스(Licence Ouverte/Etalab) 등 — 자료마다 catalog.csv 이용조건 칸"},
+    # 2026-12-02 해외 ① 미국·영국
+    "us-imls": {"type": "socrata", "base": "https://data.imls.gov", "dir": "us_imls_portal", "name": "미국 IMLS 공개자료 포털(data.imls.gov: 박물관 자료 파일·주립도서관청 조사 등)",
+                "license": "미국 연방정부 저작물(공공 영역) — 자료마다 catalog.csv 이용조건 칸"},
+    "uk-gov": {"type": "ckan", "base": "https://www.data.gov.uk", "dir": "uk", "name": "영국 정부 공개자료(data.gov.uk) 중 문화·도서관·박물관·유산 기관 자료",
+               "queries": ["public libraries", "museums", "arts council", "heritage", "culture media sport", "galleries", "archives"],
+               "orgs": r"Culture|Arts Council|Librar|Museum|Heritage|Gallery|Archives|National Lottery|Historic England",
+               "license": "영국 Open Government Licence 등 — 자료마다 catalog.csv 이용조건 칸"},
 }
 DROP = re.compile(r"t[ée]l[ée]phone|\btel\b|phone|fax|e-?mail|courriel|mail|contact|latitude|longitude|coordonn|geo_?point|geo_?shape|geolocalisation|"
                   r"\bnom\b.*(responsable|directeur|contact)|responsable|directeur|siret|adresse_?mail", re.I)
@@ -49,6 +56,42 @@ def meta_of(d):
     return {"id": d.get("dataset_id", ""), "제목": m.get("title", ""), "주제": " / ".join(theme) if isinstance(theme, list) else str(theme),
             "줄 수": m.get("records_count") or 0, "이용조건": m.get("license", ""), "갱신일": m.get("modified", ""),
             "키워드": " / ".join(m.get("keyword") or []) if isinstance(m.get("keyword"), list) else str(m.get("keyword") or "")}
+
+
+def catalog_socrata(base, get=http, wait=5):
+    dom = urllib.parse.urlsplit(base).netloc
+    out, off = [], 0
+    while True:
+        d = json.loads(get(f"https://api.us.socrata.com/api/catalog/v1?domains={dom}&only=dataset&limit=100&offset={off}", wait=wait))
+        res = d.get("results") or []
+        for x in res:
+            r = x.get("resource") or {}
+            cl = x.get("classification") or {}
+            out.append({"id": r.get("id", ""), "제목": r.get("name", ""), "주제": " / ".join(cl.get("categories") or []),
+                        "키워드": " / ".join(cl.get("tags") or []), "줄 수": 0, "이용조건": (x.get("metadata") or {}).get("license", ""),
+                        "갱신일": r.get("data_updated_at") or r.get("updatedAt", ""),
+                        "_url": f"{base}/api/views/{r.get('id', '')}/rows.csv?accessType=DOWNLOAD"})
+        off += len(res)
+        if not res or off >= int(d.get("resultSetSize") or 0) or off >= 3000:
+            return out
+
+
+def catalog_ckan(p, get=http, wait=5):
+    orgs = re.compile(p.get("orgs", "."), re.I)
+    seen = {}
+    for q in p.get("queries", []):
+        d = json.loads(get(f"{p['base']}/api/action/package_search?q={urllib.parse.quote(q)}&rows=200", wait=wait))
+        for pk in (d.get("result") or {}).get("results", []):
+            org = (pk.get("organization") or {}).get("title", "")
+            if not orgs.search(org) or pk.get("name") in seen:
+                continue
+            csvs = [r for r in pk.get("resources") or [] if str(r.get("format", "")).lower() == "csv" and r.get("url")]
+            seen[pk["name"]] = {"id": pk.get("name", ""), "제목": pk.get("title", ""), "주제": org,
+                                "키워드": " / ".join(t.get("name", "") for t in pk.get("tags") or []), "줄 수": 0,
+                                "이용조건": pk.get("license_title", ""), "갱신일": pk.get("metadata_modified", ""),
+                                "_url": csvs[0]["url"] if csvs else ""}
+        time.sleep(0.5)
+    return list(seen.values())
 
 
 def catalog(base, get=http, wait=5):
@@ -86,7 +129,9 @@ def run(only=None, get=http, log=print, today=None, max_n=300, wait=5, root=ROOT
         old = {r["id"]: r for r in csv.DictReader(open(cp, encoding="utf-8-sig"))} if os.path.exists(cp) else {}
         skipped, done = [], 0
         try:
-            cat = catalog(p["base"], get=get, wait=wait)
+            kind = p.get("type", "ods")
+            cat = (catalog_socrata(p["base"], get=get, wait=wait) if kind == "socrata"
+                   else catalog_ckan(p, get=get, wait=wait) if kind == "ckan" else catalog(p["base"], get=get, wait=wait))
         except Exception as e:  # noqa: BLE001
             json.dump({"자료": p["name"], "상태": "접속 안 됨", "비고": str(e)[:200], "수집일": today},
                       open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -104,8 +149,15 @@ def run(only=None, get=http, log=print, today=None, max_n=300, wait=5, root=ROOT
                 continue
             if done >= max_n:
                 continue
+            url = m.pop("_url", None) if "_url" in m else f"{p['base']}/api/explore/v2.1/catalog/datasets/{urllib.parse.quote(m['id'])}/exports/csv?delimiter=%2C"
+            if not url:
+                m["받음"] = "목록만(CSV 없음)"
+                continue
             try:
-                raw = get(f"{p['base']}/api/explore/v2.1/catalog/datasets/{urllib.parse.quote(m['id'])}/exports/csv?delimiter=%2C", wait=wait)
+                raw = get(url, wait=wait)
+                if len(raw) > 5 * MAX_BYTES:
+                    m["받음"] = "목록만(파일 큼)"
+                    continue
                 cols, rows = clean_csv(raw)
                 if not rows:
                     m["받음"] = "빈 자료"
@@ -128,7 +180,7 @@ def run(only=None, get=http, log=print, today=None, max_n=300, wait=5, root=ROOT
                 m["받음"] = "실패"
             time.sleep(0.5)
         with open(cp, "w", encoding="utf-8-sig", newline="") as fh:
-            w = csv.DictWriter(fh, fieldnames=["id", "제목", "주제", "키워드", "줄 수", "이용조건", "갱신일", "받음"])
+            w = csv.DictWriter(fh, fieldnames=["id", "제목", "주제", "키워드", "줄 수", "이용조건", "갱신일", "받음"], extrasaction="ignore")
             w.writeheader()
             w.writerows(cat)
         meta = {"자료": p["name"], "원천주소": p["base"], "수집일": today, "이용조건": p["license"], "목록": len(cat),
