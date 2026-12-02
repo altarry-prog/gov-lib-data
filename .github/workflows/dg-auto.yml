@@ -1,6 +1,8 @@
 name: dg-auto
-# 공공데이터포털 문화 오픈API(활용신청 승인 159건, catalog/dg_apis.json)를 명세대로 자동 수집 → data/dg/<pk>-<순번>-<기능>/.
-# 1) 명세가 없는 API 의 명세부터 받고(spec_fetch, 키 없음) 2) 명세대로 받는다(DATA_GO_KR_KEY). 남으면 스스로 다음 실행.
+# 공공데이터포털 문화 오픈API(활용신청 승인분, catalog/dg_apis.json)를 명세대로 자동 수집 → data/dg/<pk>-<순번>-<기능>/.
+# 1) 명세가 없는 API 의 명세부터 받고(spec_fetch, 키 없음) 2) 명세대로 받는다(DATA_GO_KR_KEY).
+# 2026-12-02 나눠 돌리기: API 목록을 4조각으로 나눠 동시에 받는다(API 마다 따로 한도라 서로 막지 않음, 결과 폴더도 달라 안 부딪힘).
+#   조각마다 _state.shard<i>.json 에 자기 몫만 쓰고, 끝에 merge 작업이 _state.json·_summary.json 으로 합친다. 남으면 스스로 다음 실행.
 on:
   schedule:
     - cron: "13 */6 * * *"   # 6시간마다(첫 바퀴). 다 받으면 30일마다 다시 받는다(_state.json)
@@ -12,9 +14,9 @@ permissions:
   actions: write
 concurrency: { group: "${{ github.workflow }}", cancel-in-progress: false }   # 워크플로마다 따로 줄
 jobs:
-  collect:
+  specs:
     runs-on: ubuntu-latest
-    timeout-minutes: 150
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,21 +27,64 @@ jobs:
         run: |
           M=$(python3 collectors/dg_auto.py missing-specs)
           if [ -n "$M" ]; then python3 collectors/spec_fetch.py run --only "$M" --delay 1.0 || echo "::warning::명세 일부 실패"; else echo "명세 다 있음"; fi
-      - name: 수집
-        id: run
-        env:
-          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
-        run: python3 -u collectors/dg_auto.py run --minutes 100 --only "${{ github.event.inputs.only }}"
-      - name: 큰 파일 확인(90MB 넘는 정리본은 빼기)
-        run: find data/dg -type f -size +90M -print -delete
       - name: 반영
         run: |
           git config user.name "gov-lib-data bot"
           git config user.email "actions@users.noreply.github.com"
-          git add catalog/specs data/dg
-          git diff --cached --quiet || git commit -qm "dg-auto: $(date +%F) 문화 오픈API"
-          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep $((i*10)); done
-      - name: 남았으면 바로 다음 실행(성공했을 때만)
-        if: steps.run.outputs.more == 'true'
+          git add catalog/specs
+          git diff --cached --quiet || git commit -qm "dg-auto: $(date +%F) 명세"
+          for i in $(seq 1 10); do git pull --rebase -q && git push -q && break; sleep $((RANDOM % 20 + i*5)); done
+  collect:
+    needs: specs
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix: { shard: [0, 1, 2, 3] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: 최신 명세 받기
+        run: git pull -q --rebase || true
+      - name: 수집(조각 ${{ matrix.shard }}/4)
+        timeout-minutes: 115
+        env:
+          DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+        run: python3 -u collectors/dg_auto.py run --minutes 100 --shard ${{ matrix.shard }}/4 --only "${{ github.event.inputs.only }}"
+      - name: 큰 파일 확인(90MB 넘는 정리본은 빼기)
+        if: ${{ !cancelled() }}
+        run: find data/dg -type f -size +90M -print -delete
+      - name: 반영(자기 조각만)
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name "gov-lib-data bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/dg
+          git diff --cached --quiet || git commit -qm "dg-auto: $(date +%F) 문화 오픈API 조각 ${{ matrix.shard }}"
+          for i in $(seq 1 10); do git pull --rebase -q && git push -q && break; sleep $((RANDOM % 20 + i*5)); done
+  merge:
+    needs: collect
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: 합치기
+        id: merge
+        run: |
+          git pull -q --rebase || true
+          python3 collectors/dg_auto.py merge
+      - name: 반영
+        run: |
+          git config user.name "gov-lib-data bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A data/dg
+          git diff --cached --quiet || git commit -qm "dg-auto: $(date +%F) 조각 합치기"
+          for i in $(seq 1 10); do git pull --rebase -q && git push -q && break; sleep $((RANDOM % 20 + i*5)); done
+      - name: 남았으면 바로 다음 실행(조각이 다 끝나고 합친 뒤에만)
+        if: ${{ steps.merge.outputs.more == 'true' && needs.collect.result == 'success' }}
         env: { GH_TOKEN: "${{ github.token }}" }
         run: gh workflow run dg-auto.yml --ref main -R "${{ github.repository }}"

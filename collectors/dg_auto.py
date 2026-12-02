@@ -114,17 +114,43 @@ def job_for(item, op, i, setup, max_pages):
 
 
 def load_state(out=OUT):
+    """_state.json 에 나눠 돌린 조각(_state.shard<i>.json)을 덧씌워 읽는다(2026-12-02 나눠 돌리기)."""
+    state = {}
     p = os.path.join(out, "_state.json")
     if os.path.exists(p):
         with open(p, encoding="utf-8") as f:
-            return json.load(f)
-    return {}
+            state = json.load(f)
+    if os.path.isdir(out):
+        for fn in sorted(os.listdir(out)):
+            if re.fullmatch(r"_state\.shard\d+\.json", fn):
+                with open(os.path.join(out, fn), encoding="utf-8") as f:
+                    state.update(json.load(f))
+    return state
 
 
-def save_state(state, out=OUT):
+def save_state(state, out=OUT, shard=None, keys=None):
+    """나눠 돌릴 때는 자기 조각 파일에 자기 몫(keys)만 쓴다 — 여러 작업이 같은 파일을 고쳐 부딪히지 않게."""
     os.makedirs(out, exist_ok=True)
-    with open(os.path.join(out, "_state.json"), "w", encoding="utf-8") as f:
-        json.dump(state, f, ensure_ascii=False, indent=1, sort_keys=True)
+    if shard is None:
+        name, body = "_state.json", state
+    else:
+        name, body = f"_state.shard{shard[0]}.json", {k: state[k] for k in sorted(keys or ()) if k in state}
+    with open(os.path.join(out, name), "w", encoding="utf-8") as f:
+        json.dump(body, f, ensure_ascii=False, indent=1, sort_keys=True)
+
+
+def merge(out=OUT, cat=CAT, today=None):
+    """조각을 _state.json 하나로 합치고 조각 파일을 지운 뒤 요약을 쓴다(나눠 돌린 작업이 다 끝난 뒤 한 번)."""
+    state = load_state(out)
+    save_state(state, out)
+    more = False
+    for fn in os.listdir(out):
+        if re.fullmatch(r"_state\.shard\d+\.json", fn):
+            os.remove(os.path.join(out, fn))
+        if re.fullmatch(r"_more\.shard\d+", fn):
+            more = True
+            os.remove(os.path.join(out, fn))
+    return summarize(state, load_catalog(cat), out, today or dt.date.today(), stopped=more)
 
 
 FAIL_RETRY_DAYS = 3   # 2026-12-01: 실패한 기능은 며칠 뒤에만 다시(매번 시간 초과를 기다리며 앞을 막지 않게)
@@ -157,12 +183,29 @@ def fresh(rec, today):
         return False
 
 
-def run(only=None, minutes=90, max_pages=50, out=OUT, specs=SPECS, cat=CAT, get=ca.http_get, log=print, today=None):
+def run(only=None, minutes=90, max_pages=50, out=OUT, specs=SPECS, cat=CAT, get=ca.http_get, log=print, today=None, shard=None):
+    """shard=(i, n): 목록의 i번째 몫(순번 % n == i)만 맡는다. 결과 폴더는 API 마다 달라 서로 부딪히지 않는다."""
     today = today or dt.date.today()
-    items = load_catalog(cat)
+    all_items = load_catalog(cat)
+    items = all_items
     if only:
         items = [x for x in items if str(x["pk"]) in set(only)]
+    if shard:
+        items = [x for n, x in enumerate(items) if n % shard[1] == shard[0]]
+    mine = {str(x["pk"]) for x in items}
     state = load_state(out)
+
+    def keys():
+        return [k for k in state if k.split("-")[0] in mine]
+
+    def save():
+        save_state(state, out, shard=shard, keys=keys() if shard else None)
+
+    def finish(stopped):
+        save()
+        if shard:   # 요약은 merge 가 전체를 보고 쓴다
+            return {"남음": stopped, "조각": f"{shard[0]}/{shard[1]}", "맡은 API": len(items)}
+        return summarize(state, all_items if not only else items, out, today, stopped=stopped)
     t0, done = time.time(), 0
     for item in items:
         pk = str(item["pk"])
@@ -186,8 +229,7 @@ def run(only=None, minutes=90, max_pages=50, out=OUT, specs=SPECS, cat=CAT, get=
             if fresh(state.get(job["id"]), today):
                 continue
             if time.time() - t0 > minutes * 60:
-                save_state(state, out)
-                return summarize(state, items, out, today, stopped=True)
+                return finish(True)
             if need:
                 state[job["id"]] = {"상태": "조건 필요", "필요한 변수": need, "수집일": today.isoformat(), "이름": job["name"]}
                 continue
@@ -200,9 +242,8 @@ def run(only=None, minutes=90, max_pages=50, out=OUT, specs=SPECS, cat=CAT, get=
                 state[job["id"]]["원인"] = cause(res.get("비고"))
             done += 1
             log(f"{job['id']} {res.get('상태')} {len(res.get('rows', []) or [])}")
-            save_state(state, out)
-    save_state(state, out)
-    return summarize(state, items, out, today, stopped=False)
+            save()
+    return finish(False)
 
 
 def summarize(state, items, out, today, stopped):
@@ -236,16 +277,28 @@ def main(argv=None):
     r.add_argument("--minutes", type=int, default=90)
     r.add_argument("--max-pages", type=int, default=50)
     r.add_argument("--only", default="")
+    r.add_argument("--shard", default="", help="i/n — n개로 나눠 돌릴 때 i번째 몫(0부터)")
     sub.add_parser("missing-specs")
+    sub.add_parser("merge")
     a = ap.parse_args(argv)
     if a.cmd == "missing-specs":
         print(",".join(missing_specs()))
         return 0
-    s = run(only=[x for x in a.only.split(",") if x.strip()] or None, minutes=a.minutes, max_pages=a.max_pages)
+    if a.cmd == "merge":
+        m = merge()
+        print(json.dumps(m, ensure_ascii=False)[:500])
+        if os.environ.get("GITHUB_OUTPUT"):
+            with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+                f.write(f"more={'true' if m['남음'] else 'false'}\n")
+        return 0
+    sh = tuple(int(x) for x in a.shard.split("/")) if a.shard else None
+    s = run(only=[x for x in a.only.split(",") if x.strip()] or None, minutes=a.minutes, max_pages=a.max_pages, shard=sh)
     print(json.dumps(s, ensure_ascii=False))
     if os.environ.get("GITHUB_OUTPUT"):
         with open(os.environ["GITHUB_OUTPUT"], "a") as f:
             f.write(f"more={'true' if s['남음'] else 'false'}\n")
+    if sh and s["남음"]:   # 나눠 돌릴 때: 남은 조각 표시(merge 작업이 보고 다음 실행을 부름)
+        open(os.path.join(OUT, f"_more.shard{sh[0]}"), "w").write("1")
     return 0
 
 
