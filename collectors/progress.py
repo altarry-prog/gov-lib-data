@@ -119,10 +119,11 @@ def build(get_text=http_text, today=None):
         b = len((sg or {}).get("연도별 줄") or {})
         rows.append(item("area-stats", a + b, 45 + 5, "묶음", f"학교도서관 {a}/45 · 읍면동 인구 {b}/5"))
 
-    im, eu = jload("data/intl/imls/meta.json"), jload("data/intl/eurostat/meta.json")
-    if im or eu:
-        rows.append({"워크플로": "intl-stats", "진행률": round((status_pct((im or {}).get("상태")) + status_pct((eu or {}).get("상태"))) / 2, 1),
-                     "비고": f"미국 IMLS {(im or {}).get('연도', '')} · Eurostat 표 {(eu or {}).get('표', '')}", "셈법": "완료형"})
+    im, eu, es = jload("data/intl/imls/meta.json"), jload("data/intl/eurostat/meta.json"), jload("data/intl/estat/meta.json")
+    if im or eu or es:
+        parts = [status_pct((x or {}).get("상태")) for x in (im, eu, es)]
+        rows.append({"워크플로": "intl-stats", "진행률": round(sum(parts) / 3, 1),
+                     "비고": f"미국 IMLS {(im or {}).get('연도', '')} · Eurostat 표 {(eu or {}).get('표', '')} · 일본 e-Stat 표 {(es or {}).get('표', '대기')}", "셈법": "완료형"})
 
     for wf, rel in [("openfiscal", "data/openfiscal/meta.json"), ("heritage", "data/heritage/meta.json"), ("ordinance", "data/ordinance/meta.json"),
                     ("population", "data/population/meta.json"), ("agency-reports", "data/agency_reports/meta.json"), ("unify", "data/unified/meta.json")]:
