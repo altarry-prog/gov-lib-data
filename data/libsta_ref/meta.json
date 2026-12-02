@@ -1,9 +1,18 @@
 {
- "원천": "국가도서관통계시스템 통계 자료실",
- "원천주소": "https://www.libsta.go.kr/libsta/board/statref",
+ "원천": "국가도서관통계시스템 통계·평가·기타 자료실",
+ "원천주소": [
+  "https://www.libsta.go.kr/libsta/board/statref",
+  "https://www.libsta.go.kr/libsta/board/evalref",
+  "https://www.libsta.go.kr/libsta/board/etcref"
+ ],
  "수집일": "2026-12-02",
  "이용조건": "국가도서관통계시스템 공개 통계(출처: 국립중앙도서관 국가도서관통계시스템)",
- "글": 80,
+ "글": 167,
+ "게시판별 글": {
+  "통계 자료실": 80,
+  "평가 자료실": 71,
+  "기타 자료실": 16
+ },
  "결과표 연도": [
   "2007",
   "2008",
