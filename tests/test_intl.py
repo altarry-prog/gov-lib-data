@@ -126,6 +126,7 @@ class TPortals(unittest.TestCase):
             {"name": "public-libraries-england", "title": "Public libraries in England", "organization": {"title": "Department for Culture, Media and Sport"},
              "license_title": "OGL", "metadata_modified": "2026-09-01", "resources": [{"format": "CSV", "url": "https://x.test/libs.csv"}]},
             {"name": "roads", "title": "Roads", "organization": {"title": "Department for Transport"}, "resources": [{"format": "CSV", "url": "https://x.test/r.csv"}]},
+            {"name": "hospitality-ceo", "title": "Hospitality received by senior officials", "organization": {"title": "The National Archives"}, "resources": [{"format": "CSV", "url": "https://x.test/h.csv"}]},
             {"name": "museum-xls", "title": "Museums", "organization": {"title": "Arts Council England"}, "resources": [{"format": "XLSX", "url": "https://x.test/m.xlsx"}]}]}}
         body = "name,city,email,visits\nMuseum A,Boston,a@b.org,100\n".encode()
 
@@ -139,8 +140,9 @@ class TPortals(unittest.TestCase):
             r = O.run(only="us-imls,uk-gov", get=get, log=lambda *a: None, wait=0, root=d)
             self.assertEqual(r, {"us-imls": "완료", "uk-gov": "완료"})
             rows = list(csv.reader(gzip.open(os.path.join(d, "data", "intl", "us_imls_portal", "abcd-1234.csv.gz"), "rt", encoding="utf-8-sig")))
-            self.assertEqual(rows[0], ["name", "city", "visits"])
+            self.assertEqual(rows[0], ["city", "visits"])   # name 칸도 버림
             uk = {x["id"]: x for x in csv.DictReader(open(os.path.join(d, "data", "intl", "uk", "catalog.csv"), encoding="utf-8-sig"))}
             self.assertIn("public-libraries-england", uk)
             self.assertNotIn("roads", uk)
+            self.assertNotIn("hospitality-ceo", uk)
             self.assertEqual(uk["museum-xls"]["받음"], "목록만(CSV 없음)")
