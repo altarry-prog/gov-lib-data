@@ -1,0 +1,51 @@
+name: mcst-reports
+# 문화셈터 통계보고서 원문(347건 남짓, PDF) → 비공개 culture-research Release mcst-reports(-N). 목록·sha256 은 data/mcst/report_files.csv.
+# 공개 보고서라 요청서 없음. 매월 9일 + 수동. 시간 한도에 닿으면 이어 달리기(성공 때만).
+on:
+  schedule: [{ cron: "17 21 8 * *" }]   # 매월 9일 06:17(한국 시각)
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency: { group: "${{ github.workflow }}", cancel-in-progress: false }
+jobs:
+  reports:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: 시험
+        run: python3 -m unittest discover -s tests
+      - name: 내려받기
+        timeout-minutes: 50
+        run: python3 -u collectors/mcst_reports.py run --dl w --minutes 40
+      - name: 비공개 Release 에 올리기(파일마다, 1,000개 차면 -2 …)
+        if: ${{ !cancelled() }}
+        env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}", R: altarry-prog/culture-research }
+        run: |
+          [ -n "$GH_TOKEN" ] || { echo "::error::DATA_REPOS_TOKEN 없음"; exit 1; }
+          ls w 2>/dev/null | grep -q . || { echo "새 파일 없음"; exit 0; }
+          pick() { local base=mcst-reports i=1 c; tag=$base
+            while :; do c=$(gh release view "$tag" -R "$R" --json assets --jq '.assets|length' 2>/dev/null || echo new)
+              if [ "$c" = new ]; then gh release create "$tag" -R "$R" -t "$tag 문화셈터 통계보고서 원문" -n "문화셈터(stat.mcst.go.kr) 공개 통계보고서 원문. 목록·sha256: gov-lib-data data/mcst/report_files.csv" >/dev/null; cnt=0; return; fi
+              [ "$c" -lt 990 ] && { cnt=$c; return; }
+              i=$((i+1)); tag="$base-$i"; done; }
+          pick; bad=0
+          for f in w/*; do
+            [ "$cnt" -lt 990 ] || pick; cnt=$((cnt+1))
+            gh release upload "$tag" "$f" -R "$R" --clobber || { sleep 10; gh release upload "$tag" "$f" -R "$R" --clobber; } || { bad=$((bad+1)); echo "::warning::올리기 실패 $f"; }
+          done
+          echo "올리기 실패 $bad 건"
+      - name: 목록 반영
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name "gov-lib-data bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A data/mcst/report_files.csv data/mcst/report_files.meta.json data/mcst/_reports_resume.json 2>/dev/null || git add -A data/mcst
+          git diff --cached --quiet || { git commit -qm "mcst-reports: $(date +%F) 통계보고서 원문"; for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep $((i*10)); done; }
+      - name: 남았으면 바로 다음 실행(성공했을 때만)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          if [ -f data/mcst/_reports_resume.json ]; then echo "남음 → 다음 실행"; gh workflow run mcst-reports.yml --ref main -R "${{ github.repository }}"; else echo "다 받음"; fi
