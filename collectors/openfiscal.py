@@ -4,7 +4,7 @@
 - ExpenditureBudgetInit5 : 세부사업 예산편성현황(총액)  (요청인자 FSCL_YY 회계연도, OFFC_NM 소관, FSCL_NM 회계)
 - ExpenditureBudgetAdd7  : 세출 세부사업 예산편성현황(추경 포함) (FSCL_YY)
   서비스 이름·요청인자는 열린재정 데이터 상세의 샘플 URL 로 확인(2026-12-01). 응답 칸 이름은 첫 실행에서 확인.
-결과(data/openfiscal/): <서비스>/<연도>_<소관>.csv(그 소관 전체), focus.csv(도서관·독서·디지털 포용 낱말이 든 사업), meta.json.
+결과(data/openfiscal/): <서비스>/<연도>_<소관>.csv(그 소관 전체), focus.csv(도서관·독서·디지털 포용 낱말이 든 사업), by_area.csv(문체부·국가유산청 세부사업 전부 + 세분화 영역 꼬리표), meta.json.
 망 오류는 3번 다시 시도하고, 그래도 안 되면 그 (서비스·연도·소관)만 건너뛰고 기록한다.
 사용: python3 collectors/openfiscal.py run [--years 2020-2027]
 """
@@ -21,7 +21,34 @@ import urllib.request
 BASE = "https://openapi.openfiscaldata.go.kr/"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "openfiscal")
 SERVICES = {"ExpenditureBudgetInit5": "세부사업 예산편성현황(총액)", "ExpenditureBudgetAdd7": "세출 세부사업 예산편성현황(추경 포함)"}
-OFFICES = ["문화체육관광부", "과학기술정보통신부", "교육부", "행정안전부"]
+OFFICES = ["문화체육관광부", "과학기술정보통신부", "교육부", "행정안전부", "국가유산청", "문화재청"]   # 문화재청은 2024년 5월 국가유산청으로 바뀜(옛 연도용)
+CULTURE_OFFICES = {"문화체육관광부", "국가유산청", "문화재청"}
+# 세분화 지도(gov-ax-lab handoff/세분화-지도.md) 영역·세부 — 앞의 것이 먼저(2026-12-02)
+AREAS = [
+    ("B1·B2 도서관", r"도서관|독서|책\s*읽|사서"),
+    ("B3·B4 박물관·미술관", r"박물관|미술관|전시관|기념관"),
+    ("B5 공연장·문예회관", r"공연장|문예회관|아트센터|예술의전당|극장"),
+    ("B6·B7 지방문화원·생활문화시설", r"문화원|문화의집|생활문화센터|복합문화|문화시설|문화기반"),
+    ("A 문화예술(장르)", r"문학|미술|음악|무용|연극|국악|전통예술|공연|예술|사진|공예|디자인|건축문화"),
+    ("C1 출판·서점", r"출판|서점|도서\s*(유통|보급)|인쇄"),
+    ("C2 영화·영상", r"영화|영상|방송|미디어"),
+    ("C3·C4 콘텐츠·게임·웹툰", r"콘텐츠|게임|웹툰|만화|캐릭터|음반|대중문화|한류|저작권"),
+    ("D 국가유산·기록", r"유산|문화재|고궁|왕릉|궁능|무형|기록"),
+    ("E 관광", r"관광|여행|숙박|축제"),
+    ("F 체육", r"체육|스포츠|올림픽|경기장|생활체육|국민체육"),
+    ("G 국어·종교", r"국어|한글|세종학당|언어|종교|전통사찰"),
+    ("H 지역문화·생활문화", r"지역문화|생활문화|문화도시|문화마을"),
+    ("H 문화복지·향유", r"문화누리|통합문화이용권|문화복지|향유|소외|장애인\s*문화"),
+    ("H 문화예술교육·인문", r"예술교육|문화예술교육|인문|평생학습"),
+]
+AREA_RE = [(n, re.compile(p)) for n, p in AREAS]
+
+
+def area_of(text):
+    for n, r in AREA_RE:
+        if r.search(text or ""):
+            return n
+    return "기타(행정·공통)"
 FOCUS = re.compile(r"도서관|독서|책\s*읽|출판|디지털배움터|디지털\s*역량|디지털\s*포용|정보격차|작은도서관|지역문화|문화기반|생활문화|"
                    r"실감형|창작공간|메이커|인공지능\s*(교육|체험|활용)|AI\s*(교육|체험)")
 LICENSE = "열린재정 공공데이터(출처: 기획예산처·한국재정정보원 열린재정). 공공누리 제3유형(출처표시+변경금지) — 원값을 고치지 않고 출처를 붙여 씀"
@@ -113,7 +140,7 @@ def run(out=OUT, key=None, get=http_get, years=None, offices=OFFICES, log=print,
     if not key:
         log("OPENFISCAL_KEY 없음")
         return {"상태": "키 없음"}
-    focus, done, skipped = [], [], []
+    focus, done, skipped, areas = [], [], [], []
     for svc in SERVICES:
         for y in years:
             for off in offices:
@@ -132,11 +159,16 @@ def run(out=OUT, key=None, get=http_get, years=None, offices=OFFICES, log=print,
                     text = " ".join(str(v) for v in r.values())
                     if FOCUS.search(text):
                         focus.append({"서비스": SERVICES[svc], "연도": y, "소관": off, **r})
+                    if off in CULTURE_OFFICES:
+                        areas.append({"서비스": SERVICES[svc], "연도": y, "소관": off, "세분화 영역": area_of(re.sub(r"문화체육관광부|국가유산청|문화재청", " ", text)), **r})
     if focus:
         write(os.path.join(out, "focus.csv"), focus)
+    if areas:   # 2026-12-02 세분화 지도 '예산·재정' 칸: 문화 소관 세부사업 전부에 영역 꼬리표
+        write(os.path.join(out, "by_area.csv"), areas)
     meta = {"원천": "열린재정 OPEN API", "원천주소": "https://www.openfiscaldata.go.kr/op/ko/ds/UOPKODSA06", "호출": [BASE + s for s in SERVICES],
             "수집일": today.isoformat(), "이용조건": LICENSE, "연도": f"{min(years)}~{max(years)}", "소관": offices,
-            "받음": len(done), "관심 사업 줄": len(focus), "관심 낱말": FOCUS.pattern, "건너뜀": skipped[:40],
+            "받음": len(done), "관심 사업 줄": len(focus), "관심 낱말": FOCUS.pattern,
+            "영역별 줄(by_area.csv)": {n: sum(1 for a in areas if a["세분화 영역"] == n) for n in [x for x, _ in AREAS] + ["기타(행정·공통)"]}, "건너뜀": skipped[:40],
             "상태": "일부" if skipped else ("완료" if done else "자료 없음")}
     json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     log(f"열린재정: {len(done)}묶음, 관심 사업 {len(focus)}줄, 건너뜀 {len(skipped)}")
