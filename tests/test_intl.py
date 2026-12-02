@@ -178,3 +178,23 @@ class TDk(unittest.TestCase):
             self.assertEqual(m["상태"], "일부")
             rows = list(csv.reader(gzip.open(os.path.join(d, "data", "intl", "dk", "BIB1.csv.gz"), "rt", encoding="utf-8-sig")))
             self.assertEqual(rows[1], ["All Denmark", "2024", "12345"])
+
+
+class TBea(unittest.TestCase):
+    def test_bea_zip(self):
+        import intl_bea as B, io as _io, zipfile as _zf
+        def mk(files):
+            b = _io.BytesIO()
+            with _zf.ZipFile(b, "w") as z:
+                for n, c in files.items():
+                    z.writestr(n, c)
+            return b.getvalue()
+
+        def get(u, timeout=180, tries=3, wait=0):
+            if "SAACPSA" in u:
+                return mk({"SAACArtsVA__ALL_AREAS_2001_2023.csv": "GeoName,2023\nUnited States,1000\n", "SAACArtsVA_AK_2001_2023.csv": "x"})
+            raise OSError("reset")
+        with tempfile.TemporaryDirectory() as d:
+            m = B.run(get=get, log=lambda *a: None, wait=0, root=d)
+            self.assertEqual((m["파일"], m["상태"]), (1, "일부"))
+            self.assertTrue(os.path.exists(os.path.join(d, "data", "intl", "us_bea", "SAACArtsVA.csv.gz")))

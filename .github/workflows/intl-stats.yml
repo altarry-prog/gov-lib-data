@@ -38,6 +38,10 @@ jobs:
         timeout-minutes: 40
         continue-on-error: true
         run: python3 -u collectors/intl_dk.py
+      - name: 미국 문화예술 위성계정 BEA ACPSA(키 없음)
+        timeout-minutes: 15
+        continue-on-error: true
+        run: python3 -u collectors/intl_bea.py
       - name: 반영
         if: ${{ !cancelled() }}
         run: |
