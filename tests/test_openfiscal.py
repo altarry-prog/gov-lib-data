@@ -81,6 +81,8 @@ class TArea(unittest.TestCase):
         self.assertEqual(F.area_of("국가유산 보수정비"), "D 국가유산·기록")
         self.assertEqual(F.area_of("생활체육 활성화"), "F 체육")
         self.assertEqual(F.area_of("기본경비"), "기타(행정·공통)")
+        self.assertEqual(F.area_of("종교문화활동지원 종교문화활동 및 보존지원"), "G 국어·종교")
+        self.assertEqual(F.area_of("출판산업 육성 지원"), "C1 출판·서점")
 
     def test_office_name_not_tagged(self):
         with tempfile.TemporaryDirectory() as d:
