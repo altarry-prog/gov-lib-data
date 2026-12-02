@@ -34,6 +34,10 @@ jobs:
         timeout-minutes: 60
         continue-on-error: true
         run: python3 -u collectors/intl_ods.py
+      - name: 덴마크 통계청 문화 표(키 없음)
+        timeout-minutes: 40
+        continue-on-error: true
+        run: python3 -u collectors/intl_dk.py
       - name: 반영
         if: ${{ !cancelled() }}
         run: |
