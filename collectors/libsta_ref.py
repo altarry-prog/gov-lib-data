@@ -64,6 +64,10 @@ def files_of(detail_html):
 
 
 def year_of(name, title):
+    """실적(기준) 연도. 2021년 조사부터 파일 이름 앞 연도는 조사 연도라 "('20년 실적)" 쪽을 쓴다."""
+    m = re.search(r"['_’‘](\d\d)년\s*_?실적", name)
+    if m:
+        return "20" + m.group(1)
     m = re.search(r"(20\d\d)", name) or re.search(r"(20\d\d)", title)
     return m.group(1) if m else ""
 
@@ -131,6 +135,7 @@ def num(v):
 def run(out=OUT, get=http, log=print, today=None, wait=2):
     today = (today or dt.date.today()).isoformat()
     os.makedirs(os.path.join(out, "tables"), exist_ok=True)
+    written = set()
     skipped, index, national = [], [], {}
     try:
         ps = posts(get, wait=wait)
@@ -160,37 +165,47 @@ def run(out=OUT, get=http, log=print, today=None, wait=2):
             except Exception as e:  # noqa: BLE001
                 skipped.append(f"{name}: {str(e)[:100]}")
                 continue
-            tot = national.setdefault(y, {"연도": y, "도서관 수": 0, "파일": name})
+            tot = national.setdefault(y, {"연도(실적)": y, "도서관 수": 0, "파일": name})
             seen_codes = set()
             for ws in sheets:
                 cols, data = flatten_sheet(ws)
                 if not cols:
                     continue
-                keep = [i for i, c in enumerate(cols) if not DROP.search(c)]
+                keep = [i for i, c in enumerate(cols) if not DROP.search(c) and any(r[i] not in (None, "") for r in data)]   # 빈 칸 버림
                 safe = re.sub(r"[^0-9A-Za-z가-힣_()-]+", "_", ws.title)[:40]
-                with gzip.open(os.path.join(out, "tables", f"{y}_{safe}.csv.gz"), "wt", encoding="utf-8-sig", newline="") as f:
+                fn = f"{y}_{safe}.csv.gz"
+                written.add(fn)
+                with gzip.open(os.path.join(out, "tables", fn), "wt", encoding="utf-8-sig", newline="") as f:
                     w = csv.writer(f)
                     w.writerow([cols[i] for i in keep])
                     for r in data:
                         w.writerow(["" if r[i] is None else r[i] for i in keep])
-                code_i = next((i for i, c in enumerate(cols) if "도서관코드" in c), None)
-                for r in data:
-                    if code_i is not None and r[code_i] not in (None, ""):
-                        seen_codes.add(str(r[code_i]))
+                # 도서관 수: 도서관코드 칸이 없으면(2014~2018) 도서관명 칸으로 센다
+                key_i = next((i for i, c in enumerate(cols) if "도서관코드" in c), None)
+                by_row = key_i is None   # 이름은 지역마다 겹치므로(중앙도서관 등) 줄 수로 센다
+                if by_row:
+                    key_i = next((i for i, c in enumerate(cols) if c.split("_")[-1] in ("도서관명", "도서관 명")), None)
+                if key_i is not None and ws is sheets[0]:
+                    vals = [r[key_i] for r in data if r[key_i] not in (None, "")]
+                    seen_codes |= {f"{n}:{v}" for n, v in enumerate(vals)} if by_row else {str(v) for v in vals}
                 tot["시트"] = tot.get("시트", 0) + 1
                 tot["칸"] = tot.get("칸", 0) + len(keep)
             tot["도서관 수"] = max(tot["도서관 수"], len(seen_codes))
             time.sleep(0.5)
+    if national and not skipped:   # 다 받았을 때만 이번에 안 쓴 옛 파일(연도 이름 바뀐 것) 지움
+        for fn in os.listdir(os.path.join(out, "tables")):
+            if fn not in written:
+                os.remove(os.path.join(out, "tables", fn))
     with open(os.path.join(out, "index.csv"), "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=["글번호", "등록일", "제목", "첨부", "첨부주소", "원천주소"])
         w.writeheader()
         w.writerows(index)
     if national:
-        cols = ["연도", "도서관 수", "시트", "칸", "파일"]
+        cols = ["연도(실적)", "도서관 수", "시트", "칸", "파일"]
         with open(os.path.join(out, "national.csv"), "w", encoding="utf-8-sig", newline="") as f:
             w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
             w.writeheader()
-            w.writerows(sorted(national.values(), key=lambda r: r["연도"]))
+            w.writerows(sorted(national.values(), key=lambda r: r["연도(실적)"]))
     meta = {"원천": "국가도서관통계시스템 통계 자료실", "원천주소": f"{BASE}/libsta/board/statref", "수집일": today, "이용조건": LICENSE,
             "글": len(index), "결과표 연도": sorted(national), "건너뜀": skipped[:40], "뺀 칸": "전화·팩스·담당자·이메일",
             "주의": "결과표는 도서관별 원표. 해마다 칸 이름·구성이 달라 연도 간 비교는 칸을 맞춘 뒤에 한다",

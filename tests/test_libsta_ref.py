@@ -45,8 +45,16 @@ class T(unittest.TestCase):
             self.assertEqual(len(rows), 3)
             nat = list(csv.DictReader(open(os.path.join(d, "national.csv"), encoding="utf-8-sig")))
             self.assertEqual(nat[0]["도서관 수"], "2")
+            self.assertIn("연도(실적)", nat[0])
             idx = list(csv.DictReader(open(os.path.join(d, "index.csv"), encoding="utf-8-sig")))
             self.assertEqual(len(idx), 2)
+
+
+class Year(unittest.TestCase):
+    def test_year_is_performance_year(self):
+        self.assertEqual(L.year_of("2021('20년실적)도서관별통계.xlsx", ""), "2020")
+        self.assertEqual(L.year_of("2025년(_24년 실적) 결과.xlsx", ""), "2024")
+        self.assertEqual(L.year_of("2019년 기준 공공.xlsx", ""), "2019")
 
 
 if __name__ == "__main__":
