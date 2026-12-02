@@ -30,6 +30,10 @@ jobs:
         continue-on-error: true
         env: { ESTAT_APPID: "${{ secrets.ESTAT_APPID }}" }
         run: python3 -u collectors/intl_estat.py run
+      - name: 프랑스 문화부 공개자료 포털(키 없음)
+        timeout-minutes: 60
+        continue-on-error: true
+        run: python3 -u collectors/intl_ods.py
       - name: 반영
         if: ${{ !cancelled() }}
         run: |
