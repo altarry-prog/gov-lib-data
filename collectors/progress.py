@@ -125,7 +125,7 @@ def build(get_text=http_text, today=None):
         rows.append({"워크플로": "intl-stats", "진행률": round(sum(parts) / 3, 1),
                      "비고": f"미국 IMLS 공공도서관 조사 {(im or {}).get('연도', '')} · Eurostat 문화 표 {(eu or {}).get('표', '')}개 · 일본 e-Stat 표 {(es or {}).get('표', '대기')}" + "".join(
                          f" · {nm} 공개자료 목록 {(jload(f'data/intl/{c}/meta.json') or {}).get('목록')}건"
-                         for c, nm in (("fr", "프랑스"), ("us", "미국"), ("uk", "영국"), ("de", "독일"), ("ca", "캐나다"), ("au", "호주"), ("fi", "핀란드"))
+                         for c, nm in (("fr", "프랑스"), ("us", "미국"), ("uk", "영국"), ("de", "독일"), ("ca", "캐나다"), ("au", "호주"), ("fi", "핀란드"), ("dk", "덴마크"))
                          if (jload(f"data/intl/{c}/meta.json") or {}).get("목록")), "셈법": "완료형"})
 
     def n(v):

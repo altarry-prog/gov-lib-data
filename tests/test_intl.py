@@ -154,3 +154,27 @@ class TPortals(unittest.TestCase):
             self.assertNotIn("roads", uk)
             self.assertNotIn("hospitality-ceo", uk)
             self.assertEqual(uk["museum-xls"]["받음"], "목록만(CSV 없음)")
+
+
+class TDk(unittest.TestCase):
+    def test_statbank(self):
+        import intl_dk as K
+        tables = [{"id": "BIB1", "text": "Public libraries by region", "updated": "2026-05-01"},
+                  {"id": "BIL1", "text": "Cars by region", "updated": "2026-05-01"},
+                  {"id": "MUS1", "text": "Museums visitors", "updated": "2026-05-01"}]
+
+        def get(u, timeout=120, tries=3, wait=0):
+            if "/tables?" in u:
+                return json.dumps(tables).encode()
+            if "/tableinfo/MUS1" in u:
+                raise OSError("reset")
+            if "/tableinfo/" in u:
+                return json.dumps({"variables": [{"id": "OMRÅDE"}, {"id": "Tid"}]}).encode()
+            self.assertIn("Tid=*", u)
+            return "OMRÅDE;TID;INDHOLD\nAll Denmark;2024;12345\n".encode()
+        with tempfile.TemporaryDirectory() as d:
+            m = K.run(get=get, log=lambda *a: None, wait=0, root=d)
+            self.assertEqual(m["목록"], 2)          # 자동차 표는 안 받음
+            self.assertEqual(m["상태"], "일부")
+            rows = list(csv.reader(gzip.open(os.path.join(d, "data", "intl", "dk", "BIB1.csv.gz"), "rt", encoding="utf-8-sig")))
+            self.assertEqual(rows[1], ["All Denmark", "2024", "12345"])
