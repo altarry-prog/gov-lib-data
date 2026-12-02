@@ -91,6 +91,22 @@ class TFailedLast(unittest.TestCase):
             FB.run(out, raw, "K", get=get, post=post, rows=rows, today="2026-12-08", log=lambda *a: seen.append(a[0]), delay=0)
             self.assertTrue(any("1008" in x or "박물관" in x for x in seen))   # 7일 지나면 다시 함
 
+    def test_external_link_is_not_failure(self):
+        rows = LIST + [{"목록명": "어느시_관광업 현황", "목록유형": "FILE", "기관명": "어느시", "분류체계": "문화관광", "데이터 확장자": "CSV",
+                        "목록 수정일": "2026-10-01", "다운로드_활용신청건수": "999", "목록 URL": "https://www.data.go.kr/data/1009/fileData.do"}]
+
+        def get2(url, timeout=0):
+            if "/data/1009/" in url:
+                return b"<a onclick=\"fn_fileDataGoLink('1009')\">\xeb\xb0\x94\xeb\xa1\x9c\xea\xb0\x80\xea\xb8\xb0</a>"
+            return get(url, timeout)
+        with tempfile.TemporaryDirectory() as d:
+            out, raw = os.path.join(d, "data"), os.path.join(d, "raw")
+            s = FB.run(out, raw, "K", get=get2, post=post, rows=rows, today="2026-11-30", log=lambda *a: None, delay=0)
+            self.assertEqual(s["외부 링크"], 1)
+            self.assertEqual(s["실패"], 0)
+            s = FB.run(out, raw, "K", get=get2, post=post, rows=rows, today="2026-12-20", log=lambda *a: None, delay=0)
+            self.assertEqual(s["이번에 본 것"], 0)                  # 외부 링크는 다시 하지 않음
+
 
 if __name__ == "__main__":
     unittest.main()
