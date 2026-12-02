@@ -1,5 +1,5 @@
 name: intl-stats
-# 해외 도서관·문화 통계(키 없음): 미국 IMLS 공공도서관 조사(FY1992~, 주별·전국 합계) + Eurostat 문화 통계(문화 고용·기업·가계 지출, 독서·문화 참여, 정부 문화 지출).
+# 해외 도서관·문화 통계: 일본 e-Stat(ESTAT_APPID) + 키 없는 미국 IMLS 공공도서관 조사(FY1992~, 주별·전국 합계) + Eurostat 문화 통계(문화 고용·기업·가계 지출, 독서·문화 참여, 정부 문화 지출).
 # 사업 제안의 해외 비교 근거용. 매월 11일 + 수동. 한쪽이 실패해도 다른 쪽은 계속.
 on:
   schedule: [{ cron: "53 20 10 * *" }]   # 매월 11일 05:53(한국 시각)
@@ -25,6 +25,11 @@ jobs:
         timeout-minutes: 25
         continue-on-error: true
         run: python3 -u collectors/intl_eurostat.py run
+      - name: 일본 e-Stat 도서관 통계(사회교육조사·학교도서관)
+        timeout-minutes: 25
+        continue-on-error: true
+        env: { ESTAT_APPID: "${{ secrets.ESTAT_APPID }}" }
+        run: python3 -u collectors/intl_estat.py run
       - name: 반영
         if: ${{ !cancelled() }}
         run: |

@@ -2,6 +2,7 @@ import csv, gzip, io, json, os, sys, tempfile, unittest, zipfile
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "collectors"))
 import intl_imls as I
 import intl_eurostat as E
+import intl_estat as J
 
 
 def zip_of(name, rows):
@@ -62,3 +63,30 @@ class TEurostat(unittest.TestCase):
             m2 = E.run(out=d, get=get, log=lambda *a: None, wait=0)
             self.assertEqual(m2["이번에"], [])                        # 갱신일 그대로면 다시 안 받음
             self.assertEqual(len(calls), n + 1)
+
+
+class TEstat(unittest.TestCase):
+    def test_list_data_labels_and_key_hidden(self):
+        lst = {"GET_STATS_LIST": {"RESULT": {"STATUS": 0}, "DATALIST_INF": {"TABLE_INF": [
+            {"@id": "0003001", "STATISTICS_NAME": "社会教育調査", "TITLE": {"$": "図書館数"}, "SURVEY_DATE": "202410", "UPDATED_DATE": "2026-03-27"}]}}}
+        data = {"GET_STATS_DATA": {"STATISTICAL_DATA": {
+            "CLASS_INF": {"CLASS_OBJ": [{"@id": "area", "@name": "地域", "CLASS": [{"@code": "13000", "@name": "東京都"}]},
+                                        {"@id": "time", "@name": "時間軸", "CLASS": {"@code": "2024000000", "@name": "2024年"}}]},
+            "DATA_INF": {"VALUE": [{"@area": "13000", "@time": "2024000000", "@unit": "館", "$": "389"}]}}}}
+
+        def get(u):
+            if "appId=SECRETID" not in u:
+                raise OSError("no key")
+            if "getStatsList" in u:
+                return json.dumps(lst if "00400004" in u else {"GET_STATS_LIST": {"RESULT": {"STATUS": 1, "ERROR_MSG": "なし"}}}).encode()
+            return json.dumps(data).encode()
+        with tempfile.TemporaryDirectory() as d:
+            m = J.run(out=d, key="SECRETID", get=get, log=lambda *a: None, wait=0)
+            rows = list(csv.DictReader(gzip.open(os.path.join(d, "0003001.csv.gz"), "rt", encoding="utf-8-sig")))
+            self.assertEqual(rows[0]["地域"], "東京都")
+            self.assertEqual(rows[0]["값"], "389")
+            self.assertEqual(m["표"], 1)
+            for root, _, fs in os.walk(d):
+                for f in fs:
+                    body = gzip.open(os.path.join(root, f), "rt", encoding="utf-8-sig").read() if f.endswith(".gz") else open(os.path.join(root, f), encoding="utf-8-sig").read()
+                    self.assertNotIn("SECRETID", body)
