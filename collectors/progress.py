@@ -158,7 +158,7 @@ def received(get_text=None):
         out["unify"] = f"시군구 한 표 {int(um.get('줄') or 0):,}줄(자료 {int(um.get('자료 수') or 0):,}개를 시도·시군구·항목·값으로) + 세분화 지도 자동 집계"
     parts = []
     for c, nmk in (("imls", "미국 IMLS 도서관 조사"), ("eurostat", "Eurostat 문화 표"), ("estat", "일본 e-Stat 도서관 표"), ("fr", "프랑스"), ("us", "미국 정부 포털"),
-                   ("uk", "영국"), ("de", "독일"), ("ca", "캐나다"), ("au", "호주"), ("fi", "핀란드"), ("dk", "덴마크 통계청")):
+                   ("uk", "영국"), ("de", "독일"), ("ca", "캐나다"), ("au", "호주"), ("fi", "핀란드"), ("dk", "덴마크 통계청"), ("uis", "UNESCO 문화 지표")):
         mm = jload(f"data/intl/{c}/meta.json") or {}
         d = os.path.join(ROOT, "data", "intl", c)
         n = len([f for f in os.listdir(d) if f.endswith((".csv", ".csv.gz"))]) if os.path.isdir(d) else 0

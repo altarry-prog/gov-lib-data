@@ -1,0 +1,31 @@
+﻿지표코드,지표명,갱신,건수
+220174,Total number of indoor cinemas,02/09/2026,899
+CE.RA.CULOCC1.1.O.CULIND1.1.OV.ILOSTAT.1,Percentage of persons in cultural employment,02/09/2026,110
+CE.RA.CULOCC1.1.OV.ILOSTAT.1,Percentage of persons employed in cultural occupations,02/09/2026,121
+CE.RA.CULOCC1.1.OV.ILOSTAT.1.A.SEX.1,"Percentage of persons employed in cultural occupations, males",02/09/2026,119
+CE.RA.CULOCC1.1.OV.ILOSTAT.1.A.SEX.2,"Percentage of persons employed in cultural occupations, females",02/09/2026,119
+CE.RA.OCCDOMAIN1.1.OV.CULOCC1.1,Percentage of persons employed in cultural occupations that are working in cultural and natural heritage,02/09/2026,75
+CE.RA.OCCDOMAIN1.2.OV.CULOCC1.1,Percentage of persons employed in cultural occupations that are working in performance and celebration,02/09/2026,81
+CE.RA.OCCDOMAIN1.3.OV.CULOCC1.1,Percentage of persons employed in cultural occupations that are working in visual arts and crafts,02/09/2026,86
+CE.RA.OCCDOMAIN1.4.OV.CULOCC1.1,Percentage of persons employed in cultural occupations that are working in books and press,02/09/2026,85
+CE.RA.OCCDOMAIN1.5.OV.CULOCC1.1,Percentage of persons employed in cultural occupations that are working in audio-visual and interactive media,02/09/2026,81
+CE.RA.OCCDOMAIN1.6.OV.CULOCC1.1,Percentage of persons employed in cultural occupations that are working in design and creative services,02/09/2026,85
+CE.RA.OCCDOMAIN1.7.OV.CULOCC1.1,Percentage of persons employed in cultural occupations that are working in cultural education and training,02/09/2026,82
+CE.RA.OCCICH1.1.OV.CULOCC1.0,Percentage of persons employed in non cultural occupations that are working in intangible cultural heritage,02/09/2026,78
+CE.RA.SEX.2.OV.CULOCC1.1,Percentage of persons employed in cultural occupations that are females,02/09/2026,119
+CE.RA.SEX.2.OV.OCCDOMAIN1.1,Percentage of persons employed in cultural and natural heritage that are females,02/09/2026,70
+CE.RA.SEX.2.OV.OCCDOMAIN1.2,Percentage of persons employed in performance and celebration that are females,02/09/2026,71
+CE.RA.SEX.2.OV.OCCDOMAIN1.3,Percentage of persons employed in visual arts and crafts that are females,02/09/2026,84
+CE.RA.SEX.2.OV.OCCDOMAIN1.4,Percentage of persons employed in books and press that are females,02/09/2026,82
+CE.RA.SEX.2.OV.OCCDOMAIN1.5,Percentage of persons employed in audio-visual and interactive media that are females,02/09/2026,71
+CE.RA.SEX.2.OV.OCCDOMAIN1.6,Percentage of persons employed in design and creative services that are females,02/09/2026,82
+CE.RA.SEX.2.OV.OCCDOMAIN1.7,Percentage of persons employed in education and training that are females,02/09/2026,79
+CE.RA.SEX.2.OV.OCCICH1.1,Percentage of persons employed in intangible cultural heritage that are females,02/09/2026,61
+HEXPCSTPPPCAP.CULHER,Total per capita expenditure (public and private) on cultural heritage (constant PPP$ - 2017),02/09/2026,103
+HEXPCSTPPPCAP.HER,"Total per capita expenditure on the preservation, protection and conservation of all cultural and natural heritage (constant PPP$ - 2017)",02/09/2026,118
+HEXPCSTPPPCAP.HER.PR,Total per capita private expenditure on cultural and natural heritage (constant PPP$ - 2017),02/09/2026,125
+HEXPCSTPPPCAP.HER.PU,Total per capita public expenditure on cultural and natural heritage (constant PPP$ - 2017),02/09/2026,271
+HEXPCSTPPPCAP.NATHER,Total per capita expenditure (public and private) on natural heritage (constant PPP$ - 2017),02/09/2026,82
+HEXPCSTPPPCAPGOV.LOC.HER.PU,Total per capita public expenditure at local/municipal level on cultural and natural heritage (constant PPP$ - 2017),02/09/2026,154
+HEXPCSTPPPCAPGOV.NTL.HER.PU,Total per capita public expenditure at national/federal level on cultural and natural heritage (constant PPP$ - 2017),02/09/2026,240
+HEXPCSTPPPCAPGOV.REG.HER.PU,Total per capita public expenditure at regional level on cultural and natural heritage (constant PPP$ - 2017),02/09/2026,90
