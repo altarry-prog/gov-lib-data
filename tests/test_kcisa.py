@@ -1,6 +1,8 @@
 import json, os, sys, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "collectors"))
+import re
 import kcisa  # noqa: E402
+K = kcisa
 
 
 class TestKcisa(unittest.TestCase):
@@ -56,3 +58,42 @@ class TKcisa429(unittest.TestCase):
         finally:
             kcisa.time.sleep = orig
         self.assertEqual(calls["n"], 2)
+
+
+class TBig(unittest.TestCase):
+    def test_targets_big_run_survives_429_and_merge(self):
+        import tempfile, gzip, csv as _csv
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "data", "_check"))
+            chk = os.path.join(d, "data", "_check", "kcisa.json")
+            json.dump({"결과": {"82": {"상태": "일부", "비고": "페이지 한도 60쪽 도달 / 30000/334187건"},
+                              "92": {"상태": "성공"}, "548": {"상태": "일부", "비고": "5쪽에서 끊김: HTTP Error 429"}}}, open(chk, "w"))
+            self.assertEqual(K.big_targets(chk), ["82", "548"])
+            cat = os.path.join(d, "cat.json")
+            json.dump({"apis": [{"id": "82", "name": "큰 자료", "url": "https://x.test/api", "src": "https://x.test"}]}, open(cat, "w"))
+            calls = {"n": 0}
+
+            def get(url, timeout=60):
+                calls["n"] += 1
+                if calls["n"] == 2:
+                    raise OSError("HTTP Error 429: Too Many Requests")
+                page = int(re.search(r"pageNo=(\d+)", url).group(1))
+                items = [{"title": f"t{page}-{i}", "addr": "경기도 부천시"} for i in range(500)] if page <= 300 else []
+                return json.dumps({"response": {"body": {"totalCount": 150000, "items": {"item": items}}}})
+            old = (K.CAT, K.match, K.quick_get, os.environ.get("KCISA_KEYS"))
+            K.CAT, K.match, K.quick_get = cat, (lambda apis, keys, log=print: {"82": 0}), get
+            os.environ["KCISA_KEYS"] = "abcd1234abcd1234abcd1234"
+            try:
+                import time as _t
+                sl, _t.sleep = _t.sleep, lambda s: None
+                r = K.run_big("82", log=lambda *a: None, root=d)
+            finally:
+                _t.sleep = sl
+                K.CAT, K.match, K.quick_get = old[:3]
+                os.environ.pop("KCISA_KEYS", None) if old[3] is None else os.environ.__setitem__("KCISA_KEYS", old[3])
+            self.assertEqual(r["건수"], 150000)
+            self.assertTrue(K.is_big("82", root=d))
+            n = sum(1 for _ in _csv.reader(gzip.open(os.path.join(d, "data", "kcisa-82", "list.csv.gz"), "rt", encoding="utf-8-sig")))
+            self.assertEqual(n, 150001)
+            self.assertEqual(K.merge_big(root=d), 1)
+            self.assertEqual(json.load(open(chk))["결과"]["82"]["건수"], 150000)
