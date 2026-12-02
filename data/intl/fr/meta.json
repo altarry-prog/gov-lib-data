@@ -1,6 +1,6 @@
 {
  "자료": "프랑스 문화부 공개자료 포털(data.culture.gouv.fr)",
  "상태": "접속 안 됨",
- "비고": "Expecting value: line 1 column 1 (char 0)",
+ "비고": "JSON 아님(https://data.culture.gouv.fr/api/explore/v2.1/catalog/datasets?limit=100&offset=): <!doctype html><html lang=\"fr\"><head><meta charset=\"UTF-8\"/><link rel=\"icon\" href=\"/favicon.ico\"/><meta name=",
  "수집일": "2026-12-02"
 }
