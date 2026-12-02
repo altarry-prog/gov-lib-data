@@ -20,7 +20,7 @@ jobs:
       - name: 시험
         run: python3 -m unittest discover -s tests
       - name: 수집
-        timeout-minutes: 45
+        timeout-minutes: 100   # 2026-12-02: 자료실 글 167개로 늘어 45분에 끊김
         run: python3 -u collectors/libsta_ref.py run
       - name: 건립·공간 지표(면적·좌석·개관년도, 세분화 B1-4)
         continue-on-error: true

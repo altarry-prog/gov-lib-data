@@ -102,6 +102,7 @@ def pick_fields(body, fields):
 
 
 def run_board(src, get=http, log=print, max_pages=None, delay=1.0, today=None):
+    delay = max(delay, src.get("delay", 0)) if delay else delay
     today = today or dt.date.today().isoformat()
     pages = min(src.get("pages", 1), max_pages or 10**6)
     rows, note = [], ""
@@ -111,7 +112,7 @@ def run_board(src, get=http, log=print, max_pages=None, delay=1.0, today=None):
             note = f"robots.txt 가 막음: {url}"
             break
         try:
-            got = parse_list(get(url), src, url)
+            got = parse_list(get(url, timeout=src.get("timeout", 40), tries=src.get("tries", 3)), src, url)
         except Exception as e:  # noqa: BLE001
             note = f"{p}쪽 실패: {e}"
             break
@@ -120,6 +121,7 @@ def run_board(src, get=http, log=print, max_pages=None, delay=1.0, today=None):
             break
         rows += new
         time.sleep(delay)
+    rows_before_filter = len(rows)
     if src.get("filter"):
         rows = [r for r in rows if re.search(src["filter"], r["제목"])]
     fields = src.get("fields") or {}
@@ -127,11 +129,13 @@ def run_board(src, get=http, log=print, max_pages=None, delay=1.0, today=None):
         for r in rows:
             try:
                 if robots_ok(r["주소"], get=get):
-                    r.update(pick_fields(get(r["주소"]), fields))
+                    r.update(pick_fields(get(r["주소"], timeout=src.get("timeout", 40), tries=src.get("tries", 3)), fields))
             except Exception as e:  # noqa: BLE001
                 r["본문 못 읽음"] = str(e)[:80]
             time.sleep(delay)
-    status = "실패" if not rows and note else ("일부" if note else "완료")
+    if src.get("filter") and rows_before_filter and not rows and not note:
+        note = "거른 뒤 0건(낱말에 맞는 글 없음)"
+    status = "실패" if not rows and note and not rows_before_filter else ("일부" if note else "완료")
     return rows, {"상태": status, "비고": note, "건수": len(rows), "수집일": today}
 
 
