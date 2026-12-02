@@ -46,7 +46,8 @@ FIELDS = [  # 설계 문서 6절 분야 지도(이름 낱말로 대략 나눔)
 
 
 def norm_sido(s):
-    s = (s or "").strip()
+    # 원천이 '-경기'·'-경기도'처럼 앞에 '-'를 붙이거나 줄임말을 쓰는 경우(kcisa-664 아동서점, 2026-12-02)
+    s = re.sub(r"^[\s\-·]+|[\s\-·]+$", "", s or "")
     return SIDO_ALIAS.get(s, s)
 
 
