@@ -160,7 +160,8 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
             st["이용허락범위"] = re.sub(r"\s+", " ", lic.split('"')[0]).strip()[:60]
             b, how = R.fetch_file(c["원천"], get=get, post=post, raw=page)
             if b is None:
-                st.update({"상태": "실패", "비고": how})
+                # 바로가기 자료는 실패가 아니라 '외부 링크' — 다시 하기 대상에서 빠짐(원천 수정일이 바뀌면 다시 봄)
+                st.update({"상태": "외부 링크" if how == R.EXTERNAL else "실패", "비고": how})
             else:
                 fp = hashlib.sha256(b).hexdigest()[:16]
                 kind = R.kind_of(b)
@@ -206,7 +207,7 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
     fields = ["pk", "목록명", "기관", "분야", "분류체계", "확장자", "수정일", "내려받기수", "이용허락범위", "상태", "건수", "지문", "비고", "수집일", "원천"]
     save_csv(sp, sorted(state.values(), key=lambda r: r["pk"]), fields)
     ok = [r for r in state.values() if r["상태"].startswith("성공")]
-    summary = {"저장소": "문화 파일데이터", "갱신": today, "후보": len(cand), "받은 자료": len(ok), "실패": sum(r["상태"] == "실패" for r in state.values()),
+    summary = {"저장소": "문화 파일데이터", "갱신": today, "후보": len(cand), "받은 자료": len(ok), "실패": sum(r["상태"] == "실패" for r in state.values()), "외부 링크": sum(r["상태"] == "외부 링크" for r in state.values()),
                "남은 것": max(0, len(todo) - done), "이번에 본 것": done,
                "분야별": {a: sum(1 for r in ok if a in r["분야"]) for a, _ in R.CULTURE},
                "자료": [{"폴더": r["pk"], "자료": r["목록명"], "기관": r["기관"], "분야": r["분야"], "건수": r["건수"], "이용조건": r.get("이용허락범위", ""), "기준일": r["수정일"]} for r in sorted(ok, key=lambda r: r["pk"])]}

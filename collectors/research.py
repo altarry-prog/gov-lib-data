@@ -169,6 +169,7 @@ def http_post(url, data, timeout=90):
         return r.read()
 
 
+EXTERNAL = "외부 링크(바로가기) — 기관 누리집에서 직접 제공, 포털에 파일 없음"
 GET_FILE = ["https://www.data.go.kr/cmm/cmm/fileDownload.do?atchFileId={a}&fileDetailSn={s}&dataNm={n}",
             "https://www.data.go.kr/cmm/cmm/fileDownload.do?atchFileId={a}&fileDetailSn={s}"]
 
@@ -177,6 +178,8 @@ def fetch_file(page_url, get=http_get, post=http_post, log=print, raw=None):
     raw = raw if raw is not None else get(page_url).decode("utf-8", "replace")
     args = download_links(raw)
     if not args:
+        if "fn_fileDataGoLink" in raw:   # 2026-12-02: 1,043건이 이 경우 — 파일 대신 기관 누리집 '바로가기'만 있는 자료
+            return None, EXTERNAL
         return None, "내려받기 단추 못 찾음"
     last = ""
     for pk, dpk, atch, sn, _hist in args[:2]:

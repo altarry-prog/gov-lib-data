@@ -22,6 +22,9 @@ BASE = "https://www.schoolinfo.go.kr/openApi.do"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "schoollib")
 KINDS = {"02": "초등", "03": "중학교", "04": "고등학교", "05": "특수", "07": "각종"}
 DEPTHS = {"10": "자료보유", "20": "운영현황", "30": "이용현황"}
+# 2026-12-02 첫 실행: "시도 코드(sidoCode)는 필수 정보입니다" → 시도마다 불러 합친다(학교알리미 안내 화면의 선택지)
+SIDOS = {"11": "서울", "12": "전남광주", "26": "부산", "27": "대구", "28": "인천", "30": "대전", "31": "울산", "36": "세종",
+         "41": "경기", "43": "충북", "44": "충남", "47": "경북", "48": "경남", "50": "제주", "51": "강원", "52": "전북"}
 DROP = re.compile(r"전화|팩스|FAX|TEL|이메일|EMAIL|담당자|성명|_NM_PSN|CHRG", re.I)
 LICENSE = "학교알리미 공시정보 OpenAPI(출처: 교육부·한국교육학술정보원 학교알리미). 출처표시 후 자유 이용"
 
@@ -73,17 +76,23 @@ def run(out=OUT, key=None, get=http_get, today=None, log=print, wait=3):
                 p = os.path.join(out, str(y), f"{kn}_{dn}.csv")
                 if y < today.year - 1 and os.path.exists(p):
                     continue
-                try:
-                    d = call(get, key, wait=wait, pbanYr=y, schulKndCode=kc, depthNo=dc)
-                except Exception as e:  # noqa: BLE001
-                    skipped.append(f"{y} {kn} {dn}: {str(e)[:100]}")
-                    continue
-                rows = find_list(d)
+                rows = []
+                for sc, sn in SIDOS.items():
+                    try:
+                        d = call(get, key, wait=wait, pbanYr=y, schulKndCode=kc, depthNo=dc, sidoCode=sc)
+                    except Exception as e:  # noqa: BLE001
+                        skipped.append(f"{y} {kn} {dn} {sn}: {str(e)[:100]}")
+                        continue
+                    got = find_list(d)
+                    if not got:
+                        msg = json.dumps(d, ensure_ascii=False)[:200].replace(key, "***")
+                        first_reply = first_reply or msg
+                        if not re.search(r"없|NO_DATA|0건|success", msg, re.I):
+                            skipped.append(f"{y} {kn} {dn} {sn}: {msg}")
+                        continue
+                    rows += [dict(r, 시도코드_조회=sc) for r in got]
+                    time.sleep(0.3 if wait else 0)
                 if not rows:
-                    msg = json.dumps(d, ensure_ascii=False)[:200].replace(key, "***")
-                    first_reply = first_reply or msg
-                    if not re.search(r"없|NO_DATA|0건|success", msg, re.I):   # 빈 목록(해당 학교급 자료 없음)은 실패가 아님
-                        skipped.append(f"{y} {kn} {dn}: {msg}")
                     continue
                 cols = []
                 for r in rows:
@@ -94,7 +103,6 @@ def run(out=OUT, key=None, get=http_get, today=None, log=print, wait=3):
                     w.writeheader()
                     w.writerows(rows)
                 counts[f"{y} {kn} {dn}"] = len(rows)
-                time.sleep(0.5 if wait else 0)
     old = {}
     try:
         old = json.load(open(os.path.join(out, "meta.json"), encoding="utf-8"))
