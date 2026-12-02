@@ -1,0 +1,18 @@
+{
+ "자료": "공공건축물 설계공모 현황(문화·체육시설만)",
+ "기관": "서울특별시 도시공간개선단",
+ "세분화 칸": [
+  "B1-4",
+  "B3-4",
+  "B5-4",
+  "B7-4",
+  "F1-4"
+ ],
+ "원천주소": "https://news.seoul.go.kr/citybuild/archives/category/build-news_c1/build_public_c1/build_public_plan?paged=1",
+ "이용조건": "원천 누리집 공개 게시물 목록(제목·날짜·주소). 본문·첨부 이용은 원천의 저작권 정책을 따름",
+ "뺀 칸": "심사위원·대표자·담당자 이름, 전화·이메일, 본문 원문",
+ "상태": "실패",
+ "비고": "1쪽 실패: 'latin-1' codec can't encode characters in position 61-62: ordinal not in range(256)",
+ "건수": 0,
+ "수집일": "2026-12-02"
+}
