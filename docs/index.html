@@ -41,8 +41,12 @@ button{font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--line)
 
 <div class="grid" id="cards"></div>
 
-<h2>워크플로 상태 (가장 최근 실행)</h2>
+<h2>수집 중 <span class="tag" id="wfn1"></span></h2>
+<p class="tag">지금 돌고 있거나, 아직 다 받지 못했거나(진행률 100% 미만), 마지막 실행이 실패·취소된 것</p>
 <table><thead><tr><th>수집</th><th>받는 것</th><th>진행률</th><th>상태</th><th>마지막 실행</th><th>지난 24시간</th></tr></thead><tbody id="wf"></tbody></table>
+<h2>수집 완료 <span class="tag" id="wfn2"></span></h2>
+<p class="tag">다 받았고(진행률 100%) 마지막 실행이 성공한 것 — 예약에 따라 새 자료만 다시 받음</p>
+<table><thead><tr><th>수집</th><th>받는 것</th><th>진행률</th><th>상태</th><th>마지막 실행</th><th>지난 24시간</th></tr></thead><tbody id="wfdone"></tbody></table>
 <p class="note"><span class="dot run"></span>진행·대기 <span class="dot ok"></span>성공 <span class="dot warn"></span>6시간 넘게 실행 없음 또는 취소 <span class="dot bad"></span>실패 — 하루 2번(07:51·19:51) 점검이 멈춘 것을 다시 돌립니다.</p>
 
 <h2>세부</h2>
@@ -75,7 +79,7 @@ const WF={
 "mcst-reports":["문화셈터 통계보고서 원문","문체부 통계보고서 PDF(비공개 보관, 목록은 공개)"],
 "lofin":["지방재정365","지자체 도서관·독서 세부사업 예산·지출, 시도별 분야 예산, 공공시설 운영"],
 "area-stats":["학교도서관·동네 인구","학교알리미 학교도서관 현황, SGIS 읍면동 인구·가구"],
-"intl-stats":["해외 도서관·문화 통계","미국 IMLS 공공도서관 조사, Eurostat 문화 통계"]};
+"web-boards":["공공 게시판 목록","서울시 설계공모, 작은도서관 자료실·공지 등 공공 누리집 게시판(세분화 지도)"],"kcisa-big":["문화데이터광장 큰 자료","3만 건 넘는 문화데이터광장 API를 끝까지(나눠 돌림)"],"intl-stats":["해외 도서관·문화 통계","미국 IMLS 공공도서관 조사, Eurostat 문화 통계, 일본 e-Stat, 프랑스 문화부 공개자료"]};
 const fmt=n=>Number(n).toLocaleString("ko-KR");
 const ago=t=>{const h=(Date.now()-new Date(t))/36e5;return h<1?Math.round(h*60)+"분 전":h<48?Math.round(h)+"시간 전":Math.round(h/24)+"일 전"};
 async function j(u){const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new Error(r.status+" "+u);return r.json()}
@@ -90,18 +94,25 @@ async function load(){
  try{const pg=await j(RAW(REPO,"docs/progress.json"));pg["워크플로"].forEach(r=>P[r["워크플로"]]=r);
   const list=pg["워크플로"].filter(r=>typeof r["진행률"]==="number").sort((a,b)=>a["진행률"]-b["진행률"]);
   document.getElementById("prog").innerHTML=`<div class="tag">전체 진행률 (워크플로 ${list.length}개 평균)</div><div class="big"><b>${pg["전체 진행률"]}%</b><span class="tag">계산 ${pg["갱신"]}</span></div><div class="pbar"><i style="width:${pg["전체 진행률"]}%"></i></div>
-   <div class="pl">${list.map(r=>`<div>${(WF[r["워크플로"]]||[r["워크플로"]])[0]}</div><div><div class="pbar" style="height:6px;margin:0"><i style="height:6px;width:${r["진행률"]}%"></i></div></div><div>${Math.round(r["진행률"])}%</div><div class="n">${r["받음"]!=null?fmt(r["받음"])+" / "+fmt(r["전체"])+" "+(r["단위"]||"")+" · ":""}${r["비고"]||""}${r["셈법"]==="완료형"?" (마지막 상태로 셈)":""}</div>`).join("")}</div>`}
+   <div class="tag" style="margin-top:10px">수집 중 ${list.filter(r=>r["진행률"]<100).length}개</div>
+   <div class="pl">${list.filter(r=>r["진행률"]<100).map(r=>`<div>${(WF[r["워크플로"]]||[r["워크플로"]])[0]}</div><div><div class="pbar" style="height:6px;margin:0"><i style="height:6px;width:${r["진행률"]}%"></i></div></div><div>${Math.round(r["진행률"])}%</div><div class="n">${r["받음"]!=null?fmt(r["받음"])+" / "+fmt(r["전체"])+" "+(r["단위"]||"")+" · ":""}${r["비고"]||""}${r["셈법"]==="완료형"?" (마지막 상태로 셈)":""}</div>`).join("")}</div>
+   <div class="tag" style="margin-top:10px">수집 완료 ${list.filter(r=>r["진행률"]>=100).length}개 — ${list.filter(r=>r["진행률"]>=100).map(r=>(WF[r["워크플로"]]||[r["워크플로"]])[0]).join(" · ")||"없음"}</div>`}
  catch(e){document.getElementById("prog").innerHTML='<div class="tag">진행률 파일을 아직 못 읽었어요(한 시간마다 새로 계산).</div>'}
  try{
-  const runs=(await j(`https://api.github.com/repos/${OWNER}/${REPO}/actions/runs?per_page=100`)).workflow_runs;
+  const runs=(await j(`https://api.github.com/repos/${OWNER}/${REPO}/actions/runs?per_page=100`)).workflow_runs.concat((await j(`https://api.github.com/repos/${OWNER}/${REPO}/actions/runs?per_page=100&page=2`).catch(()=>({workflow_runs:[]}))).workflow_runs||[]).filter(r=>r.name!=="pages-build-deployment");
   const by={};runs.forEach(r=>{(by[r.name]=by[r.name]||[]).push(r)});
   const rows=Object.keys(WF).filter(k=>by[k]).map(k=>{const L=by[k],r=L[0];const day=L.filter(x=>Date.now()-new Date(x.created_at)<864e5);
    const c={};day.forEach(x=>{const s=x.conclusion||x.status;c[s]=(c[s]||0)+1});
    let cls="ok",st="성공";if(r.status!=="completed"){cls="run";st=r.status==="queued"||r.status==="pending"?"대기":"진행 중"}else if(r.conclusion==="failure"){cls="bad";st="실패"}else if(r.conclusion==="cancelled"){cls="warn";st="취소"}
    if(r.status==="completed"&&Date.now()-new Date(r.updated_at)>6*36e5&&cls==="ok"){cls="warn";st="성공(6시간 넘게 쉼)"}
    const sum=Object.entries(c).map(([s,n])=>({success:"성공",failure:"실패",cancelled:"취소",in_progress:"진행",queued:"대기"}[s]||s)+" "+n).join(" · ");
-   return `<tr><td>${WF[k][0]}<div class="tag">${k}</div></td><td class="desc">${WF[k][1]}</td><td>${pctCell(P[k])}</td><td><span class="dot ${cls}"></span>${st}</td><td><a href="${r.html_url}">${ago(r.created_at)}</a></td><td class="tag">${sum||"-"}</td></tr>`});
-  document.getElementById("wf").innerHTML=rows.join("");
+   const pp=P[k]&&typeof P[k]["진행률"]==="number"?P[k]["진행률"]:null;
+   const done=r.status==="completed"&&r.conclusion==="success"&&(pp===null||pp>=100);
+   return {done,html:`<tr><td>${WF[k][0]}<div class="tag">${k}</div></td><td class="desc">${WF[k][1]}</td><td>${pctCell(P[k])}</td><td><span class="dot ${cls}"></span>${st}</td><td><a href="${r.html_url}">${ago(r.created_at)}</a></td><td class="tag">${sum||"-"}</td></tr>`}});
+  const going=rows.filter(x=>!x.done),fin=rows.filter(x=>x.done);
+  document.getElementById("wf").innerHTML=going.map(x=>x.html).join("")||'<tr><td colspan="6">지금 수집 중인 것이 없어요.</td></tr>';
+  document.getElementById("wfdone").innerHTML=fin.map(x=>x.html).join("")||'<tr><td colspan="6">아직 다 받은 것이 없어요.</td></tr>';
+  document.getElementById("wfn1").textContent=going.length+"개";document.getElementById("wfn2").textContent=fin.length+"개";
  }catch(e){document.getElementById("wf").innerHTML=`<tr><td colspan="6">워크플로를 읽지 못했어요(${e.message}). 잠시 뒤 다시 읽어 주세요.</td></tr>`}
  try{const idx=await j(RAW(REPO,"catalog/all_index.json"));cards.push(card("자료 색인",fmt(idx["자료 수"])+"건","갱신 "+(idx["갱신"]||"")))}catch(e){}
  try{const rows=parseCSV(await t(RAW("culture-files","data/_state.csv")));const h=rows[0],si=h.indexOf("상태");const body=rows.slice(1).filter(r=>r.length>1);const ok=body.filter(r=>(r[si]||"").startsWith("성공")).length,bad=body.filter(r=>(r[si]||"").startsWith("실패")).length;
