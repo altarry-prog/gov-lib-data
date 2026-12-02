@@ -4,20 +4,20 @@
 
 | 분야 | 자료 | 성공 | 시군구 자료 | 저장소 |
 |---|---|---|---|---|
-| 도서관·독서 | 741 | 735 | 694 | culture-files, culture-standard, gov-lib-data |
+| 도서관·독서 | 745 | 740 | 697 | culture-files, culture-standard, gov-lib-data |
 | 출판·서점 | 82 | 80 | 81 | culture-files, gov-lib-data |
 | 공연예술 | 209 | 204 | 191 | culture-files, culture-standard, gov-lib-data |
 | 시각예술·전시 | 313 | 312 | 294 | culture-files, culture-standard, gov-lib-data |
-| 박물관 | 214 | 207 | 163 | culture-files, culture-standard, gov-lib-data |
+| 박물관 | 214 | 212 | 163 | culture-files, culture-standard, gov-lib-data |
 | 영화·영상 | 77 | 76 | 71 | culture-files, gov-lib-data |
-| 국가유산·기록 | 600 | 591 | 296 | culture-files, culture-standard, gov-lib-data |
-| 생활문화·축제·관광 | 1027 | 993 | 892 | culture-files, culture-standard, gov-lib-data |
-| 문화시설·공간 | 219 | 216 | 206 | culture-files, culture-standard, gov-lib-data |
-| 체육 | 718 | 713 | 654 | culture-files, culture-standard, gov-lib-data |
-| 평생학습·인문 | 181 | 180 | 174 | culture-files, culture-standard, gov-lib-data |
-| 재정·정책 | 44 | 41 | 36 | culture-files, gov-lib-data |
-| 대상 인구·지역 기초 | 31 | 30 | 30 | culture-files, gov-lib-data |
-| 콘텐츠·산업 | 262 | 249 | 248 | culture-files, gov-lib-data |
-| (미분류) | 1878 | 1868 | 1676 | culture-files, culture-standard, gov-lib-data |
+| 국가유산·기록 | 601 | 597 | 297 | culture-files, culture-standard, gov-lib-data |
+| 생활문화·축제·관광 | 1040 | 1007 | 905 | culture-files, culture-standard, gov-lib-data |
+| 문화시설·공간 | 224 | 221 | 211 | culture-files, culture-standard, gov-lib-data |
+| 체육 | 720 | 716 | 656 | culture-files, culture-standard, gov-lib-data |
+| 평생학습·인문 | 183 | 182 | 176 | culture-files, culture-standard, gov-lib-data |
+| 재정·정책 | 46 | 43 | 38 | culture-files, gov-lib-data |
+| 대상 인구·지역 기초 | 32 | 31 | 31 | culture-files, gov-lib-data |
+| 콘텐츠·산업 | 280 | 274 | 264 | culture-files, gov-lib-data |
+| (미분류) | 2269 | 2256 | 2049 | culture-files, culture-standard, gov-lib-data |
 
 ※ culture-research(비공개, 보고서 원문)는 공개 색인에 넣지 않습니다. 정책연구 목록은 gov-lib-data data/research.
