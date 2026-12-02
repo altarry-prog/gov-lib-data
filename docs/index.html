@@ -23,6 +23,12 @@ th,td{text-align:left;padding:9px 12px;border-top:1px solid var(--line);vertical
 button{font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;cursor:pointer}
 .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px}
 .desc{color:#555;font-size:.9em;max-width:22em}
+.prog{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:18px}
+.prog .big{display:flex;align-items:baseline;gap:10px}.prog .big b{font-size:32px;font-weight:600}
+.pbar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:8px 0 2px}.pbar i{display:block;height:10px;background:var(--ok);border-radius:5px}
+.mini{width:110px;height:6px;background:var(--line);border-radius:3px;display:inline-block;vertical-align:middle;margin-right:6px;overflow:hidden}.mini i{display:block;height:6px;background:var(--ok)}
+.pl{display:grid;grid-template-columns:minmax(120px,1.1fr) 2fr 56px;gap:6px 12px;align-items:center;margin-top:12px;font-size:14px}
+.pl .n{color:var(--mute);font-size:12px;grid-column:1/-1;margin:-4px 0 4px}
 </style>
 </head>
 <body>
@@ -31,10 +37,12 @@ button{font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--line)
 <p class="sub">gov-lib-data(공개) GitHub Actions 실행과 수집 결과를 열 때마다 새로 읽습니다. 인증키·개인정보는 이 화면에 없습니다.</p>
 <div class="row"><button id="reload">새로 읽기</button><span class="tag" id="stamp">읽는 중…</span></div>
 
+<div class="prog" id="prog"><div class="tag">전체 진행률 읽는 중…</div></div>
+
 <div class="grid" id="cards"></div>
 
 <h2>워크플로 상태 (가장 최근 실행)</h2>
-<table><thead><tr><th>수집</th><th>받는 것</th><th>상태</th><th>마지막 실행</th><th>지난 24시간</th></tr></thead><tbody id="wf"></tbody></table>
+<table><thead><tr><th>수집</th><th>받는 것</th><th>진행률</th><th>상태</th><th>마지막 실행</th><th>지난 24시간</th></tr></thead><tbody id="wf"></tbody></table>
 <p class="note"><span class="dot run"></span>진행·대기 <span class="dot ok"></span>성공 <span class="dot warn"></span>6시간 넘게 실행 없음 또는 취소 <span class="dot bad"></span>실패 — 하루 2번(07:51·19:51) 점검이 멈춘 것을 다시 돌립니다.</p>
 
 <h2>세부</h2>
@@ -60,7 +68,7 @@ const WF={
 "culture-api":["문화 API(총람 등)","공공시설 목록, 문화 관련 업소 시군구별 개수"],
 "ordinance":["자치법규","전국 지자체 도서관·독서 조례 목록과 본문"],
 "survey":["총조사(목록)","포털 전체에서 문화 분야 자료를 세고 빠진 것 찾기"],
-"mcst-stat":["문화셈터(문체부 통계)","문체부 통계표 2,800여 개 목록·통계보고서 목록(인증값 있으면 표 숫자까지)"],
+"mcst-stat":["문화셈터(문체부 통계)","문체부 통계표 9,540개(숫자까지)·통계보고서 목록, MDSS 원자료 목록"],
 "agency-reports":["기관 발간 보고서","출판문화산업진흥원·문화관광연구원 보고서 목록(제목·날짜·주소)"],
 "openfiscal":["중앙정부 사업 예산","열린재정 문체부·과기정통부·교육부·행안부 세부사업 예산(2020~)"],
 "libsta-ref":["도서관 통계 결과표","국가도서관통계시스템 공공도서관 결과표 2007~ 와 통계·평가 자료실 목록"],
@@ -74,9 +82,16 @@ async function j(u){const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new
 async function t(u){const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new Error(r.status+" "+u);return r.text()}
 function card(lab,num,note,pct){return `<div class="card"><div class="lab">${lab}</div><div class="num">${num}</div>${pct!=null?`<div class="bar"><i style="width:${Math.min(100,pct)}%"></i></div>`:""}<div class="note">${note||""}</div></div>`}
 function parseCSV(s){const rows=[];let row=[],f="",q=false;for(let i=0;i<s.length;i++){const c=s[i];if(q){if(c=='"'){if(s[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){row.push(f);f=""}else if(c=='\n'){row.push(f);rows.push(row);row=[];f=""}else if(c!='\r')f+=c}if(f||row.length){row.push(f);rows.push(row)}return rows}
+function pctCell(r){if(!r||typeof r["진행률"]!=="number")return '<span class="tag">-</span>';const p=r["진행률"];return `<span class="mini"><i style="width:${p}%"></i></span>${Math.round(p)}%`}
 async function load(){
  document.getElementById("stamp").textContent="읽는 중…";
  const cards=[],detail=[];
+ let P={};
+ try{const pg=await j(RAW(REPO,"docs/progress.json"));pg["워크플로"].forEach(r=>P[r["워크플로"]]=r);
+  const list=pg["워크플로"].filter(r=>typeof r["진행률"]==="number").sort((a,b)=>a["진행률"]-b["진행률"]);
+  document.getElementById("prog").innerHTML=`<div class="tag">전체 진행률 (워크플로 ${list.length}개 평균)</div><div class="big"><b>${pg["전체 진행률"]}%</b><span class="tag">계산 ${pg["갱신"]}</span></div><div class="pbar"><i style="width:${pg["전체 진행률"]}%"></i></div>
+   <div class="pl">${list.map(r=>`<div>${(WF[r["워크플로"]]||[r["워크플로"]])[0]}</div><div><div class="pbar" style="height:6px;margin:0"><i style="height:6px;width:${r["진행률"]}%"></i></div></div><div>${Math.round(r["진행률"])}%</div><div class="n">${r["받음"]!=null?fmt(r["받음"])+" / "+fmt(r["전체"])+" "+(r["단위"]||"")+" · ":""}${r["비고"]||""}${r["셈법"]==="완료형"?" (마지막 상태로 셈)":""}</div>`).join("")}</div>`}
+ catch(e){document.getElementById("prog").innerHTML='<div class="tag">진행률 파일을 아직 못 읽었어요(한 시간마다 새로 계산).</div>'}
  try{
   const runs=(await j(`https://api.github.com/repos/${OWNER}/${REPO}/actions/runs?per_page=100`)).workflow_runs;
   const by={};runs.forEach(r=>{(by[r.name]=by[r.name]||[]).push(r)});
@@ -85,9 +100,9 @@ async function load(){
    let cls="ok",st="성공";if(r.status!=="completed"){cls="run";st=r.status==="queued"||r.status==="pending"?"대기":"진행 중"}else if(r.conclusion==="failure"){cls="bad";st="실패"}else if(r.conclusion==="cancelled"){cls="warn";st="취소"}
    if(r.status==="completed"&&Date.now()-new Date(r.updated_at)>6*36e5&&cls==="ok"){cls="warn";st="성공(6시간 넘게 쉼)"}
    const sum=Object.entries(c).map(([s,n])=>({success:"성공",failure:"실패",cancelled:"취소",in_progress:"진행",queued:"대기"}[s]||s)+" "+n).join(" · ");
-   return `<tr><td>${WF[k][0]}<div class="tag">${k}</div></td><td class="desc">${WF[k][1]}</td><td><span class="dot ${cls}"></span>${st}</td><td><a href="${r.html_url}">${ago(r.created_at)}</a></td><td class="tag">${sum||"-"}</td></tr>`});
+   return `<tr><td>${WF[k][0]}<div class="tag">${k}</div></td><td class="desc">${WF[k][1]}</td><td>${pctCell(P[k])}</td><td><span class="dot ${cls}"></span>${st}</td><td><a href="${r.html_url}">${ago(r.created_at)}</a></td><td class="tag">${sum||"-"}</td></tr>`});
   document.getElementById("wf").innerHTML=rows.join("");
- }catch(e){document.getElementById("wf").innerHTML=`<tr><td colspan="5">워크플로를 읽지 못했어요(${e.message}). 잠시 뒤 다시 읽어 주세요.</td></tr>`}
+ }catch(e){document.getElementById("wf").innerHTML=`<tr><td colspan="6">워크플로를 읽지 못했어요(${e.message}). 잠시 뒤 다시 읽어 주세요.</td></tr>`}
  try{const idx=await j(RAW(REPO,"catalog/all_index.json"));cards.push(card("자료 색인",fmt(idx["자료 수"])+"건","갱신 "+(idx["갱신"]||"")))}catch(e){}
  try{const rows=parseCSV(await t(RAW("culture-files","data/_state.csv")));const h=rows[0],si=h.indexOf("상태");const body=rows.slice(1).filter(r=>r.length>1);const ok=body.filter(r=>(r[si]||"").startsWith("성공")).length,bad=body.filter(r=>(r[si]||"").startsWith("실패")).length;
   cards.push(card("문화 파일데이터",fmt(body.length)+" / 약 9,100","성공 "+fmt(ok)+" · 실패 "+fmt(bad),body.length/91))}catch(e){}
