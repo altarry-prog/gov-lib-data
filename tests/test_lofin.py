@@ -39,6 +39,16 @@ class T(unittest.TestCase):
                 for f in fs:
                     self.assertNotIn("LOFINKEY9", open(os.path.join(root, f), encoding="utf-8-sig").read())
 
+    def test_unreachable_stops_fast(self):
+        calls = []
+        def get(u):
+            calls.append(u)
+            raise OSError("timed out")
+        with tempfile.TemporaryDirectory() as d:
+            m = L.run(out=d, key="K", get=get, today=dt.date(2026, 12, 2), log=lambda *a: None, wait=0)
+            self.assertEqual(m["상태"], "접속 안 됨")
+            self.assertEqual(len(calls), 1)
+
     def test_no_key(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(L.run(out=d, key="", log=lambda *a: None)["상태"], "키 없음")
