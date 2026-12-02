@@ -4,6 +4,17 @@ import culture_api as ca
 
 
 class T(unittest.TestCase):
+    def test_failure_keeps_previous_data(self):
+        job = {"id": "x", "name": "x", "kind": "facility", "key": "NOKEY", "src": "s"}
+        with tempfile.TemporaryDirectory() as d:
+            ca.save(job, {"상태": "성공", "rows": [{"facNm": "가", "ctprvnNm": "경기도", "signguNm": "부천시"}]}, root=d, today="2026-11-26")
+            m = ca.save(job, {"상태": "실패", "rows": [], "비고": "HTTP Error 503"}, root=d, today="2026-12-01")
+            self.assertIn("앞선 정리본 유지", m["상태"])
+            meta = json.load(open(os.path.join(d, "x", "meta.json"), encoding="utf-8"))
+            self.assertEqual(meta["건수"], 1)
+            self.assertEqual(meta["마지막 실패"]["날짜"], "2026-12-01")
+            self.assertIn("부천시", open(os.path.join(d, "x", "by_sigungu.csv"), encoding="utf-8-sig").read())
+
     def test_find_items_and_region(self):
         obj = {"response": {"body": {"totalCount": 2, "items": {"item": [
             {"facNm": "가도서관", "ROAD_NM_ADDR": "경기도 부천시 원미구 길주로 1", "TELNO": "032-000"},
