@@ -25,7 +25,15 @@ class TAssembly(unittest.TestCase):
 
 class TAssemblyDetail(unittest.TestCase):
     def get(self, u):
+        if "TVBPMBILL11" in u:
+            return json.dumps({"TVBPMBILL11": [{"head": [{"list_total_count": 2}]}, {"row": [
+                {"AGE": "22", "BILL_NO": "2218534", "BILL_NAME": "도서관법 일부개정법률안(대안)", "PROPOSER": "문화체육관광위원장",
+                 "PROPOSER_KIND": "위원장", "PROPOSE_DT": "2026-04-22", "CURR_COMMITTEE": "문화체육관광위원회"},
+                {"AGE": "22", "BILL_NO": "2223419", "BILL_NAME": "조세특례제한법 일부개정법률안(대안)", "PROPOSER": "재정경제기획위원장",
+                 "PROPOSER_KIND": "위원장", "PROPOSE_DT": "2026-12-01", "CURR_COMMITTEE": "재정경제기획위원회"}]}]}).encode()
         if "ALLBILL" in u:
+            if "BILL_NO=2218534" not in u:
+                return json.dumps({"RESULT": {"CODE": "ERROR-300", "MESSAGE": "필수 값이 누락되어 있습니다."}}).encode()
             return json.dumps({"ALLBILL": [{"head": [{"list_total_count": 1}]}, {"row": [
                 {"ERACO": "제22대", "BILL_NO": "2218534", "BILL_NM": "도서관법 일부개정법률안(대안)", "PPSR_KND": "위원장",
                  "PPSR_NM": "문화체육관광위원장", "PPSL_DT": "2026-04-22", "RGS_CONF_RSLT": "원안가결", "PROM_NO": "21745"}]}]}).encode()
@@ -47,6 +55,8 @@ class TAssemblyDetail(unittest.TestCase):
                 self.assertEqual(m["위원장 대안"]["건수"], 1)
                 cmt = open(os.path.join(d, "committee_bills.csv"), encoding="utf-8-sig").read()
                 self.assertIn("2218534", cmt)
+                self.assertIn("21745", cmt)               # ALLBILL 로 공포번호 채움
+                self.assertNotIn("조세특례", cmt)          # 다른 위원회 대안은 뺌
                 sm = open(os.path.join(d, "summaries.csv"), encoding="utf-8-sig").read()
                 self.assertIn("납본을 제한", sm)
                 self.assertIn("(AI)을 활용", sm)                    # 줄바꿈 정리
