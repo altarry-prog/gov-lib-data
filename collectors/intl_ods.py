@@ -30,9 +30,11 @@ PORTALS = {
     "uk-gov": {"type": "ckan", "base": "https://www.data.gov.uk", "dir": "uk", "name": "영국 정부 공개자료(data.gov.uk) 중 문화·도서관·박물관·유산 기관 자료",
                "queries": ["public libraries", "museums", "arts council", "heritage", "culture media sport", "galleries", "archives"],
                "orgs": r"Culture|Arts Council|Librar|Museum|Heritage|Gallery|Archives|National Lottery|Historic England",
+               # 2026-12-02 첫 실행: 문화 기관의 행정 투명성 자료(고위직 출장·접대·특별보좌관 이름, 지출 내역, 조직도)까지 받아 이름 칸이 들어감 → 제목으로 뺌
+               "exclude": r"spend|transaction|procurement|\bGPC\b|organogram|workforce|hospitality|expense|ministerial|special advis|salar|staff|meeting|business cost|complaint|energy|prompt payment|contract|COINS|baseline|equality|over £?500|over £?25|25k|financial|gifts|travel|senior",
                "license": "영국 Open Government Licence 등 — 자료마다 catalog.csv 이용조건 칸"},
 }
-DROP = re.compile(r"t[ée]l[ée]phone|\btel\b|phone|fax|e-?mail|courriel|mail|contact|latitude|longitude|coordonn|geo_?point|geo_?shape|geolocalisation|"
+DROP = re.compile(r"(^|\b)(name|names|minister|adviser|advisor|official|forename|surname|full name)(\b|$)|t[ée]l[ée]phone|\btel\b|phone|fax|e-?mail|courriel|mail|contact|latitude|longitude|coordonn|geo_?point|geo_?shape|geolocalisation|"
                   r"\bnom\b.*(responsable|directeur|contact)|responsable|directeur|siret|adresse_?mail", re.I)
 MAX_ROWS = 200000
 MAX_BYTES = 20 * 1024 * 1024
@@ -78,12 +80,13 @@ def catalog_socrata(base, get=http, wait=5):
 
 def catalog_ckan(p, get=http, wait=5):
     orgs = re.compile(p.get("orgs", "."), re.I)
+    excl = re.compile(p["exclude"], re.I) if p.get("exclude") else None
     seen = {}
     for q in p.get("queries", []):
         d = json.loads(get(f"{p['base']}/api/action/package_search?q={urllib.parse.quote(q)}&rows=200", wait=wait))
         for pk in (d.get("result") or {}).get("results", []):
             org = (pk.get("organization") or {}).get("title", "")
-            if not orgs.search(org) or pk.get("name") in seen:
+            if not orgs.search(org) or pk.get("name") in seen or (excl and excl.search(pk.get("title", "") + " " + pk.get("name", ""))):
                 continue
             csvs = [r for r in pk.get("resources") or [] if str(r.get("format", "")).lower() == "csv" and r.get("url")]
             seen[pk["name"]] = {"id": pk.get("name", ""), "제목": pk.get("title", ""), "주제": org,
@@ -189,6 +192,10 @@ def run(only=None, get=http, log=print, today=None, max_n=300, wait=5, root=ROOT
                 skipped.append(f"{m['id']}: {str(e)[:80]}")
                 m["받음"] = "실패"
             time.sleep(0.5)
+        keep = {f"{m['id']}.csv.gz" for m in cat}
+        for fn in os.listdir(out):   # 목록에서 빠진 자료(거르기에 걸린 것)의 파일은 지운다
+            if fn.endswith(".csv.gz") and fn not in keep:
+                os.remove(os.path.join(out, fn))
         with open(cp, "w", encoding="utf-8-sig", newline="") as fh:
             w = csv.DictWriter(fh, fieldnames=["id", "제목", "주제", "키워드", "줄 수", "이용조건", "갱신일", "받음"], extrasaction="ignore")
             w.writeheader()
