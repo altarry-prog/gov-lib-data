@@ -49,3 +49,8 @@ class T(unittest.TestCase):
         rows, st = W.run_board({"url": "https://blk.test/x?paged={page}", "pages": 2, "item": "/citybuild/archives/\\d+"}, get=get, delay=0)
         self.assertEqual(rows, [])
         self.assertIn("robots", st["비고"])
+
+
+class TUA(unittest.TestCase):
+    def test_user_agent_ascii(self):
+        W.UA.encode("latin-1")

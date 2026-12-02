@@ -61,6 +61,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: 갈래 결과를 점검표에 반영
         run: |
+          git pull -q --rebase origin main   # checkout 은 실행을 부른 시점이라 갈래들이 올린 결과가 없음
           python3 collectors/kcisa.py --merge-big
           git config user.name "gov-lib-data bot"
           git config user.email "actions@users.noreply.github.com"
