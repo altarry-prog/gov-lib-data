@@ -98,6 +98,15 @@ def run(out=OUT, key=None, get=http_get, today=None, log=print, first_year=2016,
         log("LOFIN_KEY 없음")
         json.dump({"상태": "키 없음", "수집일": today.isoformat()}, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False)
         return {"상태": "키 없음"}
+    # 2026-12-02 첫 실행: GitHub(해외) 서버에서는 응답 없이 45분을 기다리다 끝남 → 먼저 한 번 짧게 찔러 보고 막혔으면 바로 끝낸다
+    try:
+        call(lambda u: get(u) if get is not http_get else http_get(u, timeout=25), key, "BEDDH", tries=1, wait=0, pIndex=1, pSize=1, fyr=today.year - 1)
+    except Exception as e:  # noqa: BLE001
+        meta = {"원천": "지방재정365 OPEN API", "수집일": today.isoformat(), "상태": "접속 안 됨",
+                "비고": "지방재정365 가 이 서버(GitHub, 해외)의 접속에 답하지 않음 — 국내 PC 에서 돌려야 함. " + str(e)[:120].replace(key, "***")}
+        json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        log(meta["비고"])
+        return meta
     done, skipped, counts = [], [], {}
     lp = os.path.join(out, "library_projects")
     for y in range(first_year, today.year + 1):
