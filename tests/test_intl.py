@@ -93,32 +93,42 @@ class TEstat(unittest.TestCase):
 
 
 class TOds(unittest.TestCase):
-    def test_catalog_export_drops_contact_and_continues(self):
+    def test_udata_drops_contact_and_continues(self):
         import intl_ods as O
-        cat = {"total_count": 3, "results": [
-            {"dataset_id": "bibliotheques", "metas": {"default": {"title": "Bibliothèques", "records_count": 2, "license": "Licence Ouverte", "modified": "2026-11-01", "theme": ["Livre"]}}},
-            {"dataset_id": "casse", "metas": {"default": {"title": "x", "records_count": 1, "modified": "2026-11-01"}}},
-            {"dataset_id": "enorme", "metas": {"default": {"title": "y", "records_count": 900000, "modified": "2026-11-01"}}}]}
-        csvb = "nom,commune,telephone,courriel,latitude,surface\nMédiathèque A,Lyon,0102,a@b.fr,45.7,1200\nB,Paris,03,c@d.fr,48.8,800\n".encode()
+        cat = {"data": [
+            {"slug": "bibliotheques", "title": "Bibliothèques", "license": "lov2", "last_modified": "2026-11-01", "tags": ["livre"],
+             "resources": [{"format": "csv", "url": "https://x.test/b.csv"}]},
+            {"slug": "casse", "title": "x", "resources": [{"format": "csv", "url": "https://x.test/casse.csv"}]},
+            {"slug": "pdf-seul", "title": "y", "resources": [{"format": "pdf", "url": "https://x.test/y.pdf"}]}], "next_page": None}
+        csvb = "nom,commune,telephone,courriel,latitude,surface\nMédiathèque A,Lyon,0102,a@b.fr,45.7,1200\n".encode()
 
         def get(u, timeout=120, tries=3, wait=0):
-            if "catalog/datasets?" in u:
+            if "/api/1/organizations/" in u:
                 return json.dumps(cat).encode()
-            if "/casse/" in u:
+            if "casse" in u:
                 raise OSError("reset")
             return csvb
         with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "data", "intl", "fr"))
+            open(os.path.join(d, "data", "intl", "fr", "ancien.csv.gz"), "wb").write(b"x")
             r = O.run(only="fr-culture", get=get, log=lambda *a: None, wait=0, root=d)
             self.assertEqual(r["fr-culture"], "일부")
             rows = list(csv.reader(gzip.open(os.path.join(d, "data", "intl", "fr", "bibliotheques.csv.gz"), "rt", encoding="utf-8-sig")))
             self.assertEqual(rows[0], ["nom", "commune", "surface"])
+            self.assertFalse(os.path.exists(os.path.join(d, "data", "intl", "fr", "ancien.csv.gz")))   # 목록에 없는 파일은 지움
             c = {x["id"]: x for x in csv.DictReader(open(os.path.join(d, "data", "intl", "fr", "catalog.csv"), encoding="utf-8-sig"))}
-            self.assertEqual(c["enorme"]["받음"], "목록만(줄 많음)")
+            self.assertEqual(c["pdf-seul"]["받음"], "목록만(CSV 없음)")
             self.assertEqual(c["casse"]["받음"], "실패")
+
+    def test_non_json_reports_head(self):
+        import intl_ods as O
+        with self.assertRaises(RuntimeError) as cm:
+            O.jload(b"<!doctype html><html>blocked</html>", "https://x.test")
+        self.assertIn("JSON 아님", str(cm.exception))
 
 
 class TPortals(unittest.TestCase):
-    def test_socrata_and_ckan(self):
+    def test_ckan(self):
         import intl_ods as O
         soc = {"resultSetSize": 1, "results": [{"resource": {"id": "abcd-1234", "name": "Museum Data Files", "data_updated_at": "2026-10-01"},
                                                 "classification": {"categories": ["Museums"]}, "metadata": {"license": "Public Domain"}}]}
@@ -131,15 +141,13 @@ class TPortals(unittest.TestCase):
         body = "name,city,email,visits\nMuseum A,Boston,a@b.org,100\n".encode()
 
         def get(u, timeout=120, tries=3, wait=0):
-            if "api.us.socrata.com" in u:
-                return json.dumps(soc).encode()
             if "package_search" in u:
                 return json.dumps(ck).encode()
             return body
         with tempfile.TemporaryDirectory() as d:
-            r = O.run(only="us-imls,uk-gov", get=get, log=lambda *a: None, wait=0, root=d)
-            self.assertEqual(r, {"us-imls": "완료", "uk-gov": "완료"})
-            rows = list(csv.reader(gzip.open(os.path.join(d, "data", "intl", "us_imls_portal", "abcd-1234.csv.gz"), "rt", encoding="utf-8-sig")))
+            r = O.run(only="uk-gov", get=get, log=lambda *a: None, wait=0, root=d)
+            self.assertEqual(r, {"uk-gov": "완료"})
+            rows = list(csv.reader(gzip.open(os.path.join(d, "data", "intl", "uk", "public-libraries-england.csv.gz"), "rt", encoding="utf-8-sig")))
             self.assertEqual(rows[0], ["city", "visits"])   # name 칸도 버림
             uk = {x["id"]: x for x in csv.DictReader(open(os.path.join(d, "data", "intl", "uk", "catalog.csv"), encoding="utf-8-sig"))}
             self.assertIn("public-libraries-england", uk)
