@@ -78,7 +78,7 @@ def build(get_text=http_text, today=None):
     m = jload("data/mcst/meta.json")
     if m:
         d = m.get("통계표자료") or {}
-        rows.append(item("mcst-stat", int(d.get("누적") or 0), int(m.get("통계표") or 0), "표", f"실패 {d.get('실패', 0)} · MDSS 조사 {(m.get('MDSS') or {}).get('조사연도', '')}개"))
+        rows.append(item("mcst-stat", int(d.get("누적") or 0), int(m.get("통계표") or 0), "표", f"문체부 통계표 · 실패 {d.get('실패', 0)} · 조사 원자료(MDSS) {(m.get('MDSS') or {}).get('조사연도', '')}개 조사·연도"))
 
     m = jload("data/mcst/report_files.meta.json")
     if m:
@@ -102,7 +102,7 @@ def build(get_text=http_text, today=None):
     m = jload("data/libsta_ref/meta.json")
     if m:
         ys = m.get("결과표 연도") or []
-        rows.append(item("libsta-ref", len(ys), 2025 - 2007 + 1, "연도", f"자료실 글 {m.get('글', '')}건"))
+        rows.append(item("libsta-ref", len(ys), 2025 - 2007 + 1, "연도", f"공공도서관 결과표 {min(ys) if ys else ''}~{max(ys) if ys else ''} · 자료실 글 {m.get('글', '')}건"))
 
     m = jload("data/lofin/meta.json")
     if m:
@@ -123,13 +123,51 @@ def build(get_text=http_text, today=None):
     if im or eu or es:
         parts = [status_pct((x or {}).get("상태")) for x in (im, eu, es)]
         rows.append({"워크플로": "intl-stats", "진행률": round(sum(parts) / 3, 1),
-                     "비고": f"미국 IMLS {(im or {}).get('연도', '')} · Eurostat 표 {(eu or {}).get('표', '')} · 일본 e-Stat 표 {(es or {}).get('표', '대기')}", "셈법": "완료형"})
+                     "비고": f"미국 IMLS 공공도서관 조사 {(im or {}).get('연도', '')} · Eurostat 문화 표 {(eu or {}).get('표', '')}개 · 일본 e-Stat 표 {(es or {}).get('표', '대기')}" + "".join(
+                         f" · {nm} 공개자료 목록 {(jload(f'data/intl/{c}/meta.json') or {}).get('목록')}건"
+                         for c, nm in (("fr", "프랑스"), ("us", "미국"), ("uk", "영국"), ("de", "독일"), ("ca", "캐나다"), ("au", "호주"), ("fi", "핀란드"))
+                         if (jload(f"data/intl/{c}/meta.json") or {}).get("목록")), "셈법": "완료형"})
+
+    def n(v):
+        try:
+            return f"{int(v):,}"
+        except (TypeError, ValueError):
+            return str(v or "")
+
+    def amount(wf, mm):   # 2026-12-02 사용자 요청: 완료된 수집은 무엇을 얼마나 받았는지 대략
+        if wf == "openfiscal":
+            ar = mm.get("영역별 줄(by_area.csv)") or {}
+            return f"{mm.get('연도', '')} {len(mm.get('소관') or [])}개 소관 {n(mm.get('받음'))}묶음 · 도서관·독서 관련 사업 {n(mm.get('관심 사업 줄'))}줄 · 문화 영역 꼬리표 {n(sum(ar.values()))}줄"
+        if wf == "heritage":
+            return f"국가유산 목록 {n(mm.get('건수'))}건"
+        if wf == "ordinance":
+            return f"도서관·독서 자치법규 {n(mm.get('건수'))}건(광역 {len(mm.get('광역별') or {})}곳)"
+        if wf == "population":
+            return f"시군구 {n(mm.get('시군구수'))}곳 성·연령별 주민등록 인구(기준 {mm.get('기준연월', '')})"
+        if wf == "agency-reports":
+            src = mm.get("원천") or {}
+            return " · ".join(f"{k} 보고서 목록 {n((v or {}).get('건수'))}건" for k, v in src.items() if isinstance(v, dict))
+        if wf == "unify":
+            return f"자료 {n(mm.get('자료 수'))}개를 시군구 한 표 {n(mm.get('줄'))}줄로(코드 붙은 줄 {n(mm.get('코드 붙은 줄'))})"
+        return ""
 
     for wf, rel in [("openfiscal", "data/openfiscal/meta.json"), ("heritage", "data/heritage/meta.json"), ("ordinance", "data/ordinance/meta.json"),
                     ("population", "data/population/meta.json"), ("agency-reports", "data/agency_reports/meta.json"), ("unify", "data/unified/meta.json")]:
         mm = jload(rel)
         if mm:
-            rows.append(done_item(wf, mm))
+            rows.append(done_item(wf, mm, amount(wf, mm)))
+
+    kp, kb = jload("data/kopis/meta.json"), jload("data/kobis/meta.json")
+    if kp or kb:
+        rows.append(done_item("culture-stats", kp or kb, f"KOPIS 공연 통계(지역·장르 월별, {(kp or {}).get('기준일', '')}) · KOBIS 지역별 주간 박스오피스 {len((kb or {}).get('지역') or []) if isinstance((kb or {}).get('지역'), list) else (kb or {}).get('지역', '')}개 지역"))
+
+    wb = os.path.join(ROOT, "data", "web_boards", "index.csv") if "ROOT" in globals() else "data/web_boards/index.csv"
+    try:
+        bs = list(csv.DictReader(open(wb, encoding="utf-8-sig")))
+        ok = [b for b in bs if b.get("상태") in ("완료", "일부")]
+        rows.append(item("web-boards", len(ok), len(bs), "게시판", f"글 목록 {n(sum(int(b.get('건수') or 0) for b in bs))}건 · " + " · ".join(f"{b['id']} {b.get('건수')}" for b in bs)))
+    except (OSError, ValueError):
+        pass
 
     known = [r["진행률"] for r in rows if isinstance(r.get("진행률"), (int, float))]
     return {"갱신": dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).strftime("%Y-%m-%d %H:%M"),
