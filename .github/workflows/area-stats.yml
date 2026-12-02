@@ -1,0 +1,37 @@
+name: area-stats
+# 지역 단위 보조 통계: 학교알리미 학교도서관 현황(최근 3년, 학교마다) + SGIS 읍면동 인구·가구.
+# 부천 공공도서관과 학교도서관을 함께 보고, 도서관 없는 동·1관당 인구를 보는 데 쓴다.
+# 매월 23일 + 수동. 키 SCHOOLINFO_KEY, SGIS_KEY·SGIS_SECRET(Secrets). 한쪽이 실패해도 다른 쪽은 계속.
+on:
+  schedule: [{ cron: "41 20 22 * *" }]   # 매월 23일 05:41(한국 시각)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: "${{ github.workflow }}", cancel-in-progress: false }
+jobs:
+  area:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: 시험
+        run: python3 -m unittest discover -s tests
+      - name: 학교도서관(학교알리미)
+        timeout-minutes: 25
+        continue-on-error: true
+        env: { SCHOOLINFO_KEY: "${{ secrets.SCHOOLINFO_KEY }}" }
+        run: python3 -u collectors/schoolinfo_lib.py run
+      - name: 읍면동 인구(SGIS)
+        timeout-minutes: 25
+        continue-on-error: true
+        env: { SGIS_KEY: "${{ secrets.SGIS_KEY }}", SGIS_SECRET: "${{ secrets.SGIS_SECRET }}" }
+        run: python3 -u collectors/sgis_pop.py run
+      - name: 반영
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name "gov-lib-data bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A data/schoollib data/sgis
+          git diff --cached --quiet || { git commit -qm "area-stats: $(date +%F) 학교도서관·읍면동 인구"; for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep $((i*10)); done; }
