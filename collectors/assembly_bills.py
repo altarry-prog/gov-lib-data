@@ -3,7 +3,7 @@
 원천: 열린국회정보 오픈API '국회의원 발의법률안'(nzmimeepazxkubdpn). 키 ASSEMBLY_KEY(환경변수, 기록에서 가림).
 결과: data/assembly/culture_bills.csv, meta.json. 발의자·공동발의자 이름 칸은 저장하지 않는다(개인 이름 저장 안 함 규칙).
 2026-12-01(납본 AI 법 누락 대응): 제목만 있어 '납본·AI' 같은 내용으로 찾을 수 없었고, 실제 통과한 위원장 대안이 빠졌음.
-- 위원장 대안: 의안정보 통합 API(ALLBILL, 소관 문화체육관광위원회·제안자구분 위원장) → data/assembly/committee_bills.csv
+- 위원장 대안: 의안 목록 TVBPMBILL11(제안자구분 위원장, 문화체육관광위원장) + 의안정보 통합 ALLBILL(의안번호마다 본회의·공포) → data/assembly/committee_bills.csv
 - 제안이유·주요내용: BPMBILLSUMMARY(의안번호마다) → data/assembly/summaries.csv (22대·21대 문화 법률안 + 대안, 한 번 받은 것은 다시 안 받음)
 """
 import argparse, csv, datetime as dt, json, os, re, time, urllib.parse, urllib.request
@@ -59,27 +59,50 @@ def api_rows(get, key, url, name, tries=3, **q):
     raise RuntimeError(last)
 
 
-def committee_bills(get, key, log=print):
-    """문화체육관광위원회 위원장 대안·제안 법률안. 제안자명은 직책(위원장)이라 남긴다."""
-    out, notes, n = [], [], 1
-    while n < 50:
+LIST = "https://open.assembly.go.kr/portal/openapi/TVBPMBILL11"
+
+
+def committee_bills(get, key, ages=(20, 21, 22), log=print, detail_limit=600):
+    """문화체육관광위원회(20대 일부는 교육문화체육관광위원회) 위원장 대안·제안 법률안. 제안자명은 직책(위원장)이라 남긴다.
+    2026-12-02: ALLBILL 은 BILL_NO 가 필수라 목록을 못 뽑음(ERROR-300) → 목록은 TVBPMBILL11(AGE, PROPOSER_KIND=위원장),
+    본회의 결과·공포는 ALLBILL 을 의안번호마다 불러 채운다."""
+    out, notes = [], []
+    for age in ages:
+        n = 1
+        while n < 20:
+            try:
+                rows, total, note = api_rows(get, key, LIST, "TVBPMBILL11", pIndex=n, pSize=1000, AGE=age, PROPOSER_KIND="위원장")
+            except Exception as e:  # noqa: BLE001
+                notes.append(f"대안 {age}대 {n}쪽: {str(e)[:100]}")
+                break
+            if note:
+                notes.append(f"대안 {age}대 {n}쪽: {note}")
+            if not rows:
+                break
+            for r in rows:
+                who = str(r.get("PROPOSER") or "")
+                if not (COMMITTEE.search(who) or COMMITTEE.search(str(r.get("CURR_COMMITTEE") or ""))):
+                    continue
+                out.append({k: "" for k in CMT_KEEP} | {
+                    "ERACO": f"제{r.get('AGE') or age}대", "BILL_ID": r.get("BILL_ID") or "", "BILL_NO": r.get("BILL_NO") or "",
+                    "BILL_KND": "법률안", "BILL_NM": r.get("BILL_NAME") or "", "PPSR_KND": "위원장",
+                    "PPSR_NM": who if "위원장" in who else "", "PPSL_DT": r.get("PROPOSE_DT") or "",
+                    "JRCMIT_NM": r.get("CURR_COMMITTEE") or "", "LINK_URL": r.get("LINK_URL") or ""})
+            if n * 1000 >= total:
+                break
+            n += 1
+            time.sleep(0.3)
+    for r in sorted(out, key=lambda r: r["PPSL_DT"], reverse=True)[:detail_limit]:
         try:
-            rows, total, note = api_rows(get, key, ALLBILL, "ALLBILL", pIndex=n, pSize=1000,
-                                         JRCMIT_NM="문화체육관광위원회", PPSR_KND="위원장")
+            rows, _, _ = api_rows(get, key, ALLBILL, "ALLBILL", tries=2, BILL_NO=r["BILL_NO"], pIndex=1, pSize=1)
         except Exception as e:  # noqa: BLE001
-            notes.append(f"대안 {n}쪽: {str(e)[:100]}")
-            break
-        if note:
-            notes.append(f"대안 {n}쪽: {note}")
-        if not rows:
-            break
-        for r in rows:
-            nm = str(r.get("PPSR_NM") or "")
-            out.append({k: (r.get(k) or "") for k in CMT_KEEP} | {"PPSR_NM": nm if "위원장" in nm else ""})
-        if len(out) >= total:
-            break
-        n += 1
-        time.sleep(0.3)
+            notes.append(f"결과 {r['BILL_NO']}: {str(e)[:80]}")
+            continue
+        if rows:
+            for k in ("JRCMIT_NM", "JRCMIT_PROC_RSLT", "RGS_RSLN_DT", "RGS_CONF_RSLT", "GVRN_TRSF_DT", "PROM_LAW_NM", "PROM_DT", "PROM_NO"):
+                if rows[0].get(k):
+                    r[k] = rows[0][k]
+        time.sleep(0.2)
     return out, notes
 
 
@@ -142,13 +165,13 @@ def run(out=OUT, key=None, get=http_get, ages=(20, 21, 22), today=None, log=prin
             "건수": len(keep), "대수별": totals, "뺀 칸": "발의자·공동발의자 이름(PROPOSER, RST_PROPOSER, PUBL_PROPOSER, MEMBER_LIST)",
             "판정": "문체위 = 소관위원회가 문화체육관광위원회 / 이름 = 법률안 이름에 문화 낱말", "비고": notes[:20]}
     if detail:
-        cmt, cnotes = committee_bills(get, key, log=log)
+        cmt, cnotes = committee_bills(get, key, ages=ages, log=log)
         if cmt:
             with open(os.path.join(out, "committee_bills.csv"), "w", encoding="utf-8-sig", newline="") as f:
                 w = csv.DictWriter(f, fieldnames=CMT_KEEP)
                 w.writeheader()
                 w.writerows(sorted(cmt, key=lambda r: r["PPSL_DT"], reverse=True))
-        meta["위원장 대안"] = {"건수": len(cmt), "호출": ALLBILL, "비고": cnotes}
+        meta["위원장 대안"] = {"건수": len(cmt), "호출": [LIST, ALLBILL], "비고": cnotes[:20]}
         nos = [r["BILL_NO"] for r in sorted(cmt, key=lambda r: r["PPSL_DT"], reverse=True)] + \
               [r["BILL_NO"] for r in keep if str(r["AGE"]) in ("22", "21")]
         meta["제안이유·주요내용"] = summaries(get, key, nos, out, log=log) | {"호출": SUMMARY}
