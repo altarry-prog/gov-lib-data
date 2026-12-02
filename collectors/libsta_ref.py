@@ -4,7 +4,7 @@
 - 목록  /libsta/board/statref/list.do?pageNo=&display=  (JSON: BRD_SEQ, TITLE, FST_REG_DE, ATCH_FILE_ID)
 - 글    /libsta/board/statref/detail/<BRD_SEQ>  (첨부 링크 /libsta/filemanager/<ATCH_FILE_ID>/<순번>)
 결과(data/libsta_ref/):
-- index.csv  : 글 전부(번호·등록일·제목·첨부 이름·주소) — 결과보고서·이슈페이퍼·작은도서관 실태조사 포함
+- index.csv  : 통계·평가·기타 자료실 글 전부(게시판·번호·등록일·제목·첨부 이름·주소) — 결과보고서, 공공도서관 운영평가 결과보고서·지침, 작은도서관 실태조사 포함
 - tables/<연도>_<시트>.csv.gz : '결과표' 글의 엑셀을 시트마다 CSV 로(병합된 머리줄을 '_'로 이어 한 줄로). 전화·팩스 칸은 버림
 - national.csv : 연도별 도서관 수(도서관코드 기준)와 받은 시트·칸 수 — 항목별 합계는 해마다 칸 구성이 달라 정리층에서 따로 맞춘다
 API(2022~)로는 못 보는 2007~2021년을 채우려는 것. 원본 엑셀은 저장하지 않는다(다시 받을 수 있음).
@@ -44,10 +44,13 @@ def fetch(get, u, tries=3, wait=2):
     raise RuntimeError(last or "응답 없음")
 
 
-def posts(get, wait=2):
+BOARDS = {"statref": "통계 자료실", "evalref": "평가 자료실", "etcref": "기타 자료실"}   # 2026-12-02: 운영평가 결과보고서·지침, 기타 현황표도 목록에
+
+
+def posts(get, wait=2, board="statref"):
     out, page = [], 1
     while page < 30:
-        d = json.loads(fetch(get, f"{BASE}/libsta/board/statref/list.do?search_txt=&search_option=&pageNo={page}&display=50", wait=wait))
+        d = json.loads(fetch(get, f"{BASE}/libsta/board/{board}/list.do?search_txt=&search_option=&pageNo={page}&display=50", wait=wait))
         rows = d.get("board_list") or []
         if not rows:
             break
@@ -137,22 +140,24 @@ def run(out=OUT, get=http, log=print, today=None, wait=2):
     os.makedirs(os.path.join(out, "tables"), exist_ok=True)
     written = set()
     skipped, index, national = [], [], {}
-    try:
-        ps = posts(get, wait=wait)
-    except Exception as e:  # noqa: BLE001
-        ps = []
-        skipped.append(f"목록: {str(e)[:120]}")
+    ps = []
+    for board in BOARDS:
+        try:
+            ps += [dict(x, _board=board) for x in posts(get, wait=wait, board=board)]
+        except Exception as e:  # noqa: BLE001
+            skipped.append(f"목록 {board}: {str(e)[:120]}")
     for p in ps:
+        board = p["_board"]
         seq, title = p.get("BRD_SEQ"), html.unescape(str(p.get("TITLE") or ""))
         try:
-            fl = files_of(fetch(get, f"{BASE}/libsta/board/statref/detail/{seq}", wait=wait).decode("utf-8", "replace"))
+            fl = files_of(fetch(get, f"{BASE}/libsta/board/{board}/detail/{seq}", wait=wait).decode("utf-8", "replace"))
         except Exception as e:  # noqa: BLE001
-            skipped.append(f"글 {seq}: {str(e)[:100]}")
+            skipped.append(f"글 {board} {seq}: {str(e)[:100]}")
             fl = []
-        index.append({"글번호": seq, "등록일": p.get("FST_REG_DE", ""), "제목": title,
+        index.append({"게시판": BOARDS[board], "글번호": seq, "등록일": p.get("FST_REG_DE", ""), "제목": title,
                       "첨부": " | ".join(n for _, n in fl), "첨부주소": " ".join(u for u, _ in fl),
-                      "원천주소": f"{BASE}/libsta/board/statref"})
-        if "결과표" not in title:
+                      "원천주소": f"{BASE}/libsta/board/{board}"})
+        if board != "statref" or "결과표" not in title:
             continue
         for u, name in fl:
             if not re.search(r"\.xlsx?$", name, re.I):
@@ -197,7 +202,7 @@ def run(out=OUT, get=http, log=print, today=None, wait=2):
             if fn not in written:
                 os.remove(os.path.join(out, "tables", fn))
     with open(os.path.join(out, "index.csv"), "w", encoding="utf-8-sig", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=["글번호", "등록일", "제목", "첨부", "첨부주소", "원천주소"])
+        w = csv.DictWriter(f, fieldnames=["게시판", "글번호", "등록일", "제목", "첨부", "첨부주소", "원천주소"])
         w.writeheader()
         w.writerows(index)
     if national:
@@ -206,8 +211,8 @@ def run(out=OUT, get=http, log=print, today=None, wait=2):
             w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
             w.writeheader()
             w.writerows(sorted(national.values(), key=lambda r: r["연도(실적)"]))
-    meta = {"원천": "국가도서관통계시스템 통계 자료실", "원천주소": f"{BASE}/libsta/board/statref", "수집일": today, "이용조건": LICENSE,
-            "글": len(index), "결과표 연도": sorted(national), "건너뜀": skipped[:40], "뺀 칸": "전화·팩스·담당자·이메일",
+    meta = {"원천": "국가도서관통계시스템 통계·평가·기타 자료실", "원천주소": [f"{BASE}/libsta/board/{b}" for b in BOARDS], "수집일": today, "이용조건": LICENSE,
+            "글": len(index), "게시판별 글": {v: sum(1 for r in index if r["게시판"] == v) for v in BOARDS.values()}, "결과표 연도": sorted(national), "건너뜀": skipped[:40], "뺀 칸": "전화·팩스·담당자·이메일",
             "주의": "결과표는 도서관별 원표. 해마다 칸 이름·구성이 달라 연도 간 비교는 칸을 맞춘 뒤에 한다",
             "상태": "일부" if skipped else "완료"}
     json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
