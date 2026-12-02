@@ -60,9 +60,93 @@ def fast_get(url, timeout=30):
             time.sleep(3)
 
 
-def job_of(a):
-    return {"id": f"kcisa-{a['id']}", "name": a["name"], "kind": a.get("kind", "facility"), "key": ENV,
-            "url": [a["url"]], "params": {}, "page": ("pageNo", "numOfRows", 500), "src": a["src"], "max_pages": 60}
+def job_of(a, big=False):
+    j = {"id": f"kcisa-{a['id']}", "name": a["name"], "kind": a.get("kind", "facility"), "key": ENV,
+         "url": [a["url"]], "params": {}, "page": ("pageNo", "numOfRows", 500), "src": a["src"], "max_pages": 60}
+    if big:   # 2026-12-02: 60쪽(3만 건) 한도에 걸린 큰 자료는 전체 건수만큼 쪽 수를 늘려 따로(kcisa-big) 받는다
+        j["grow"] = True
+    return j
+
+
+def is_big(aid, root=ROOT):
+    """큰 자료(kcisa-big 이 끝까지 받은 것)는 매월 묶음 실행에서 건너뛴다(3만 건으로 덮지 않게)."""
+    try:
+        return bool(json.load(open(os.path.join(root, "data", f"kcisa-{aid}", "meta.json"), encoding="utf-8")).get("큰자료"))
+    except (OSError, ValueError):
+        return False
+
+
+def patient_get(url, timeout=60, tries=5, wait=30):
+    """큰 자료용: 429(요청 과다)·5xx·끊김이면 30·60·90·120초 쉬었다 다시."""
+    for i in range(tries):
+        try:
+            return quick_get(url, timeout=timeout)
+        except Exception:  # noqa: BLE001
+            if i == tries - 1:
+                raise
+            time.sleep(wait * (i + 1))
+
+
+def big_targets(check=None):
+    """지난 결과에서 '페이지 한도'·'429' 로 일부만 받은 API id 들."""
+    check = check or os.path.join(ROOT, "data", "_check", "kcisa.json")
+    try:
+        res = json.load(open(check, encoding="utf-8"))["결과"]
+    except (OSError, ValueError, KeyError):
+        return []
+    return sorted((k for k, v in res.items() if v.get("상태") == "일부"
+                   and re.search(r"페이지 한도|429|끊김", str(v.get("비고", "")))), key=lambda x: int(x) if x.isdigit() else 0)
+
+
+def run_big(aid, log=print, get=None, root=ROOT):
+    """API 하나를 끝까지 받는다(쪽 수 = 전체 건수 ÷ 한 쪽, 최대 2,000쪽). 결과는 data/_check/kcisa_big/<id>.json."""
+    keys = parse_keys("\n".join(os.environ.get(n, "") for n in ("KCISA_KEYS", "KCISA_KEYS2", "KCISA_KEYS3")))
+    a = next((x for x in json.load(open(CAT, encoding="utf-8"))["apis"] if x["id"] == aid), None)
+    out = os.path.join(root, "data", "_check", "kcisa_big", f"{aid}.json")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    if not a or not keys:
+        r = {"자료": (a or {}).get("name", aid), "상태": "키 없음" if a else "목록에 없음"}
+        json.dump(r, open(out, "w", encoding="utf-8"), ensure_ascii=False)
+        return r
+    found = match([a], keys, log=log)
+    if aid not in found:
+        r = {"자료": a["name"], "상태": "맞는 키 없음"}
+    else:
+        job = job_of(a, big=True)
+        os.environ[ENV] = keys[found[aid]]
+        try:
+            res = ca.run_job(job, get=get or patient_get, log=lambda *x: None)
+            meta = ca.save(job, res, root=os.path.join(root, "data"))
+            mp = os.path.join(root, "data", job["id"], "meta.json")
+            if os.path.exists(mp) and res.get("rows"):
+                m = json.load(open(mp, encoding="utf-8"))
+                m["큰자료"] = True
+                json.dump(m, open(mp, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+            r = {k: meta.get(k) for k in ("자료", "상태", "건수", "시군구수", "비고")}
+        except Exception as e:  # noqa: BLE001
+            r = {"자료": a["name"], "상태": "오류", "비고": ca.redact(str(e), keys[found[aid]])[:200]}
+        finally:
+            os.environ.pop(ENV, None)
+    json.dump(r, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    log(f"{aid}: {r['상태']} {r.get('건수', '')} {r.get('비고', '')}")
+    return r
+
+
+def merge_big(root=ROOT):
+    """갈래별 결과(data/_check/kcisa_big/*.json)를 data/_check/kcisa.json 에 반영하고 지운다."""
+    d = os.path.join(root, "data", "_check", "kcisa_big")
+    main_p = os.path.join(root, "data", "_check", "kcisa.json")
+    m = json.load(open(main_p, encoding="utf-8")) if os.path.exists(main_p) else {"결과": {}}
+    n = 0
+    for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        if f.endswith(".json"):
+            r = json.load(open(os.path.join(d, f), encoding="utf-8"))
+            if r.get("상태") not in ("키 없음", "목록에 없음"):
+                m["결과"][f[:-5]] = r
+                n += 1
+            os.remove(os.path.join(d, f))
+    json.dump(m, open(main_p, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    return n
 
 
 def probe(a, key, get):
@@ -113,7 +197,15 @@ def run(only=None, log=print):
     log(f"키 {len(keys)}개, API {len(apis)}개")
     t0 = time.time()
     found = match(apis, keys, log=log)
+    old = {}
+    try:
+        old = json.load(open(os.path.join(ROOT, "data", "_check", "kcisa.json"), encoding="utf-8"))["결과"]
+    except (OSError, ValueError, KeyError):
+        pass
     for a in apis:
+        if is_big(a["id"]) and a["id"] in old:
+            summary[a["id"]] = old[a["id"]]   # 큰 자료는 kcisa-big 이 받는다
+            continue
         if a["id"] not in found:
             summary[a["id"]] = {"자료": a["name"], "상태": "맞는 키 없음"}
             continue
@@ -142,4 +234,15 @@ def run(only=None, log=print):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--only")
-    run(ap.parse_args().only)
+    ap.add_argument("--big", help="큰 자료 하나(id)를 끝까지")
+    ap.add_argument("--big-targets", action="store_true", help="큰 자료 id 목록(JSON)을 찍는다")
+    ap.add_argument("--merge-big", action="store_true")
+    a = ap.parse_args()
+    if a.big_targets:
+        print(json.dumps(big_targets()))
+    elif a.merge_big:
+        print("반영", merge_big())
+    elif a.big:
+        run_big(a.big)
+    else:
+        run(a.only)

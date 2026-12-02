@@ -8,6 +8,7 @@
 
 사용: python3 collectors/culture_api.py run [--only id1,id2] [--max-pages N]
 """
+import gzip
 import argparse
 import csv
 import datetime as dt
@@ -383,10 +384,16 @@ def save(job, res, root=ROOT, today=None):
     if job["kind"] == "facility" and rows:
         cleaned = [clean_row(r) for r in rows]
         cols = sorted({k for r in cleaned for k in r})
-        with open(os.path.join(out, "list.csv"), "w", encoding="utf-8-sig", newline="") as f:
+        big = len(cleaned) > 100000   # 2026-12-02: 10만 줄 넘으면 압축(파일 하나 100MB 아래)
+        name = "list.csv.gz" if big else "list.csv"
+        opener = (lambda p: gzip.open(p, "wt", encoding="utf-8-sig", newline="")) if big else (lambda p: open(p, "w", encoding="utf-8-sig", newline=""))
+        with opener(os.path.join(out, name)) as f:
             w = csv.DictWriter(f, fieldnames=cols)
             w.writeheader()
             w.writerows(cleaned)
+        stale = os.path.join(out, "list.csv" if big else "list.csv.gz")
+        if os.path.exists(stale):
+            os.remove(stale)
         kept = cols
     meta = {"자료": job["name"], "수집일": today, "상태": res["상태"], "건수": len(rows),
             "받은건수": len(res.get("rows", [])), "원천전체건수": res.get("전체건수"),
