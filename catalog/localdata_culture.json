@@ -1,0 +1,572 @@
+{
+ "설명": "행정안전부 지방행정 인허가 데이터(공공데이터포털 통합, 2026-01) 중 문화·관광·체육·출판 업종 63종. 시설(공연장·박물관·지방문화원 등)은 목록(연락처·좌표·대표자 제외)+시군구 개수, 업소는 시군구 개수만.",
+ "apis": [
+  {
+   "pk": "15155124",
+   "name": "숙박업",
+   "slug": "lodgings",
+   "cell": "E1",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/lodgings/info",
+   "src": "https://www.data.go.kr/data/15155124/openapi.do"
+  },
+  {
+   "pk": "15155090",
+   "name": "관광숙박업",
+   "slug": "tourist_accommodations",
+   "cell": "E1",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/tourist_accommodations/info",
+   "src": "https://www.data.go.kr/data/15155090/openapi.do"
+  },
+  {
+   "pk": "15154958",
+   "name": "청소년게임제공업",
+   "slug": "youth_game_providers",
+   "cell": "C3",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/youth_game_providers/info",
+   "src": "https://www.data.go.kr/data/15154958/openapi.do"
+  },
+  {
+   "pk": "15155139",
+   "name": "외국인관광도시민박업",
+   "slug": "foreigner_city_homestays",
+   "cell": "E1",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/foreigner_city_homestays/info",
+   "src": "https://www.data.go.kr/data/15155139/openapi.do"
+  },
+  {
+   "pk": "15155113",
+   "name": "농어촌민박업",
+   "slug": "rural_homestays",
+   "cell": "E1",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/rural_homestays/info",
+   "src": "https://www.data.go.kr/data/15155113/openapi.do"
+  },
+  {
+   "pk": "15154951",
+   "name": "인터넷컴퓨터게임시설제공업",
+   "slug": "pc_bangs",
+   "cell": "C3",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/pc_bangs/info",
+   "src": "https://www.data.go.kr/data/15154951/openapi.do"
+  },
+  {
+   "pk": "15155135",
+   "name": "노래연습장업",
+   "slug": "karaoke_rooms",
+   "cell": "C4",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/karaoke_rooms/info",
+   "src": "https://www.data.go.kr/data/15155135/openapi.do"
+  },
+  {
+   "pk": "15155155",
+   "name": "대중문화예술기획업",
+   "slug": "pop_culture_art_planners",
+   "cell": "C4",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/pop_culture_art_planners/info",
+   "src": "https://www.data.go.kr/data/15155155/openapi.do"
+  },
+  {
+   "pk": "15155103",
+   "name": "관광펜션업",
+   "slug": "tourist_pensions",
+   "cell": "E1",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/tourist_pensions/info",
+   "src": "https://www.data.go.kr/data/15155103/openapi.do"
+  },
+  {
+   "pk": "15155146",
+   "name": "박물관 및 미술관",
+   "slug": "museums_and_art_galleries",
+   "cell": "B3",
+   "kind": "facility",
+   "url": "https://apis.data.go.kr/1741000/museums_and_art_galleries/info",
+   "src": "https://www.data.go.kr/data/15155146/openapi.do"
+  },
+  {
+   "pk": "15154808",
+   "name": "한옥체험업",
+   "slug": "hanok_experience",
+   "cell": "E1",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/hanok_experience/info",
+   "src": "https://www.data.go.kr/data/15154808/openapi.do"
+  },
+  {
+   "pk": "15155149",
+   "name": "일반야영장업",
+   "slug": "general_campgrounds",
+   "cell": "E1",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/general_campgrounds/info",
+   "src": "https://www.data.go.kr/data/15155149/openapi.do"
+  },
+  {
+   "pk": "15155130",
+   "name": "관광사업자",
+   "slug": "tourism_businesses",
+   "cell": "E1",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/tourism_businesses/info",
+   "src": "https://www.data.go.kr/data/15155130/openapi.do"
+  },
+  {
+   "pk": "15154829",
+   "name": "종합여행업",
+   "slug": "comprehensive_travel_agencies",
+   "cell": "E1",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/comprehensive_travel_agencies/info",
+   "src": "https://www.data.go.kr/data/15154829/openapi.do"
+  },
+  {
+   "pk": "15154955",
+   "name": "일반게임제공업",
+   "slug": "general_game_providers",
+   "cell": "C3",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/general_game_providers/info",
+   "src": "https://www.data.go.kr/data/15154955/openapi.do"
+  },
+  {
+   "pk": "15154966",
+   "name": "공연장",
+   "slug": "performance_halls",
+   "cell": "B5",
+   "kind": "facility",
+   "url": "https://apis.data.go.kr/1741000/performance_halls/info",
+   "src": "https://www.data.go.kr/data/15154966/openapi.do"
+  },
+  {
+   "pk": "15154848",
+   "name": "영화상영관",
+   "slug": "movie_theaters",
+   "cell": "C2",
+   "kind": "facility",
+   "url": "https://apis.data.go.kr/1741000/movie_theaters/info",
+   "src": "https://www.data.go.kr/data/15154848/openapi.do"
+  },
+  {
+   "pk": "15155235",
+   "name": "전통사찰",
+   "slug": "traditional_temples",
+   "cell": "G1",
+   "kind": "facility",
+   "url": "https://apis.data.go.kr/1741000/traditional_temples/info",
+   "src": "https://www.data.go.kr/data/15155235/openapi.do"
+  },
+  {
+   "pk": "15154931",
+   "name": "게임물제작업",
+   "slug": "game_producers",
+   "cell": "C3",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/game_producers/info",
+   "src": "https://www.data.go.kr/data/15154931/openapi.do"
+  },
+  {
+   "pk": "15154788",
+   "name": "자동차야영장업",
+   "slug": "auto_campgrounds",
+   "cell": "E1",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/auto_campgrounds/info",
+   "src": "https://www.data.go.kr/data/15154788/openapi.do"
+  },
+  {
+   "pk": "15154825",
+   "name": "국내외여행업",
+   "slug": "domestic_international_travel_agencies",
+   "cell": "E1",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/domestic_international_travel_agencies/info",
+   "src": "https://www.data.go.kr/data/15154825/openapi.do"
+  },
+  {
+   "pk": "15155078",
+   "name": "비디오물제작업",
+   "slug": "video_producers",
+   "cell": "C2",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/video_producers/info",
+   "src": "https://www.data.go.kr/data/15155078/openapi.do"
+  },
+  {
+   "pk": "15154821",
+   "name": "국내여행업",
+   "slug": "domestic_travel_agencies",
+   "cell": "E1",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/domestic_travel_agencies/info",
+   "src": "https://www.data.go.kr/data/15154821/openapi.do"
+  },
+  {
+   "pk": "15154945",
+   "name": "복합유통게임제공업",
+   "slug": "mixed_game_providers",
+   "cell": "C3",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/mixed_game_providers/info",
+   "src": "https://www.data.go.kr/data/15154945/openapi.do"
+  },
+  {
+   "pk": "15154970",
+   "name": "관광공연장업",
+   "slug": "tourist_performance_halls",
+   "cell": "E1",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/tourist_performance_halls/info",
+   "src": "https://www.data.go.kr/data/15154970/openapi.do"
+  },
+  {
+   "pk": "15155246",
+   "name": "지방문화원",
+   "slug": "local_culture_centers",
+   "cell": "B6",
+   "kind": "facility",
+   "url": "https://apis.data.go.kr/1741000/local_culture_centers/info",
+   "src": "https://www.data.go.kr/data/15155246/openapi.do"
+  },
+  {
+   "pk": "15154926",
+   "name": "게임물배급업",
+   "slug": "game_distributors",
+   "cell": "C3",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/game_distributors/info",
+   "src": "https://www.data.go.kr/data/15154926/openapi.do"
+  },
+  {
+   "pk": "15155250",
+   "name": "테마파크업(기타)",
+   "slug": "amusement_facilities_other",
+   "cell": "E1",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/amusement_facilities_other/info",
+   "src": "https://www.data.go.kr/data/15155250/openapi.do"
+  },
+  {
+   "pk": "15155157",
+   "name": "일반테마파크업",
+   "slug": "general_amusement_facilities",
+   "cell": "E1",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/general_amusement_facilities/info",
+   "src": "https://www.data.go.kr/data/15155157/openapi.do"
+  },
+  {
+   "pk": "15154857",
+   "name": "영화상영업",
+   "slug": "film_screenings",
+   "cell": "C2",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/film_screenings/info",
+   "src": "https://www.data.go.kr/data/15154857/openapi.do"
+  },
+  {
+   "pk": "15155232",
+   "name": "전문휴양업",
+   "slug": "special_resorts",
+   "cell": "E1",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/special_resorts/info",
+   "src": "https://www.data.go.kr/data/15155232/openapi.do"
+  },
+  {
+   "pk": "15155242",
+   "name": "종합휴양업",
+   "slug": "comprehensive_resorts",
+   "cell": "E1",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/comprehensive_resorts/info",
+   "src": "https://www.data.go.kr/data/15155242/openapi.do"
+  },
+  {
+   "pk": "15155238",
+   "name": "종합테마파크업",
+   "slug": "comprehensive_amusement_facilities",
+   "cell": "E1",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/comprehensive_amusement_facilities/info",
+   "src": "https://www.data.go.kr/data/15155238/openapi.do"
+  },
+  {
+   "pk": "15155142",
+   "name": "문화예술법인",
+   "slug": "cultural_art_corporations",
+   "cell": "A7",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/cultural_art_corporations/info",
+   "src": "https://www.data.go.kr/data/15155142/openapi.do"
+  },
+  {
+   "pk": "15154886",
+   "name": "음반및음악영상물배급업",
+   "slug": "music_video_distributors",
+   "cell": "C4",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/music_video_distributors/info",
+   "src": "https://www.data.go.kr/data/15154886/openapi.do"
+  },
+  {
+   "pk": "15155236",
+   "name": "관광궤도업",
+   "slug": "tourist_railways",
+   "cell": "E1",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/tourist_railways/info",
+   "src": "https://www.data.go.kr/data/15155236/openapi.do"
+  },
+  {
+   "pk": "15155134",
+   "name": "관광유람선업",
+   "slug": "tourist_cruises",
+   "cell": "E1",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/tourist_cruises/info",
+   "src": "https://www.data.go.kr/data/15155134/openapi.do"
+  },
+  {
+   "pk": "15154902",
+   "name": "음반물배급업",
+   "slug": "record_distributors",
+   "cell": "C4",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/record_distributors/info",
+   "src": "https://www.data.go.kr/data/15154902/openapi.do"
+  },
+  {
+   "pk": "15154937",
+   "name": "복합영상물제공업",
+   "slug": "mixed_video_content_providers",
+   "cell": "C2",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/mixed_video_content_providers/info",
+   "src": "https://www.data.go.kr/data/15154937/openapi.do"
+  },
+  {
+   "pk": "15154879",
+   "name": "온라인음악서비스제공업",
+   "slug": "online_music_services",
+   "cell": "C4",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/online_music_services/info",
+   "src": "https://www.data.go.kr/data/15154879/openapi.do"
+  },
+  {
+   "pk": "15154875",
+   "name": "영화제작업",
+   "slug": "film_producers",
+   "cell": "C2",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/film_producers/info",
+   "src": "https://www.data.go.kr/data/15154875/openapi.do"
+  },
+  {
+   "pk": "15155128",
+   "name": "비디오물감상실업",
+   "slug": "video_viewing_rooms",
+   "cell": "C2",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/video_viewing_rooms/info",
+   "src": "https://www.data.go.kr/data/15155128/openapi.do"
+  },
+  {
+   "pk": "15155166",
+   "name": "국제회의기획업",
+   "slug": "international_convention_planners",
+   "cell": "E1",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/international_convention_planners/info",
+   "src": "https://www.data.go.kr/data/15155166/openapi.do"
+  },
+  {
+   "pk": "15154983",
+   "name": "관광극장유흥업",
+   "slug": "tourist_theater_entertainment",
+   "cell": "E1",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/tourist_theater_entertainment/info",
+   "src": "https://www.data.go.kr/data/15154983/openapi.do"
+  },
+  {
+   "pk": "15155059",
+   "name": "비디오물시청제공업",
+   "slug": "video_streaming_providers",
+   "cell": "C2",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/video_streaming_providers/info",
+   "src": "https://www.data.go.kr/data/15155059/openapi.do"
+  },
+  {
+   "pk": "15155152",
+   "name": "시내순환관광업",
+   "slug": "city_tour_businesses",
+   "cell": "E1",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/city_tour_businesses/info",
+   "src": "https://www.data.go.kr/data/15155152/openapi.do"
+  },
+  {
+   "pk": "15155025",
+   "name": "비디오물배급업",
+   "slug": "video_distributors",
+   "cell": "C2",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/video_distributors/info",
+   "src": "https://www.data.go.kr/data/15155025/openapi.do"
+  },
+  {
+   "pk": "15154869",
+   "name": "영화수입업",
+   "slug": "film_importers",
+   "cell": "C2",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/film_importers/info",
+   "src": "https://www.data.go.kr/data/15154869/openapi.do"
+  },
+  {
+   "pk": "15154895",
+   "name": "음반및음악영상물제작업",
+   "slug": "music_video_producers",
+   "cell": "C4",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/music_video_producers/info",
+   "src": "https://www.data.go.kr/data/15154895/openapi.do"
+  },
+  {
+   "pk": "15155138",
+   "name": "국제회의시설업",
+   "slug": "international_convention_facilities",
+   "cell": "E1",
+   "kind": "facility",
+   "url": "https://apis.data.go.kr/1741000/international_convention_facilities/info",
+   "src": "https://www.data.go.kr/data/15155138/openapi.do"
+  },
+  {
+   "pk": "15155043",
+   "name": "비디오물소극장업",
+   "slug": "video_mini_theaters",
+   "cell": "C2",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/video_mini_theaters/info",
+   "src": "https://www.data.go.kr/data/15155043/openapi.do"
+  },
+  {
+   "pk": "15154837",
+   "name": "영화배급업",
+   "slug": "film_distributors",
+   "cell": "C2",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/film_distributors/info",
+   "src": "https://www.data.go.kr/data/15154837/openapi.do"
+  },
+  {
+   "pk": "15154909",
+   "name": "음반물제작업",
+   "slug": "record_producers",
+   "cell": "C4",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/record_producers/info",
+   "src": "https://www.data.go.kr/data/15154909/openapi.do"
+  },
+  {
+   "pk": "15155020",
+   "name": "출판사",
+   "slug": "publishers",
+   "cell": "C1",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/publishers/info",
+   "src": "https://www.data.go.kr/data/15155020/openapi.do"
+  },
+  {
+   "pk": "15155014",
+   "name": "인쇄사",
+   "slug": "printing_shops",
+   "cell": "C1",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/printing_shops/info",
+   "src": "https://www.data.go.kr/data/15155014/openapi.do"
+  },
+  {
+   "pk": "15155071",
+   "name": "종합체육시설업",
+   "slug": "comprehensive_sports_facilities",
+   "cell": "F1",
+   "kind": "facility",
+   "url": "https://apis.data.go.kr/1741000/comprehensive_sports_facilities/info",
+   "src": "https://www.data.go.kr/data/15155071/openapi.do"
+  },
+  {
+   "pk": "15155077",
+   "name": "체력단련장업",
+   "slug": "fitness_centers",
+   "cell": "F1",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/fitness_centers/info",
+   "src": "https://www.data.go.kr/data/15155077/openapi.do"
+  },
+  {
+   "pk": "15155085",
+   "name": "체육도장업",
+   "slug": "martial_arts_dojo",
+   "cell": "F1",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/martial_arts_dojo/info",
+   "src": "https://www.data.go.kr/data/15155085/openapi.do"
+  },
+  {
+   "pk": "15155018",
+   "name": "등록체육시설업",
+   "slug": "registered_sports_facilities",
+   "cell": "F1",
+   "kind": "facility",
+   "url": "https://apis.data.go.kr/1741000/registered_sports_facilities/info",
+   "src": "https://www.data.go.kr/data/15155018/openapi.do"
+  },
+  {
+   "pk": "15155038",
+   "name": "수영장업",
+   "slug": "swimming_pools",
+   "cell": "F1",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/swimming_pools/info",
+   "src": "https://www.data.go.kr/data/15155038/openapi.do"
+  },
+  {
+   "pk": "15154978",
+   "name": "골프장",
+   "slug": "golf_courses",
+   "cell": "F1",
+   "kind": "facility",
+   "url": "https://apis.data.go.kr/1741000/golf_courses/info",
+   "src": "https://www.data.go.kr/data/15154978/openapi.do"
+  },
+  {
+   "pk": "15155011",
+   "name": "당구장업",
+   "slug": "billiard_halls",
+   "cell": "F1",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/billiard_halls/info",
+   "src": "https://www.data.go.kr/data/15155011/openapi.do"
+  },
+  {
+   "pk": "15154975",
+   "name": "골프연습장업",
+   "slug": "golf_practice_ranges",
+   "cell": "F1",
+   "kind": "business",
+   "url": "https://apis.data.go.kr/1741000/golf_practice_ranges/info",
+   "src": "https://www.data.go.kr/data/15154975/openapi.do"
+  }
+ ]
+}
