@@ -32,5 +32,14 @@ class T(unittest.TestCase):
             self.assertIn("도서관·독서", open(os.path.join(root, "catalog/coverage.md"), encoding="utf-8").read())
 
 
+class TSidoDash(unittest.TestCase):
+    def test_dash_and_short_names(self):
+        import unify as U
+        self.assertEqual(U.norm_sido("-경기"), "경기도")
+        self.assertEqual(U.norm_sido("-경기도"), "경기도")
+        self.assertEqual(U.norm_sido(" -부산광역시 "), "부산광역시")
+        self.assertEqual(U.norm_sido("-세종"), "세종특별자치시")
+
+
 if __name__ == "__main__":
     unittest.main()
