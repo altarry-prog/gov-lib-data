@@ -1,0 +1,183 @@
+"""나라장터(조달청) 문화 분야 용역 — 입찰공고·사전규격·개찰/낙찰·계약 목록(g2b-culture).
+
+왜: 정책·기본계획·타당성 용역이 "누구에게, 얼마에, 얼마 동안" 맡겨졌는지 = 용역 검증의 기준선(2026-12-03 용역 연구원 관점 자료 지도 ①).
+원천: 공공데이터포털 조달청 나라장터 API(2026-12-03 활용신청·승인, 키 DATA_GO_KR_KEY)
+- 입찰공고  15129394  https://apis.data.go.kr/1230000/ad/BidPublicInfoService02/getBidPblancListInfoServcPPSSrch02
+- 사전규격  15129437  https://apis.data.go.kr/1230000/ao/HrcspSsstndrdInfoService/getPublicPrcureThngInfoServcPPSSrch
+- 개찰결과  15129397  https://apis.data.go.kr/1230000/as/ScsbidInfoService/getOpengResultListInfoServcPPSSrch
+- 계약      15129427  https://apis.data.go.kr/1230000/ao/CntrctInfoService/getCntrctInfoListServcPPSSrch
+검색: 문화 낱말(도서관·박물관·문화시설 …)로 한 달씩 찾고, 이름에 계획·연구·조사·타당성·용역·설계·컨설팅이 든 것만 남긴다.
+저장: data/g2b_culture/<종류>.csv(공고번호 기준 중복 없음), meta.json, _state.json. 담당자·전화·이메일·대표자 칸은 저장하지 않는다.
+하루 호출 한도(개발계정 1,000회/API)를 넘지 않게 --calls 로 끊고, 남으면 다음 실행이 이어 받는다.
+사용: python3 collectors/g2b_culture.py run [--since 2016-01] [--calls 900] [--minutes 50]
+"""
+import argparse
+import csv
+import datetime as dt
+import json
+import os
+import re
+import sys
+import time
+import urllib.parse
+import urllib.request
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
+OUT = os.path.join(ROOT, "data", "g2b_culture")
+KEY = "DATA_GO_KR_KEY"
+B = "https://apis.data.go.kr/1230000/"
+KINDS = {
+    "bid": {"url": B + "ad/BidPublicInfoService02/getBidPblancListInfoServcPPSSrch02", "q": "bidNtceNm", "id": ("bidNtceNo", "bidNtceOrd"), "pk": "15129394"},
+    "prespec": {"url": B + "ao/HrcspSsstndrdInfoService/getPublicPrcureThngInfoServcPPSSrch", "q": "prdctClsfcNoNm", "id": ("bfSpecRgstNo",), "pk": "15129437"},
+    "result": {"url": B + "as/ScsbidInfoService/getOpengResultListInfoServcPPSSrch", "q": "bidNtceNm", "id": ("bidNtceNo", "bidNtceOrd", "bidClsfcNo"), "pk": "15129397"},
+    "contract": {"url": B + "ao/CntrctInfoService/getCntrctInfoListServcPPSSrch", "q": "cntrctNm", "id": ("untyCntrctNo",), "pk": "15129427"},
+}
+TERMS = ["도서관", "박물관", "미술관", "문화시설", "문화예술회관", "공연장", "문화재단", "생활문화", "문화도시", "지역문화",
+         "체육시설", "관광", "국가유산", "문화재", "독서", "기록관", "문화원", "문화예술"]
+KEEP = re.compile(r"계획|연구|조사|타당성|용역|설계|컨설팅|진단|평가|전략|로드맵|마스터플랜|검증|검토|자문|감리")   # 검증·검토 용역(남의 용역을 검토하는 일)도 본다
+DROP = re.compile(r"(?i)ofcl|tel|fax|mail|rprsnt|ceo|psnnm|chrgr|dmstcNm$|addr|adrs")
+LICENSE = "공공데이터포털 조달청 나라장터 API(이용허락범위 제한 없음). 담당자·연락처·대표자 칸 제외"
+
+
+def redact(s, key):
+    return str(s).replace(key, "***") if key else str(s)
+
+
+def http_get(u, timeout=60):
+    with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "gov-lib-data g2b"}), timeout=timeout) as r:
+        return r.read().decode("utf-8", "replace")
+
+
+def months(since, today):
+    y, m = since
+    out = []
+    while (y, m) <= (today.year, today.month):
+        out.append(f"{y:04d}-{m:02d}")
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    return out
+
+
+def window(ym):
+    y, m = map(int, ym.split("-"))
+    nxt = dt.date(y + (m == 12), 1 if m == 12 else m + 1, 1)
+    return f"{y:04d}{m:02d}010000", (nxt - dt.timedelta(days=1)).strftime("%Y%m%d") + "2359"
+
+
+def items_of(text):
+    try:
+        j = json.loads(text)
+    except ValueError:
+        return None, 0, text[:120]
+    body = (j.get("response") or {}).get("body") or j.get("body") or {}
+    head = (j.get("response") or {}).get("header") or {}
+    if head and str(head.get("resultCode", "00")) not in ("00", "0", "0000"):
+        return None, 0, f"{head.get('resultCode')} {head.get('resultMsg')}"
+    it = body.get("items") or []
+    if isinstance(it, dict):
+        it = it.get("item") or []
+    if isinstance(it, dict):
+        it = [it]
+    return it, int(body.get("totalCount") or 0), ""
+
+
+def clean(row):
+    return {k: ("" if v is None else str(v)) for k, v in row.items() if not DROP.search(k)}
+
+
+def run(since=(2016, 1), calls=900, minutes=50, get=http_get, out=OUT, today=None, log=print, wait=0.3):
+    today = today or dt.date.today()
+    key = os.environ.get(KEY, "").strip()
+    if not key:
+        raise SystemExit("DATA_GO_KR_KEY 없음")
+    os.makedirs(out, exist_ok=True)
+    sp = os.path.join(out, "_state.json")
+    state = json.load(open(sp, encoding="utf-8")) if os.path.exists(sp) else {"끝난": {}, "실패": {}}
+    allm = months(since, today)
+    recent = set(allm[-2:])                                    # 최근 두 달은 매번 다시
+    todo = [(k, t, m) for k in KINDS for m in allm for t in TERMS
+            if f"{k}|{t}|{m}" not in state["끝난"] or m in recent]
+    todo.sort(key=lambda x: (f"{x[0]}|{x[1]}|{x[2]}" in state["실패"], x[2] not in recent, x[2]), reverse=False)
+    data = {}
+    for k in KINDS:
+        p = os.path.join(out, f"{k}.csv")
+        data[k] = {}
+        if os.path.exists(p):
+            with open(p, encoding="utf-8-sig") as f:
+                for r in csv.DictReader(f):
+                    data[k][r["_id"]] = r
+    used, t0, done = 0, time.time(), 0
+    for k, term, ym in todo:
+        if used >= calls or time.time() - t0 > minutes * 60:
+            break
+        spec = KINDS[k]
+        a, b = window(ym)
+        page, ok = 1, True
+        while True:
+            q = {"serviceKey": key, "type": "json", "inqryDiv": "1", "inqryBgnDt": a, "inqryEndDt": b,
+                 spec["q"]: term, "numOfRows": "100", "pageNo": str(page)}
+            u = spec["url"] + "?" + urllib.parse.urlencode(q)
+            text, err = None, ""
+            for i in range(3):
+                used += 1
+                try:
+                    text = get(u)
+                    break
+                except Exception as e:  # noqa: BLE001
+                    err = redact(e, key)[:120]
+                    time.sleep(3 * (i + 1))
+            if text is None:
+                state["실패"][f"{k}|{term}|{ym}"] = {"날짜": today.isoformat(), "오류": err}
+                ok = False
+                break
+            its, total, msg = items_of(text)
+            if its is None:
+                state["실패"][f"{k}|{term}|{ym}"] = {"날짜": today.isoformat(), "오류": redact(msg, key)}
+                ok = False
+                break
+            for r in its:
+                name = str(r.get("bidNtceNm") or r.get("cntrctNm") or r.get("prdctClsfcNoNm") or r.get("bfSpecRgstNm") or "")
+                if not KEEP.search(name):
+                    continue
+                rid = "-".join(str(r.get(x, "")) for x in spec["id"]) or name
+                row = clean(r)
+                row["_id"], row["_낱말"] = rid, term
+                data[k][rid] = {**data[k].get(rid, {}), **row}
+            if page * 100 >= total or not its:
+                break
+            page += 1
+            time.sleep(wait)
+        if ok:
+            state["끝난"][f"{k}|{term}|{ym}"] = today.isoformat()
+            state["실패"].pop(f"{k}|{term}|{ym}", None)
+            done += 1
+        time.sleep(wait)
+    for k, rows in data.items():
+        if not rows:
+            continue
+        fields = sorted({f for r in rows.values() for f in r}, key=lambda f: (not f.startswith("_"), f))
+        with open(os.path.join(out, f"{k}.csv"), "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=fields)
+            w.writeheader()
+            w.writerows(sorted(rows.values(), key=lambda r: r["_id"]))
+    left = sum(1 for k in KINDS for m in allm for t in TERMS if f"{k}|{t}|{m}" not in state["끝난"])
+    meta = {"자료": "나라장터 문화 분야 용역(입찰공고·사전규격·개찰결과·계약) — 계획·연구·조사·타당성·설계 용역만",
+            "원천": {k: f"https://www.data.go.kr/data/{v['pk']}/openapi.do" for k, v in KINDS.items()},
+            "수집일": today.isoformat(), "기간": f"{allm[0]}~{allm[-1]}", "낱말": TERMS, "건수": {k: len(v) for k, v in data.items()},
+            "이번 호출": used, "이번에 끝낸 묶음": done, "남은 것": left, "실패": len(state["실패"]),
+            "상태": "성공" if not left and not state["실패"] else "일부", "이용조건": LICENSE}
+    json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    json.dump(state, open(sp, "w", encoding="utf-8"), ensure_ascii=False, indent=0, sort_keys=True)
+    log(json.dumps({k: meta[k] for k in ("건수", "이번 호출", "남은 것", "실패", "상태")}, ensure_ascii=False))
+    return meta
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    r = sub.add_parser("run")
+    r.add_argument("--since", default="2016-01")
+    r.add_argument("--calls", type=int, default=900)
+    r.add_argument("--minutes", type=int, default=50)
+    a = ap.parse_args()
+    y, m = map(int, a.since.split("-"))
+    run(since=(y, m), calls=a.calls, minutes=a.minutes)

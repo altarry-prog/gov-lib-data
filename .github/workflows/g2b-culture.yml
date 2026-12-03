@@ -1,0 +1,30 @@
+name: g2b-culture
+# 나라장터 문화 분야 용역(입찰공고·사전규격·개찰·계약) — 계획·연구·조사·타당성·설계 용역 목록. 2016-01~ 한 달씩, 하루 900회까지.
+# 매일 + 수동. 남은 묶음이 있어도 하루 한도 때문에 이어 달리기는 하지 않는다(다음 날 예약이 이어 받음). 키 DATA_GO_KR_KEY.
+on:
+  schedule: [{ cron: "23 18 * * *" }]   # 매일 03:23(한국 시각)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: "${{ github.workflow }}", cancel-in-progress: false }
+jobs:
+  g2b:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: 시험
+        run: python3 -m unittest discover -s tests
+      - name: 수집
+        timeout-minutes: 58
+        env: { DATA_GO_KR_KEY: "${{ secrets.DATA_GO_KR_KEY }}" }
+        run: python3 -u collectors/g2b_culture.py run --calls 900 --minutes 50
+      - name: 반영
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name "gov-lib-data bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A data/g2b_culture
+          git diff --cached --quiet || { git commit -qm "g2b-culture: $(date +%F) 수집"; for i in 1 2 3 4 5; do git pull --rebase --autostash -q && git push -q && break; sleep $((i*10)); done; }
