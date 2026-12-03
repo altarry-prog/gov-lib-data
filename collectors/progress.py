@@ -9,6 +9,7 @@ import csv
 import datetime as dt
 import io
 import json
+import re
 import os
 import urllib.request
 import sys
@@ -75,8 +76,11 @@ def topics(names, top=5):
         hit = {g for g, cs in GROUPS if any(c in cs for c in cells)} or {"기타"}
         for g in hit:
             cnt[g] = cnt.get(g, 0) + 1
-    items = sorted(cnt.items(), key=lambda x: -x[1])
-    return " · ".join(f"{g} {v:,}" for g, v in items[:top])
+    other = cnt.pop("기타", 0)   # 2026-12-03: '기타'가 맨 앞에 오면 무엇을 받았는지 안 보임 → 맨 뒤에 '분류 안 됨'으로
+    items = sorted(cnt.items(), key=lambda x: -x[1])[:top]
+    if other:
+        items.append(("분류 안 됨", other))
+    return " · ".join(f"{g} {v:,}" for g, v in items)
 
 
 def csv_rows(rel):
@@ -315,10 +319,74 @@ def build(get_text=http_text, today=None):
     except (OSError, ValueError):
         pass
 
+    # 2026-12-03 현황 조정: 표에는 있는데 진행률·받은 것이 비던 워크플로
+    def sumrows(res):
+        ok = {k: v for k, v in res.items() if str(v.get("상태", "")).startswith(("성공", "일부"))}
+        return ok, sum(int(v.get("건수") or 0) for v in ok.values())
+
+    m = jload("data/gg/_summary.json")
+    if m and isinstance(m.get("결과"), dict):
+        ok, tot = sumrows(m["결과"])
+        rows.append(item("gg", len(ok), len(m["결과"]), "API", f"경기데이터드림 {len(ok)}/{len(m['결과'])}종 · {tot:,}줄"))
+    kb = {}
+    kd = os.path.join(ROOT, "data", "_check", "kcisa_big")
+    for f in (os.listdir(kd) if os.path.isdir(kd) else []):
+        if f.endswith(".json"):
+            kb[f[:-5]] = jload(f"data/_check/kcisa_big/{f}") or {}
+    if kb:
+        ok, tot = sumrows(kb)
+        full = sum(1 for v in kb.values() if str(v.get("상태", "")).startswith("성공"))
+        rows.append(item("kcisa-big", full, len(kb), "API", f"큰 API {len(kb)}개 중 끝까지 {full} · {tot:,}줄"))
+    ld = {}
+    dd = os.path.join(ROOT, "data", "_check", "localdata")
+    for f in (os.listdir(dd) if os.path.isdir(dd) else []):
+        if f.endswith(".json"):
+            ld.update((jload(f"data/_check/localdata/{f}") or {}).get("결과") or {})
+    if ld:
+        ok, tot = sumrows(ld)
+        rows.append(item("localdata", len(ok), 63, "업종", f"인허가 {len(ok)}/63종 · 사업장 {tot:,}곳"))
+    im = jload("data/isbn/meta.json")
+    if im:
+        rows.append(item("isbn-stats", int(im.get("받은 달") or 0), int(im.get("받은 달") or 0) + int(im.get("남은 달") or 0), "달",
+                         f"{im.get('기간', '')} · 실패한 달 {len(im.get('실패한 달') or [])}"))
+    st = None
+    try:
+        st = json.loads(get_text(RAW.format(repo="culture-standard", path="data/_summary.json")))
+        res = st.get("결과") or {}
+        ok, tot = sumrows(res)
+        rows.append(item("standard", len(ok), len(res), "표준데이터", f"{tot:,}줄 · 수집일 {st.get('수집일', '')}"))
+    except Exception:  # noqa: BLE001
+        pass
+    m = jload("data/_check/culture_api.json")
+    if m and isinstance(m.get("결과"), dict):
+        res = m["결과"]
+        ok = [k for k, v in res.items() if "성공" in str(v)]
+        rows.append(item("culture-api", len(ok), len(res), "API", f"총람·서울·KOPIS 등 {len(ok)}/{len(res)}종"))
+
     try:
         rec = received(get_text)
     except Exception:  # noqa: BLE001
         rec = {}
+    # 2026-12-03: 새로 표에 넣은 워크플로의 '받은 것'(무엇을 얼마나, 세분화 묶음별)
+    extra = {}
+    if m := jload("data/gg/_summary.json"):
+        ok = [v for v in (m.get("결과") or {}).values() if str(v.get("상태", "")).startswith(("성공", "일부"))]
+        extra["gg"] = f"경기도 공공 API 표 {len(ok)}종 {sum(int(v.get('건수') or 0) for v in ok):,}줄 — " + topics([v.get("이름", "") for v in ok])
+    if kb:
+        ok = [v for v in kb.values() if str(v.get("상태", "")).startswith(("성공", "일부"))]
+        extra["kcisa-big"] = f"문화데이터광장 큰 목록 {len(ok)}종 {sum(int(v.get('건수') or 0) for v in ok):,}줄 — " + topics([v.get("자료", "") for v in ok])
+    try:
+        res = (st or {}).get("결과") or {}
+        ok = [v for v in res.values() if str(v.get("상태", "")).startswith(("성공", "일부"))]
+        extra["standard"] = f"전국 표준데이터 {len(ok)}종 {sum(int(v.get('건수') or 0) for v in ok):,}줄(공개 culture-standard) — " + topics([v.get("자료", "") for v in ok])
+    except AttributeError:
+        pass
+    if (ca := jload("data/_check/culture_api.json")) and isinstance(ca.get("결과"), dict):
+        ok = {k: v for k, v in ca["결과"].items() if "성공" in str(v)}
+        rows_n = sum(int(m_.group(1)) for v in ok.values() if (m_ := re.search(r"성공 (\d+)건", str(v))))
+        extra["culture-api"] = f"문화 API 목록 {len(ok)}종 {rows_n:,}줄(문화기반시설 총람·서울 도서관·KOPIS 공연장·독립서점 등)"
+    for k, v in extra.items():
+        rec.setdefault(k, v)
     for r in rows:
         if r.get("워크플로") in rec:
             r["받은 것"] = rec[r["워크플로"]]
