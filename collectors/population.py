@@ -111,13 +111,34 @@ def run(ym=None):
         if not any(r["시도"] == sido for r in out):
             errs.append(f"{sido}({code}): 받은 줄 0")
         time.sleep(0.3)
+    missing = [s for s in sidos.values() if not any(r["시도"] == s for r in out)]
+    if key and missing:
+        # 2026-12-03: 전남광주통합특별시(2026-07)처럼 시도 코드가 바뀌면 옛 코드로는 0줄 → 시도 없이 전국 시군구를 한 번 받아
+        # 빠진 시도(또는 새 시도 이름)의 줄만 채운다
+        have = {r["행정기관코드"] for r in out}
+        try:
+            for page in range(1, 8):
+                got = rows_of(get({"serviceKey": key, "type": "json", "lv": "2", "regSeCd": "1",
+                                   "srchFrYm": ym, "srchToYm": ym, "numOfRows": "100", "pageNo": str(page)}))
+                for r in got:
+                    t = tidy(r, r.get("ctpvNm") or "")
+                    if t["행정기관코드"] and t["행정기관코드"] not in have and (t["시도"] in missing or t["시도"] not in sidos.values()):
+                        out.append(t)
+                        have.add(t["행정기관코드"])
+                if len(got) < 100:
+                    break
+            filled = sorted({r["시도"] for r in out} - set(sidos.values()) | {s for s in missing if any(r["시도"] == s for r in out)})
+            if filled:
+                errs = [e for e in errs if not any(e.startswith(m) for m in missing)] + [f"전국 조회로 채움: {', '.join(filled)}"]
+        except Exception as e:  # noqa: BLE001
+            errs.append(f"전국 조회: {redact(e)[:150]}")
     os.makedirs(ROOT, exist_ok=True)
     if out:
         cols = list(dict.fromkeys(k for r in out for k in r))
         with open(os.path.join(ROOT, "by_sigungu.csv"), "w", encoding="utf-8-sig", newline="") as f:
             w = csv.DictWriter(f, fieldnames=cols); w.writeheader(); w.writerows(out)
     meta = {"자료": "시군구 주민등록 인구(성·연령별)", "수집일": today.isoformat(), "기준연월": ym,
-            "상태": "성공" if out and not errs else ("일부" if out else "실패"), "시군구수": len(out),
+            "상태": "성공" if out and not [e for e in errs if not e.startswith("전국 조회로 채움")] else ("일부" if out else "실패"), "시군구수": len(out),
             "원천": SRC, "호출주소": URL, "오류": errs, "저장방식": "시군구별 집계(개인 정보 없음)", "이용조건": LICENSE}
     with open(os.path.join(ROOT, "meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=2)
