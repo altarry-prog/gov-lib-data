@@ -1,5 +1,5 @@
 name: gg
-# 경기데이터드림 문화 오픈API 20종(catalog/gg_apis.json) → data/gg/<서비스>/. 키 GG_KEY.
+# 경기데이터드림 문화 오픈API 31종(catalog/gg_apis.json) → data/gg/<서비스>/. 키 GG_KEY.
 on:
   schedule:
     - cron: "27 19 12 * *"   # 매월 13일 04:27 KST
