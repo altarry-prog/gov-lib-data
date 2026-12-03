@@ -4,7 +4,7 @@ on:
   schedule: [{ cron: "47 * * * *" }]
   # 2026-12-02: 예약이 14:13 뒤로 돌지 않아(cron 지연) 현황이 멈춤 → 수집 워크플로가 끝날 때마다도 다시 계산
   workflow_run:
-    workflows: [file-bulk, research, dg-auto, kcisa, kcisa-big, keyed-stats, mcst-stat, mcst-reports, libsta-ref, intl-stats, openfiscal, unify, web-boards, area-stats, culture-stats, localdata, isbn-stats]
+    workflows: [file-bulk, research, dg-auto, kcisa, kcisa-big, keyed-stats, mcst-stat, mcst-reports, libsta-ref, intl-stats, openfiscal, unify, web-boards, area-stats, culture-stats, localdata, isbn-stats, g2b-culture]
     types: [completed]
   workflow_dispatch:
 permissions:
@@ -24,5 +24,5 @@ jobs:
         run: |
           git config user.name "gov-lib-data bot"
           git config user.email "actions@users.noreply.github.com"
-          git add docs/progress.json
+          git add docs/progress.json docs/progress_hist.json
           git diff --cached --quiet || { git commit -qm "progress: $(date +%F\ %H:%M) 진행률"; for i in $(seq 1 8); do git pull --rebase --autostash -q && git push -q && break; sleep $((RANDOM % 15 + i*5)); done; }
