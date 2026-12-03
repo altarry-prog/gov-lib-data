@@ -48,6 +48,10 @@ jobs:
         timeout-minutes: 15
         continue-on-error: true
         run: python3 -u collectors/intl_bea.py
+      - name: 싱가포르 data.gov.sg 문화·도서관·체육·관광 표(키 없음)
+        timeout-minutes: 30
+        continue-on-error: true
+        run: python3 -u collectors/intl_sg.py
       - name: 반영
         if: ${{ !cancelled() }}
         run: |

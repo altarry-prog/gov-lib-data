@@ -56,7 +56,7 @@ def done_item(wf, meta, note=""):
 
 
 # ---- 2026-12-02 사용자 요청: "무엇을(어떤 형태의 파일·자료를) 얼마나 받았는지 대략 범주로" ----
-GROUPS = [   # 세분화 지도 칸 → 보기 쉬운 묶음
+GROUPS = [   # 세분화 표 칸 → 보기 쉬운 묶음
     ("도서관·독서", ("B1", "B2")), ("박물관·미술관", ("B3", "B4")), ("공연·예술", ("A1", "A2", "A3", "A4", "A5", "A6", "A7", "A8", "B5")),
     ("생활문화·지역문화", ("B6", "B7", "H1")), ("출판·콘텐츠·영화", ("C1", "C2", "C3", "C4")), ("국가유산·기록", ("D1", "D2")),
     ("관광", ("E1",)), ("체육", ("F1",)), ("문화복지·교육", ("H2", "H3")), ("재정·법·인구", ("H4",)), ("국어·종교", ("G1",)),
@@ -155,10 +155,10 @@ def received(get_text=None):
         out["agency-reports"] = "기관 보고서 목록(PDF 링크) " + " · ".join(f"{nm.get(k, k)} {int((v or {}).get('건수') or 0):,}건" for k, v in src.items() if isinstance(v, dict))
     um = jload("data/unified/meta.json") or {}
     if um:
-        out["unify"] = f"시군구 한 표 {int(um.get('줄') or 0):,}줄(자료 {int(um.get('자료 수') or 0):,}개를 시도·시군구·항목·값으로) + 세분화 지도 자동 집계"
+        out["unify"] = f"시군구 한 표 {int(um.get('줄') or 0):,}줄(자료 {int(um.get('자료 수') or 0):,}개를 시도·시군구·항목·값으로) + 세분화 표 자동 집계"
     parts = []
     for c, nmk in (("imls", "미국 IMLS 도서관 조사"), ("eurostat", "Eurostat 문화 표"), ("estat", "일본 e-Stat 도서관 표"), ("fr", "프랑스"), ("us", "미국 정부 포털"),
-                   ("uk", "영국"), ("de", "독일"), ("ca", "캐나다"), ("au", "호주"), ("fi", "핀란드"), ("dk", "덴마크 통계청"), ("uis", "UNESCO 문화 지표"), ("us_bea", "미국 문화예술 위성계정")):
+                   ("uk", "영국"), ("de", "독일"), ("ca", "캐나다"), ("au", "호주"), ("fi", "핀란드"), ("dk", "덴마크 통계청"), ("uis", "UNESCO 문화 지표"), ("us_bea", "미국 문화예술 위성계정"), ("sg", "싱가포르")):
         mm = jload(f"data/intl/{c}/meta.json") or {}
         d = os.path.join(ROOT, "data", "intl", c)
         n = len([f for f in os.listdir(d) if f.endswith((".csv", ".csv.gz"))]) if os.path.isdir(d) else 0

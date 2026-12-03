@@ -79,7 +79,7 @@ const WF={
 "mcst-reports":["문화셈터 통계보고서 원문","문체부 통계보고서 PDF(비공개 보관, 목록은 공개)"],
 "lofin":["지방재정365","지자체 도서관·독서 세부사업 예산·지출, 시도별 분야 예산, 공공시설 운영"],
 "area-stats":["학교도서관·동네 인구","학교알리미 학교도서관 현황, SGIS 읍면동 인구·가구"],
-"isbn-stats":["ISBN 신간 통계","국립중앙도서관 ISBN 서지정보로 2020년부터 달마다 주제·형태(종이·전자·오디오북)·독자대상별 신간 권수"],"localdata":["인허가(문화·관광·체육·출판)","행정안전부 인허가 63종: 공연장·박물관·지방문화원·영화·게임·음반·출판사·여행·체육시설"],"web-boards":["공공 게시판 목록","서울시 설계공모, 작은도서관 자료실·공지 등 공공 누리집 게시판(세분화 지도)"],"kcisa-big":["문화데이터광장 큰 자료","3만 건 넘는 문화데이터광장 API를 끝까지(나눠 돌림)"],"intl-stats":["해외 도서관·문화 통계","미국 IMLS 공공도서관 조사, Eurostat 문화 통계, 일본 e-Stat, 프랑스 문화부 공개자료"]};
+"isbn-stats":["ISBN 신간 통계","국립중앙도서관 ISBN 서지정보로 2020년부터 달마다 주제·형태(종이·전자·오디오북)·독자대상별 신간 권수"],"localdata":["인허가(문화·관광·체육·출판)","행정안전부 인허가 63종: 공연장·박물관·지방문화원·영화·게임·음반·출판사·여행·체육시설"],"web-boards":["공공 게시판 목록","서울시 설계공모, 작은도서관 자료실·공지 등 공공 누리집 게시판(세분화 표)"],"kcisa-big":["문화데이터광장 큰 자료","3만 건 넘는 문화데이터광장 API를 끝까지(나눠 돌림)"],"intl-stats":["해외 도서관·문화 통계","미국 IMLS 공공도서관 조사, Eurostat 문화 통계, 일본 e-Stat, 프랑스 문화부 공개자료, 싱가포르 data.gov.sg"]};
 const fmt=n=>Number(n).toLocaleString("ko-KR");
 const ago=t=>{const h=(Date.now()-new Date(t))/36e5;return h<1?Math.round(h*60)+"분 전":h<48?Math.round(h)+"시간 전":Math.round(h/24)+"일 전"};
 async function j(u){const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new Error(r.status+" "+u);return r.json()}

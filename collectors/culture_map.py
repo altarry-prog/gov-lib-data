@@ -1,4 +1,4 @@
-"""문화 자료 세분화 지도 자동 집계 (2026-12-02).
+"""문화 자료 세분화 표 자동 집계 (2026-12-02).
 
 가진 자료(데이터셋·통계표·조사 원자료·보고서·게시판)를 세분화 기준으로 나눠 센다.
 - 정책 영역·세부: A 문화예술(장르) · B 문화기반시설 · C 콘텐츠·미디어 · D 국가유산·기록 · E 관광 · F 체육 · G 국어·종교 · H 문화정책 공통
@@ -123,7 +123,7 @@ def run(root=ROOT, today=None, log=print):
         for c, a, n, _ in CELLS:
             vals = [matrix.get((c, s), 0) for s, _, _ in STAGES]
             w.writerow([c, a, n] + vals + [sum(vals)])
-    lines = [f"# 문화 자료 세분화 지도 — 자동 집계 ({today})", "",
+    lines = [f"# 문화 자료 세분화 표 — 자동 집계 ({today})", "",
              f"자료 {len(rows)}건({', '.join(f'{k} {v}' for k, v in kinds.items())})을 이름 낱말로 나눈 어림값. 한 자료가 여러 칸에 셀 수 있음. 굵게 = 3건 이하.",
              "기준·순서표: gov-ax-lab handoff/세분화-지도.md. 다시 만들기: python3 collectors/culture_map.py", "",
              "| 칸 | 영역 | 세부 | " + " | ".join(f"{s} {n}" for s, n, _ in STAGES) + " |",
@@ -134,7 +134,7 @@ def run(root=ROOT, today=None, log=print):
     empty = [(c, s) for c, _, _, _ in CELLS for s, _, _ in STAGES if matrix.get((c, s), 0) <= 3]
     lines += ["", f"빈 칸(3건 이하): {len(empty)} / {len(CELLS) * len(STAGES)}"]
     open(os.path.join(cat, "culture_map.md"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
-    log(f"세분화 지도: 자료 {len(rows)}, 빈 칸 {len(empty)}/{len(CELLS) * len(STAGES)}")
+    log(f"세분화 표: 자료 {len(rows)}, 빈 칸 {len(empty)}/{len(CELLS) * len(STAGES)}")
     return {"자료": len(rows), "출처종류": kinds, "빈 칸": len(empty)}
 
 
