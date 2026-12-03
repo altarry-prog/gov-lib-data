@@ -17,6 +17,9 @@ SIDO = {"1100000000": "서울특별시", "2600000000": "부산광역시", "27000
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "population")
 
 
+MERGED = {"2900000000": "1200000000", "4600000000": "1200000000"}   # 옛 시도 코드 → 통합 시도 코드
+
+
 def redact(s):
     k = os.environ.get("DATA_GO_KR_KEY", "")
     s = str(s)
@@ -111,7 +114,28 @@ def run(ym=None):
         if not any(r["시도"] == sido for r in out):
             errs.append(f"{sido}({code}): 받은 줄 0")
         time.sleep(0.3)
-    missing = [s for s in sidos.values() if not any(r["시도"] == s for r in out)]
+    # 2026-12-03: 전남광주통합특별시(2026-07)는 시군구 코드가 12xxx(학교알리미 시군구 목록 catalog/schoolinfo_sgg.json 으로 확인)
+    # → 옛 광주(29)·전남(46)이 0줄이면 통합 시도 코드 1200000000 으로 한 번 더 부른다
+    if key and any(c in sidos and not any(r["시도"] == sidos[c] for r in out) for c in MERGED):
+        for new_code, new_name in {v: "전남광주통합특별시" for v in MERGED.values()}.items():
+            try:
+                got = []
+                for page in range(1, 6):
+                    part = rows_of(get({"serviceKey": key, "type": "json", "admmCd": new_code, "lv": "2", "regSeCd": "1",
+                                        "srchFrYm": ym, "srchToYm": ym, "numOfRows": "100", "pageNo": str(page)}))
+                    got += part
+                    if len(part) < 100:
+                        break
+                if got:
+                    out += [tidy(r, r.get("ctpvNm") or new_name) for r in got]
+                    errs = [e for e in errs if not any(e.startswith(sidos[c]) for c in MERGED if c in sidos)]
+                    errs.append(f"전국 조회로 채움: {new_name}({new_code}) {len(got)}곳")
+                else:
+                    errs.append(f"{new_name}({new_code}): 받은 줄 0")
+            except Exception as e:  # noqa: BLE001
+                errs.append(f"{new_name}({new_code}): {redact(e)[:150]}")
+    merged_ok = any(str(r["시도"]).startswith("전남광주") for r in out)
+    missing = [s for s in sidos.values() if not any(r["시도"] == s for r in out) and not (merged_ok and s in ("광주광역시", "전라남도"))]
     if key and missing:
         # 2026-12-03: 전남광주통합특별시(2026-07)처럼 시도 코드가 바뀌면 옛 코드로는 0줄 → 시도 없이 전국 시군구를 한 번 받아
         # 빠진 시도(또는 새 시도 이름)의 줄만 채운다
