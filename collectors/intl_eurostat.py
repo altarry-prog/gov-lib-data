@@ -3,7 +3,7 @@
 원천: Eurostat 통계 API(키 없음, JSON-stat 2.0)  https://ec.europa.eu/eurostat/web/culture
 - 목록(TOC)  https://ec.europa.eu/eurostat/api/dissemination/catalogue/toc/txt?lang=en
 - 자료        https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/<코드>?format=JSON&lang=EN[&거르기]
-고르는 것: cult_* 전부(문화 무역 상대국별 cult_trd_prt 는 커서 뺌), ilc_scp(문화·스포츠 참여, 독서 — 2015·2022),
+고르는 것: cult_*·sprt_* 전부(상대국별 무역 표는 커서 뺌), 지역 관광 tour_cap_nuts2·tour_occ_nin2·tour_occ_arn2, ilc_scp(문화·스포츠 참여, 독서 — 2015·2022),
            gov_10a_exp 는 문화 기능(GF08 여가·문화·종교, GF0802 문화 서비스)만 거름.
 결과: data/intl/eurostat/<코드>.csv.gz (차원 이름별 칸 + 시간 + 값, 긴 표), index.csv(코드·제목·갱신일·줄 수)
 원천 갱신일(TOC)이 그대로면 다시 받지 않는다. 한 표 실패는 건너뛰고 기록.
@@ -24,7 +24,9 @@ import urllib.request
 TOC = "https://ec.europa.eu/eurostat/api/dissemination/catalogue/toc/txt?lang=en"
 API = "https://ec.europa.eu/eurostat/api/dissemination/statistics/1.0/data/"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "intl", "eurostat")
-SKIP = {"cult_trd_prt"}
+SKIP = {"cult_trd_prt", "sprt_trd_prt"}
+# 2026-12-03 해외 ⑤ 국제기구: 체육(sprt_* — 고용·기업·가계·정부 지출·참여)과 지역(NUTS2) 관광 수용력·숙박
+TOUR = {"tour_cap_nuts2", "tour_occ_nin2", "tour_occ_arn2"}
 SCP = {f"ilc_scp{n:02d}" for n in list(range(1, 9)) + list(range(27, 35)) + [37, 38]}
 FILTERS = {"gov_10a_exp": [("cofog99", "GF08"), ("cofog99", "GF0801"), ("cofog99", "GF0802"), ("cofog99", "GF0803"),
                            ("na_item", "TE"), ("sector", "S13"), ("sector", "S1313"),
@@ -56,7 +58,7 @@ def pick(toc_text):
         code = r[1].strip()
         if code in SKIP or code in out:
             continue
-        if code.startswith("cult_") or code in SCP or code in FILTERS:
+        if code.startswith(("cult_", "sprt_")) or code in SCP or code in FILTERS or code in TOUR:
             out[code] = {"제목": r[0].strip(), "갱신일": r[3].strip()}
     return out
 
