@@ -36,24 +36,49 @@
 "bid|지역문화|2026-12": "2026-12-03",
 "bid|체육시설|2026-11": "2026-12-03",
 "bid|체육시설|2026-12": "2026-12-03",
+"contract|공연장|2016-01": "2026-12-03",
 "contract|공연장|2026-11": "2026-12-03",
+"contract|공연장|2026-12": "2026-12-03",
 "contract|관광|2026-11": "2026-12-03",
+"contract|관광|2026-12": "2026-12-03",
 "contract|국가유산|2026-11": "2026-12-03",
+"contract|국가유산|2026-12": "2026-12-03",
 "contract|기록관|2026-11": "2026-12-03",
+"contract|기록관|2026-12": "2026-12-03",
+"contract|도서관|2016-01": "2026-12-03",
 "contract|도서관|2026-11": "2026-12-03",
+"contract|도서관|2026-12": "2026-12-03",
 "contract|독서|2026-11": "2026-12-03",
+"contract|독서|2026-12": "2026-12-03",
 "contract|문화도시|2026-11": "2026-12-03",
+"contract|문화도시|2026-12": "2026-12-03",
+"contract|문화시설|2016-01": "2026-12-03",
 "contract|문화시설|2026-11": "2026-12-03",
+"contract|문화시설|2026-12": "2026-12-03",
 "contract|문화예술|2026-11": "2026-12-03",
+"contract|문화예술|2026-12": "2026-12-03",
+"contract|문화예술회관|2016-01": "2026-12-03",
 "contract|문화예술회관|2026-11": "2026-12-03",
+"contract|문화예술회관|2026-12": "2026-12-03",
 "contract|문화원|2026-11": "2026-12-03",
+"contract|문화원|2026-12": "2026-12-03",
 "contract|문화재|2026-11": "2026-12-03",
+"contract|문화재|2026-12": "2026-12-03",
+"contract|문화재단|2016-01": "2026-12-03",
 "contract|문화재단|2026-11": "2026-12-03",
+"contract|문화재단|2026-12": "2026-12-03",
+"contract|미술관|2016-01": "2026-12-03",
 "contract|미술관|2026-11": "2026-12-03",
+"contract|미술관|2026-12": "2026-12-03",
+"contract|박물관|2016-01": "2026-12-03",
 "contract|박물관|2026-11": "2026-12-03",
+"contract|박물관|2026-12": "2026-12-03",
 "contract|생활문화|2026-11": "2026-12-03",
+"contract|생활문화|2026-12": "2026-12-03",
 "contract|지역문화|2026-11": "2026-12-03",
+"contract|지역문화|2026-12": "2026-12-03",
 "contract|체육시설|2026-11": "2026-12-03",
+"contract|체육시설|2026-12": "2026-12-03",
 "prespec|공연장|2016-01": "2026-12-03",
 "prespec|공연장|2016-02": "2026-12-03",
 "prespec|공연장|2016-03": "2026-12-03",
@@ -469,26 +494,1372 @@
 "prespec|체육시설|2026-11": "2026-12-03",
 "prespec|체육시설|2026-12": "2026-12-03",
 "result|공연장|2026-11": "2026-12-03",
+"result|공연장|2026-12": "2026-12-03",
 "result|관광|2026-11": "2026-12-03",
+"result|관광|2026-12": "2026-12-03",
 "result|국가유산|2026-11": "2026-12-03",
+"result|국가유산|2026-12": "2026-12-03",
 "result|기록관|2026-11": "2026-12-03",
+"result|기록관|2026-12": "2026-12-03",
+"result|도서관|2016-01": "2026-12-03",
 "result|도서관|2026-11": "2026-12-03",
 "result|도서관|2026-12": "2026-12-03",
 "result|독서|2026-11": "2026-12-03",
+"result|독서|2026-12": "2026-12-03",
 "result|문화도시|2026-11": "2026-12-03",
+"result|문화도시|2026-12": "2026-12-03",
+"result|문화시설|2016-01": "2026-12-03",
 "result|문화시설|2026-11": "2026-12-03",
+"result|문화시설|2026-12": "2026-12-03",
 "result|문화예술|2026-11": "2026-12-03",
+"result|문화예술|2026-12": "2026-12-03",
 "result|문화예술회관|2026-11": "2026-12-03",
+"result|문화예술회관|2026-12": "2026-12-03",
 "result|문화원|2026-11": "2026-12-03",
+"result|문화원|2026-12": "2026-12-03",
 "result|문화재|2026-11": "2026-12-03",
+"result|문화재|2026-12": "2026-12-03",
 "result|문화재단|2026-11": "2026-12-03",
+"result|문화재단|2026-12": "2026-12-03",
+"result|미술관|2016-01": "2026-12-03",
 "result|미술관|2026-11": "2026-12-03",
+"result|미술관|2026-12": "2026-12-03",
+"result|박물관|2016-01": "2026-12-03",
 "result|박물관|2026-11": "2026-12-03",
 "result|박물관|2026-12": "2026-12-03",
 "result|생활문화|2026-11": "2026-12-03",
+"result|생활문화|2026-12": "2026-12-03",
 "result|지역문화|2026-11": "2026-12-03",
-"result|체육시설|2026-11": "2026-12-03"
+"result|지역문화|2026-12": "2026-12-03",
+"result|체육시설|2026-11": "2026-12-03",
+"result|체육시설|2026-12": "2026-12-03"
 },
-"실패": {},
+"실패": {
+"bid|공연장|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|공연장|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|공연장|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|공연장|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|공연장|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|공연장|2016-06": {
+"날짜": "2026-12-03",
+"오류": "<urlopen error _ssl.c:994: The handshake operation timed out>"
+},
+"bid|공연장|2026-12": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|관광|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|관광|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|관광|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|관광|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|관광|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|관광|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|관광|2026-12": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|국가유산|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|국가유산|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|국가유산|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|국가유산|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|국가유산|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|국가유산|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|국가유산|2026-12": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|기록관|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|기록관|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|기록관|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|기록관|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|기록관|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|기록관|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|기록관|2026-11": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|기록관|2026-12": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|도서관|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|도서관|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|도서관|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|도서관|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|도서관|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|도서관|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|도서관|2026-12": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|독서|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|독서|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|독서|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|독서|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|독서|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|독서|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|독서|2026-11": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|독서|2026-12": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화도시|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화도시|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화도시|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화도시|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화도시|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화도시|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화도시|2026-12": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화시설|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화시설|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화시설|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화시설|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화시설|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화시설|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화시설|2026-12": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화예술|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화예술|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화예술|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화예술|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화예술|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화예술|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화예술|2026-11": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화예술|2026-12": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화예술회관|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화예술회관|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화예술회관|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화예술회관|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화예술회관|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화예술회관|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화예술회관|2026-12": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화원|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화원|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화원|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화원|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화원|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화원|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화원|2026-11": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화원|2026-12": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화재|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화재|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화재|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화재|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화재|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화재|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화재|2026-11": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화재|2026-12": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화재단|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화재단|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화재단|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화재단|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화재단|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화재단|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|문화재단|2026-12": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|미술관|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|미술관|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|미술관|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|미술관|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|미술관|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|미술관|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|미술관|2026-12": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|박물관|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|박물관|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|박물관|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|박물관|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|박물관|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|박물관|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|박물관|2026-12": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|생활문화|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|생활문화|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|생활문화|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|생활문화|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|생활문화|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|생활문화|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|생활문화|2026-12": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|지역문화|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|지역문화|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|지역문화|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|지역문화|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|지역문화|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|지역문화|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|지역문화|2026-12": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|체육시설|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|체육시설|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|체육시설|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|체육시설|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|체육시설|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|체육시설|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"bid|체육시설|2026-12": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|공연장|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|공연장|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|공연장|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|공연장|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|공연장|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|관광|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|관광|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|관광|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|관광|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|관광|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|관광|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|국가유산|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|국가유산|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|국가유산|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|국가유산|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|국가유산|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|기록관|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|기록관|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|기록관|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|기록관|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|기록관|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|도서관|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|도서관|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|도서관|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|도서관|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|도서관|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|독서|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|독서|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|독서|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|독서|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|독서|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화도시|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화도시|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화도시|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화도시|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화도시|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화도시|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화시설|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화시설|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화시설|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화시설|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화시설|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화예술|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화예술|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화예술|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화예술|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화예술|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화예술회관|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화예술회관|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화예술회관|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화예술회관|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화예술회관|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화원|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화원|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화원|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화원|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화원|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화재|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화재|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화재|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화재|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화재|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화재단|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화재단|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화재단|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화재단|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|문화재단|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|미술관|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|미술관|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|미술관|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|미술관|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|미술관|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|박물관|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|박물관|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|박물관|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|박물관|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|박물관|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|생활문화|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|생활문화|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|생활문화|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|생활문화|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|생활문화|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|생활문화|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|지역문화|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|지역문화|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|지역문화|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|지역문화|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|지역문화|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|지역문화|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|체육시설|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|체육시설|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|체육시설|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|체육시설|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|체육시설|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"contract|체육시설|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|공연장|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|공연장|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|공연장|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|공연장|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|공연장|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|공연장|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|관광|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|관광|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|관광|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|관광|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|관광|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|관광|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|국가유산|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|국가유산|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|국가유산|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|국가유산|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|국가유산|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|국가유산|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|기록관|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|기록관|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|기록관|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|기록관|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|기록관|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|기록관|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|도서관|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|도서관|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|도서관|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|도서관|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|도서관|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|독서|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|독서|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|독서|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|독서|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|독서|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|독서|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화도시|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화도시|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화도시|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화도시|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화도시|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화도시|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화시설|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화시설|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화시설|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화시설|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화시설|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화예술|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화예술|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화예술|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화예술|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화예술|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화예술|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화예술회관|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화예술회관|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화예술회관|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화예술회관|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화예술회관|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화예술회관|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화원|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화원|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화원|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화원|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화원|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화원|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화재|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화재|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화재|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화재|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화재|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화재|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화재단|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화재단|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화재단|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화재단|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화재단|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|문화재단|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|미술관|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|미술관|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|미술관|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|미술관|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|미술관|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|박물관|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|박물관|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|박물관|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|박물관|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|박물관|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|생활문화|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|생활문화|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|생활문화|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|생활문화|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|생활문화|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|생활문화|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|지역문화|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|지역문화|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|지역문화|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|지역문화|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|지역문화|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|지역문화|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|체육시설|2016-01": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|체육시설|2016-02": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|체육시설|2016-03": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|체육시설|2016-04": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|체육시설|2016-05": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+},
+"result|체육시설|2016-06": {
+"날짜": "2026-12-03",
+"오류": "HTTP Error 429: Too Many Requests"
+}
+},
+"창": {
+"bid": 4,
+"contract": 4,
+"result": 4
+},
 "판": 2
 }
