@@ -104,11 +104,14 @@ def run(out=OUT, key=None, get=http, log=print, today=None, max_tables=400, wait
     old = {}
     if os.path.exists(idxp):
         old = {r["표ID"]: r for r in csv.DictReader(open(idxp, encoding="utf-8-sig"))}
-    skipped, done, index = [], [], {}
+    skipped, done, index, empty = [], [], {}, []
     for code, word in SURVEYS:
         try:
             ts = tables(get, key, code, word, wait=wait)
         except Exception as e:  # noqa: BLE001
+            if "該当データはありません" in str(e):   # 2026-12-03: '정상 종료, 해당 자료 없음'은 빈 목록이지 실패가 아님
+                empty.append(f"{code}: 해당 자료 없음")
+                continue
             skipped.append(str(e)[:150])
             continue
         for t in ts:
@@ -144,7 +147,7 @@ def run(out=OUT, key=None, get=http, log=print, today=None, max_tables=400, wait
         w.writeheader()
         w.writerows(sorted(index.values(), key=lambda r: (r.get("정부통계코드", ""), r.get("조사일", ""), r["표ID"])))
     meta = {"원천": "e-Stat API(文部科学省 社会教育調査·学校図書館の現状に関する調査)", "원천주소": "https://www.e-stat.go.jp/", "수집일": today,
-            "이용조건": LICENSE, "표": len(index), "이번에": len(done), "건너뜀": skipped[:40],
+            "이용조건": LICENSE, "표": len(index), "이번에": len(done), "건너뜀": skipped[:40], "빈 목록": empty,
             "주의": "일본 회계·조사 기준(사회교육조사는 3년마다, 시설은 10월 1일·이용은 전년도). 한국 비교 때 정의 차이 확인",
             "상태": "일부" if skipped else "완료"}
     json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)

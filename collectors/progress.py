@@ -18,6 +18,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "docs", "progress.json")
 RAW = "https://raw.githubusercontent.com/altarry-prog/{repo}/main/{path}"
+GONE_STANDARD = {"cinema", "sports-facility", "school-basic", "playground", "kindergarten", "academy"}   # 2026-12-03 포털 파일 받기 0건·404 확인(브라우저)
 FILE_BULK_TOTAL = 9100   # 공공데이터포털 문화 분야 파일데이터 후보 수(대략, file_bulk.pick 기준)
 
 
@@ -238,7 +239,8 @@ def build(get_text=http_text, today=None):
     if m and isinstance(m.get("결과"), dict):
         res = m["결과"]
         ok = sum(1 for v in res.values() if str(v.get("상태", "")).startswith(("성공", "일부")))
-        rows.append(item("kcisa", ok, len(res), "API", f"키 {m.get('키수', '')}개"))
+        nokey = sum(1 for v in res.values() if str(v.get("상태", "")).startswith("맞는 키 없음"))
+        rows.append(item("kcisa", ok, len(res), "API", f"키 {m.get('키수', '')}개" + (f" · 활용신청 필요 {nokey}종(문화데이터광장에서 신청하면 받음)" if nokey else "")))
 
     m = jload("data/research/meta.json")
     rp = jload("data/research/reports_progress.json") or {}
@@ -321,8 +323,12 @@ def build(get_text=http_text, today=None):
             rows.append(done_item(wf, mm, amount(wf, mm)))
 
     kp, kb = jload("data/kopis/meta.json"), jload("data/kobis/meta.json")
-    if kp or kb:
-        rows.append(done_item("culture-stats", kp or kb, f"KOPIS 공연 통계(지역·장르 월별, {(kp or {}).get('기준일', '')}) · KOBIS 지역별 주간 박스오피스 {len((kb or {}).get('지역') or []) if isinstance((kb or {}).get('지역'), list) else (kb or {}).get('지역', '')}개 지역"))
+    if kp or kb:   # 2026-12-03: '일부'면 50%로만 보이던 것 → 받은 칸/받을 칸으로
+        g1 = int((kb or {}).get("받은 (주,지역)") or 0); l1 = int((kb or {}).get("남은 (주,지역)") or 0)
+        kres = (kp or {}).get("결과") or {}
+        g2 = sum(int(v.get("달") or 0) - len(v.get("실패") or []) for v in kres.values()); t2 = sum(int(v.get("달") or 0) for v in kres.values())
+        rows.append(item("culture-stats", g1 + g2, g1 + l1 + t2, "칸",
+                         f"KOBIS 주×지역 {g1:,}/{g1 + l1:,} · KOPIS 지역·장르 월별 {g2}/{t2}달(최근 달 접속 끊김은 다음 실행에서 다시)"))
 
     wb = os.path.join(ROOT, "data", "web_boards", "index.csv") if "ROOT" in globals() else "data/web_boards/index.csv"
     try:
@@ -380,7 +386,9 @@ def build(get_text=http_text, today=None):
         st = json.loads(get_text(RAW.format(repo="culture-standard", path="data/_summary.json")))
         res = st.get("결과") or {}
         ok, tot = sumrows(res)
-        rows.append(item("standard", len(ok), len(res), "표준데이터", f"{tot:,}줄 · 수집일 {st.get('수집일', '')}"))
+        gone = {k: v for k, v in res.items() if v.get("상태") == "원천 없음" or k in GONE_STANDARD}   # 2026-12-03: 원천이 0건·화면 없음은 받을 것에서 뺌
+        rows.append(item("standard", len(ok), len(res) - len(gone), "표준데이터",
+                         f"{tot:,}줄 · 수집일 {st.get('수집일', '')}" + (f" · 원천 없음(셈에서 뺌): {', '.join(str(v.get('자료', k)).replace('표준데이터', '') for k, v in gone.items())}" if gone else "")))
     except Exception:  # noqa: BLE001
         pass
     m = jload("data/_check/culture_api.json")
