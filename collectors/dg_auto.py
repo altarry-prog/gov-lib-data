@@ -70,6 +70,12 @@ def operations(spec):
             if u not in seen:
                 seen.add(u)
                 ops.append({"url": u, "name": p.get("요약") or u.rsplit("/", 1)[-1], "req": p.get("요청", []) or []})
+    # 2026-12-03: 명세(스웨거) 경로는 요청 변수가 비어 있는데 화면의 '기능' 표에는 같은 기능의 필수 변수(YY 등)가 있는 경우가 있다.
+    # 끝 이름이 같은 기능의 요청 변수를 빌려 온다(필수 변수를 몰라 빈 응답을 자료로 세던 문제).
+    by_tail = {o["url"].rsplit("/", 1)[-1].lower(): o["req"] for o in ops if o["req"]}
+    for o in ops:
+        if not o["req"]:
+            o["req"] = by_tail.get(o["url"].rsplit("/", 1)[-1].lower(), [])
     if not ops:   # 2026-11-30: 명세 표가 비어 있는 화면이 많음(159건 중 84건) → 화면의 "주소 후보" 중 기능까지 붙은 주소를 쓴다
         cands = [_url(u) for u in spec.get("주소 후보", []) or [] if u]
         for u in cands:
@@ -111,6 +117,32 @@ def job_for(item, op, i, setup, max_pages):
     return {"id": f"{pk}-{i + 1}-{slug(op['url'].rsplit('/', 1)[-1])}", "name": f"{item.get('이름') or pk} · {op['name']}"[:120],
             "kind": "facility", "key": KEY, "url": op["url"], "params": setup["params"], "page": setup["page"],
             "keyparam": setup["keyparam"], "max_pages": max_pages, "grow": True, "src": f"https://www.data.go.kr/data/{pk}/openapi.do"}
+
+
+YEARP = re.compile(r"(?i)yy|yyyy|year|searchyear|baseyear|stdryear|crtryr|crtr_yr|bsyy")
+YEAR_BACK = 10
+
+
+def run_years(job, name, today, get=ca.http_get, log=print, back=YEAR_BACK):
+    """연도가 필수인 통계 기능: 최근 back 년을 한 해씩 받아 '기준연도' 칸을 붙여 합친다."""
+    rows, fields, notes, ok = [], set(), [], 0
+    for y in range(today.year - back, today.year + 1):
+        j = dict(job, params=dict(job.get("params") or {}, **{name: str(y)}))
+        r = ca.run_job(j, get=get, log=log)
+        got = r.get("rows") or []
+        if got:
+            ok += 1
+            for it in got:
+                it.setdefault("기준연도", str(y))
+            rows += got
+            fields.update(r.get("fields") or [])
+        elif r.get("상태") == "실패" and "빈 응답" not in str(r.get("비고")):
+            notes.append(f"{y}: {str(r.get('비고'))[:60]}")
+    fields.add("기준연도")
+    if not rows:
+        return {"상태": "실패", "rows": [], "fields": [], "url": job["url"], "비고": ("연도별 모두 빈 응답 " + " ".join(notes))[:300]}
+    return {"상태": "일부" if notes else "성공", "rows": rows, "fields": sorted(fields), "url": job["url"],
+            "비고": f"{name} {today.year - back}~{today.year} 중 {ok}개 연도" + (" / " + " ".join(notes) if notes else "")}
 
 
 def load_state(out=OUT):
@@ -230,10 +262,14 @@ def run(only=None, minutes=90, max_pages=50, out=OUT, specs=SPECS, cat=CAT, get=
                 continue
             if time.time() - t0 > minutes * 60:
                 return finish(True)
-            if need:
+            years = [n for n in need if YEARP.fullmatch(n)]
+            if need and len(years) == len(need) == 1:
+                res = run_years(job, years[0], today, get=get, log=log)
+            elif need:
                 state[job["id"]] = {"상태": "조건 필요", "필요한 변수": need, "수집일": today.isoformat(), "이름": job["name"]}
                 continue
-            res = ca.run_job(job, get=get, log=log)
+            else:
+                res = ca.run_job(job, get=get, log=log)
             if res.get("상태") in ("성공", "일부") and res.get("rows"):
                 ca.save(job, res, root=out, today=today.isoformat())
             state[job["id"]] = {"상태": res.get("상태"), "건수": len(res.get("rows", []) or []), "수집일": today.isoformat(),

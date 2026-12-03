@@ -228,6 +228,9 @@ def build_url(job, url, key, extra):
     return url + ("&" if "?" in url else "?") + q
 
 
+ENVELOPE = {"items", "item", "numofrows", "pageno", "resultcode", "resultmsg", "totalcount", "header", "body"}
+
+
 def run_job(job, get=http_get, max_pages=None, log=print):
     """한 자료를 페이지 단위로 받는다.
 
@@ -291,6 +294,9 @@ def run_job(job, get=http_get, max_pages=None, log=print):
                     note = "원천 오류: " + str(items[0].get("errmsg", ""))[:120]
                     rows, partial = [], False
                     break
+                if items and all({str(k).lower() for k in it} <= ENVELOPE for it in items):
+                    # 2026-12-03: 자료 없이 머리·몸통 칸만 온 응답(필수 변수 누락 등)을 자료로 세던 문제 — 빈 응답으로 본다
+                    items = []
                 if not items:
                     if page == 1:
                         note = "빈 응답: " + redact(text, key)[:200].replace("\n", " ")
