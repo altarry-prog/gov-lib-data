@@ -70,9 +70,13 @@ def fetch_file(pk, get=get_json, per=10000, log=print):
     try:
         h = get(f"{FILE_BASE}columList.json?pk={pk}&ext=CSV")
     except Exception as e:  # noqa: BLE001
+        if "404" in str(e) or "Expecting value" in str(e):   # 2026-12-03: 유치원·학원은 파일 받기 화면이 없어짐(404)
+            return {"rows": [], "total": None, "note": "포털 파일 받기 화면 없음(404)", "status": "원천 없음", "how": "file"}
         return {"rows": [], "total": None, "note": "파일 받기 칸 목록 실패: " + str(e)[:100], "status": "실패", "how": "file"}
     tv = h.get("tableVO") or {}
     total = int(h.get("totalCount") or 0)
+    if not total:   # 2026-12-03: 영화상영관·체육시설·초중등학교·어린이놀이시설은 포털 파일 받기가 0건(칸 1개)
+        return {"rows": [], "total": 0, "note": "포털 파일 받기 0건(원천이 비어 있음)", "status": "원천 없음", "how": "file"}
     cols = tv.get("colNmList") or [c.get("columCode") for c in h.get("columList") or []]
     if isinstance(cols, str):
         cols = [c for c in re.split(r"\s*,\s*", cols) if c]

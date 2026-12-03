@@ -5,8 +5,11 @@ name: area-stats
 on:
   schedule: [{ cron: "41 20 22 * *" }]   # 매월 23일 05:41(한국 시각)
   workflow_dispatch:
+    inputs:
+      only_school: { description: "학교도서관만(이어 달리기)", required: false, default: "no" }
 permissions:
   contents: write
+  actions: write
 concurrency: { group: "${{ github.workflow }}", cancel-in-progress: false }
 jobs:
   area:
@@ -19,11 +22,14 @@ jobs:
       - name: 시험
         run: python3 -m unittest discover -s tests
       - name: 학교도서관(학교알리미)
-        timeout-minutes: 25
+        timeout-minutes: 40
         continue-on-error: true
         env: { SCHOOLINFO_KEY: "${{ secrets.SCHOOLINFO_KEY }}" }
-        run: python3 -u collectors/schoolinfo_lib.py run
+        run: |
+          python3 -c "import json;print(len((json.load(open('data/schoollib/meta.json')).get('줄 수') or {})))" > /tmp/before 2>/dev/null || echo 0 > /tmp/before
+          python3 -u collectors/schoolinfo_lib.py run
       - name: 읍면동 인구(SGIS)
+        if: ${{ github.event.inputs.only_school != 'yes' }}
         timeout-minutes: 25
         continue-on-error: true
         env: { SGIS_KEY: "${{ secrets.SGIS_KEY }}", SGIS_SECRET: "${{ secrets.SGIS_SECRET }}" }
@@ -35,3 +41,11 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add -A data/schoollib data/sgis
           git diff --cached --quiet || { git commit -qm "area-stats: $(date +%F) 학교도서관·읍면동 인구"; for i in 1 2 3 4 5; do git pull --rebase --autostash -q && git push -q && break; sleep $((i*10)); done; }
+      - name: 학교도서관 남았으면 다음 실행(받은 묶음이 늘었을 때만)
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          read B < /tmp/before || B=0
+          A=$(python3 -c "import json;print(len((json.load(open('data/schoollib/meta.json')).get('줄 수') or {})))" 2>/dev/null || echo 0)
+          T=$(python3 -c "import json;print(1 if json.load(open('data/schoollib/meta.json')).get('시간 다 됨') else 0)" 2>/dev/null || echo 0)
+          echo "학교도서관 묶음 $B → $A, 시간 다 됨 $T"
+          if [ "$T" = 1 ] && [ "$A" -gt "$B" ]; then gh workflow run area-stats.yml --ref main -R "${{ github.repository }}" -f only_school=yes; fi

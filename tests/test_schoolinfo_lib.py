@@ -77,3 +77,23 @@ class TNoData(unittest.TestCase):
             return json.dumps({"resultCode": "fail", "resultMsg": "해당 시도 및 시군구에 데이터가 존재하지 않습니다."}).encode()
         rows, notes, _ = S.fetch_sido(get, "K", 0, ["11110", "11140"], pbanYr="2024", schulKndCode="05", depthNo="01", sidoCode="11")
         self.assertEqual((rows, notes), ([], []))
+
+
+class SkipRecentTest(unittest.TestCase):
+    def test_recent_bundle_skipped(self):
+        import tempfile, json as _j, datetime as _d, os as _o
+        import schoolinfo_lib as S
+        with tempfile.TemporaryDirectory() as d:
+            y = 2026
+            for kn in S.KINDS.values():
+                for dn in S.DEPTHS.values():
+                    p = _o.path.join(d, str(y - 1), f"{kn}_{dn}.csv"); _o.makedirs(_o.path.dirname(p), exist_ok=True); open(p, "w").write("a\n1\n")
+            keys = {f"{y-1} {kn} {dn}": 1 for kn in S.KINDS.values() for dn in S.DEPTHS.values()}
+            _j.dump({"줄 수": keys, "수집일": "2026-12-01"}, open(_o.path.join(d, "meta.json"), "w"))
+            asked = []
+            def get(u, timeout=60):
+                asked.append(u)
+                if "2025" in u:
+                    raise AssertionError("2025 는 25일 안에 받았으니 건너뛰어야 함")
+                return '{"resultCode":"success","list":[]}'
+            S.run(out=d, key="K", get=get, today=_d.date(2026, 12, 3), log=lambda *a: None, wait=0, sgg={})

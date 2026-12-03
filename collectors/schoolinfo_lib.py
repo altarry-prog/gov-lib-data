@@ -110,11 +110,19 @@ def run(out=OUT, key=None, get=http_get, today=None, log=print, wait=3, sgg=None
     counts, skipped, first_reply = {}, [], ""
     sgg = load_sgg() if sgg is None else sgg
     start, out_of_time = clock(), False
+    try:
+        _om = json.load(open(os.path.join(out, "meta.json"), encoding="utf-8"))
+        got_on = {**{k: _om.get("수집일", "2000-01-01") for k in (_om.get("줄 수") or {})}, **(_om.get("받은 날") or {})}
+    except (OSError, ValueError):
+        got_on = {}
+    stamp = {}
     for y in range(today.year - 2, today.year + 1):
         for kc, kn in KINDS.items():
             for dc, dn in DEPTHS.items():
                 p = os.path.join(out, str(y), f"{kn}_{dn}.csv")
-                if y < today.year - 1 and os.path.exists(p):
+                gk = f"{y} {kn} {dn}"
+                recent = gk in got_on and (today - dt.date.fromisoformat(got_on[gk])).days < 25
+                if os.path.exists(p) and (y < today.year - 1 or recent):   # 2026-12-03: 올해·지난해 묶음을 매번 다시 받느라 20분 안에 못 넘어가던 것 → 25일 안에 받은 것은 건너뜀
                     continue
                 if clock() - start > budget:
                     out_of_time = True
@@ -147,6 +155,7 @@ def run(out=OUT, key=None, get=http_get, today=None, log=print, wait=3, sgg=None
                     w.writeheader()
                     w.writerows(rows)
                 counts[f"{y} {kn} {dn}"] = len(rows)
+                stamp[f"{y} {kn} {dn}"] = today.isoformat()
     old = {}
     try:
         old = json.load(open(os.path.join(out, "meta.json"), encoding="utf-8"))
@@ -154,7 +163,7 @@ def run(out=OUT, key=None, get=http_get, today=None, log=print, wait=3, sgg=None
         pass
     meta = {"원천": "학교알리미 OpenAPI 학교도서관 현황(apiType 58)", "원천주소": "https://www.schoolinfo.go.kr/ng/go/pnnggo_a01_l0.do",
             "호출": BASE, "수집일": today.isoformat(), "이용조건": LICENSE, "분류": DEPTHS, "학교급": KINDS,
-            "줄 수": {**old.get("줄 수", {}), **counts}, "건너뜀": skipped[:40], "빈 응답 예": first_reply,
+            "줄 수": {**old.get("줄 수", {}), **counts}, "받은 날": {**old.get("받은 날", {}), **stamp}, "건너뜀": skipped[:40], "빈 응답 예": first_reply,
             "주의": "최근 3년만 제공. 학교 이름은 기관이라 남기고 사람 이름·연락처 칸은 버림",
             "시간 다 됨": out_of_time,
             "상태": "일부" if skipped else ("완료" if counts else "자료 없음")}
