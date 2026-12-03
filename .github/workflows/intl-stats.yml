@@ -52,6 +52,10 @@ jobs:
         timeout-minutes: 30
         continue-on-error: true
         run: python3 -u collectors/intl_sg.py
+      - name: 해외 정책 검증·평가 목록(영국 NAO·DCMS·재무부 Green Book, 키 없음)
+        timeout-minutes: 20
+        continue-on-error: true
+        run: python3 -u collectors/intl_eval.py
       - name: 반영
         if: ${{ !cancelled() }}
         run: |
