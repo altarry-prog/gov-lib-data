@@ -1,0 +1,217 @@
+﻿표ID,제목,갱신일,받음
+BOERN5,Clients in leisure time facility,2026-11-30T08:00:00,실패
+BOERN61,Staff in school based leisure time facility,2026-11-30T08:00:00,2026-12-03
+INST25,Cultural educational institutions,2026-01-29T08:00:00,실패
+FOUKUL01,Expenses for research and development (R&D) in culture,2025-12-12T08:00:00,2026-12-03
+FOND06,Grants for cultural purposes,2026-11-16T08:00:00,2026-12-03
+TILSKUD2,Directly subsidies in agriculture,2026-05-19T08:00:00,2026-12-03
+JOEK4,Economic accounts for agriculture (preliminary estimate),2026-04-21T08:00:00,2026-12-03
+JOEK1,Economic accounts for agriculture,2026-11-03T08:00:00,2026-12-03
+JOEK2,Economic accounts for agriculture,2026-11-03T08:00:00,2026-12-03
+JOEK3,Agricultural labour input,2026-11-03T08:00:00,2026-12-03
+JB4,Fixed gross investments in agriculture by,2026-10-16T08:00:00,2026-12-03
+JB2,Depreciation and net investments in agriculture,2026-10-16T08:00:00,2026-12-03
+JB3,Interest and debt in acgriculture,2026-10-13T08:00:00,2026-12-03
+PGKONV1,Conventional agriculture - Contribution margin and land return,2025-12-05T08:00:00,2026-12-03
+PGKONV2,Coventional agriculture - Contribution margin and net profit,2025-12-05T08:00:00,2026-12-03
+PGOEKO1,Organic agriculture - Contribution margin and land return,2025-12-05T08:00:00,2026-12-03
+PGOEKO2,Organic agriculture - Contribution margin and net profite,2025-12-05T08:00:00,2026-12-03
+LPRIS11,Prices on selected agricultural output,2026-11-17T08:00:00,2026-12-03
+LPRIS10,Prices on selected agricultural output,2026-11-17T08:00:00,2026-12-03
+LPRIS22,Price indices for agricultural sale and purchase,2026-11-17T08:00:00,2026-12-03
+LPRIS28,Price indices for agricultural sale and purchase,2026-04-17T08:00:00,2026-12-03
+LPRIS32,Prices at agricultural output,2026-04-17T08:00:00,2026-12-03
+LPRIS38,Prices at agricultural input,2026-04-17T08:00:00,2026-12-03
+LPRIS37,Prices for agricultural land and tenancy,2026-11-23T08:00:00,2026-12-03
+EJJORD1,Ownership of Danish agricultural land,2026-05-20T08:00:00,2026-12-03
+EJJORD2,Ownership of Danish agricultural land,2026-05-20T08:00:00,2026-12-03
+EJJORD3,Ownership of Danish agricultural land,2026-05-20T08:00:00,2026-12-03
+EJJORD4,Ownership of Danish agricultural land,2026-05-20T08:00:00,2026-12-03
+EJJORD5,Ownership of Danish agricultural land,2026-05-20T08:00:00,2026-12-03
+BDF307,Employment in agriculture and horticulture,2025-02-27T08:00:00,2026-12-03
+BDF907,Farms with non-agricultural activities,2024-11-01T08:00:00,2026-12-03
+FODER2,Fodder use in Agriculture,2026-05-22T08:00:00,2026-12-03
+PEST1,Sales of pesticides used in the agriculture and treatment frequency,2026-09-01T08:00:00,2026-12-03
+AKV11,Aquaculture,2026-11-19T08:00:00,2026-12-03
+AKREGN1,Accounts statistics for aquaculture,2026-07-24T08:00:00,2026-12-03
+NAK1,Key indicators for aquaculture,2026-07-24T08:00:00,2026-12-03
+FERIEH2,Future house weeks booked at holiday houses,2026-11-12T08:00:00,실패
+SERV2505,"Accounting, book-keeping and auditing activities",2025-11-14T08:00:00,2026-12-03
+KBB02,Orderbook-levels in Construction,2026-11-20T08:00:00,2026-12-03
+KBB02K,"Orderbook-levels in Construction, balances (seasonally- and break adjusted)",2026-11-20T08:00:00,2026-12-03
+MUS3,Activity at Danish museum sites,2026-06-01T08:00:00,2026-12-03
+MUS5,Activity outside the premises of the museum,2026-06-01T08:00:00,2026-12-03
+MUS4,Visits to the museum exhibition,2026-06-01T08:00:00,2026-12-03
+KV2MUS1,Museum visits,2026-03-04T08:00:00,2026-12-03
+KV2MUS2,Museum visits,2026-03-04T08:00:00,2026-12-03
+KV2MUS3,Museum visits,2026-03-04T08:00:00,2026-12-03
+KV2MUS4,Use of online museum services,2026-03-04T08:00:00,2026-12-03
+KV2MUS5,Barriers to visiting museums,2026-03-04T08:00:00,2026-12-03
+KV2BK1,Consumption of visual art,2026-03-04T08:00:00,2026-12-03
+KV2BK2,Consumption of visual art,2026-03-04T08:00:00,2026-12-03
+KV2BK3,Consumption of visual art,2026-03-04T08:00:00,2026-12-03
+KV2BK4,Own creation of visual art,2026-03-04T08:00:00,2026-12-03
+KV2BK5,Barriers to the consumption of visual art,2026-03-04T08:00:00,2026-12-03
+KV2MUS6,Participation in museum activities,2026-03-27T08:00:00,2026-12-03
+ZOO3,Activity in zoos and aquariums,2026-06-01T08:00:00,2026-12-03
+ZOO4,Visits to zoos and aquariums,2026-06-01T08:00:00,2026-12-03
+KV2FOR1,"Visits to theme parks, zoos etc.",2026-03-04T08:00:00,2026-12-03
+KV2KAR1,Visits to Danish cultural heritage,2026-03-04T08:00:00,2026-12-03
+KV2KAR2,Visits to Danish cultural heritage,2026-03-04T08:00:00,2026-12-03
+KV2KAR3,Visits to Danish cultural heritage,2026-03-04T08:00:00,2026-12-03
+KV2KAR4,barriers to visits to Danish cultural heritage,2026-03-04T08:00:00,2026-12-03
+ARKIV01,Activity and staffing of the Danish National Archives (State Archives,2026-06-04T08:00:00,2026-12-03
+ARKIV03,Activity and staffing of the National Danish Archives (State Archives),2026-06-04T08:00:00,2026-12-03
+ARKIV02B,Activity and staffing of the city and local archives,2026-08-05T08:00:00,2026-12-03
+BIB2B,Public libraries,2026-09-07T08:00:00,2026-12-03
+BIB3A,Public libraries physical materials,2026-09-01T08:00:00,2026-12-03
+BIB4E,Public libraries stock and use of electronic resources,2026-07-09T08:00:00,2026-12-03
+BIB5,Public libraries interlibrary loans,2026-07-09T08:00:00,실패
+BIB6,Public libraries economy,2026-07-09T08:00:00,2026-12-03
+BIB8,Full time employees at public libraries,2026-07-09T08:00:00,2026-12-03
+LABY42,"Full time employees at public libraries per 1,000 capita",2026-07-09T08:00:00,2026-12-03
+SBS1,Comparative statistics of public libraries,2026-09-07T08:00:00,2026-12-03
+FSBIB1,Public basic school libraries key figures,2026-09-01T08:00:00,2026-12-03
+FSTRIB1A,Filmstribens loans and loaners,2026-05-21T08:00:00,2026-12-03
+FSTRIB1,Filmstribens loans and loaners,2026-09-25T08:00:00,2026-12-03
+FSTRIB2,Filmstribens loans and loaners,2026-09-25T08:00:00,2026-12-03
+FSTRIB2A,Filmstribens loans and loaners,2026-05-21T08:00:00,2026-12-03
+FSTRIB3,Filmstribens loans and loaners,2026-09-25T08:00:00,2026-12-03
+FSTRIB3A,Filmstribens loans and loaners,2026-05-21T08:00:00,2026-12-03
+KV2BIB1,Most recent visit to the library,2026-03-04T08:00:00,2026-12-03
+KV2BIB2,Use of online library services,2026-03-04T08:00:00,2026-12-03
+KV2BIB3,Barriers to library use,2026-03-04T08:00:00,2026-12-03
+FORSK21,Research libraries with special obligations,2026-07-09T08:00:00,2026-12-03
+FORSK22,Economy at research libraries with special obligations,2026-07-09T08:00:00,2026-12-03
+FORSK23,Loans at research libraries with special obligations,2026-07-09T08:00:00,2026-12-03
+FORSK24,Stock at research libraries with special obligations,2026-07-09T08:00:00,2026-12-03
+FORSK6,Interlibrary loans at research libraries with special obligations,2026-07-09T08:00:00,2026-12-03
+SBS2,Comparative statistic of research libraries,2026-07-09T08:00:00,2026-12-03
+FORSK5C,Stock and use of electronic resources at research libraries with special obl.,2026-07-09T08:00:00,2026-12-03
+BOG02,Book releases,2025-09-26T08:00:00,2026-12-03
+BOG03,Book production,2025-09-26T08:00:00,실패
+BOG04,School books and children's books,2025-09-26T08:00:00,2026-12-03
+BOG05,Booktitles,2025-09-26T08:00:00,2026-12-03
+BOG06,"Book releases, commercial",2025-09-26T08:00:00,실패
+BOGS01,Sold books,2026-03-26T08:00:00,실패
+BOGS02,Sold books,2026-03-26T08:00:00,2026-12-03
+BOGS03,Sold books,2026-03-26T08:00:00,2026-12-03
+BOGS04,Sold books,2026-03-26T08:00:00,2026-12-03
+KV2LIT1,Consumption of literature,2026-03-04T08:00:00,2026-12-03
+KV2LIT2,Consumption of literature,2026-03-04T08:00:00,실패
+KV2LIT3,Consumption of literature,2026-03-04T08:00:00,2026-12-03
+KV2LIT4,Barriers to consumption of literature,2026-03-04T08:00:00,2026-12-03
+KV2LIT5,Membership of book clubs or reading centered communities,2026-03-27T08:00:00,2026-12-03
+BIO1,"Danish cinemas, cinema screens and seating capacity",2026-04-08T08:00:00,2026-12-03
+BIO2,Activity in Danish cinemas,2026-04-08T08:00:00,2026-12-03
+BIO9,Cinemas,2026-04-08T08:00:00,2026-12-03
+BIO4TA,Cinema films/premiere films,2026-04-08T08:00:00,실패
+BIO5,Cinema films,2026-04-08T08:00:00,2026-12-03
+BIO6,Cinema movies,2026-04-29T08:00:00,2026-12-03
+KV2FS1,Consumption of films and series,2026-03-04T08:00:00,2026-12-03
+KV2FS2,Consumption of films and series,2026-03-04T08:00:00,2026-12-03
+KV2FS3,Consumption of films and series,2026-03-04T08:00:00,2026-12-03
+KV2FS4,Barriers to use of cinemas,2026-03-04T08:00:00,2026-12-03
+KV2FS5,Consumption of cinema showings,2026-03-27T08:00:00,2026-12-03
+FILMFIN1,Financing of Danish feature films,2026-08-17T08:00:00,2026-12-03
+FILMFIN2,Financing of Danish feature films,2026-08-17T08:00:00,2026-12-03
+FILMOMK1,Production costs of Danish feature films,2026-08-17T08:00:00,2026-12-03
+FILMIND1,Revenue of Danish feature films,2026-08-17T08:00:00,2026-12-03
+SCENE01A,Productions and performances at danish theatres  (own stage),2026-01-20T08:00:00,2026-12-03
+SCENE01B,Audiences at danish theatres  (own stage),2026-01-20T08:00:00,2026-12-03
+SCENE02A,Productions at danish theatres,2026-01-20T08:00:00,2026-12-03
+SCENE03A,Performances at danish theatres,2026-01-20T08:00:00,2026-12-03
+SCENE04A,Audiences at danish theatres,2026-01-20T08:00:00,2026-12-03
+SCENE05A,Danish theatres,2026-01-20T08:00:00,2026-12-03
+SCENE07A,Danish theatres tour abroad,2026-01-20T08:00:00,2026-12-03
+SCENE08A,Economic performance of state-subsidised theatres,2026-01-20T08:00:00,2026-12-03
+SCENE09A,Danish theatres tour in Denmark,2026-01-20T08:00:00,2026-12-03
+SCENE10A,Activities at danish theatres,2026-01-20T08:00:00,2026-12-03
+KV2SC1,Consumption of performing arts or stage performances,2026-03-04T08:00:00,2026-12-03
+KV2SC2,Consumption of performing arts or stage performances,2026-03-04T08:00:00,2026-12-03
+KV2SC3,Consumption of performing arts or stage performances,2026-03-04T08:00:00,2026-12-03
+KV2SC5,Barriers to the use of performing arts or stage performances,2026-03-04T08:00:00,2026-12-03
+KV2SC6,Consumption of live performing arts or stage performances,2026-03-27T08:00:00,2026-12-03
+SKOLM01,Music schools,2026-06-11T08:00:00,2026-12-03
+SKOLM02A,Students activities at music schools,2026-06-11T08:00:00,실패
+SKOLM02B,Students at music schools,2026-06-11T08:00:00,2026-12-03
+LABY41,"Students activities at music schools per 1,000 capita",2026-06-11T08:00:00,2026-12-03
+SKOLM03,MGK students at music schools,2026-06-11T08:00:00,2026-12-03
+SKOLM04A,Employees full time work at the music schools,2026-06-11T08:00:00,2026-12-03
+SKOLM04B,Employees at the music schools,2026-06-11T08:00:00,2026-12-03
+SKOLM04C,Employees at the music schools,2026-06-11T08:00:00,2026-12-03
+SKOLM05,Music Schools economy,2026-06-11T08:00:00,2026-12-03
+SKOLM12,Music schools other collaborations,2026-06-11T08:00:00,2026-12-03
+SKOLM09,Music school collaborations with childcare services,2026-06-11T08:00:00,2026-12-03
+SKOLM10,Music school collaborations with primary schools,2026-06-11T08:00:00,실패
+SKOLM11,Music school collaborations with upper secondary schools and youth schools,2026-06-11T08:00:00,2026-12-03
+SKOLM08,Short projects at music schools,2026-06-11T08:00:00,2026-12-03
+SKOLM06,Talent students at music schools,2026-06-11T08:00:00,2026-12-03
+SKOLM07,Events at music schools,2026-06-11T08:00:00,2026-12-03
+LIGEKI3A,Gender equality indicator of pupils in music schools,2026-06-11T08:00:00,2026-12-03
+KV2MKS1,Performance of music,2026-03-04T08:00:00,2026-12-03
+KV2MKS2,Performance of music,2026-03-04T08:00:00,2026-12-03
+MUSIK1,Revenue from the sale of recorded music,2026-09-07T08:00:00,2026-12-03
+MUSIK2,Purchase of rights for recording music,2026-09-07T08:00:00,2026-12-03
+MUSIK3,Income by sale of music,2026-09-07T08:00:00,2026-12-03
+MUSIK4,Authors income from music rights,2026-09-07T08:00:00,2026-12-03
+MUSIK5,Registered musical works,2026-09-07T08:00:00,2026-12-03
+MUSIK6,Authors (composers and songwriters) with new registered musical works,2026-09-07T08:00:00,2026-12-03
+KV2MK1,Consumption of music,2026-03-04T08:00:00,2026-12-03
+KV2MK2,Consumption of music,2026-03-04T08:00:00,2026-12-03
+KV2MK3,Consumption of music,2026-03-04T08:00:00,2026-12-03
+KV2MK4,Consumption of music,2026-03-04T08:00:00,2026-12-03
+LIVMUS01,The number of audiences for concerts,2025-12-09T08:00:00,2026-12-03
+LIVMUS02,Number of concerts,2025-12-09T08:00:00,2026-12-03
+LIVMUS03,Number of Concert Organizers,2025-12-09T08:00:00,2026-12-03
+LIVMUS04,Number of Concert Organizers,2025-12-09T08:00:00,2026-12-03
+KV2MK5,Consumption of concerts,2026-03-04T08:00:00,2026-12-03
+KV2MK6,Consumption of concerts,2026-03-04T08:00:00,2026-12-03
+KV2MK7,Consumption of concerts,2026-03-04T08:00:00,2026-12-03
+KV2MK8,Barriers to consumption of concerts and music festivals,2026-03-04T08:00:00,2026-12-03
+KV2HOVED,Use of cultural activities,2026-12-01T08:00:00,2026-12-03
+KV2AHOV,Use of cultural activities (year),2026-03-04T08:00:00,2026-12-03
+KV2UDD,Use of cultural activities,2026-12-01T08:00:00,2026-12-03
+KV2AUDD,Use of cultural activities (year),2026-03-04T08:00:00,2026-12-03
+KV2URB,Use of cultural activities,2026-12-01T08:00:00,2026-12-03
+KV2AURB,Use of cultural activities (year),2026-03-04T08:00:00,2026-12-03
+KV2HYP1,"Use of media, social media, music, literature, digital games and exercise",2026-12-01T08:00:00,2026-12-03
+KV2AHYP1,"Use of media, social media, music, literature, digital games and exercise (year)",2026-03-04T08:00:00,2026-12-03
+KV2HYP2,"Use of performing arts, exhibitions, libraries, sports events and heritage sites",2026-12-01T08:00:00,2026-12-03
+KV2AHYP2,"Use of performing arts, exhibitions, libraries, sports events (år)",2026-03-04T08:00:00,2026-12-03
+KV2GEO,Use of cultural activities,2026-03-04T08:00:00,2026-12-03
+KV2BRN1,Cultural habits in the childhood home,2025-03-06T08:00:00,2026-12-03
+KV2BRN2,Use of cultural activities,2025-03-06T08:00:00,2026-12-03
+KUIV1,Cultural Business Demography,2026-11-20T08:00:00,2026-12-03
+KUIV2,Cultural Business Demography,2026-11-20T08:00:00,2026-12-03
+KUERH1,Cultural business structure,2026-11-20T08:00:00,2026-12-03
+KUERH2,Cultural business structure,2026-11-20T08:00:00,2026-12-03
+KUERH3,Cultural workplaces (ultimo November),2026-11-20T08:00:00,2026-12-03
+KUARB1,Employees in cultural sector,2026-11-20T08:00:00,2026-12-03
+KUARB2,Employees in cultural sector,2026-11-20T08:00:00,2026-12-03
+KUARB3,Employees in cultural sector,2026-11-20T08:00:00,2026-12-03
+KUBESK11,Unemployment rates  for gdaduation from cultural educations,2026-08-28T08:00:00,2026-12-03
+KULTUDD,Students at the Ministry of Culture institutions,2026-03-27T08:00:00,2026-12-03
+KULTUDD1,Students dropped-out within 5 years from the Ministry of Culture institutions,2026-03-27T08:00:00,2026-12-03
+KNATIO1,Cultural and creative industries importance in national economy,2026-09-23T08:00:00,2026-12-03
+KNATIO2,Cultural industries importance in national economy,2026-09-23T08:00:00,실패
+BEVIL01B,Public funding for cultural purposes,2025-08-14T08:00:00,실패
+BEVIL02,Public funding for cultural purposes,2025-08-14T08:00:00,2026-12-03
+BEVIL05B,Public funding for cultural purposes related to research,2025-08-14T08:00:00,2026-12-03
+BEVIL04B,Public funding for cultural purposes related to tertiary education,2025-08-14T08:00:00,실패
+KUBS01,Payments by the Ministry of Culture,2024-10-08T08:00:00,2026-12-03
+KUBS02B,Payments by the Ministry of Culture,2024-10-08T08:00:00,실패
+KUBS05,Personal recipients of payments by the Ministry of Culture,2024-10-08T08:00:00,실패
+KUBS06,Payments by the Ministry of Culture to personal recipients,2024-10-08T08:00:00,실패
+LABY40,The Ministry of Culture's average payments to personal recipients,2024-10-08T08:00:00,2026-12-03
+KUBS07,Companies receiving payments by the Ministry of Culture,2024-10-08T08:00:00,실패
+KUBS08,Payments by the Ministry of Culture to companies,2024-10-08T08:00:00,실패
+BIA01,Personal recipients of library money,2024-10-08T08:00:00,2026-12-03
+BIA02,Payments of library money,2024-10-08T08:00:00,2026-12-03
+KUBS04B,Payments by the Ministry of Culture targeted children and young people,2024-10-08T08:00:00,실패
+KUBS09B,Payments by the Ministry of Culture targeted research,2024-10-08T08:00:00,실패
+KUBS10B,Payments by the Ministry of Culture targeted education,2024-10-08T08:00:00,실패
+KUBS11,Payments by the Ministry of Culture targeted international activities,2024-10-08T08:00:00,2026-12-03
+TEMA9010,"Emissions from agriculture, forestry and fishing",2026-09-15T08:00:00,2026-12-03
+FISK11,Fish and shellfish in aquaculture (Physical stock),2025-12-15T08:00:00,2026-12-03
+FISK22,Fish and shellfish in aquaculture (Value),2025-12-15T08:00:00,2026-12-03
