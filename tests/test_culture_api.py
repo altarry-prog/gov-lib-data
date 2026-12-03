@@ -15,6 +15,27 @@ class T(unittest.TestCase):
             self.assertEqual(meta["마지막 실패"]["날짜"], "2026-12-01")
             self.assertIn("부천시", open(os.path.join(d, "x", "by_sigungu.csv"), encoding="utf-8-sig").read())
 
+    def test_wide_rows_compressed_by_size(self):
+        # 2026-12-03: 줄 수는 적어도 칸이 길어 100MB 를 넘던 kcisa-580 — 크기로 재서 압축한다
+        import gzip, tempfile, os
+        job = {"id": "kcisa-x", "name": "x", "kind": "facility", "key": "NOPE", "src": "s", "url": ["u"]}
+        old = ca.GZIP_BYTES
+        ca.GZIP_BYTES = 2000
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                rows = [{"title": f"t{i}", "description": "가" * 300, "ctprvnNm": "경기도", "signguNm": "부천시"} for i in range(20)]
+                ca.save(job, {"상태": "성공", "rows": rows}, root=d, today="2026-12-03")
+                out = os.path.join(d, "kcisa-x")
+                self.assertTrue(os.path.exists(os.path.join(out, "list.csv.gz")))
+                self.assertFalse(os.path.exists(os.path.join(out, "list.csv")))
+                with gzip.open(os.path.join(out, "list.csv.gz"), "rt", encoding="utf-8-sig") as f:
+                    self.assertEqual(len(f.read().splitlines()), 21)
+                ca.save(job, {"상태": "성공", "rows": rows[:1]}, root=d, today="2026-12-04")
+                self.assertTrue(os.path.exists(os.path.join(out, "list.csv")))
+                self.assertFalse(os.path.exists(os.path.join(out, "list.csv.gz")))
+        finally:
+            ca.GZIP_BYTES = old
+
     def test_find_items_and_region(self):
         obj = {"response": {"body": {"totalCount": 2, "items": {"item": [
             {"facNm": "가도서관", "ROAD_NM_ADDR": "경기도 부천시 원미구 길주로 1", "TELNO": "032-000"},

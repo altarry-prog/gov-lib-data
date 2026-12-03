@@ -349,6 +349,19 @@ def run_job(job, get=http_get, max_pages=None, log=print):
             "url": best["url"], "비고": note, "전체건수": best["total"], "시도": tried}
 
 
+GZIP_BYTES = 40 * 1024 * 1024   # 평문 CSV 가 이보다 크면 압축(GitHub 은 50MB 경고·100MB 거부)
+
+
+def _csv_bytes(rows, cols):
+    """평문 CSV 로 쓸 때의 대략 바이트 수(UTF-8). 큰 표에서 한도를 넘기 전에 압축으로 돌리려고 잰다."""
+    total = 0
+    for r in rows:
+        total += sum(len(str(r.get(c, "")).encode("utf-8")) + 3 for c in cols)
+        if total > GZIP_BYTES:
+            break
+    return total
+
+
 def save(job, res, root=ROOT, today=None):
     today = today or TODAY.isoformat()
     out = os.path.join(root, job["id"])
@@ -395,7 +408,10 @@ def save(job, res, root=ROOT, today=None):
     if job["kind"] == "facility" and rows:
         cleaned = [clean_row(r) for r in rows]
         cols = sorted({k for r in cleaned for k in r})
-        big = len(cleaned) > 100000   # 2026-12-02: 10만 줄 넘으면 압축(파일 하나 100MB 아래)
+        # 2026-12-02: 10만 줄 넘으면 압축(파일 하나 100MB 아래)
+        # 2026-12-03: 줄 수가 적어도 설명 칸이 길면 100MB 를 넘는다(kcisa-580 5만6천 줄 = 107MB, push 거부로 받은 것을 잃음).
+        #             그래서 평문 크기를 먼저 재고 GZIP_BYTES(기본 40MB)를 넘어도 압축한다.
+        big = len(cleaned) > 100000 or _csv_bytes(cleaned, cols) > GZIP_BYTES
         name = "list.csv.gz" if big else "list.csv"
         opener = (lambda p: gzip.open(p, "wt", encoding="utf-8-sig", newline="")) if big else (lambda p: open(p, "w", encoding="utf-8-sig", newline=""))
         with opener(os.path.join(out, name)) as f:
