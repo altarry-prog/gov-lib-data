@@ -53,3 +53,39 @@ class CheckTest(unittest.TestCase):
             self.assertEqual(res["bid"]["전체 건수"], 0)
             self.assertIn("응답 앞부분", res["bid"])
             self.assertEqual(res["contract"]["받은 줄"], 1)
+
+
+class ErrorEnvelopeTest(unittest.TestCase):
+    def test_nkoneps_error_is_error(self):
+        t = json.dumps({"nkoneps.com.response.ResponseError": {"header": {"resultCode": "07", "resultMsg": "입력범위값 초과 에러"}}})
+        its, total, msg = G.items_of(t)
+        self.assertIsNone(its)
+        self.assertTrue(msg.startswith("07"))
+
+    def test_contract_date_names(self):
+        q = G.params(G.KINDS["contract"], "K", "202611010000", "202611302359", "도서관", 1)
+        self.assertEqual(q["inqryBgnDate"], "20261101")
+        self.assertNotIn("inqryBgnDt", q)
+
+    def test_split_on_range_error(self):
+        calls = []
+        def get(u):
+            calls.append(u)
+            if "inqryBgnDt=202611010000" in u and "inqryEndDt=202611302359" in u:
+                return json.dumps({"nkoneps.com.response.ResponseError": {"header": {"resultCode": "07", "resultMsg": "x"}}})
+            return json.dumps({"response": {"header": {"resultCode": "00"}, "body": {"totalCount": 1, "items": [{"bidNtceNm": "도서관 건립 타당성 조사 용역", "bidNtceNo": u[-6:], "bidNtceOrd": "0"}]}}})
+        os.environ["DATA_GO_KR_KEY"] = "K"
+        with tempfile.TemporaryDirectory() as d:
+            G.KINDS_SAVE = dict(G.KINDS)
+            try:
+                for k in list(G.KINDS):
+                    if k != "bid":
+                        G.KINDS.pop(k)
+                G.TERMS_SAVE = list(G.TERMS); G.TERMS[:] = ["도서관"]
+                G.run(since=(2026, 11), calls=50, get=get, out=d, today=dt.date(2026, 11, 30), log=lambda *a: None, wait=0)
+            finally:
+                G.KINDS.clear(); G.KINDS.update(G.KINDS_SAVE); G.TERMS[:] = G.TERMS_SAVE
+            st = json.load(open(os.path.join(d, "_state.json"), encoding="utf-8"))
+            self.assertIn("bid|도서관|2026-11", st["끝난"])
+            self.assertEqual(st["실패"], {})
+            self.assertGreaterEqual(len(calls), 3)

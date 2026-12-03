@@ -251,7 +251,7 @@ def build(get_text=http_text, today=None):
     g2 = jload("data/g2b_culture/meta.json")
     if g2:
         st2 = jload("data/g2b_culture/_state.json") or {}
-        done2, left2 = len(st2) if isinstance(st2, dict) else 0, int(g2.get("남은 것") or 0)
+        done2, left2 = len((st2 or {}).get("끝난") or {}), int(g2.get("남은 것") or 0)
         rows.append(item("g2b-culture", done2, done2 + left2, "묶음",
                          f"{g2.get('기간', '')} · " + " · ".join(f"{k} {v:,}" for k, v in (g2.get("건수") or {}).items()) + " · 하루 900번 호출"))
 
