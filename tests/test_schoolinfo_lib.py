@@ -27,28 +27,40 @@ class T(unittest.TestCase):
             self.assertNotIn("SIKEY7", json.dumps(m, ensure_ascii=False))
 
 
-def get_sgg(u):
+def get_need_sgg(u):
+    """2026-12-02 실제 응답: 시군구 '전체'(00000)도 안 받고 시군구 코드를 요구하는 경우."""
     q = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(u).query))
-    if q.get("sidoCode") != "11" or q["schulKndCode"] != "02":
-        return json.dumps({"resultCode": "success", "list": []}).encode()
-    if "sggCode" not in q:
+    if q.get("sggCode", "00000") == "00000":
         return json.dumps({"resultCode": "fail", "resultMsg": "시군구 코드(sggCode)는 필수 정보입니다."}).encode()
-    if q["sggCode"] == "11110":
-        return json.dumps({"resultCode": "success", "list": [{"SCHUL_NM": "종로초", "BOOK_CNT": "9"}]}).encode()
+    if q["sggCode"] == "41190":
+        raise OSError("timed out")        # 한 시군구 망 오류 → 그것만 건너뛰고 계속
+    if q["schulKndCode"] == "02" and q["sggCode"] == "41192":
+        return json.dumps({"resultCode": "success", "list": [{"SCHUL_NM": "부천상동초등학교", "BOOK_CNT": "15000"}]}).encode()
     return json.dumps({"resultCode": "success", "list": []}).encode()
 
 
-class TSgg(unittest.TestCase):
-    def test_sgg_required_loops_codes(self):
-        """2026-12-03: 시군구 코드가 필수인 시도는 시군구마다 불러 합친다."""
-        self.assertIn("11110", S.sgg_codes("11"))
+class SggFallback(unittest.TestCase):
+    def test_sgg_loop_and_network_error(self):
+        sgg = {"41": {"41190": "부천시", "41192": "부천시 원미구"}}
         with tempfile.TemporaryDirectory() as d:
-            m = S.run(out=d, key="K", get=get_sgg, today=dt.date(2026, 12, 2), log=lambda *a: None, wait=0)
+            m = S.run(out=d, key="SIKEY7", get=get_need_sgg, today=dt.date(2026, 12, 2), log=lambda *a: None, wait=0, sgg=sgg)
             body = open(os.path.join(d, "2026", "초등_자료보유.csv"), encoding="utf-8-sig").read()
-            self.assertIn("종로초", body)
-            self.assertIn("11110", body)
-            self.assertFalse([s for s in m.get("건너뜀", []) if "서울" in s])
+            self.assertIn("부천상동초등학교", body)
+            self.assertIn("41192", body)                      # 어느 시군구로 받았는지 남김
+            self.assertEqual(m["상태"], "일부")                # 망 오류 한 건은 기록
+            self.assertTrue(any("41190" in x for x in m["건너뜀"]))
+            self.assertNotIn("SIKEY7", json.dumps(m, ensure_ascii=False))
 
+    def test_budget_stops_and_records(self):
+        ticks = iter(range(0, 10 ** 6, 100))
+        with tempfile.TemporaryDirectory() as d:
+            m = S.run(out=d, key="K", get=get, today=dt.date(2026, 12, 2), log=lambda *a: None, wait=0,
+                      sgg={}, budget=150, clock=lambda: next(ticks))
+            self.assertTrue(m["시간 다 됨"])
+            self.assertEqual(m["상태"], "일부")
+            self.assertTrue(any("시간 다 됨" in x for x in m["건너뜀"]))
 
-if __name__ == "__main__":
-    unittest.main()
+    def test_sgg_list_file(self):
+        sg = S.load_sgg()
+        self.assertIn("41", sg)
+        self.assertIn("부천", "".join(sg["41"].values()))

@@ -25,6 +25,12 @@ DEPTHS = {"10": "자료보유", "20": "운영현황", "30": "이용현황"}
 # 2026-12-02 첫 실행: "시도 코드(sidoCode)는 필수 정보입니다" → 시도마다 불러 합친다(학교알리미 안내 화면의 선택지)
 SIDOS = {"11": "서울", "12": "전남광주", "26": "부산", "27": "대구", "28": "인천", "30": "대전", "31": "울산", "36": "세종",
          "41": "경기", "43": "충북", "44": "충남", "47": "경북", "48": "경남", "50": "제주", "51": "강원", "52": "전북"}
+# 2026-12-02 두 번째 실행: 시도만 주면 "시군구 코드(sggCode)는 필수 정보입니다" → 안내 화면 기본값 '전체'(00000)를 먼저 주고,
+# 그래도 시군구를 요구하면 그 시도의 시군구마다 부른다(목록 catalog/schoolinfo_sgg.json, 안내 화면 선택지에서 뽑음)
+SGG_ALL = "00000"
+SGG_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "catalog", "schoolinfo_sgg.json")
+NEED_SGG = re.compile(r"sggCode")
+BUDGET = 20 * 60   # 초. 시군구마다 부르게 되면 오래 걸리므로 이만큼만 하고 나머지는 다음 실행
 DROP = re.compile(r"전화|팩스|FAX|TEL|이메일|EMAIL|담당자|성명|_NM_PSN|CHRG", re.I)
 LICENSE = "학교알리미 공시정보 OpenAPI(출처: 교육부·한국교육학술정보원 학교알리미). 출처표시 후 자유 이용"
 
@@ -61,21 +67,39 @@ def call(get, key, tries=3, wait=3, **q):
     raise RuntimeError(last or "응답 없음")
 
 
-CODES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "codes", "sigungu.csv")
-# 학교알리미 시도 코드 → 행정 시군구 코드 앞 두 자리(통합·개편 시도는 옛 코드도 함께)
-SGG_PREFIX = {"12": ("12", "29", "46"), "51": ("42", "51"), "52": ("45", "52")}
-
-
-def sgg_codes(sido, path=CODES):
-    pre = SGG_PREFIX.get(sido, (sido,))
+def load_sgg(path=SGG_FILE):
     try:
-        with open(path, encoding="utf-8-sig") as f:
-            return sorted({r["시군구코드"] for r in csv.DictReader(f) if str(r.get("시군구코드", "")).startswith(pre)})
-    except OSError:
-        return []
+        return json.load(open(path, encoding="utf-8")).get("시도", {})
+    except (OSError, ValueError):
+        return {}
 
 
-def run(out=OUT, key=None, get=http_get, today=None, log=print, wait=3):
+def fetch_sido(get, key, wait, sggs, **q):
+    """시도 하나: 먼저 시군구 '전체', 시군구를 요구하면 시군구마다. (목록, 못 받은 까닭 목록, 첫 빈 응답) 을 돌려준다."""
+    d = call(get, key, wait=wait, sggCode=SGG_ALL, **q)
+    got = find_list(d)
+    msg = "" if got else json.dumps(d, ensure_ascii=False)[:200].replace(key, "***")
+    if got or not NEED_SGG.search(msg) or not sggs:
+        return [dict(r, 시군구코드_조회=SGG_ALL) for r in got], ([msg] if msg else []), msg
+    rows, notes = [], []
+    for gc in sggs:
+        try:
+            d = call(get, key, wait=wait, sggCode=gc, **q)
+        except Exception as e:  # noqa: BLE001
+            notes.append(f"{gc}: {str(e)[:80]}")
+            continue
+        g = find_list(d)
+        if g:
+            rows += [dict(r, 시군구코드_조회=gc) for r in g]
+        else:
+            m = json.dumps(d, ensure_ascii=False)[:120].replace(key, "***")
+            if not re.search(r"없|NO_DATA|0건|success", m, re.I):
+                notes.append(f"{gc}: {m}")
+        time.sleep(0.2 if wait else 0)
+    return rows, notes, msg
+
+
+def run(out=OUT, key=None, get=http_get, today=None, log=print, wait=3, sgg=None, budget=BUDGET, clock=time.monotonic):
     key = key or os.environ.get("SCHOOLINFO_KEY", "")
     today = today or dt.date.today()
     os.makedirs(out, exist_ok=True)
@@ -84,41 +108,36 @@ def run(out=OUT, key=None, get=http_get, today=None, log=print, wait=3):
         json.dump({"상태": "키 없음", "수집일": today.isoformat()}, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False)
         return {"상태": "키 없음"}
     counts, skipped, first_reply = {}, [], ""
+    sgg = load_sgg() if sgg is None else sgg
+    start, out_of_time = clock(), False
     for y in range(today.year - 2, today.year + 1):
         for kc, kn in KINDS.items():
             for dc, dn in DEPTHS.items():
                 p = os.path.join(out, str(y), f"{kn}_{dn}.csv")
                 if y < today.year - 1 and os.path.exists(p):
                     continue
-                rows = []
+                if clock() - start > budget:
+                    out_of_time = True
+                    skipped.append(f"{y} {kn} {dn}: 시간 다 됨(다음 실행에서 이어서)")
+                    continue
+                rows, part = [], False
                 for sc, sn in SIDOS.items():
                     try:
-                        d = call(get, key, wait=wait, pbanYr=y, schulKndCode=kc, depthNo=dc, sidoCode=sc)
+                        got, notes, msg = fetch_sido(get, key, wait, list(sgg.get(sc, {})), pbanYr=y, schulKndCode=kc, depthNo=dc, sidoCode=sc)
                     except Exception as e:  # noqa: BLE001
                         skipped.append(f"{y} {kn} {dn} {sn}: {str(e)[:100]}")
+                        part = True
                         continue
-                    got = find_list(d)
-                    if not got and "sggCode" in json.dumps(d, ensure_ascii=False):
-                        # 2026-12-03: 큰 시도(서울·경기 등)는 시군구 코드까지 필수 → 그 시도의 시군구마다 불러 합친다
-                        got = []
-                        for gc in sgg_codes(sc):
-                            try:
-                                dd = call(get, key, wait=wait, pbanYr=y, schulKndCode=kc, depthNo=dc, sidoCode=sc, sggCode=gc)
-                            except Exception as e:  # noqa: BLE001
-                                skipped.append(f"{y} {kn} {dn} {sn} {gc}: {str(e)[:80]}")
-                                continue
-                            got += [dict(r, 시군구코드_조회=gc) for r in find_list(dd)]
-                            time.sleep(0.2 if wait else 0)
-                    if not got:
-                        msg = json.dumps(d, ensure_ascii=False)[:200].replace(key, "***")
+                    if msg:
                         first_reply = first_reply or msg
-                        if not re.search(r"없|NO_DATA|0건|success", msg, re.I):
-                            skipped.append(f"{y} {kn} {dn} {sn}: {msg}")
-                        continue
+                    for n in notes:
+                        if not re.search(r"없|NO_DATA|0건|success", n, re.I):
+                            skipped.append(f"{y} {kn} {dn} {sn}: {n}")
+                            part = True
                     rows += [dict(r, 시도코드_조회=sc) for r in got]
                     time.sleep(0.3 if wait else 0)
-                if not rows:
-                    continue
+                if not rows or part and os.path.exists(p) and y < today.year:
+                    continue   # 다 못 받은 지난해 묶음은 예전 파일을 덮지 않는다
                 cols = []
                 for r in rows:
                     cols += [k for k in r if k not in cols and not DROP.search(k)]
@@ -137,6 +156,7 @@ def run(out=OUT, key=None, get=http_get, today=None, log=print, wait=3):
             "호출": BASE, "수집일": today.isoformat(), "이용조건": LICENSE, "분류": DEPTHS, "학교급": KINDS,
             "줄 수": {**old.get("줄 수", {}), **counts}, "건너뜀": skipped[:40], "빈 응답 예": first_reply,
             "주의": "최근 3년만 제공. 학교 이름은 기관이라 남기고 사람 이름·연락처 칸은 버림",
+            "시간 다 됨": out_of_time,
             "상태": "일부" if skipped else ("완료" if counts else "자료 없음")}
     json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     log(f"학교도서관: {len(counts)}묶음, 건너뜀 {len(skipped)}")
