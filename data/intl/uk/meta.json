@@ -1,19 +1,13 @@
 {
  "자료": "영국 정부 공개자료(data.gov.uk) 중 문화·도서관·박물관·유산 기관 자료",
  "원천주소": "https://www.data.gov.uk",
- "수집일": "2026-12-02",
+ "수집일": "2026-12-03",
  "이용조건": "영국 Open Government Licence 등 — 자료마다 catalog.csv 이용조건 칸",
- "목록": 201,
+ "목록": 107,
  "이번에 받음": 0,
  "건너뜀": [
-  "financial_transactions_geffryemuseum: HTTP Error 405: Not Allowed",
-  "arts-council-england-junior-staff-data-set: HTTP Error 405: Not Allowed",
-  "arts-council-england-senior-staff-data-set-march-2011: HTTP Error 405: Not Allowed",
   "creative-people-and-places-awards: HTTP Error 403: Forbidden",
-  "organogram-staff-pay-railway-heritage-committee: HTTP Error 405: Not Allowed",
-  "dcms-financial-transactions-over-500: HTTP Error 405: Not Allowed",
   "national-archives-gender-pay-gap: new-line character seen in unquoted field - do you need to open the file with ne",
-  "national-archives-salaries: HTTP Error 403: Forbidden",
   "national-archives-20-year-rule-record-transfer-report: HTTP Error 403: Forbidden"
  ],
  "뺀 칸": "전화·팩스·이메일·연락처·좌표·책임자 이름",
