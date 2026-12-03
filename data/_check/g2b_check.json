@@ -6,7 +6,7 @@
   "bid": {
    "전체 건수": 0,
    "받은 줄": 0,
-   "오류": "",
+   "오류": "07 입력범위값 초과 에러",
    "첫 이름": "",
    "응답 앞부분": "{\"nkoneps.com.response.ResponseError\": {\n  \"header\": {\n    \"resultCode\": \"07\",\n    \"resultMsg\": \"입력범위값 초과 에러\"\n  }\n}}"
   },
@@ -20,16 +20,16 @@
   "result": {
    "전체 건수": 0,
    "받은 줄": 0,
-   "오류": "",
+   "오류": "07 입력범위값 초과 에러",
    "첫 이름": "",
    "응답 앞부분": "{\"nkoneps.com.response.ResponseError\": {\n  \"header\": {\n    \"resultCode\": \"07\",\n    \"resultMsg\": \"입력범위값 초과 에러\"\n  }\n}}"
   },
   "contract": {
    "전체 건수": 0,
    "받은 줄": 0,
-   "오류": "",
+   "오류": "07 입력범위값 초과 에러",
    "첫 이름": "",
-   "응답 앞부분": "{\"nkoneps.com.response.ResponseError\": {\n  \"header\": {\n    \"resultCode\": \"08\",\n    \"resultMsg\": \"필수값 입력 에러\"\n  }\n}}"
+   "응답 앞부분": "{\"nkoneps.com.response.ResponseError\": {\n  \"header\": {\n    \"resultCode\": \"07\",\n    \"resultMsg\": \"입력범위값 초과 에러\"\n  }\n}}"
   }
  }
 }
