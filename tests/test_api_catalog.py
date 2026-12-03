@@ -40,6 +40,31 @@ class TCatalog(unittest.TestCase):
             rows, total, path = ac.fetch_rows("K", get=get, log=lambda *a: None)
         self.assertEqual((path, total, len(rows)), (PATH, 1, 1))
 
+    def test_page_retry_on_500(self):   # 2026-12-01 odcloud 500 한 번에 file-bulk 실행이 멈춤
+        import urllib.error
+        calls = {"n": 0}
+        def get(u):
+            if "infuser" in u:
+                return json.dumps({"swagger": "2.0", "paths": {PATH: {"get": {}}}}).encode()
+            if u.startswith(ac.SRC):
+                return b"<html>no spec</html>"
+            calls["n"] += 1
+            if calls["n"] < 3:
+                raise urllib.error.HTTPError(u, 500, "Internal Server Error", {}, None)
+            return json.dumps({"totalCount": 1, "data": [row(1, "공연")]}).encode()
+        with mock.patch.object(ac.time, "sleep"):
+            rows, total, path = ac.fetch_rows("K", get=get, log=lambda *a: None)
+        self.assertEqual((len(rows), calls["n"]), (1, 3))
+
+    def test_page_no_retry_on_4xx(self):
+        import urllib.error
+        def get(u):
+            raise urllib.error.HTTPError(u, 401, "Unauthorized", {}, None)
+        with mock.patch.object(ac.time, "sleep") as sl:
+            with self.assertRaises(urllib.error.HTTPError):
+                ac.get_retry(get, "https://x", log=lambda *a: None)
+        sl.assert_not_called()
+
     def test_run(self):
         with tempfile.TemporaryDirectory() as d:
             os.makedirs(os.path.join(d, "catalog"))
