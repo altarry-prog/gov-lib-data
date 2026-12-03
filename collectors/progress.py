@@ -184,6 +184,9 @@ def received(get_text=None):
     if ld:
         ok = {k: v for k, v in ld.items() if str(v.get("상태", "")).startswith(("성공", "일부"))}
         out["localdata"] = f"인허가 업종 {len(ok)}/{len(ld)}종 — 사업장 {sum(int(v.get('건수') or 0) for v in ok.values()):,}곳(영업 중, 시군구 개수)"
+    im = jload("data/isbn/meta.json") or {}
+    if im:
+        out["isbn-stats"] = f"ISBN 신간 월별 통계 {im.get('받은 달', 0)}달치({im.get('기간', '')}, 주제·형태·독자대상별 권수)"
     cm = csv_rows("data/council_minutes/items.csv")
     if cm:
         out["research"] = out.get("research", "") + f" · 지방의회 문화 안건 {len(cm):,}건"
