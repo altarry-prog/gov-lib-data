@@ -67,10 +67,10 @@
   },
   "PublishingCompany": {
    "이름": "출판사 현황",
-   "상태": "성공",
-   "건수": 29262,
+   "상태": "일부",
+   "건수": 900,
    "전체": 29262,
-   "비고": ""
+   "비고": "4쪽에서 끊김: The read operation timed out"
   },
   "CultureAssemblyRoom": {
    "이름": "문화예술회관 현황",
