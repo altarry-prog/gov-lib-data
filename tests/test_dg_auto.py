@@ -127,3 +127,38 @@ class TCandidates(unittest.TestCase):
         spec = {"주소 후보": ["https://apis.data.go.kr/6300000/eventDataService", "https://apis.data.go.kr/6300000/eventDataService/eventDataListJson"],
                 "기능": [], "명세": []}
         self.assertEqual([o["url"] for o in dg_auto.operations(spec)], ["https://apis.data.go.kr/6300000/eventDataService/eventDataListJson"])
+
+
+class TestDgAutoYearsAndEnvelope(unittest.TestCase):
+    """2026-12-03: 필수 연도 변수 빌려오기·연도별 받기, 머리·몸통만 온 응답을 자료로 세지 않기."""
+    SPEC2 = {"pk": "9", "상태": "성공",
+             "기능": [{"주소": "http://openapi.tour.go.kr/openapi/service/Svc/getStat", "기능": "통계",
+                       "요청": [{"이름": "serviceKey", "구분": "필수"}, {"이름": "pageNo", "구분": "옵션"}, {"이름": "numOfRows", "구분": "옵션"},
+                                {"이름": "YY", "구분": "필수"}]}],
+             "명세": [{"주소": "apis.data.go.kr/B9/Svc", "경로": [{"경로": "/getStat", "방식": "GET", "요청": []}]}]}
+
+    def test_borrow_required_from_same_tail(self):
+        ops = D.operations(self.SPEC2)
+        api = [o for o in ops if o["url"].startswith("https://apis.data.go.kr")][0]
+        _, need = D.plan(api)
+        self.assertEqual(need, ["YY"])
+
+    def test_years_loop_and_envelope(self):
+        env = json.dumps({"response": {"header": {"resultCode": "0000", "resultMsg": "OK"},
+                                       "body": {"items": "", "numOfRows": 1000, "pageNo": 1, "totalCount": 0}}})
+        def get(url):
+            if "YY=2025" in url and "pageNo=1" in url:
+                return json.dumps({"response": {"body": {"items": {"item": [{"ctprvnNm": "경기도", "cnt": 3}]}, "totalCount": 1}}})
+            return env
+        os.environ["DATA_GO_KR_KEY"] = "TESTKEY123"
+        job = {"id": "9-1-getStat", "name": "t", "kind": "facility", "key": "DATA_GO_KR_KEY",
+               "url": "https://apis.data.go.kr/B9/Svc/getStat", "params": {}, "page": ("pageNo", "numOfRows", 1000),
+               "keyparam": "serviceKey", "max_pages": 5, "grow": True, "src": "x"}
+        r = D.run_years(job, "YY", dt.date(2026, 12, 3), get=get, log=lambda *a: None, back=2)
+        self.assertEqual(r["상태"], "성공")
+        self.assertEqual(len(r["rows"]), 1)
+        self.assertEqual(r["rows"][0]["기준연도"], "2025")
+        # 연도 없이 부르면 머리·몸통만 오므로 자료 0건(실패)이어야 한다
+        import culture_api as ca
+        r2 = ca.run_job(dict(job, params={"YY": "2020"}), get=get, log=lambda *a: None)
+        self.assertEqual(r2["rows"], [])
