@@ -271,7 +271,7 @@ def build(get_text=http_text, today=None):
         span = (today or dt.date.today()).year - 2016 + 1
         fy = len(m.get("연도별") or {})   # 2026-12-03: 공공시설 운영현황은 PC 브라우저로 받음(원천에 있는 해 전부)
         rows.append(item("lofin", len(ys) + fy, span + fy, "연도",
-                         f"공공시설 운영현황 {int(m.get('공공시설 줄') or 0):,}곳({', '.join(sorted(m.get('연도별') or {}))}년, 다 받음) · 세부사업 예산·지출 {len(ys)}/{span}년(해외 서버 막힘, 국내 PC 경로 필요)"))
+                         f"공공시설 운영현황 {int(m.get('공공시설 줄') or 0):,}곳({', '.join(sorted(m.get('연도별') or {}))}년) · 도서관·독서 세부사업 예산·지출 {len(ys)}/{span}년 — PC 브라우저로 받음(해외 서버는 접속 안 됨)"))
     else:
         rows.append({"워크플로": "lofin", "진행률": 0, "비고": "아직 결과 없음", "셈법": "완료형"})
 
