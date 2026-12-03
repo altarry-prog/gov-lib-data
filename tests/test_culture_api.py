@@ -144,6 +144,15 @@ class TPagesAndLabels(unittest.TestCase):
         self.assertEqual(res["상태"], "성공")
         self.assertEqual(len(res["rows"]), 10)
 
+    def test_deadline_keeps_partial(self):
+        def get(u):
+            n = int(u.split("pageNo=")[1].split("&")[0])
+            return json.dumps({"totalCount": 100, "items": [{"a": n * 10 + 1}, {"a": n * 10 + 2}]})
+        res = ca.run_job(self.job(max_pages=50, deadline=1), get=get)   # 이미 지난 시각: 첫 쪽만 받고 멈춤
+        self.assertEqual(res["상태"], "일부")
+        self.assertEqual(len(res["rows"]), 2)
+        self.assertIn("시간 한도", res["비고"])
+
     def test_complete_with_total_is_success(self):
         pages = {1: [{"a": 1}, {"a": 2}], 2: [{"a": 3}]}
 

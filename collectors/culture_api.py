@@ -259,6 +259,11 @@ def run_job(job, get=http_get, max_pages=None, log=print):
             reached_end, prev_sig, page_cap = False, None, cap
             page = 0
             while page < page_cap:
+                if job.get("deadline") and time.time() > job["deadline"] and rows:
+                    # 2026-12-03: 일 제한(timeout)에 끊기면 받은 것까지 버려진다 — 그 전에 멈추고 일부로 남긴다
+                    note = f"{page}쪽에서 시간 한도로 멈춤"
+                    partial = True
+                    break
                 page += 1
                 if job.get("seoul"):
                     full = url.format(key=urllib.parse.quote(key, safe=""), start=(page - 1) * size + 1, end=page * size)
