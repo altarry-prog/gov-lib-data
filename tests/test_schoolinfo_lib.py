@@ -64,3 +64,16 @@ class SggFallback(unittest.TestCase):
         sg = S.load_sgg()
         self.assertIn("41", sg)
         self.assertIn("부천", "".join(sg["41"].values()))
+
+
+class TNoData(unittest.TestCase):
+    def test_no_data_is_not_failure_and_sejong_listed(self):
+        """2026-12-03: '해당 시도 및 시군구에 데이터가 존재하지 않습니다'는 빈칸, 세종은 시군구 목록에 있어야 한다."""
+        self.assertIn("36110", S.load_sgg().get("36", {}))
+        def get(u):
+            q = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(u).query))
+            if q.get("sggCode") == "00000":
+                return json.dumps({"resultCode": "fail", "resultMsg": "시군구 코드(sggCode)는 필수 정보입니다."}).encode()
+            return json.dumps({"resultCode": "fail", "resultMsg": "해당 시도 및 시군구에 데이터가 존재하지 않습니다."}).encode()
+        rows, notes, _ = S.fetch_sido(get, "K", 0, ["11110", "11140"], pbanYr="2024", schulKndCode="05", depthNo="01", sidoCode="11")
+        self.assertEqual((rows, notes), ([], []))

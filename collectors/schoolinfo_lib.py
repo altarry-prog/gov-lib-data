@@ -93,7 +93,7 @@ def fetch_sido(get, key, wait, sggs, **q):
             rows += [dict(r, 시군구코드_조회=gc) for r in g]
         else:
             m = json.dumps(d, ensure_ascii=False)[:120].replace(key, "***")
-            if not re.search(r"없|NO_DATA|0건|success", m, re.I):
+            if not re.search(r"없|존재하지 않|NO_DATA|0건|success", m, re.I):   # 그 구에 특수학교가 없는 것 등은 빈칸이지 실패가 아님
                 notes.append(f"{gc}: {m}")
         time.sleep(0.2 if wait else 0)
     return rows, notes, msg
