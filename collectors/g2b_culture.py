@@ -30,7 +30,8 @@ KINDS = {
     "bid": {"url": B + "ad/BidPublicInfoService02/getBidPblancListInfoServcPPSSrch02", "q": "bidNtceNm", "id": ("bidNtceNo", "bidNtceOrd"), "pk": "15129394"},
     "prespec": {"url": B + "ao/HrcspSsstndrdInfoService/getPublicPrcureThngInfoServcPPSSrch", "q": "prdctClsfcNoNm", "id": ("bfSpecRgstNo",), "pk": "15129437"},
     "result": {"url": B + "as/ScsbidInfoService/getOpengResultListInfoServcPPSSrch", "q": "bidNtceNm", "id": ("bidNtceNo", "bidNtceOrd", "bidClsfcNo"), "pk": "15129397"},
-    "contract": {"url": B + "ao/CntrctInfoService/getCntrctInfoListServcPPSSrch", "q": "cntrctNm", "id": ("untyCntrctNo",), "pk": "15129427"},
+    "contract": {"url": B + "ao/CntrctInfoService/getCntrctInfoListServcPPSSrch", "q": "cntrctNm", "id": ("untyCntrctNo",), "pk": "15129427",
+                 "date": ("inqryBgnDate", "inqryEndDate", 8)},   # 계약은 날짜 칸 이름·자리수가 다름(필수값 08 오류)
 }
 TERMS = ["도서관", "박물관", "미술관", "문화시설", "문화예술회관", "공연장", "문화재단", "생활문화", "문화도시", "지역문화",
          "체육시설", "관광", "국가유산", "문화재", "독서", "기록관", "문화원", "문화예술"]
@@ -68,8 +69,13 @@ def items_of(text):
         j = json.loads(text)
     except ValueError:
         return None, 0, text[:120]
-    body = (j.get("response") or {}).get("body") or j.get("body") or {}
-    head = (j.get("response") or {}).get("header") or {}
+    if not isinstance(j, dict):
+        return None, 0, str(text)[:120]
+    env = j.get("response")
+    if env is None:   # 2026-12-03: 나라장터는 오류를 {"nkoneps.com.response.ResponseError": {"header": ...}} 로 돌려줌 → 0건으로 착각했음
+        env = next((v for k, v in j.items() if isinstance(v, dict) and "header" in v), {})
+    body = (env or {}).get("body") or j.get("body") or {}
+    head = (env or {}).get("header") or {}
     if head and str(head.get("resultCode", "00")) not in ("00", "0", "0000"):
         return None, 0, f"{head.get('resultCode')} {head.get('resultMsg')}"
     it = body.get("items") or []
@@ -84,6 +90,17 @@ def clean(row):
     return {k: ("" if v is None else str(v)) for k, v in row.items() if not DROP.search(k)}
 
 
+def params(spec, key, a, b, term, page, rows="100"):
+    bn, en, n = spec.get("date", ("inqryBgnDt", "inqryEndDt", 12))
+    return {"serviceKey": key, "type": "json", "inqryDiv": "1", bn: a[:n], en: b[:n], spec["q"]: term, "numOfRows": rows, "pageNo": str(page)}
+
+
+def split(a, b):
+    d0, d1 = dt.datetime.strptime(a[:8], "%Y%m%d").date(), dt.datetime.strptime(b[:8], "%Y%m%d").date()
+    mid = d0 + (d1 - d0) // 2
+    return [(a, mid.strftime("%Y%m%d") + "2359"), ((mid + dt.timedelta(days=1)).strftime("%Y%m%d") + "0000", b)]
+
+
 def run(since=(2016, 1), calls=900, minutes=50, get=http_get, out=OUT, today=None, log=print, wait=0.3):
     today = today or dt.date.today()
     key = os.environ.get(KEY, "").strip()
@@ -92,6 +109,9 @@ def run(since=(2016, 1), calls=900, minutes=50, get=http_get, out=OUT, today=Non
     os.makedirs(out, exist_ok=True)
     sp = os.path.join(out, "_state.json")
     state = json.load(open(sp, encoding="utf-8")) if os.path.exists(sp) else {"끝난": {}, "실패": {}}
+    if state.get("판") != 2:   # 2026-12-03: 오류 응답을 0건 성공으로 적은 bid·result·contract 묶음을 지우고 다시
+        state["끝난"] = {k: v for k, v in state["끝난"].items() if k.split("|")[0] == "prespec"}
+        state["판"] = 2
     allm = months(since, today)
     recent = set(allm[-2:])                                    # 최근 두 달은 매번 다시
     todo = [(k, t, m) for k in KINDS for m in allm for t in TERMS
@@ -110,42 +130,46 @@ def run(since=(2016, 1), calls=900, minutes=50, get=http_get, out=OUT, today=Non
         if used >= calls or time.time() - t0 > minutes * 60:
             break
         spec = KINDS[k]
-        a, b = window(ym)
-        page, ok = 1, True
-        while True:
-            q = {"serviceKey": key, "type": "json", "inqryDiv": "1", "inqryBgnDt": a, "inqryEndDt": b,
-                 spec["q"]: term, "numOfRows": "100", "pageNo": str(page)}
-            u = spec["url"] + "?" + urllib.parse.urlencode(q)
-            text, err = None, ""
-            for i in range(3):
-                used += 1
-                try:
-                    text = get(u)
+        wins, ok = [window(ym)], True
+        while wins and ok:
+            a, b = wins.pop(0)
+            page = 1
+            while True:
+                q = params(spec, key, a, b, term, page)
+                u = spec["url"] + "?" + urllib.parse.urlencode(q)
+                text, err = None, ""
+                for i in range(3):
+                    used += 1
+                    try:
+                        text = get(u)
+                        break
+                    except Exception as e:  # noqa: BLE001
+                        err = redact(e, key)[:120]
+                        time.sleep(3 * (i + 1))
+                if text is None:
+                    state["실패"][f"{k}|{term}|{ym}"] = {"날짜": today.isoformat(), "오류": err}
+                    ok = False
                     break
-                except Exception as e:  # noqa: BLE001
-                    err = redact(e, key)[:120]
-                    time.sleep(3 * (i + 1))
-            if text is None:
-                state["실패"][f"{k}|{term}|{ym}"] = {"날짜": today.isoformat(), "오류": err}
-                ok = False
-                break
-            its, total, msg = items_of(text)
-            if its is None:
-                state["실패"][f"{k}|{term}|{ym}"] = {"날짜": today.isoformat(), "오류": redact(msg, key)}
-                ok = False
-                break
-            for r in its:
-                name = str(r.get("bidNtceNm") or r.get("cntrctNm") or r.get("prdctClsfcNoNm") or r.get("bfSpecRgstNm") or "")
-                if not KEEP.search(name):
-                    continue
-                rid = "-".join(str(r.get(x, "")) for x in spec["id"]) or name
-                row = clean(r)
-                row["_id"], row["_낱말"] = rid, term
-                data[k][rid] = {**data[k].get(rid, {}), **row}
-            if page * 100 >= total or not its:
-                break
-            page += 1
-            time.sleep(wait)
+                its, total, msg = items_of(text)
+                if its is None and msg.startswith("07") and a[:8] < b[:8]:   # 입력범위값 초과 → 기간을 반으로 나눠 다시
+                    wins = split(a, b) + wins
+                    break
+                if its is None:
+                    state["실패"][f"{k}|{term}|{ym}"] = {"날짜": today.isoformat(), "오류": redact(msg, key)}
+                    ok = False
+                    break
+                for r in its:
+                    name = str(r.get("bidNtceNm") or r.get("cntrctNm") or r.get("prdctClsfcNoNm") or r.get("bfSpecRgstNm") or "")
+                    if not KEEP.search(name):
+                        continue
+                    rid = "-".join(str(r.get(x, "")) for x in spec["id"]) or name
+                    row = clean(r)
+                    row["_id"], row["_낱말"] = rid, term
+                    data[k][rid] = {**data[k].get(rid, {}), **row}
+                if page * 100 >= total or not its:
+                    break
+                page += 1
+                time.sleep(wait)
         if ok:
             state["끝난"][f"{k}|{term}|{ym}"] = today.isoformat()
             state["실패"].pop(f"{k}|{term}|{ym}", None)
@@ -179,7 +203,7 @@ def check(get=http_get, today=None, term="도서관", out=os.path.join(ROOT, "da
     a, b = window(f"{last.year:04d}-{last.month:02d}")
     res = {}
     for k, spec in KINDS.items():
-        q = {"serviceKey": key, "type": "json", "inqryDiv": "1", "inqryBgnDt": a, "inqryEndDt": b, spec["q"]: term, "numOfRows": "5", "pageNo": "1"}
+        q = params(spec, key, a, b, term, 1, rows="5")
         try:
             text = get(spec["url"] + "?" + urllib.parse.urlencode(q))
             its, total, msg = items_of(text)
