@@ -37,3 +37,19 @@ class T(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CheckTest(unittest.TestCase):
+    def test_check_records_head(self):
+        import tempfile, json as _j
+        from collectors import g2b_culture as g
+        def get(u):
+            if "Bid" in u and "Scsbid" not in u:
+                return _j.dumps({"response": {"header": {"resultCode": "00"}, "body": {"totalCount": 0, "items": ""}}})
+            return _j.dumps({"response": {"header": {"resultCode": "00"}, "body": {"totalCount": 3, "items": [{"cntrctNm": "도서관 설계용역"}]}}})
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "c.json")
+            res = g.check(get=get, today=__import__("datetime").date(2026, 12, 3), out=out)
+            self.assertEqual(res["bid"]["전체 건수"], 0)
+            self.assertIn("응답 앞부분", res["bid"])
+            self.assertEqual(res["contract"]["받은 줄"], 1)

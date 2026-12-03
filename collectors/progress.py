@@ -241,8 +241,19 @@ def build(get_text=http_text, today=None):
         rows.append(item("kcisa", ok, len(res), "API", f"키 {m.get('키수', '')}개"))
 
     m = jload("data/research/meta.json")
-    if m:
-        rows.append(item("research", int(m.get("받은 자료") or 0), int(m.get("찾은 자료") or 0), "자료", f"과제 {m.get('과제', '')} · 문화 {m.get('문화 분야 과제', '')}"))
+    rp = jload("data/research/reports_progress.json") or {}
+    pr = jload("data/research/prism.meta.json") or {}
+    if rp or m:   # 2026-12-03: 진행률은 가장 오래 걸리는 프리즘 최종보고서 원문 기준(목록은 다 받음)
+        have, tot = int(rp.get("받은 보고서") or 0), int(rp.get("전체 보고서") or pr.get("최종보고서 파일") or 0)
+        rows.append(item("research", have, tot or have, "보고서",
+                         f"프리즘 원문 하루 400건쯤(비공개 저장소) · 과제 목록 {int(pr.get('과제') or 0):,}건 다 받음 · 공공데이터포털 연구용역 표 {(m or {}).get('받은 자료', '')}/{(m or {}).get('찾은 자료', '')}"))
+
+    g2 = jload("data/g2b_culture/meta.json")
+    if g2:
+        st2 = jload("data/g2b_culture/_state.json") or {}
+        done2, left2 = len(st2) if isinstance(st2, dict) else 0, int(g2.get("남은 것") or 0)
+        rows.append(item("g2b-culture", done2, done2 + left2, "묶음",
+                         f"{g2.get('기간', '')} · " + " · ".join(f"{k} {v:,}" for k, v in (g2.get("건수") or {}).items()) + " · 하루 900번 호출"))
 
     m = jload("data/kosis/meta.json")
     if m:
@@ -318,6 +329,19 @@ def build(get_text=http_text, today=None):
         rows.append(item("web-boards", len(ok), len(bs), "게시판", f"글 목록 {n(sum(int(b.get('건수') or 0) for b in bs))}건 · " + " · ".join(f"{b['id']} {b.get('건수')}" for b in bs)))
     except (OSError, ValueError):
         pass
+
+    # 2026-12-03: 해외 서버를 막는 국내 누리집은 사용자 PC 브라우저로 목록만 받는다(3번 방법) — 워크플로가 아니라 손으로 받은 것
+    bdirs = [d for d in sorted(os.listdir(os.path.join(ROOT, "data", "research"))) if os.path.isfile(os.path.join(ROOT, "data", "research", d, "meta.json"))] \
+        if os.path.isdir(os.path.join(ROOT, "data", "research")) else []
+    if bdirs:
+        tot_b, names = 0, []
+        for d in bdirs:
+            mm = jload(f"data/research/{d}/meta.json") or {}
+            tot_b += int(mm.get("건수") or 0)
+            nm = str(mm.get("원천", d)).split(" ")[0]
+            names.append("KDI 공공투자관리센터" if nm.startswith("http") or d == "pimac" else nm)
+        rows.append({"워크플로": "browser", "진행률": 100, "셈법": "완료형", "받음": tot_b, "단위": "건",
+                     "비고": f"{len(bdirs)}곳 보고서 목록(제목·연도·주소) — " + " · ".join(names) + " · 못 받음: 대전세종연구원(인증서 만료)"})
 
     # 2026-12-03 현황 조정: 표에는 있는데 진행률·받은 것이 비던 워크플로
     def sumrows(res):

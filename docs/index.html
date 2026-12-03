@@ -41,12 +41,15 @@ button{font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--line)
 
 <div class="grid" id="cards"></div>
 
-<h2>수집 중 <span class="tag" id="wfn1"></span></h2>
-<p class="tag">지금 돌고 있거나, 아직 다 받지 못했거나(진행률 100% 미만), 마지막 실행이 실패·취소된 것</p>
+<h2>받는 중 <span class="tag" id="wfn1"></span></h2>
+<p class="tag">아직 다 받지 못한 것(진행률 100% 미만) — 이어 달리기·예약으로 계속 받는 중</p>
 <table><thead><tr><th>수집</th><th>받는 것</th><th>진행률</th><th>상태</th><th>마지막 실행</th><th>지난 24시간</th></tr></thead><tbody id="wf"></tbody></table>
-<h2>수집 완료 <span class="tag" id="wfn2"></span></h2>
-<p class="tag">다 받았고 마지막 실행이 성공한 것 — 받은 것: [형태] 수량 — 주제별 대략 수(예약에 따라 새 자료만 다시 받음)</p>
-<table><thead><tr><th>수집</th><th>받는 것</th><th>받은 것(대략)</th></tr></thead><tbody id="wfdone"></tbody></table>
+<h2>막힘·확인 필요 <span class="tag" id="wfn3"></span></h2>
+<p class="tag">마지막 실행이 실패·취소됐거나, 원천이 막혀 받은 것이 없는 것</p>
+<table><thead><tr><th>수집</th><th>받는 것</th><th>진행률</th><th>상태</th><th>마지막 실행</th><th>무엇이 막혔나</th></tr></thead><tbody id="wfbad"></tbody></table>
+<h2>다 받음 <span class="tag" id="wfn2"></span></h2>
+<p class="tag">받을 것을 다 받은 것(진행률 100%) — 예약에 따라 새 자료만 다시 받음. 받은 것: [형태] 수량 — 주제별 대략 수</p>
+<table><thead><tr><th>수집</th><th>받는 것</th><th>받은 것(대략)</th><th>마지막 실행</th></tr></thead><tbody id="wfdone"></tbody></table>
 <p class="note"><span class="dot run"></span>진행·대기 <span class="dot ok"></span>성공 <span class="dot warn"></span>6시간 넘게 실행 없음 또는 취소 <span class="dot bad"></span>실패 — 하루 2번(07:51·19:51) 점검이 멈춘 것을 다시 돌립니다.</p>
 
 <h2>세부</h2>
@@ -60,7 +63,7 @@ const RAW=(r,p)=>`https://raw.githubusercontent.com/${OWNER}/${r}/main/${p}`;
 const WF={
 "file-bulk":["문화 파일데이터","공공데이터포털 문화 분야 파일(CSV·엑셀) 전부 — 부천→경기→전국 순"],
 "dg-auto":["공공데이터포털 API","승인받은 문화 API 270여 개를 기능별로 자동 호출"],
-"research":["정책연구 보고서","정책연구용역 목록, 프리즘 문화 분야 최종보고서"],
+"research":["정책연구 보고서","프리즘 문화 분야 정책연구 과제 목록과 최종보고서 원문(비공개), 공공데이터포털 연구용역 목록, LIMAC 투자심사·지방의회 안건"],
 "standard":["표준데이터","전국 문화시설·공연장·도서관·박물관 등 표준 목록(시군구 개수)"],
 "culture-stats":["문화통계(KOPIS·도서관)","공연 통계(지역·장르, 월별), 국가도서관통계 시군구 여러 해"],
 "keyed-stats":["KOSIS·국회·KOBIS","국가통계 문화·독서 표, 국회 문화 법률안, 지역별 영화 관객"],
@@ -79,7 +82,7 @@ const WF={
 "mcst-reports":["문화셈터 통계보고서 원문","문체부 통계보고서 PDF(비공개 보관, 목록은 공개)"],
 "lofin":["지방재정365","지자체 도서관·독서 세부사업 예산·지출, 시도별 분야 예산, 공공시설 운영"],
 "area-stats":["학교도서관·동네 인구","학교알리미 학교도서관 현황, SGIS 읍면동 인구·가구"],
-"isbn-stats":["ISBN 신간 통계","국립중앙도서관 ISBN 서지정보로 2020년부터 달마다 주제·형태(종이·전자·오디오북)·독자대상별 신간 권수"],"localdata":["인허가(문화·관광·체육·출판)","행정안전부 인허가 63종: 공연장·박물관·지방문화원·영화·게임·음반·출판사·여행·체육시설"],"web-boards":["공공 게시판 목록","서울시 설계공모, 작은도서관 자료실·공지 등 공공 누리집 게시판(세분화 표)"],"kcisa-big":["문화데이터광장 큰 자료","3만 건 넘는 문화데이터광장 API를 끝까지(나눠 돌림)"],"intl-stats":["해외 도서관·문화 통계","미국 IMLS 공공도서관 조사, Eurostat 문화 통계, 일본 e-Stat, 프랑스 문화부 공개자료, 싱가포르 data.gov.sg"]};
+"isbn-stats":["ISBN 신간 통계","국립중앙도서관 ISBN 서지정보로 2020년부터 달마다 주제·형태(종이·전자·오디오북)·독자대상별 신간 권수"],"localdata":["인허가(문화·관광·체육·출판)","행정안전부 인허가 63종: 공연장·박물관·지방문화원·영화·게임·음반·출판사·여행·체육시설"],"web-boards":["공공 게시판 목록","서울시 설계공모, 작은도서관 자료실·공지 등 공공 누리집 게시판(세분화 표)"],"kcisa-big":["문화데이터광장 큰 자료","3만 건 넘는 문화데이터광장 API를 끝까지(나눠 돌림)"],"g2b-culture":["나라장터 문화 용역","2016년부터 문화 분야 계획·연구·조사·타당성·설계·검토 용역 입찰공고·사전규격·개찰·계약(하루 900번 호출)"],"browser":["국내 누리집 목록(PC 브라우저)","해외 서버를 막는 국내 누리집(시도 연구원·KDI 공공투자관리센터)은 사용자 PC 브라우저로 보고서 목록만 받음"],"mdss-files":["문화셈터 원자료(MDSS)","문체부 조사 원자료 파일 목록"],"intl-stats":["해외 도서관·문화 통계","미국 IMLS 공공도서관 조사, Eurostat 문화 통계, 일본 e-Stat, 프랑스 문화부 공개자료, 싱가포르 data.gov.sg"]};
 const fmt=n=>Number(n).toLocaleString("ko-KR");
 const ago=t=>{const h=(Date.now()-new Date(t))/36e5;return h<1?Math.round(h*60)+"분 전":h<48?Math.round(h)+"시간 전":Math.round(h/24)+"일 전"};
 async function j(u){const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new Error(r.status+" "+u);return r.json()}
@@ -101,20 +104,30 @@ async function load(){
  try{
   const runs=(await j(`https://api.github.com/repos/${OWNER}/${REPO}/actions/runs?per_page=100`)).workflow_runs.concat((await j(`https://api.github.com/repos/${OWNER}/${REPO}/actions/runs?per_page=100&page=2`).catch(()=>({workflow_runs:[]}))).workflow_runs||[]).filter(r=>r.name!=="pages-build-deployment");
   const by={};runs.forEach(r=>{(by[r.name]=by[r.name]||[]).push(r)});
-  const rows=Object.keys(WF).filter(k=>by[k]).map(k=>{const L=by[k],r=L[0];const day=L.filter(x=>Date.now()-new Date(x.created_at)<864e5);
+  const keys=Object.keys(WF).filter(k=>by[k]||P[k]);
+  const rows=keys.map(k=>{const L=by[k]||[],r=L[0];const day=L.filter(x=>Date.now()-new Date(x.created_at)<864e5);
    const c={};day.forEach(x=>{const s=x.conclusion||x.status;c[s]=(c[s]||0)+1});
-   let cls="ok",st="성공";if(r.status!=="completed"){cls="run";st=r.status==="queued"||r.status==="pending"?"대기":"진행 중"}else if(r.conclusion==="failure"){cls="bad";st="실패"}else if(r.conclusion==="cancelled"){cls="warn";st="취소"}
-   if(r.status==="completed"&&Date.now()-new Date(r.updated_at)>6*36e5&&cls==="ok"){cls="warn";st="성공(6시간 넘게 쉼)"}
+   let cls="ok",st="성공";
+   if(!r){cls="ok";st=k==="browser"?"손으로 받음":"최근 실행 없음"}
+   else if(r.status!=="completed"){cls="run";st=r.status==="queued"||r.status==="pending"?"대기":"진행 중"}else if(r.conclusion==="failure"){cls="bad";st="실패"}else if(r.conclusion==="cancelled"){cls="warn";st="취소"}
+   if(r&&r.status==="completed"&&Date.now()-new Date(r.updated_at)>6*36e5&&cls==="ok"){st="성공(6시간 넘게 쉼)"}
    const sum=Object.entries(c).map(([s,n])=>({success:"성공",failure:"실패",cancelled:"취소",in_progress:"진행",queued:"대기"}[s]||s)+" "+n).join(" · ");
    const pp=P[k]&&typeof P[k]["진행률"]==="number"?P[k]["진행률"]:null;
-   const done=r.status==="completed"&&r.conclusion==="success"&&(pp===null||pp>=100);
    const Pk=P[k]||{};const got=Pk["받은 것"]||(Pk["받음"]!=null?fmt(Pk["받음"])+" "+(Pk["단위"]||"")+(Pk["전체"]!=null&&Pk["전체"]!==Pk["받음"]?" / "+fmt(Pk["전체"]):""):"")+(Pk["비고"]?(Pk["받음"]!=null?" · ":"")+Pk["비고"]:"");
-   const doneHtml=`<tr><td>${WF[k][0]}<div class="tag">${k}</div></td><td class="desc">${WF[k][1]}</td><td>${got||"-"}</td></tr>`;
-   return {done,doneHtml,html:`<tr><td>${WF[k][0]}<div class="tag">${k}</div></td><td class="desc">${WF[k][1]}${Pk["받은 것"]?`<div class="tag" style="margin-top:4px">받은 것: ${Pk["받은 것"]}</div>`:""}</td><td>${pctCell(P[k])}</td><td><span class="dot ${cls}"></span>${st}</td><td><a href="${r.html_url}">${ago(r.created_at)}</a></td><td class="tag">${sum||"-"}</td></tr>`}});
-  const going=rows.filter(x=>!x.done),fin=rows.filter(x=>x.done);
-  document.getElementById("wf").innerHTML=going.map(x=>x.html).join("")||'<tr><td colspan="6">지금 수집 중인 것이 없어요.</td></tr>';
-  document.getElementById("wfdone").innerHTML=fin.map(x=>x.doneHtml).join("")||'<tr><td colspan="6">아직 다 받은 것이 없어요.</td></tr>';
-  document.getElementById("wfn1").textContent=going.length+"개";document.getElementById("wfn2").textContent=fin.length+"개";
+   const when=r?`<a href="${r.html_url}">${ago(r.created_at)}</a>`:'<span class="tag">-</span>';
+   const group=pp!==null&&pp>=100?"done":((cls==="bad"||cls==="warn")||(pp===0&&cls!=="run"))?"bad":(pp===null&&cls==="ok")?"done":"going";
+   const name=`<td>${WF[k][0]}<div class="tag">${k}</div></td>`;
+   const html={
+    going:`<tr>${name}<td class="desc">${WF[k][1]}${Pk["받은 것"]?`<div class="tag" style="margin-top:4px">받은 것: ${Pk["받은 것"]}</div>`:""}<div class="tag">${Pk["비고"]||""}</div></td><td>${pctCell(P[k])}</td><td><span class="dot ${cls}"></span>${st}</td><td>${when}</td><td class="tag">${sum||"-"}</td></tr>`,
+    bad:`<tr>${name}<td class="desc">${WF[k][1]}</td><td>${pctCell(P[k])}</td><td><span class="dot ${cls==="ok"?"warn":cls}"></span>${st}</td><td>${when}</td><td class="tag">${Pk["비고"]||"-"}</td></tr>`,
+    done:`<tr>${name}<td class="desc">${WF[k][1]}</td><td>${got||"-"}</td><td>${when}${cls==="bad"?' <span class="dot bad"></span>마지막 실행 실패':""}</td></tr>`}[group];
+   return {group,pp:pp===null?101:pp,name:WF[k][0],html}});
+  const pick=g=>rows.filter(x=>x.group===g);
+  const going=pick("going").sort((a,b)=>a.pp-b.pp),bad=pick("bad"),fin=pick("done").sort((a,b)=>a.name.localeCompare(b.name,"ko"));
+  document.getElementById("wf").innerHTML=going.map(x=>x.html).join("")||'<tr><td colspan="6">지금 받는 중인 것이 없어요.</td></tr>';
+  document.getElementById("wfbad").innerHTML=bad.map(x=>x.html).join("")||'<tr><td colspan="6">막힌 것이 없어요.</td></tr>';
+  document.getElementById("wfdone").innerHTML=fin.map(x=>x.html).join("")||'<tr><td colspan="4">아직 다 받은 것이 없어요.</td></tr>';
+  document.getElementById("wfn1").textContent=going.length+"개";document.getElementById("wfn2").textContent=fin.length+"개";document.getElementById("wfn3").textContent=bad.length+"개";
  }catch(e){document.getElementById("wf").innerHTML=`<tr><td colspan="6">워크플로를 읽지 못했어요(${e.message}). 잠시 뒤 다시 읽어 주세요.</td></tr>`}
  try{const idx=await j(RAW(REPO,"catalog/all_index.json"));cards.push(card("자료 색인",fmt(idx["자료 수"])+"건","갱신 "+(idx["갱신"]||"")))}catch(e){}
  try{const rows=parseCSV(await t(RAW("culture-files","data/_state.csv")));const h=rows[0],si=h.indexOf("상태");const body=rows.slice(1).filter(r=>r.length>1);const ok=body.filter(r=>(r[si]||"").startsWith("성공")).length,bad=body.filter(r=>(r[si]||"").startsWith("실패")).length;

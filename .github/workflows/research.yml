@@ -48,8 +48,13 @@ jobs:
           GH_TOKEN: ${{ secrets.DATA_REPOS_TOKEN }}
           MAX: ${{ github.event.inputs.max || '300' }}
         run: TAG="reports-$(date +%F)" bash collectors/push_reports.sh
+      - name: 보고서 받은 수 저장
+        if: ${{ !cancelled() }}
+        run: |
+          git add data/research/reports_progress.json 2>/dev/null || true
+          git diff --cached --quiet || { git commit -m "research: 보고서 원문 받은 수"; for i in 1 2 3 4 5; do git pull --rebase --autostash -q && git push -q && break; sleep $((i*10)); done; }
       - name: 남았으면 바로 다음 실행(쉬지 않기, 성공했을 때만)
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          LEFT=$(python3 -c "import json,csv,os;m=json.load(open('data/research/prism.meta.json'));lk=len(open('data/research/prism_looked.txt').read().split()) if os.path.exists('data/research/prism_looked.txt') else 0;print(max(0,m.get('과제',0)-lk))" 2>/dev/null || echo 0)
+          LEFT=$(python3 -c "import json,os;lk=len(open('data/research/prism_looked.txt').read().split()) if os.path.exists('data/research/prism_looked.txt') else 0;m=json.load(open('data/research/prism.meta.json'));r=json.load(open('data/research/reports_progress.json')) if os.path.exists('data/research/reports_progress.json') else {};print(max(0,m.get('과제',0)-lk)+int(r.get('남은 보고서',0) if r.get('이번에 받음',0) else 0))" 2>/dev/null || echo 0)
           if [ "${LEFT:-0}" -gt 0 ]; then echo "남은 것 $LEFT → 다음 실행"; gh workflow run research.yml --ref main -R "${{ github.repository }}"; else echo "다 받음"; fi

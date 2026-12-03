@@ -22,6 +22,11 @@ if "릴리스" not in f: f.append("릴리스")
 with open("cr/index.csv", "w", encoding="utf-8-sig", newline="") as fh:
     w = csv.DictWriter(fh, fieldnames=f, extrasaction="ignore"); w.writeheader(); w.writerows(old + new)
 print("index", len(old), "+", len(new))
+import json
+tot = int((json.load(open("data/research/prism.meta.json", encoding="utf-8")) or {}).get("최종보고서 파일") or 0)
+have = len(old) + len(new)
+json.dump({"받은 보고서": have, "전체 보고서": tot, "남은 보고서": max(0, tot - have), "이번에 받음": len(new), "릴리스": tag},
+          open("data/research/reports_progress.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 PY
 n=$(ls out/files | wc -l)
 [ "$n" -gt 0 ] || { echo "새 보고서 없음"; exit 0; }
