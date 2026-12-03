@@ -1,5 +1,5 @@
 {
- "설명": "공공 누리집 게시판 목록 수집 대상(collectors/web_boards.py). cells 는 세분화 지도 칸(gov-ax-lab handoff/세분화-지도.md). 2026-12-02 시작: 묶음 1 도서관 건립·공간.",
+ "설명": "공공 누리집 게시판 목록 수집 대상(collectors/web_boards.py). cells 는 세분화 표 칸(gov-ax-lab handoff/세분화-지도.md). 2026-12-02 시작: 묶음 1 도서관 건립·공간.",
  "boards": [
   {
    "id": "seoul-competition-result",
@@ -103,6 +103,22 @@
    "pages": 460,
    "item": "/board/view/4053\\?[^\"']*cid=\\d+",
    "delay": 1
+  },
+  {
+   "id": "korean-report",
+   "org": "국립국어원",
+   "name": "국립국어원 연구·조사 보고서(국어 의식조사·언어 실태·국어 정책 연구)",
+   "cells": [
+    "G1-1",
+    "G1-2",
+    "G1-3",
+    "G1-8"
+   ],
+   "url": "https://www.korean.go.kr/front/reportData/reportDataList.do?mn_id=207&pageIndex={page}",
+   "pages": 130,
+   "item": "/front/reportData/reportDataView\\.do\\?[^\"']*report_seq=\\d+",
+   "delay": 1,
+   "license": "국립국어원 누리집 공개 목록(제목·날짜·주소만). 보고서 원문은 원천 주소에서"
   }
  ]
 }
