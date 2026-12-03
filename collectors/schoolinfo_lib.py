@@ -61,6 +61,20 @@ def call(get, key, tries=3, wait=3, **q):
     raise RuntimeError(last or "응답 없음")
 
 
+CODES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "codes", "sigungu.csv")
+# 학교알리미 시도 코드 → 행정 시군구 코드 앞 두 자리(통합·개편 시도는 옛 코드도 함께)
+SGG_PREFIX = {"12": ("12", "29", "46"), "51": ("42", "51"), "52": ("45", "52")}
+
+
+def sgg_codes(sido, path=CODES):
+    pre = SGG_PREFIX.get(sido, (sido,))
+    try:
+        with open(path, encoding="utf-8-sig") as f:
+            return sorted({r["시군구코드"] for r in csv.DictReader(f) if str(r.get("시군구코드", "")).startswith(pre)})
+    except OSError:
+        return []
+
+
 def run(out=OUT, key=None, get=http_get, today=None, log=print, wait=3):
     key = key or os.environ.get("SCHOOLINFO_KEY", "")
     today = today or dt.date.today()
@@ -84,6 +98,17 @@ def run(out=OUT, key=None, get=http_get, today=None, log=print, wait=3):
                         skipped.append(f"{y} {kn} {dn} {sn}: {str(e)[:100]}")
                         continue
                     got = find_list(d)
+                    if not got and "sggCode" in json.dumps(d, ensure_ascii=False):
+                        # 2026-12-03: 큰 시도(서울·경기 등)는 시군구 코드까지 필수 → 그 시도의 시군구마다 불러 합친다
+                        got = []
+                        for gc in sgg_codes(sc):
+                            try:
+                                dd = call(get, key, wait=wait, pbanYr=y, schulKndCode=kc, depthNo=dc, sidoCode=sc, sggCode=gc)
+                            except Exception as e:  # noqa: BLE001
+                                skipped.append(f"{y} {kn} {dn} {sn} {gc}: {str(e)[:80]}")
+                                continue
+                            got += [dict(r, 시군구코드_조회=gc) for r in find_list(dd)]
+                            time.sleep(0.2 if wait else 0)
                     if not got:
                         msg = json.dumps(d, ensure_ascii=False)[:200].replace(key, "***")
                         first_reply = first_reply or msg
