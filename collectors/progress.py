@@ -31,6 +31,23 @@ def jload(rel):
         return None
 
 
+
+def localdata_results():
+    """인허가 업종별 결과. 2026-12-04: 점검표(data/_check/localdata/<갈래>.json)는 갈래 수를 바꾼 실행끼리 덮여
+    32/63 으로 보였지만 실제 업종 폴더는 63개 다 있었다 → 업종 폴더 meta.json 을 먼저 보고, 없는 것만 점검표에서 채운다."""
+    ld = {}
+    dd = os.path.join(ROOT, "data", "_check", "localdata")
+    for f in sorted(os.listdir(dd) if os.path.isdir(dd) else []):
+        if f.endswith(".json"):
+            ld.update((jload(f"data/_check/localdata/{f}") or {}).get("결과") or {})
+    data = os.path.join(ROOT, "data")
+    for d in sorted(os.listdir(data) if os.path.isdir(data) else []):
+        if d.startswith("localdata-"):
+            m = jload(f"data/{d}/meta.json") or {}
+            if m.get("상태"):
+                ld[d[len("localdata-"):]] = {"업종": str(m.get("자료", "")).replace("인허가 ", ""), "상태": m["상태"], "건수": m.get("건수"), "비고": m.get("비고")}
+    return ld
+
 def http_text(u, timeout=60):
     with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "gov-lib-data progress"}), timeout=timeout) as r:
         return r.read().decode("utf-8-sig", "replace")
@@ -181,11 +198,7 @@ def received(get_text=None):
     sl, sg = jload("data/schoollib/meta.json") or {}, jload("data/sgis/meta.json") or {}
     if sl or sg:
         out["area-stats"] = f"학교도서관 현황 표 {len(sl.get('줄 수') or {})}묶음 · 읍면동 인구 표 {len(sg.get('연도별 줄') or {})}년치"
-    ld = {}
-    dd = os.path.join(ROOT, "data", "_check", "localdata")
-    for f in (os.listdir(dd) if os.path.isdir(dd) else []):
-        if f.endswith(".json"):
-            ld.update((jload(f"data/_check/localdata/{f}") or {}).get("결과") or {})
+    ld = localdata_results()
     if ld:
         ok = {k: v for k, v in ld.items() if str(v.get("상태", "")).startswith(("성공", "일부"))}
         out["localdata"] = f"인허가 업종 {len(ok)}/{len(ld)}종 — 사업장 {sum(int(v.get('건수') or 0) for v in ok.values()):,}곳(영업 중, 시군구 개수)"
@@ -377,14 +390,11 @@ def build(get_text=http_text, today=None):
         ok, tot = sumrows(kb)
         full = sum(1 for v in kb.values() if str(v.get("상태", "")).startswith("성공"))
         rows.append(item("kcisa-big", full, len(kb), "API", f"큰 API {len(kb)}개 중 끝까지 {full} · {tot:,}줄"))
-    ld = {}
-    dd = os.path.join(ROOT, "data", "_check", "localdata")
-    for f in (os.listdir(dd) if os.path.isdir(dd) else []):
-        if f.endswith(".json"):
-            ld.update((jload(f"data/_check/localdata/{f}") or {}).get("결과") or {})
+    ld = localdata_results()
     if ld:
         ok, tot = sumrows(ld)
-        rows.append(item("localdata", len(ok), 63, "업종", f"인허가 {len(ok)}/63종 · 사업장 {tot:,}곳"))
+        part = [v.get("업종") or k for k, v in ld.items() if str(v.get("상태", "")).startswith("일부")]
+        rows.append(item("localdata", len(ok), 63, "업종", f"인허가 {len(ok)}/63종 · 사업장 {tot:,}곳" + (f" · 일부만 받음 {len(part)}종({', '.join(part[:3])})" if part else "")))
     im = jload("data/isbn/meta.json")
     if im:
         rows.append(item("isbn-stats", int(im.get("받은 달") or 0), int(im.get("받은 달") or 0) + int(im.get("남은 달") or 0), "달",
