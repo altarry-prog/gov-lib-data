@@ -39,5 +39,5 @@ jobs:
           git add data/localdata-* data/_check/localdata 2>/dev/null || true
           git diff --cached --quiet && exit 0
           git commit -qm "localdata: $(date +%F) 인허가 갈래 $SHARD"
-          for i in 1 2 3 4 5 6 7 8; do git pull --rebase -q && git push -q && exit 0; sleep $((RANDOM % 20 + i*5)); done
+          for i in 1 2 3 4 5 6 7 8; do git pull --rebase --autostash -q && git push -q && exit 0; sleep $((RANDOM % 20 + i*5)); done
           echo "::warning::갈래 $SHARD 반영 실패"

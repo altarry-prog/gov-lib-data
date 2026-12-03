@@ -31,5 +31,5 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add catalog
           git diff --cached --quiet || git commit -m "api-catalog: $(date +%F) 문화정책 오픈API 목록·명세"
-          git pull --rebase -q || true
-          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep $((i*10)); done
+          git pull --rebase --autostash -q || true
+          for i in 1 2 3 4 5; do git pull --rebase --autostash -q && git push -q && break; sleep $((i*10)); done

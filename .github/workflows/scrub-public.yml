@@ -33,4 +33,4 @@ jobs:
           git add -A data
           git diff --cached --quiet && { echo "바뀐 것 없음"; exit 0; }
           git commit -qm "보안: 정리본 글 속 메일·전화, 사람 이름 칸 지움(scrub-public)"
-          for i in 1 2 3 4 5; do git pull --rebase -q && git push -q && break; sleep $((i*10)); done
+          for i in 1 2 3 4 5; do git pull --rebase --autostash -q && git push -q && break; sleep $((i*10)); done
