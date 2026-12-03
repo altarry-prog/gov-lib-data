@@ -23,7 +23,7 @@ import xml.etree.ElementTree as ET
 
 ROOT = "data"
 TODAY = dt.date.today()
-DROP = re.compile(r"(tel|phone|fax|전화|팩스|연락처|contact|mail|이메일|lat|lon|lng|위도|경도|mapx|mapy|좌표|crd|_x$|_y$|^x$|^y$|lot$|_lat$|^lat$|geo_|coordinat|_la$|_lo$|"
+DROP = re.compile(r"(tel|phone|fax|전화|팩스|연락처|contact|mail|이메일|lat|lon|lng|위도|경도|mapx|mapy|좌표|crd|_x$|_y$|^x$|^y$|lot$|_lat$|^lat$|geo_|coordinat|_la$|_lo$|^la$|^lo$|"
                   r"rprsv|대표자|ceo|owner|담당자|관리자명|소유자|보유자|"
                   r"^\ufeff?\s*이름\s*$|인명|instrctr|강사|성명|작성자|등록자|신청자|기안자|저자명|^author|writer|personNm|psnNm|chrgr|charger)", re.I)   # 사람 이름 칸
 ADDR_KEYS = ("ROAD_NM_ADDR", "LOTNO_ADDR", "rdnmadr", "lnmadr", "addr1", "address", "ADRES", "adres", "addr",
@@ -228,6 +228,9 @@ def build_url(job, url, key, extra):
     return url + ("&" if "?" in url else "?") + q
 
 
+ENVELOPE = {"items", "item", "numofrows", "pageno", "resultcode", "resultmsg", "totalcount", "header", "body"}
+
+
 def run_job(job, get=http_get, max_pages=None, log=print):
     """한 자료를 페이지 단위로 받는다.
 
@@ -291,6 +294,9 @@ def run_job(job, get=http_get, max_pages=None, log=print):
                     note = "원천 오류: " + str(items[0].get("errmsg", ""))[:120]
                     rows, partial = [], False
                     break
+                if items and all({str(k).lower() for k in it} <= ENVELOPE for it in items):
+                    # 2026-12-03: 자료 없이 머리·몸통 칸만 온 응답(필수 변수 누락 등)을 자료로 세던 문제 — 빈 응답으로 본다
+                    items = []
                 if not items:
                     if page == 1:
                         note = "빈 응답: " + redact(text, key)[:200].replace("\n", " ")

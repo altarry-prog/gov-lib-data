@@ -1,4 +1,4 @@
-"""경기데이터드림(openapi.gg.go.kr) 문화 오픈API 20종을 받는다(catalog/gg_apis.json).
+"""경기데이터드림(openapi.gg.go.kr) 문화 오픈API 31종을 받는다(catalog/gg_apis.json).
 
 - 요청: https://openapi.gg.go.kr/<서비스>?KEY=&Type=json&pIndex=N&pSize=1000 (화면의 요청주소·기본인자, 2026-11-30 확인)
 - 응답: {"<서비스>": [{"head": [{"list_total_count": n}, {"RESULT": {"CODE": "INFO-000"}}]}, {"row": [...]}]}

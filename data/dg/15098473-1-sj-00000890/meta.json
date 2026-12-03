@@ -14,9 +14,7 @@
     "addr",
     "crtrYmd",
     "eduTrgt",
-    "fcltyNm",
-    "la",
-    "lo"
+    "fcltyNm"
   ],
   "필드": [
     "aceptncNmpr",
@@ -24,12 +22,12 @@
     "crtrYmd",
     "eduTrgt",
     "fcltyNm",
-    "la",
-    "lo",
     "telno"
   ],
   "버린칸": [
-    "telno"
+    "telno",
+    "la",
+    "lo"
   ],
   "저장방식": "공공시설 목록(전화·좌표·개인 칸 제외)+시군구 개수",
   "비고": "3/3건",

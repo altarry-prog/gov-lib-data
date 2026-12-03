@@ -28,3 +28,13 @@ class T(unittest.TestCase):
             for root, _, fs in os.walk(d):
                 for f in fs:
                     self.assertNotIn("TESTKEY12345", open(os.path.join(root, f), encoding="utf-8-sig", errors="ignore").read())
+
+
+class TestLocaldataDeadline(unittest.TestCase):
+    def test_zero_minutes_defers_all_and_writes_check(self):
+        import tempfile, json as _j
+        import localdata as L
+        with tempfile.TemporaryDirectory() as d:
+            s = L.run(shard=(0, 30), get=lambda u: "{}", log=lambda *a: None, root=d, minutes=0)
+            self.assertTrue(s and all(v["상태"] == "다음 실행" for v in s.values()))
+            self.assertTrue(_j.load(open(os.path.join(d, "data", "_check", "localdata", "0.json"), encoding="utf-8"))["결과"])
