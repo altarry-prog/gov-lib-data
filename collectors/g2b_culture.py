@@ -171,6 +171,29 @@ def run(since=(2016, 1), calls=900, minutes=50, get=http_get, out=OUT, today=Non
     return meta
 
 
+def check(get=http_get, today=None, term="도서관", out=os.path.join(ROOT, "data", "_check", "g2b_check.json")):
+    """2026-12-03: bid·result·contract 가 몇백 묶음째 0건 → 종류마다 지난달 한 번씩 불러 응답 머리만 남긴다(키는 가림)."""
+    key = os.environ.get(KEY, "")
+    today = today or dt.date.today()
+    last = (today.replace(day=1) - dt.timedelta(days=1))
+    a, b = window(f"{last.year:04d}-{last.month:02d}")
+    res = {}
+    for k, spec in KINDS.items():
+        q = {"serviceKey": key, "type": "json", "inqryDiv": "1", "inqryBgnDt": a, "inqryEndDt": b, spec["q"]: term, "numOfRows": "5", "pageNo": "1"}
+        try:
+            text = get(spec["url"] + "?" + urllib.parse.urlencode(q))
+            its, total, msg = items_of(text)
+            res[k] = {"전체 건수": total, "받은 줄": len(its or []), "오류": redact(msg, key),
+                      "첫 이름": str((its or [{}])[0].get("bidNtceNm") or (its or [{}])[0].get("cntrctNm") or (its or [{}])[0].get("prdctClsfcNoNm") or "") if its else "",
+                      "응답 앞부분": redact(text[:200], key) if not its else ""}
+        except Exception as e:  # noqa: BLE001
+            res[k] = {"오류": redact(e, key)[:160]}
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    json.dump({"확인일": today.isoformat(), "기간": f"{a}~{b}", "낱말": term, "결과": res}, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    print(json.dumps(res, ensure_ascii=False))
+    return res
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -178,6 +201,10 @@ if __name__ == "__main__":
     r.add_argument("--since", default="2016-01")
     r.add_argument("--calls", type=int, default=900)
     r.add_argument("--minutes", type=int, default=50)
+    sub.add_parser("check")
     a = ap.parse_args()
+    if a.cmd == "check":
+        check()
+        raise SystemExit(0)
     y, m = map(int, a.since.split("-"))
     run(since=(y, m), calls=a.calls, minutes=a.minutes)
