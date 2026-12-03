@@ -230,6 +230,8 @@ def build(get_text=http_text, today=None):
     if m:
         d = m.get("통계표자료") or {}
         rows.append(item("mcst-stat", int(d.get("누적") or 0), int(m.get("통계표") or 0), "표", f"문체부 통계표 · 실패 {d.get('실패', 0)} · 조사 원자료(MDSS) {(m.get('MDSS') or {}).get('조사연도', '')}개 조사·연도"))
+        if d.get("남음") == 0 and int(d.get("누적") or 0) < int(m.get("통계표") or 0):   # 2026-12-03: 수집기가 남은 표 없다고 하면 멈춤 이유를 적는다
+            rows[-1]["멈춤"] = f"남은 표 없음 — 못 받은 {int(m.get('통계표') or 0) - int(d.get('누적') or 0)}표는 원천 오류(실패 {d.get('실패', 0)})·빈 표"
 
     m = jload("data/mcst/report_files.meta.json")
     if m:
@@ -286,6 +288,9 @@ def build(get_text=http_text, today=None):
 
     im, eu, es = jload("data/intl/imls/meta.json"), jload("data/intl/eurostat/meta.json"), jload("data/intl/estat/meta.json")
     if im or eu or es:
+        # 2026-12-03: e-Stat '일부'가 원천에 자료 없는 목록(該当データはありませんでした)만 건너뛴 것이면 끝난 것으로 본다
+        if es and es.get("상태") == "일부" and es.get("건너뜀") and all("該当データ" in str(x) for x in es["건너뜀"]):
+            es = dict(es, 상태="완료")
         parts = [status_pct((x or {}).get("상태")) for x in (im, eu, es)]
         rows.append({"워크플로": "intl-stats", "진행률": round(sum(parts) / 3, 1),
                      "비고": f"미국 IMLS 공공도서관 조사 {(im or {}).get('연도', '')} · Eurostat 문화 표 {(eu or {}).get('표', '')}개 · 일본 e-Stat 표 {(es or {}).get('표', '대기')}" + "".join(
@@ -359,7 +364,10 @@ def build(get_text=http_text, today=None):
     m = jload("data/gg/_summary.json")
     if m and isinstance(m.get("결과"), dict):
         ok, tot = sumrows(m["결과"])
-        rows.append(item("gg", len(ok), len(m["결과"]), "API", f"경기데이터드림 {len(ok)}/{len(m['결과'])}종 · {tot:,}줄"))
+        # 2026-12-03: 원천이 '해당하는 데이터가 없습니다'(INFO-200)로 답하는 표는 받을 것에서 뺀다
+        empty = [v.get("이름", k) for k, v in m["결과"].items() if k not in ok and "INFO-200" in str(v.get("비고", ""))]
+        rows.append(item("gg", len(ok), len(m["결과"]) - len(empty), "API", f"경기데이터드림 {len(ok)}/{len(m['결과']) - len(empty)}종 · {tot:,}줄"
+                         + (f" · 원천에 자료 없음(셈에서 뺌): {', '.join(empty)}" if empty else "")))
     kb = {}
     kd = os.path.join(ROOT, "data", "_check", "kcisa_big")
     for f in (os.listdir(kd) if os.path.isdir(kd) else []):
@@ -394,8 +402,13 @@ def build(get_text=http_text, today=None):
     m = jload("data/_check/culture_api.json")
     if m and isinstance(m.get("결과"), dict):
         res = m["결과"]
-        ok = [k for k, v in res.items() if "성공" in str(v)]
-        rows.append(item("culture-api", len(ok), len(res), "API", f"총람·서울·KOPIS 등 {len(ok)}/{len(res)}종"))
+        # 2026-12-03: 이번 실행이 실패해도 앞서 끝까지 받아 둔 자료(data/<id>/meta.json 상태 성공)는 받은 것으로 센다
+        ok = [k for k, v in res.items() if "성공" in str(v) or (jload(f"data/{k}/meta.json") or {}).get("상태") == "성공"]
+        bad = [k for k in res if k not in ok]
+        rows.append(item("culture-api", len(ok), len(res), "API", f"총람·서울·KOPIS 등 {len(ok)}/{len(res)}종"
+                         + (f" · 못 받음: {', '.join(bad)}" if bad else "")))
+        if bad:
+            rows[-1]["멈춤"] = "다음 실행 때 다시 — " + ", ".join(f"{k}: " + str((jload(f"data/{k}/meta.json") or {}).get("비고") or res[k])[-40:] for k in bad)
 
     try:
         rec = received(get_text)
@@ -468,6 +481,9 @@ def add_eta(p, now=None, path=HIST):
             h.append([round(now), v])
         hist[r["워크플로"]] = h[-200:]
         r.update(eta(v, h, now))
+        if r.get("멈춤") and v < 100:   # 수집기가 더 받을 것이 없다고 한 경우
+            r["예상"] = r.pop("멈춤")
+            r.pop("예상 끝", None)
         if r["워크플로"] == "g2b-culture" and v < 100:   # 하루 호출 한도(900번)로 도는 수집은 하루에 끝내는 묶음 수로 셈
             g = jload("data/g2b_culture/meta.json") or {}
             per, left = int(g.get("이번에 끝낸 묶음") or 0), int(g.get("남은 것") or 0)
