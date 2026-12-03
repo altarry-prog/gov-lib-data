@@ -123,10 +123,14 @@ class TBuild(unittest.TestCase):
 
     def test_gaps_visible(self):
         self.assertEqual(self.p["작은도서관"]["상태"], "자료 없음")
-        self.assertTrue(any("주민등록 인구가 정리층에 없음" in x for x in self.g["빈칸"]))
-        self.assertIsNone(self.g["인구"][0])
-        self.assertEqual(self.g["약점"]["전체"], [])
-        self.assertIsNone(self.g["법정"]["공공도서관당인구"])
+        # 2026-12-03: 전남광주 인구가 정리층에 들어오면(#118) 광주 북구도 인구가 생긴다 → 실제 자료에 따라 둘 중 하나여야 한다
+        if self.g["인구"][0] is None:
+            self.assertTrue(any("주민등록 인구가 정리층에 없음" in x for x in self.g["빈칸"]))
+            self.assertEqual(self.g["약점"]["전체"], [])
+            self.assertIsNone(self.g["법정"]["공공도서관당인구"])
+        else:
+            self.assertGreater(self.g["인구"][0], 0)
+            self.assertFalse(any("주민등록 인구가 정리층에 없음" in x for x in self.g["빈칸"]))
         self.assertTrue(any("작은도서관 실태조사" in x for x in self.o["빈칸"]))
 
     def test_prism_slim(self):
