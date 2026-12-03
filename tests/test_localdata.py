@@ -38,3 +38,15 @@ class TestLocaldataDeadline(unittest.TestCase):
             s = L.run(shard=(0, 30), get=lambda u: "{}", log=lambda *a: None, root=d, minutes=0)
             self.assertTrue(s and all(v["상태"] == "다음 실행" for v in s.values()))
             self.assertTrue(_j.load(open(os.path.join(d, "data", "_check", "localdata", "0.json"), encoding="utf-8"))["결과"])
+
+
+class TestLocaldataOnlyKeepsOthers(unittest.TestCase):
+    def test_only_run_does_not_wipe_other_results(self):
+        import tempfile, json as _j
+        import localdata as L
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "data", "_check", "localdata")
+            os.makedirs(p)
+            _j.dump({"결과": {"lodgings": {"상태": "성공", "건수": 3}}}, open(os.path.join(p, "1.json"), "w"))
+            L.run(shard=(1, 6), only="nothing_matches", get=lambda u: "{}", log=lambda *a: None, root=d, minutes=0)
+            self.assertIn("lodgings", _j.load(open(os.path.join(p, "1.json"), encoding="utf-8"))["결과"])
