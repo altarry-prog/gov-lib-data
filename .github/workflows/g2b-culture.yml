@@ -10,7 +10,7 @@ concurrency: { group: "${{ github.workflow }}", cancel-in-progress: false }
 jobs:
   g2b:
     runs-on: ubuntu-latest
-    timeout-minutes: 70
+    timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -18,9 +18,9 @@ jobs:
       - name: 시험
         run: python3 -m unittest discover -s tests
       - name: 수집
-        timeout-minutes: 58
+        timeout-minutes: 165
         env: { DATA_GO_KR_KEY: "${{ secrets.DATA_GO_KR_KEY }}" }
-        run: python3 -u collectors/g2b_culture.py check || true; python3 -u collectors/g2b_culture.py run --calls 900 --minutes 50
+        run: python3 -u collectors/g2b_culture.py check || true; python3 -u collectors/g2b_culture.py run --calls 950 --minutes 150
       - name: 반영
         if: ${{ !cancelled() }}
         run: |

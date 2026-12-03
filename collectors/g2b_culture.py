@@ -95,6 +95,20 @@ def params(spec, key, a, b, term, page, rows="100"):
     return {"serviceKey": key, "type": "json", "inqryDiv": "1", bn: a[:n], en: b[:n], spec["q"]: term, "numOfRows": rows, "pageNo": str(page)}
 
 
+def days_of(a, b):
+    return (dt.datetime.strptime(b[:8], "%Y%m%d").date() - dt.datetime.strptime(a[:8], "%Y%m%d").date()).days + 1
+
+
+def chunks(ab, n):
+    a, b = ab
+    d0, d1, out = dt.datetime.strptime(a[:8], "%Y%m%d").date(), dt.datetime.strptime(b[:8], "%Y%m%d").date(), []
+    while d0 <= d1:
+        e = min(d1, d0 + dt.timedelta(days=n - 1))
+        out.append((d0.strftime("%Y%m%d") + "0000", e.strftime("%Y%m%d") + "2359"))
+        d0 = e + dt.timedelta(days=1)
+    return out
+
+
 def split(a, b):
     d0, d1 = dt.datetime.strptime(a[:8], "%Y%m%d").date(), dt.datetime.strptime(b[:8], "%Y%m%d").date()
     mid = d0 + (d1 - d0) // 2
@@ -126,11 +140,15 @@ def run(since=(2016, 1), calls=900, minutes=50, get=http_get, out=OUT, today=Non
                 for r in csv.DictReader(f):
                     data[k][r["_id"]] = r
     used, t0, done = 0, time.time(), 0
+    kused = {k: 0 for k in KINDS}   # 2026-12-03: 호출 한도는 API(종류)마다 따로 → 종류마다 calls 번까지
+    span = state.setdefault("창", {})   # 종류마다 '입력범위값 초과'가 안 나는 기간(일)을 기억해 처음부터 그만큼 나눔
     for k, term, ym in todo:
-        if used >= calls or time.time() - t0 > minutes * 60:
+        if time.time() - t0 > minutes * 60:
             break
+        if kused[k] >= calls:
+            continue
         spec = KINDS[k]
-        wins, ok = [window(ym)], True
+        wins, ok = chunks(window(ym), int(span.get(k) or 31)), True
         while wins and ok:
             a, b = wins.pop(0)
             page = 1
@@ -140,6 +158,7 @@ def run(since=(2016, 1), calls=900, minutes=50, get=http_get, out=OUT, today=Non
                 text, err = None, ""
                 for i in range(3):
                     used += 1
+                    kused[k] += 1
                     try:
                         text = get(u)
                         break
@@ -152,7 +171,9 @@ def run(since=(2016, 1), calls=900, minutes=50, get=http_get, out=OUT, today=Non
                     break
                 its, total, msg = items_of(text)
                 if its is None and msg.startswith("07") and a[:8] < b[:8]:   # 입력범위값 초과 → 기간을 반으로 나눠 다시
-                    wins = split(a, b) + wins
+                    half = split(a, b)
+                    span[k] = min(int(span.get(k) or 31), days_of(*half[0]))
+                    wins = half + wins
                     break
                 if its is None:
                     state["실패"][f"{k}|{term}|{ym}"] = {"날짜": today.isoformat(), "오류": redact(msg, key)}

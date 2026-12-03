@@ -430,8 +430,58 @@ def build(get_text=http_text, today=None):
             "셈법": "워크플로마다 받은 것/받을 것(모르면 마지막 상태로 100·50·0) — 전체는 평균", "워크플로": rows}
 
 
+HIST = os.path.join(ROOT, "docs", "progress_hist.json")
+
+
+def eta(p, hist, now):
+    """2026-12-03 사용자 요청: 진행률 옆에 끝날 때 예상. 최근 48시간 진행률 기울기로 남은 시간을 셈."""
+    pts = [(t, v) for t, v in hist if now - t <= 48 * 3600]
+    for i in range(len(pts) - 1, 0, -1):   # 진행률이 줄어든 적(셈법 바뀜·다시 받기)이 있으면 그 뒤만 본다
+        if pts[i][1] < pts[i - 1][1]:
+            pts = pts[i:]
+            break
+    if p >= 100:
+        return {}
+    if len(pts) < 2 or pts[-1][0] - pts[0][0] < 1800:
+        return {"예상": "속도 재는 중"}
+    rate = (pts[-1][1] - pts[0][1]) / ((pts[-1][0] - pts[0][0]) / 3600)   # %/시간
+    if rate <= 0.01:
+        return {"예상": "최근 48시간 늘지 않음"}
+    h = (100 - p) / rate
+    end = dt.datetime.fromtimestamp(now + h * 3600, dt.timezone(dt.timedelta(hours=9)))
+    left = f"약 {round(h)}시간" if h < 36 else f"약 {round(h / 24)}일"
+    return {"예상": f"{end.month}월 {end.day}일쯤 끝({left})", "예상 끝": end.strftime("%Y-%m-%d %H:%M")}
+
+
+def add_eta(p, now=None, path=HIST):
+    now = now or dt.datetime.now(dt.timezone.utc).timestamp()
+    try:
+        hist = json.load(open(path, encoding="utf-8"))
+    except (OSError, ValueError):
+        hist = {}
+    for r in p["워크플로"]:
+        v = r.get("진행률")
+        if not isinstance(v, (int, float)):
+            continue
+        h = [x for x in hist.get(r["워크플로"], []) if now - x[0] <= 7 * 86400]
+        if not h or h[-1][1] != v or now - h[-1][0] > 6 * 3600:
+            h.append([round(now), v])
+        hist[r["워크플로"]] = h[-200:]
+        r.update(eta(v, h, now))
+        if r["워크플로"] == "g2b-culture" and v < 100:   # 하루 호출 한도(900번)로 도는 수집은 하루에 끝내는 묶음 수로 셈
+            g = jload("data/g2b_culture/meta.json") or {}
+            per, left = int(g.get("이번에 끝낸 묶음") or 0), int(g.get("남은 것") or 0)
+            if per > 0 and left:
+                d = left / per
+                end = dt.datetime.fromtimestamp(now + d * 86400, dt.timezone(dt.timedelta(hours=9)))
+                r["예상"] = f"{end.month}월 {end.day}일쯤 끝(약 {max(1, round(d))}일, 하루 {per:,}묶음)"
+                r["예상 끝"] = end.strftime("%Y-%m-%d %H:%M")
+    json.dump(hist, open(path, "w", encoding="utf-8"), ensure_ascii=False)
+    return p
+
+
 if __name__ == "__main__":
-    p = build()
+    p = add_eta(build())
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as f:
         json.dump(p, f, ensure_ascii=False, indent=1)
