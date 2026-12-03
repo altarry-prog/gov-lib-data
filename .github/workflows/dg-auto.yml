@@ -33,7 +33,7 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add catalog/specs
           git diff --cached --quiet || git commit -qm "dg-auto: $(date +%F) 명세"
-          for i in $(seq 1 10); do git pull --rebase -q && git push -q && break; sleep $((RANDOM % 20 + i*5)); done
+          for i in $(seq 1 10); do git pull --rebase --autostash -q && git push -q && break; sleep $((RANDOM % 20 + i*5)); done
   collect:
     needs: specs
     runs-on: ubuntu-latest
@@ -62,7 +62,7 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add data/dg
           git diff --cached --quiet || git commit -qm "dg-auto: $(date +%F) 문화 오픈API 조각 ${{ matrix.shard }}"
-          for i in $(seq 1 10); do git pull --rebase -q && git push -q && break; sleep $((RANDOM % 20 + i*5)); done
+          for i in $(seq 1 10); do git pull --rebase --autostash -q && git push -q && break; sleep $((RANDOM % 20 + i*5)); done
   merge:
     needs: collect
     if: ${{ !cancelled() }}
@@ -83,7 +83,7 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add -A data/dg
           git diff --cached --quiet || git commit -qm "dg-auto: $(date +%F) 조각 합치기"
-          for i in $(seq 1 10); do git pull --rebase -q && git push -q && break; sleep $((RANDOM % 20 + i*5)); done
+          for i in $(seq 1 10); do git pull --rebase --autostash -q && git push -q && break; sleep $((RANDOM % 20 + i*5)); done
       - name: 남았으면 바로 다음 실행(조각이 다 끝나고 합친 뒤에만)
         if: ${{ steps.merge.outputs.more == 'true' && needs.collect.result == 'success' }}
         env: { GH_TOKEN: "${{ github.token }}" }
