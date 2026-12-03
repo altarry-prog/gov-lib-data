@@ -1,0 +1,211 @@
+﻿year,age,media_activity,sample_size,ever_used
+2013,15-19,Watch MediaCorp TV,161,97.1
+2013,15-19,Watch Singtel TV,161,32.9
+2013,15-19,Watch StarHub TV,161,39.5
+2013,15-19,Watch animation,161,30.9
+2013,15-19,Access news,161,87.4
+2013,15-19,Read magazines,161,46.7
+2013,15-19,Listen to the radio,161,57.9
+2013,15-19,Watch movies,161,77.1
+2013,15-19,Watch videos,161,32.4
+2013,15-19,Play video games,161,39.6
+2013,15-19,Read books,161,61.6
+2013,15-19,Listen to music,161,53
+2013,20-29,Watch MediaCorp TV,300,92
+2013,20-29,Watch Singtel TV,300,26.5
+2013,20-29,Watch StarHub TV,300,36.6
+2013,20-29,Watch animation,300,22.9
+2013,20-29,Access news,300,90.2
+2013,20-29,Read magazines,300,40.1
+2013,20-29,Listen to the radio,300,61.6
+2013,20-29,Watch movies,300,69.7
+2013,20-29,Watch videos,300,25.7
+2013,20-29,Play video games,300,35.2
+2013,20-29,Read books,300,48.7
+2013,20-29,Listen to music,300,48.8
+2013,30-39,Watch MediaCorp TV,383,94.1
+2013,30-39,Watch Singtel TV,383,19.5
+2013,30-39,Watch StarHub TV,383,52.4
+2013,30-39,Watch animation,383,20.6
+2013,30-39,Access news,383,95.7
+2013,30-39,Read magazines,383,39.4
+2013,30-39,Listen to the radio,383,61.2
+2013,30-39,Watch movies,383,45.2
+2013,30-39,Watch videos,383,13.9
+2013,30-39,Play video games,383,20.9
+2013,30-39,Read books,383,49
+2013,30-39,Listen to music,383,45.7
+2013,40-49,Watch MediaCorp TV,398,94.5
+2013,40-49,Watch Singtel TV,398,26.5
+2013,40-49,Watch StarHub TV,398,32.4
+2013,40-49,Watch animation,398,22.1
+2013,40-49,Access news,398,97.1
+2013,40-49,Read magazines,398,38.9
+2013,40-49,Listen to the radio,398,73.9
+2013,40-49,Watch movies,398,38.4
+2013,40-49,Watch videos,398,15.3
+2013,40-49,Play video games,398,19.4
+2013,40-49,Read books,398,37.9
+2013,40-49,Listen to music,398,37.1
+2013,50-59,Watch MediaCorp TV,352,96.3
+2013,50-59,Watch Singtel TV,352,21.8
+2013,50-59,Watch StarHub TV,352,36.6
+2013,50-59,Watch animation,352,17.4
+2013,50-59,Access news,352,97.1
+2013,50-59,Read magazines,352,35.9
+2013,50-59,Listen to the radio,352,70.8
+2013,50-59,Watch movies,352,39
+2013,50-59,Watch videos,352,10.1
+2013,50-59,Play video games,352,15
+2013,50-59,Read books,352,28.8
+2013,50-59,Listen to music,352,36.1
+2013,60-65,Watch MediaCorp TV,146,97.6
+2013,60-65,Watch Singtel TV,146,20.4
+2013,60-65,Watch StarHub TV,146,42.5
+2013,60-65,Watch animation,146,27.7
+2013,60-65,Access news,146,98.4
+2013,60-65,Read magazines,146,42.4
+2013,60-65,Listen to the radio,146,70.6
+2013,60-65,Watch movies,146,47.8
+2013,60-65,Watch videos,146,10.7
+2013,60-65,Play video games,146,23.3
+2013,60-65,Read books,146,41.7
+2013,60-65,Listen to music,146,29.1
+2014,15-19,Watch MediaCorp TV,179,86.9
+2014,15-19,Watch Singtel TV,179,8.4
+2014,15-19,Watch StarHub TV,179,19.7
+2014,15-19,Watch videos,179,7.3
+2014,15-19,Watch movies,179,11
+2014,15-19,Watch animation,179,7.7
+2014,15-19,Access news,179,71.9
+2014,15-19,Read magazines,179,14.8
+2014,15-19,Listen to the radio,179,21.4
+2014,15-19,Play video games,179,8
+2014,15-19,Read books,179,35.2
+2014,15-19,Listen to music,179,22.4
+2014,20-29,Watch MediaCorp TV,304,80.9
+2014,20-29,Watch Singtel TV,304,12.4
+2014,20-29,Watch StarHub TV,304,20.2
+2014,20-29,Access news,304,69.9
+2014,20-29,Listen to music,304,21.3
+2014,20-29,Listen to the radio,304,32.6
+2014,20-29,Play video games,304,8.3
+2014,20-29,Watch videos,304,10.5
+2014,20-29,Read books,304,32.5
+2014,20-29,Watch movies,304,16.5
+2014,20-29,Read magazines,304,19.7
+2014,20-29,Watch animation,304,6.9
+2014,30-39,Watch MediaCorp TV,376,89.9
+2014,30-39,Watch Singtel TV,376,6.9
+2014,30-39,Watch StarHub TV,376,21.2
+2014,30-39,Access news,376,83
+2014,30-39,Listen to music,376,73.7
+2014,30-39,Listen to the radio,376,41.2
+2014,30-39,Play video games,376,3.8
+2014,30-39,Watch videos,376,8.3
+2014,30-39,Read books,376,30.2
+2014,30-39,Watch movies,376,9.5
+2014,30-39,Read magazines,376,21.7
+2014,30-39,Watch animation,376,8.3
+2014,40-49,Watch MediaCorp TV,386,90.5
+2014,40-49,Watch Singtel TV,386,10
+2014,40-49,Watch StarHub TV,386,18.4
+2014,40-49,Access news,386,91.9
+2014,40-49,Listen to music,386,27.9
+2014,40-49,Listen to the radio,386,50.1
+2014,40-49,Play video games,386,4.3
+2014,40-49,Watch videos,386,5.9
+2014,40-49,Read books,386,27.4
+2014,40-49,Watch movies,386,5.6
+2014,40-49,Read magazines,386,21.4
+2014,40-49,Watch animation,386,5.4
+2014,50-59,Watch MediaCorp TV,341,92
+2014,50-59,Watch Singtel TV,341,11.7
+2014,50-59,Watch StarHub TV,341,20.3
+2014,50-59,Access news,341,94.9
+2014,50-59,Listen to music,341,36.6
+2014,50-59,Listen to the radio,341,45.5
+2014,50-59,Play video games,341,2.8
+2014,50-59,Watch videos,341,6.8
+2014,50-59,Read books,341,23.3
+2014,50-59,Watch movies,341,5.6
+2014,50-59,Read magazines,341,17
+2014,50-59,Watch animation,341,2.1
+2014,60-65,Watch MediaCorp TV,141,95.3
+2014,60-65,Watch Singtel TV,141,5.9
+2014,60-65,Watch StarHub TV,141,22.1
+2014,60-65,Access news,141,98.7
+2014,60-65,Listen to music,141,31.4
+2014,60-65,Listen to the radio,141,56.8
+2014,60-65,Play video games,141,1.7
+2014,60-65,Watch videos,141,7.7
+2014,60-65,Read books,141,21.7
+2014,60-65,Watch animation,141,3.8
+2014,60-65,Read magazines,141,20.8
+2014,60-65,Watch movies,141,3
+2015,15-19,Watch MediaCorp TV,188,85.1
+2015,15-19,Watch Singtel TV,188,18.6
+2015,15-19,Watch StarHub TV,188,17.6
+2015,15-19,Watch videos,188,9.6
+2015,15-19,Watch movies,188,25
+2015,15-19,Access news,188,56.9
+2015,15-19,Read magazines,188,9.6
+2015,15-19,Listen to the radio,188,23.9
+2015,15-19,Play video games,188,13.8
+2015,15-19,Read books,188,39.9
+2015,15-19,Listen to music,188,14.4
+2015,20-29,Watch MediaCorp TV,395,81
+2015,20-29,Watch Singtel TV,395,17.5
+2015,20-29,Watch StarHub TV,395,20.8
+2015,20-29,Watch videos,395,9.6
+2015,20-29,Watch movies,395,19.5
+2015,20-29,Access news,395,61.8
+2015,20-29,Read magazines,395,12.2
+2015,20-29,Listen to the radio,395,29.9
+2015,20-29,Play video games,395,10.4
+2015,20-29,Read books,395,31.1
+2015,20-29,Listen to music,395,15.7
+2015,30-39,Watch MediaCorp TV,414,82.1
+2015,30-39,Watch Singtel TV,414,10.6
+2015,30-39,Watch StarHub TV,414,11.4
+2015,30-39,Watch videos,414,10.9
+2015,30-39,Watch movies,414,17.4
+2015,30-39,Access news,414,76.1
+2015,30-39,Read magazines,414,14.3
+2015,30-39,Listen to the radio,414,37.7
+2015,30-39,Play video games,414,2.9
+2015,30-39,Read books,414,27.5
+2015,30-39,Listen to music,414,23.2
+2015,40-49,Watch MediaCorp TV,422,86
+2015,40-49,Watch Singtel TV,422,15.2
+2015,40-49,Watch StarHub TV,422,22.7
+2015,40-49,Watch videos,422,89.1
+2015,40-49,Watch movies,422,15.2
+2015,40-49,Access news,422,87.4
+2015,40-49,Read magazines,422,17.5
+2015,40-49,Listen to the radio,422,50.9
+2015,40-49,Play video games,422,2.8
+2015,40-49,Read books,422,26.1
+2015,40-49,Listen to music,422,25.6
+2015,50-59,Watch MediaCorp TV,407,93.9
+2015,50-59,Watch Singtel TV,407,14
+2015,50-59,Watch StarHub TV,407,21.4
+2015,50-59,Watch videos,407,10.1
+2015,50-59,Watch movies,407,10.8
+2015,50-59,Access news,407,90.7
+2015,50-59,Read magazines,407,14.5
+2015,50-59,Listen to the radio,407,49.9
+2015,50-59,Play video games,407,2.5
+2015,50-59,Read books,407,17.9
+2015,50-59,Listen to music,407,22.4
+2015,60-65,Watch MediaCorp TV,174,94.8
+2015,60-65,Watch Singtel TV,174,16.1
+2015,60-65,Watch StarHub TV,174,23
+2015,60-65,Watch videos,174,4.6
+2015,60-65,Watch movies,174,6.9
+2015,60-65,Access news,174,93.1
+2015,60-65,Read magazines,174,14.9
+2015,60-65,Listen to the radio,174,43.7
+2015,60-65,Play video games,174,1.7
+2015,60-65,Read books,174,16.7
+2015,60-65,Listen to music,174,20.1

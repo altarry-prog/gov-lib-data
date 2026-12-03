@@ -1,0 +1,31 @@
+﻿race,activity,2019,2020,2021,2022,2023,2024,2025
+chinese,walkingoutdoor,26,37,36,41,36,33,44
+chinese,jogging/running ,22,28,31,31,27,27,25
+chinese,swimming ,7,7,8,10,9,9,7
+chinese,calisthenics ,3,10,14,15,15,12,7
+chinese,cycling ,5,10,12,11,7,5,6
+chinese,badminton ,4,4,5,6,5,4,5
+chinese,basketball ,3,3,3,3,4,4,4
+chinese,weightlifting ,1,4,3,4,3,3,3
+chinese,other workout ,5,5,5,7,6,6,2
+chinese,yoga ,2,5,3,4,3,2,2
+malay,walking ,27,36,37,32,33,40,54
+malay,jogging/running ,19,24,24,17,16,18,16
+malay,calisthenics ,1,9,8,14,13,11,9
+malay,football/soccer,13,5,6,7,10,8,8
+malay,cycling ,7,14,18,11,7,6,8
+malay,swimming ,4,3,3,5,6,7,4
+malay,weightlifting ,2,3,3,2,3,4,4
+malay,badminton ,3,7,4,5,4,4,3
+malay,treadmill ,1,1,2,1,2,2,2
+malay,other workout ,5,4,4,4,5,4,2
+indian,walking ,31,45,46,46,36,46,49
+indian,jogging/running ,19,29,28,27,17,18,27
+indian,cycling ,3,10,12,14,6,5,7
+indian,football/soccer ,4,3,5,7,6,5,7
+indian,calisthenics ,3,10,9,18,16,8,5
+indian,swimming ,8,5,3,7,9,6,5
+indian,badminton ,8,7,9,7,6,7,4
+indian,weightlifting,1,4,4,5,6,3,4
+indian,yoga ,6,9,9,7,7,4,4
+indian,other workout ,5,2,4,7,6,5,4

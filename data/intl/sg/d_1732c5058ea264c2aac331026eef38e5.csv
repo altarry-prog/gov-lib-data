@@ -1,0 +1,36 @@
+﻿year,level_1,value
+2012,< $500k,1.2
+2012,$500k to $1 million,1.4
+2012,$1 million to < $5 million,7.2
+2012,$5 million to < $10 million,5
+2012,>= $10 million,85.2
+2013,< $500k,1
+2013,$500k to $1 million,1.1
+2013,$1 million to < $5 million,6.9
+2013,$5 million to < $10 million,4.2
+2013,>= $10 million,86.8
+2014,< $500k,1
+2014,$500k to $1 million,1
+2014,$1 million to < $5 million,6.8
+2014,$5 million to < $10 million,4.7
+2014,>= $10 million,86.5
+2015,< $500k,0.8
+2015,$500k to $1 million,1.1
+2015,$1 million to < $5 million,6.6
+2015,$5 million to < $10 million,4.5
+2015,>= $10 million,87
+2016,< $500k,0.8
+2016,$500k to $1 million,1
+2016,$1 million to < $5 million,6.4
+2016,$5 million to < $10 million,4.7
+2016,>= $10 million,87.1
+2017,< $500k,0.7
+2017,$500k to $1 million,0.9
+2017,$1 million to < $5 million,5
+2017,$5 million to < $10 million,3.3
+2017,>= $10 million,90.1
+2018,< $500k,0.7
+2018,$500k to $1 million,0.9
+2018,$1 million to < $5 million,6
+2018,$5 million to < $10 million,3.5
+2018,>= $10 million,88.9

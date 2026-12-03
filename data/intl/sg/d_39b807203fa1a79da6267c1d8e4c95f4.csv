@@ -1,0 +1,61 @@
+﻿DataSeries,2024,2023,2022,2021,2020,2019,2018
+13 - 19 Years,11,11,11,na,na,11,10
+    Female,46,43,45,na,na,46,40
+        Weekday Mornings,38,37,28,na,na,35,10
+        Weekday Afternoon,36,41,41,na,na,40,46
+        Weekday Evenings,40,35,43,na,na,60,34
+        Weekend Mornings,40,31,29,na,na,24,12
+        Weekend Afternoon,13,16,22,na,na,18,22
+        Weekend Evenings,34,30,32,na,na,30,26
+    Male,54,57,55,na,na,54,60
+        Weekday Mornings,37,35,27,na,na,21,10
+        Weekday Afternoon,39,39,39,na,na,32,33
+        Weekday Evenings,45,42,49,na,na,53,58
+        Weekend Mornings,45,36,30,na,na,18,7
+        Weekend Afternoon,22,24,27,na,na,22,36
+        Weekend Evenings,38,40,48,na,na,32,47
+20 - 39 Years,34,33,34,na,na,34,33
+    Female,42,47,50,na,na,48,46
+        Weekday Mornings,29,23,34,na,na,22,20
+        Weekday Afternoon,8,7,6,na,na,8,7
+        Weekday Evenings,52,47,51,na,na,60,57
+        Weekend Mornings,57,53,42,na,na,22,27
+        Weekend Afternoon,11,10,12,na,na,12,22
+        Weekend Evenings,43,34,40,na,na,35,34
+    Male,58,53,50,na,na,52,54
+        Weekday Mornings,27,25,25,na,na,13,14
+        Weekday Afternoon,9,7,8,na,na,7,14
+        Weekday Evenings,56,52,55,na,na,67,64
+        Weekend Mornings,53,52,44,na,na,24,17
+        Weekend Afternoon,11,14,10,na,na,12,28
+        Weekend Evenings,44,39,47,na,na,41,43
+40 - 59 Years,36,35,34,na,na,34,34
+    Female,56,53,50,na,na,50,56
+        Weekday Mornings,51,40,46,na,na,47,44
+        Weekday Afternoon,10,8,10,na,na,7,8
+        Weekday Evenings,46,42,42,na,na,49,41
+        Weekend Mornings,62,54,41,na,na,27,35
+        Weekend Afternoon,9,10,11,na,na,6,11
+        Weekend Evenings,34,28,36,na,na,23,26
+    Male,44,47,50,na,na,50,44
+        Weekday Mornings,33,24,32,na,na,26,28
+        Weekday Afternoon,8,7,7,na,na,5,11
+        Weekday Evenings,49,51,55,na,na,61,59
+        Weekend Mornings,63,59,50,na,na,25,36
+        Weekend Afternoon,12,9,12,na,na,9,19
+        Weekend Evenings,38,33,43,na,na,36,42
+60 Years And Above,19,20,21,na,na,21,23
+    Female,55,52,52,na,na,59,56
+        Weekday Mornings,81,81,79,na,na,79,75
+        Weekday Afternoon,12,9,10,na,na,8,9
+        Weekday Evenings,23,24,22,na,na,26,29
+        Weekend Mornings,66,55,64,na,na,44,51
+        Weekend Afternoon,7,4,5,na,na,6,6
+        Weekend Evenings,16,15,16,na,na,14,27
+    Male,45,48,48,na,na,41,44
+        Weekday Mornings,75,75,66,na,na,68,66
+        Weekday Afternoon,10,16,14,na,na,7,14
+        Weekday Evenings,30,24,33,na,na,30,32
+        Weekend Mornings,73,65,54,na,na,44,50
+        Weekend Afternoon,9,11,9,na,na,7,9
+        Weekend Evenings,22,19,27,na,na,15,26

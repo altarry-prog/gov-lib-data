@@ -1,0 +1,223 @@
+﻿Year,Platform,Rating,건수
+2023,Nintendo Switch,Advisory 16,13
+2023,Nintendo Switch,General,75
+2023,Nintendo Switch,Mature 18,7
+2023,"Nintendo Switch 2,Sony Playstation 4,Sony Playstation 5,Xbox Series X/S",General,1
+2023,"Nintendo Switch 2,Sony Playstation 5",Mature 18,1
+2023,"Nintendo Switch,PC",Advisory 16,1
+2023,"Nintendo Switch,PC",General,5
+2023,"Nintendo Switch,PC,Others",General,1
+2023,"Nintendo Switch,PC,Sony Playstation 4,Sony Playstation 5",General,1
+2023,"Nintendo Switch,PC,Sony Playstation 4,Sony Playstation 5,Xbox One,Xbox One X",Advisory 16,1
+2023,"Nintendo Switch,PC,Sony Playstation 4,Sony Playstation 5,Xbox One,Xbox One X",General,1
+2023,"Nintendo Switch,PC,Sony Playstation 4,Sony Playstation 5,Xbox One,Xbox One X",Mature 18,1
+2023,"Nintendo Switch,PC,Sony Playstation 4,Sony Playstation 5,Xbox One,Xbox One X,Xbox Series X/S",Advisory 16,2
+2023,"Nintendo Switch,PC,Sony Playstation 4,Sony Playstation 5,Xbox One,Xbox One X,Xbox Series X/S",General,1
+2023,"Nintendo Switch,PC,Sony Playstation 4,Sony Playstation 5,Xbox One,Xbox One X,Xbox Series X/S",Mature 18,1
+2023,"Nintendo Switch,PC,Sony Playstation 4,Sony Playstation 5,Xbox One,Xbox Series X/S",General,5
+2023,"Nintendo Switch,PC,Sony Playstation 4,Xbox Series X/S",General,1
+2023,"Nintendo Switch,PC,Sony Playstation 5,Xbox Series X/S",General,1
+2023,"Nintendo Switch,PC,Sony Playstation 5,Xbox Series X/S",Mature 18,2
+2023,"Nintendo Switch,PC,Sony Playstation 5,Xbox Series X/S,Others",Advisory 16,1
+2023,"Nintendo Switch,Sony Playstation 4",Advisory 16,4
+2023,"Nintendo Switch,Sony Playstation 4",General,11
+2023,"Nintendo Switch,Sony Playstation 4",Mature 18,2
+2023,"Nintendo Switch,Sony Playstation 4,Sony Playstation 5",Advisory 16,14
+2023,"Nintendo Switch,Sony Playstation 4,Sony Playstation 5",General,48
+2023,"Nintendo Switch,Sony Playstation 4,Sony Playstation 5",Mature 18,9
+2023,"Nintendo Switch,Sony Playstation 4,Sony Playstation 5,Xbox One X",General,1
+2023,"Nintendo Switch,Sony Playstation 4,Sony Playstation 5,Xbox One X,Xbox Series X/S",General,1
+2023,"Nintendo Switch,Sony Playstation 4,Sony Playstation 5,Xbox One,Xbox Series X/S",General,6
+2023,"Nintendo Switch,Sony Playstation 4,Sony Playstation 5,Xbox Series X/S",Advisory 16,2
+2023,"Nintendo Switch,Sony Playstation 4,Sony Playstation 5,Xbox Series X/S",General,8
+2023,"Nintendo Switch,Sony Playstation 5",Advisory 16,5
+2023,"Nintendo Switch,Sony Playstation 5",General,15
+2023,"Nintendo Switch,Sony Playstation 5",Mature 18,1
+2023,"Nintendo Switch,Sony Playstation 5,Xbox Series X/S",General,2
+2023,Others,Advisory 16,3
+2023,Others,General,5
+2023,Others,Mature 18,1
+2023,"Others,PC",General,1
+2023,PC,Advisory 16,8
+2023,PC,General,16
+2023,"PC,Nintendo Switch",General,1
+2023,"PC,Nintendo Switch,Others",General,1
+2023,"PC,Nintendo Switch,Sony Playstation 4",General,1
+2023,"PC,Others",General,6
+2023,"PC,Others,Macintosh",General,2
+2023,"PC,Sony Playstation 4,Sony Playstation 5",General,1
+2023,"PC,Sony Playstation 4,Sony Playstation 5,Xbox One,Xbox One X,Nintendo Switch",General,1
+2023,"PC,Sony Playstation 4,Sony Playstation 5,Xbox One,Xbox One X,Xbox Series X/S",Advisory 16,2
+2023,"PC,Sony Playstation 4,Sony Playstation 5,Xbox One,Xbox One X,Xbox Series X/S",General,1
+2023,"PC,Sony Playstation 4,Sony Playstation 5,Xbox One,Xbox Series X/S",Advisory 16,1
+2023,"PC,Sony Playstation 4,Sony Playstation 5,Xbox One,Xbox Series X/S",General,1
+2023,"PC,Sony Playstation 4,Sony Playstation 5,Xbox One,Xbox Series X/S",Mature 18,1
+2023,"PC,Sony Playstation 4,Xbox Series X/S,Nintendo Switch",General,1
+2023,"PC,Sony Playstation 5,Nintendo Switch,Xbox Series X/S",General,1
+2023,"PC,Sony Playstation 5,Nintendo Switch,Xbox Series X/S,Others",General,1
+2023,"PC,Sony Playstation 5,Xbox Series X/S",Advisory 16,1
+2023,"PC,Sony Playstation 5,Xbox Series X/S",Mature 18,2
+2023,"PC,Sony Playstation 5,Xbox Series X/S,Others",General,1
+2023,"PC,Xbox Series X/S",General,1
+2023,"PC,Xbox Series X/S",Mature 18,1
+2023,Sony Playstation 4,Advisory 16,2
+2023,Sony Playstation 4,General,1
+2023,"Sony Playstation 4,Nintendo Switch",Advisory 16,4
+2023,"Sony Playstation 4,Nintendo Switch",General,6
+2023,"Sony Playstation 4,Nintendo Switch,Sony Playstation 5",Advisory 16,2
+2023,"Sony Playstation 4,Nintendo Switch,Sony Playstation 5",General,4
+2023,"Sony Playstation 4,Nintendo Switch,Sony Playstation 5,Xbox One",General,1
+2023,"Sony Playstation 4,PC,Sony Playstation 5,Xbox One,Xbox Series X/S",General,1
+2023,"Sony Playstation 4,PC,Sony Playstation 5,Xbox Series X/S,Others,",General,1
+2023,"Sony Playstation 4,Sony Playstation 5",Advisory 16,8
+2023,"Sony Playstation 4,Sony Playstation 5",General,8
+2023,"Sony Playstation 4,Sony Playstation 5",Mature 18,8
+2023,"Sony Playstation 4,Sony Playstation 5,Nintendo Switch",Advisory 16,5
+2023,"Sony Playstation 4,Sony Playstation 5,Nintendo Switch",General,7
+2023,"Sony Playstation 4,Sony Playstation 5,Nintendo Switch,Xbox Series X/S",General,1
+2023,"Sony Playstation 4,Sony Playstation 5,Xbox One,Xbox One X",General,1
+2023,"Sony Playstation 4,Sony Playstation 5,Xbox One,Xbox Series X/S",Advisory 16,1
+2023,"Sony Playstation 4,Sony Playstation 5,Xbox One,Xbox Series X/S",General,2
+2023,"Sony Playstation 4,Sony Playstation 5,Xbox One,Xbox Series X/S",Mature 18,1
+2023,"Sony Playstation 4,Sony Playstation 5,Xbox Series X/S",Mature 18,1
+2023,Sony Playstation 5,Advisory 16,14
+2023,Sony Playstation 5,General,23
+2023,Sony Playstation 5,Mature 18,13
+2023,"Sony Playstation 5,Nintendo Switch",General,9
+2023,"Sony Playstation 5,Nintendo Switch,Sony Playstation 4",General,1
+2023,"Sony Playstation 5,Others",Advisory 16,1
+2023,"Sony Playstation 5,Others",General,2
+2023,"Sony Playstation 5,PC,Xbox Series X/S",General,1
+2023,"Sony Playstation 5,PC,Xbox Series X/S",Mature 18,1
+2023,"Sony Playstation 5,Sony Playstation 4",General,2
+2023,"Sony Playstation 5,Sony Playstation 4",Mature 18,2
+2023,"Sony Playstation 5,Sony Playstation 4,Xbox One,Xbox Series X/S",General,1
+2023,"Sony Playstation 5,Sony Playstation 4,Xbox Series X/S",Mature 18,1
+2023,"Sony Playstation 5,Xbox Series X/S",Advisory 16,5
+2023,"Sony Playstation 5,Xbox Series X/S",General,3
+2023,"Sony Playstation 5,Xbox Series X/S",Mature 18,3
+2023,Xbox Series X/S,Mature 18,1
+2023,"Xbox Series X/S,Nintendo Wii,Sony Playstation 4,Sony Playstation 5",General,1
+2023,"Xbox Series X/S,Sony Playstation 5",General,1
+2024,Nintendo Switch,Advisory 16,23
+2024,Nintendo Switch,General,88
+2024,Nintendo Switch,Mature 18,8
+2024,"Nintendo Switch 2,Nintendo Switch,Sony Playstation 5",General,1
+2024,"Nintendo Switch 2,Sony Playstation 5,Xbox Series X/S",General,1
+2024,"Nintendo Switch,Nintendo Switch 2,Sony Playstation 4,Sony Playstation 5",General,1
+2024,"Nintendo Switch,PC,Sony Playstation 4,Sony Playstation 5",General,1
+2024,"Nintendo Switch,PC,Sony Playstation 4,Sony Playstation 5,Xbox One,Xbox Series X/S",General,3
+2024,"Nintendo Switch,Sony Playstation 4",Advisory 16,3
+2024,"Nintendo Switch,Sony Playstation 4",General,4
+2024,"Nintendo Switch,Sony Playstation 4",Mature 18,2
+2024,"Nintendo Switch,Sony Playstation 4,Sony Playstation 5",Advisory 16,8
+2024,"Nintendo Switch,Sony Playstation 4,Sony Playstation 5",General,30
+2024,"Nintendo Switch,Sony Playstation 4,Sony Playstation 5",Mature 18,2
+2024,"Nintendo Switch,Sony Playstation 4,Sony Playstation 5,Xbox One,Xbox Series X/S",General,1
+2024,"Nintendo Switch,Sony Playstation 4,Sony Playstation 5,Xbox Series X/S",Advisory 16,1
+2024,"Nintendo Switch,Sony Playstation 5",Advisory 16,19
+2024,"Nintendo Switch,Sony Playstation 5",General,54
+2024,"Nintendo Switch,Sony Playstation 5",Mature 18,8
+2024,"Nintendo Switch,Sony Playstation 5,Xbox Series X/S",General,3
+2024,Others,Advisory 16,2
+2024,Others,General,1
+2024,Others,Mature 18,2
+2024,"PC,Sony Playstation 4,Sony Playstation 5,Xbox One,Xbox Series X/S",Advisory 16,1
+2024,"PC,Sony Playstation 4,Sony Playstation 5,Xbox One,Xbox Series X/S",General,2
+2024,"PC,Sony Playstation 4,Sony Playstation 5,Xbox Series X/S",General,1
+2024,"PC,Sony Playstation 5",Advisory 16,1
+2024,"PC,Sony Playstation 5,Xbox Series X/S",General,1
+2024,"PC,Sony Playstation 5,Xbox Series X/S",Mature 18,2
+2024,"PC,Xbox Series X/S",Mature 18,1
+2024,Sony Playstation 4,General,5
+2024,"Sony Playstation 4,Nintendo Switch",General,1
+2024,"Sony Playstation 4,Nintendo Switch",Mature 18,2
+2024,"Sony Playstation 4,Nintendo Switch,Sony Playstation 5",General,1
+2024,"Sony Playstation 4,Nintendo Switch,Sony Playstation 5,Xbox One,Xbox Series X/S",General,1
+2024,"Sony Playstation 4,Sony Playstation 5",Advisory 16,2
+2024,"Sony Playstation 4,Sony Playstation 5",General,3
+2024,"Sony Playstation 4,Sony Playstation 5",Mature 18,2
+2024,"Sony Playstation 4,Sony Playstation 5,Nintendo Switch",Advisory 16,1
+2024,"Sony Playstation 4,Sony Playstation 5,Nintendo Switch",General,5
+2024,"Sony Playstation 4,Sony Playstation 5,Nintendo Switch",Mature 18,1
+2024,"Sony Playstation 4,Sony Playstation 5,Xbox One,Xbox One X",Advisory 16,1
+2024,"Sony Playstation 4,Sony Playstation 5,Xbox One,Xbox Series X/S",Advisory 16,1
+2024,"Sony Playstation 4,Sony Playstation 5,Xbox Series X/S",General,1
+2024,"Sony Playstation 4,Sony Playstation 5,Xbox Series X/S",Mature 18,1
+2024,Sony Playstation 5,Advisory 16,18
+2024,Sony Playstation 5,General,40
+2024,Sony Playstation 5,Mature 18,22
+2024,"Sony Playstation 5,Nintendo Switch",Advisory 16,2
+2024,"Sony Playstation 5,Nintendo Switch",General,12
+2024,"Sony Playstation 5,Nintendo Switch",Mature 18,4
+2024,"Sony Playstation 5,Nintendo Switch,Xbox Series X/S",General,1
+2024,"Sony Playstation 5,Sony Playstation 4",General,2
+2024,"Sony Playstation 5,Sony Playstation 4",Mature 18,1
+2024,"Sony Playstation 5,Xbox One X,Xbox Series X/S",General,1
+2024,"Sony Playstation 5,Xbox Series X/S",General,4
+2024,"Sony Playstation 5,Xbox Series X/S",Mature 18,3
+2024,Xbox Series X/S,Advisory 16,1
+2024,"Xbox Series X/S,Sony Playstation 5",Mature 18,1
+2025,Nintendo Switch,Advisory 16,23
+2025,Nintendo Switch,General,62
+2025,Nintendo Switch,Mature 18,9
+2025,Nintendo Switch 2,Advisory 16,4
+2025,Nintendo Switch 2,General,15
+2025,"Nintendo Switch 2,Nintendo Switch",Advisory 16,1
+2025,"Nintendo Switch 2,Nintendo Switch",General,1
+2025,"Nintendo Switch 2,Nintendo Switch",Mature 18,2
+2025,"Nintendo Switch 2,Nintendo Switch,PC,Sony Playstation 5,Xbox Series X/S",General,2
+2025,"Nintendo Switch 2,Nintendo Switch,Sony Playstation 5",Advisory 16,1
+2025,"Nintendo Switch 2,Nintendo Switch,Sony Playstation 5",General,1
+2025,"Nintendo Switch 2,PC,Sony Playstation 5,Xbox Series X/S",Advisory 16,2
+2025,"Nintendo Switch 2,PC,Sony Playstation 5,Xbox Series X/S",Mature 18,1
+2025,"Nintendo Switch 2,Sony Playstation 4,Sony Playstation 5",Mature 18,1
+2025,"Nintendo Switch 2,Sony Playstation 5",Advisory 16,2
+2025,"Nintendo Switch 2,Sony Playstation 5",General,2
+2025,"Nintendo Switch 2,Sony Playstation 5",Mature 18,2
+2025,"Nintendo Switch 2,Sony Playstation 5,Nintendo Switch",General,1
+2025,"Nintendo Switch 2,Sony Playstation 5,Nintendo Switch",Mature 18,1
+2025,"Nintendo Switch 2,Sony Playstation 5,Xbox Series X/S",Mature 18,1
+2025,"Nintendo Switch,Nintendo Switch",General,1
+2025,"Nintendo Switch,Nintendo Switch 2",Advisory 16,3
+2025,"Nintendo Switch,Nintendo Switch 2",General,1
+2025,"Nintendo Switch,Nintendo Switch 2,PC,Sony Playstation 4,Sony Playstation 5,Xbox One X,Xbox Series X/S",General,1
+2025,"Nintendo Switch,Nintendo Switch 2,PC,Sony Playstation 4,Sony Playstation 5,Xbox One,Xbox One X,Xbox Series X/S",General,1
+2025,"Nintendo Switch,Nintendo Switch 2,PC,Sony Playstation 4,Sony Playstation 5,Xbox One,Xbox Series X/S",General,1
+2025,"Nintendo Switch,Nintendo Switch 2,PC,Sony Playstation 4,Sony Playstation 5,Xbox Series X/S",Advisory 16,1
+2025,"Nintendo Switch,Nintendo Switch 2,Sony Playstation 5",General,1
+2025,"Nintendo Switch,PC,Sony Playstation 4,Sony Playstation 5,Xbox One X,Xbox Series X/S",General,1
+2025,"Nintendo Switch,PC,Sony Playstation 4,Sony Playstation 5,Xbox One,Xbox Series X/S",General,1
+2025,"Nintendo Switch,PC,Sony Playstation 5",General,1
+2025,"Nintendo Switch,PC,Sony Playstation 5,Xbox Series X/S",General,2
+2025,"Nintendo Switch,Sony Playstation 4",Advisory 16,1
+2025,"Nintendo Switch,Sony Playstation 4",General,3
+2025,"Nintendo Switch,Sony Playstation 4,Sony Playstation 5",Advisory 16,4
+2025,"Nintendo Switch,Sony Playstation 4,Sony Playstation 5",General,3
+2025,"Nintendo Switch,Sony Playstation 5",Advisory 16,17
+2025,"Nintendo Switch,Sony Playstation 5",General,65
+2025,"Nintendo Switch,Sony Playstation 5",Mature 18,16
+2025,"Nintendo Switch,Sony Playstation 5,Xbox One",Advisory 16,1
+2025,Others,Advisory 16,1
+2025,"PC,Sony Playstation 4,Sony Playstation 5,Xbox One,Xbox Series X/S",Advisory 16,1
+2025,"PC,Sony Playstation 4,Sony Playstation 5,Xbox One,Xbox Series X/S",General,1
+2025,"PC,Sony Playstation 5",Mature 18,1
+2025,"PC,Sony Playstation 5,Xbox Series X/S",Advisory 16,2
+2025,"PC,Sony Playstation 5,Xbox Series X/S",General,3
+2025,"PC,Sony Playstation 5,Xbox Series X/S",Mature 18,3
+2025,Sony Playstation 4,General,2
+2025,"Sony Playstation 4,Nintendo Switch",Advisory 16,1
+2025,"Sony Playstation 4,Nintendo Switch,Sony Playstation 5",General,1
+2025,"Sony Playstation 4,PC,Sony Playstation 5,Xbox One,Xbox Series X/S",Mature 18,1
+2025,"Sony Playstation 4,Sony Playstation 5",Advisory 16,2
+2025,"Sony Playstation 4,Sony Playstation 5",Mature 18,1
+2025,"Sony Playstation 4,Sony Playstation 5,Nintendo Switch",General,1
+2025,Sony Playstation 5,Advisory 16,30
+2025,Sony Playstation 5,General,32
+2025,Sony Playstation 5,Mature 18,29
+2025,"Sony Playstation 5,Nintendo Switch",Advisory 16,4
+2025,"Sony Playstation 5,Nintendo Switch",General,11
+2025,"Sony Playstation 5,Nintendo Switch",Mature 18,3
+2025,"Sony Playstation 5,PC,Xbox Series X/S",Mature 18,1
+2025,"Sony Playstation 5,Xbox Series X/S",Advisory 16,1
+2025,"Sony Playstation 5,Xbox Series X/S",Mature 18,2

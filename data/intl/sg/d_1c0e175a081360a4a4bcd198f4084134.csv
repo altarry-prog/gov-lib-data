@@ -1,0 +1,41 @@
+﻿age,activity,2019,2020,2021,2022,2023,2024,2025
+13-19,joggingrunning,31,43,46,51,45,43,36
+13-19,badminton,12,18,19,21,21,16,14
+13-19,walkingoutdoor,7,20,19,21,17,13,14
+13-19,basketball,13,15,19,19,20,17,13
+13-19,swimming,8,7,6,11,11,15,13
+13-19,football/soccer,13,9,9,12,15,11,11
+13-19,cycling,7,13,16,17,12,9,9
+13-19,otherworkoutequipment,8,4,3,6,6,6,5
+13-19,netball,8,2,2,3,4,5,5
+13-19,volleyball,7,7,7,5,9,4,4
+20-39,joggingrunning,31,41,41,42,36,42,43
+20-39,walkingoutdoor,15,27,25,30,24,21,32
+20-39,swimming,10,8,10,12,12,13,11
+20-39,cycling,4,12,16,12,6,5,7
+20-39,weightlifting,2,6,7,7,7,5,5
+20-39,badminton,5,6,5,6,5,4,5
+20-39,basketball,4,3,3,3,4,4,5
+20-39,football/soccer,4,3,3,3,4,3,4
+20-39,other workout/exercises,6,7,6,8,9,9,4
+20-39,calisthenics,2,11,12,12,13,7,4
+40-59,walkingoutdoor,29,43,43,47,41,46,57
+40-59,joggingrunning,21,24,30,26,21,19,18
+40-59,calisthenics,2,10,12,14,14,10,8
+40-59,cycling,5,12,14,12,8,6,7
+40-59,swimming,7,6,7,9,9,8,5
+40-59,badminton,3,2,4,4,5,4,4
+40-59,yoga ,4,4,4,4,5,3,3
+40-59,weightliftingtraining,1,3,2,2,3,2,2
+40-59,football/soccer,1,1,1,1,2,1,2
+40-59,other workout ,3,3,2,5,4,5,1
+60+,walkingoutdoor,46,51,54,52,52,47,61
+60+,calisthenics ,6,11,17,23,24,22,12
+60+,cycling ,5,6,6,5,4,2,3
+60+,jogging/running ,6,8,7,6,5,4,3
+60+,swimming,2,3,3,4,3,2,2
+60+,exercise bike ,1,2,2,3,3,1,1
+60+,taiji quan,0,2,1,0,0,0,1
+60+,yoga,1,2,2,1,2,2,1
+60+,other workout ,4,3,7,9,5,3,1
+60+,weightlifting,0,1,1,1,1,0,1

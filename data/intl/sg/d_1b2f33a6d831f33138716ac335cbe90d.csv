@@ -1,0 +1,235 @@
+﻿year,age,media_activity,sample_size,ever_used
+2013,15-19,Watch MediaCorp TV,161,13.3
+2013,15-19,Watch Singtel TV,161,0.7
+2013,15-19,Watch StarHub TV,161,1.5
+2013,15-19,Watch animation,161,4.1
+2013,15-19,Access news,161,40.7
+2013,15-19,Read magazines,161,1.5
+2013,15-19,Listen to the radio,161,17
+2013,15-19,Watch movies,161,16.2
+2013,15-19,Watch videos,161,21.3
+2013,15-19,Play video games,161,23.9
+2013,15-19,Read books,161,16.5
+2013,15-19,Listen to music,161,31.7
+2013,15-19,Access non-media-related apps and websites,161,80.1
+2013,20-29,Watch MediaCorp TV,300,13.4
+2013,20-29,Watch Singtel TV,300,3
+2013,20-29,Watch StarHub TV,300,3.6
+2013,20-29,Watch animation,300,3.6
+2013,20-29,Access news,300,51.5
+2013,20-29,Read magazines,300,2.6
+2013,20-29,Listen to the radio,300,14.7
+2013,20-29,Watch movies,300,18
+2013,20-29,Watch videos,300,19.1
+2013,20-29,Play video games,300,16.4
+2013,20-29,Read books,300,12
+2013,20-29,Listen to music,300,29.4
+2013,20-29,Access non-media-related apps and websites,300,87.5
+2013,30-39,Watch MediaCorp TV,383,8.2
+2013,30-39,Watch Singtel TV,383,1.6
+2013,30-39,Watch StarHub TV,383,3
+2013,30-39,Watch animation,383,3.2
+2013,30-39,Access news,383,51.5
+2013,30-39,Read magazines,383,2.8
+2013,30-39,Listen to the radio,383,11.3
+2013,30-39,Watch movies,383,12.9
+2013,30-39,Watch videos,383,9
+2013,30-39,Play video games,383,7.5
+2013,30-39,Read books,383,11.7
+2013,30-39,Listen to music,383,15.6
+2013,30-39,Access non-media-related apps and websites,383,81.2
+2013,40-49,Watch MediaCorp TV,398,8.8
+2013,40-49,Watch Singtel TV,398,1.7
+2013,40-49,Watch StarHub TV,398,2.7
+2013,40-49,Watch animation,398,2.4
+2013,40-49,Access news,398,43.2
+2013,40-49,Read magazines,398,3
+2013,40-49,Listen to the radio,398,9.8
+2013,40-49,Watch movies,398,9.5
+2013,40-49,Watch videos,398,4.5
+2013,40-49,Play video games,398,4.1
+2013,40-49,Read books,398,10.3
+2013,40-49,Listen to music,398,12.6
+2013,40-49,Access non-media-related apps and websites,398,72.5
+2013,50-59,Watch MediaCorp TV,352,7.9
+2013,50-59,Watch Singtel TV,352,2
+2013,50-59,Watch StarHub TV,352,3
+2013,50-59,Watch animation,352,0.5
+2013,50-59,Access news,352,37.3
+2013,50-59,Read magazines,352,2.5
+2013,50-59,Listen to the radio,352,7.8
+2013,50-59,Watch movies,352,6.2
+2013,50-59,Watch videos,352,4.7
+2013,50-59,Play video games,352,3.5
+2013,50-59,Read books,352,7.6
+2013,50-59,Listen to music,352,6.9
+2013,50-59,Access non-media-related apps and websites,352,50.1
+2013,60-65,Watch MediaCorp TV,146,5.3
+2013,60-65,Watch Singtel TV,146,3.3
+2013,60-65,Watch StarHub TV,146,0.8
+2013,60-65,Watch animation,146,0.8
+2013,60-65,Access news,146,34
+2013,60-65,Read magazines,146,1.6
+2013,60-65,Listen to the radio,146,4.9
+2013,60-65,Watch movies,146,7.1
+2013,60-65,Watch videos,146,4.2
+2013,60-65,Play video games,146,0.8
+2013,60-65,Read books,146,10.7
+2013,60-65,Listen to music,146,7.5
+2013,60-65,Access non-media-related apps and websites,146,38.8
+2014,15-19,Watch MediaCorp TV,179,7.7
+2014,15-19,Watch Singtel TV,179,1.7
+2014,15-19,Watch StarHub TV,179,1.3
+2014,15-19,Watch videos,179,19.1
+2014,15-19,Watch movies,179,14.4
+2014,15-19,Watch animation,179,7.7
+2014,15-19,Access news,179,19
+2014,15-19,Read magazines,179,1
+2014,15-19,Listen to the radio,179,3.7
+2014,15-19,Play video games,179,17.4
+2014,15-19,Read books,179,2.7
+2014,15-19,Listen to music,179,21.5
+2014,15-19,Access non-media-related apps and websites,179,69
+2014,20-29,Watch MediaCorp TV,304,6.5
+2014,20-29,Watch Singtel TV,304,0.6
+2014,20-29,Watch StarHub TV,304,1
+2014,20-29,Watch videos,304,17.9
+2014,20-29,Watch movies,304,10.3
+2014,20-29,Watch animation,304,5.5
+2014,20-29,Access news,304,25.2
+2014,20-29,Read magazines,304,2.4
+2014,20-29,Listen to the radio,304,5.1
+2014,20-29,Play video games,304,17.1
+2014,20-29,Read books,304,1.8
+2014,20-29,Listen to music,304,20.3
+2014,20-29,Access non-media-related apps and websites,304,73.2
+2014,30-39,Watch MediaCorp TV,376,2.7
+2014,30-39,Watch Singtel TV,376,0.5
+2014,30-39,Watch StarHub TV,376,0.2
+2014,30-39,Watch videos,376,9.9
+2014,30-39,Watch movies,376,7.5
+2014,30-39,Watch animation,376,2.3
+2014,30-39,Access news,376,23
+2014,30-39,Read magazines,376,0.7
+2014,30-39,Listen to the radio,376,6.1
+2014,30-39,Play video games,376,4.5
+2014,30-39,Read books,376,3.7
+2014,30-39,Listen to music,376,8.4
+2014,30-39,Access non-media-related apps and websites,376,62.6
+2014,40-49,Watch MediaCorp TV,386,2.8
+2014,40-49,Watch Singtel TV,386,0.6
+2014,40-49,Watch StarHub TV,386,0.3
+2014,40-49,Watch videos,386,5.8
+2014,40-49,Watch movies,386,2.7
+2014,40-49,Watch animation,386,1.6
+2014,40-49,Access news,386,12.8
+2014,40-49,Read magazines,386,1.1
+2014,40-49,Listen to the radio,386,1.1
+2014,40-49,Play video games,386,3.3
+2014,40-49,Read books,386,1.1
+2014,40-49,Listen to music,386,3.6
+2014,40-49,Access non-media-related apps and websites,386,54.6
+2014,50-59,Watch MediaCorp TV,341,1.4
+2014,50-59,Watch Singtel TV,341,0.2
+2014,50-59,Watch StarHub TV,341,0.3
+2014,50-59,Watch videos,341,3.3
+2014,50-59,Watch movies,341,1.4
+2014,50-59,Watch animation,341,0.7
+2014,50-59,Access news,341,9.2
+2014,50-59,Read magazines,341,0
+2014,50-59,Listen to the radio,341,2.1
+2014,50-59,Play video games,341,0.7
+2014,50-59,Read books,341,0.5
+2014,50-59,Listen to music,341,4.9
+2014,50-59,Access non-media-related apps and websites,341,36.5
+2014,60-65,Watch MediaCorp TV,141,0
+2014,60-65,Watch Singtel TV,141,1.7
+2014,60-65,Watch StarHub TV,141,0
+2014,60-65,Watch videos,141,1.7
+2014,60-65,Watch movies,141,0
+2014,60-65,Watch animation,141,0
+2014,60-65,Access news,141,2.5
+2014,60-65,Read magazines,141,0.8
+2014,60-65,Listen to the radio,141,0
+2014,60-65,Play video games,141,1.7
+2014,60-65,Read books,141,0
+2014,60-65,Listen to music,141,3.4
+2014,60-65,Access non-media-related apps and websites,141,19.5
+2015,15-19,Watch MediaCorp TV,188,10.6
+2015,15-19,Watch Singtel TV,188,1.1
+2015,15-19,Watch StarHub TV,188,0.5
+2015,15-19,Access media-related apps and websites,188,53.2
+2015,15-19,Access non-media-related apps and websites,188,52.1
+2015,15-19,Watch videos,188,9
+2015,15-19,Watch movies,188,7.4
+2015,15-19,Access news,188,15.4
+2015,15-19,Read magazines,188,0
+2015,15-19,Listen to the radio,188,2.1
+2015,15-19,Play video games,188,21.3
+2015,15-19,Read books,188,2.1
+2015,15-19,Listen to music,188,11.2
+2015,20-29,Watch MediaCorp TV,395,8.4
+2015,20-29,Watch Singtel TV,395,1
+2015,20-29,Watch StarHub TV,395,0.3
+2015,20-29,Access media-related apps and websites,395,49.6
+2015,20-29,Access non-media-related apps and websites,395,57.5
+2015,20-29,Watch videos,395,12.9
+2015,20-29,Watch movies,395,7.6
+2015,20-29,Access news,395,20.3
+2015,20-29,Read magazines,395,1.3
+2015,20-29,Listen to the radio,395,4.3
+2015,20-29,Play video games,395,15.7
+2015,20-29,Read books,395,1.8
+2015,20-29,Listen to music,395,18.7
+2015,30-39,Watch MediaCorp TV,414,4.8
+2015,30-39,Watch Singtel TV,414,0.5
+2015,30-39,Watch StarHub TV,414,0.2
+2015,30-39,Access media-related apps and websites,414,41.1
+2015,30-39,Access non-media-related apps and websites,414,44.9
+2015,30-39,Watch videos,414,7
+2015,30-39,Watch movies,414,5.3
+2015,30-39,Access news,414,13.8
+2015,30-39,Read magazines,414,0.7
+2015,30-39,Listen to the radio,414,2.9
+2015,30-39,Play video games,414,2.7
+2015,30-39,Read books,414,1.4
+2015,30-39,Listen to music,414,9.9
+2015,40-49,Watch MediaCorp TV,422,6.2
+2015,40-49,Watch Singtel TV,422,1.4
+2015,40-49,Watch StarHub TV,422,0.7
+2015,40-49,Access media-related apps and websites,422,41.2
+2015,40-49,Access non-media-related apps and websites,422,52.1
+2015,40-49,Watch videos,422,4
+2015,40-49,Watch movies,422,2.6
+2015,40-49,Access news,422,14.7
+2015,40-49,Read magazines,422,0.2
+2015,40-49,Listen to the radio,422,1.9
+2015,40-49,Play video games,422,2.4
+2015,40-49,Read books,422,1.4
+2015,40-49,Listen to music,422,5
+2015,50-59,Watch MediaCorp TV,407,4.2
+2015,50-59,Watch Singtel TV,407,1
+2015,50-59,Watch StarHub TV,407,0.7
+2015,50-59,Access media-related apps and websites,407,25.8
+2015,50-59,Access non-media-related apps and websites,407,31.2
+2015,50-59,Watch videos,407,2.2
+2015,50-59,Watch movies,407,2.2
+2015,50-59,Access news,407,6.6
+2015,50-59,Read magazines,407,0.7
+2015,50-59,Listen to the radio,407,0.7
+2015,50-59,Play video games,407,3.2
+2015,50-59,Read books,407,0.7
+2015,50-59,Listen to music,407,4.2
+2015,60-65,Watch MediaCorp TV,174,3.4
+2015,60-65,Watch Singtel TV,174,0.6
+2015,60-65,Watch StarHub TV,174,0.6
+2015,60-65,Access media-related apps and websites,174,14.9
+2015,60-65,Access non-media-related apps and websites,174,14.9
+2015,60-65,Watch videos,174,2.3
+2015,60-65,Watch movies,174,1.1
+2015,60-65,Access news,174,2.9
+2015,60-65,Read magazines,174,0
+2015,60-65,Listen to the radio,174,1.1
+2015,60-65,Play video games,174,2.9
+2015,60-65,Read books,174,1.1
+2015,60-65,Listen to music,174,4

@@ -1,0 +1,197 @@
+﻿period,region,cor,gender,arv_count
+2013,AFRICA,South Africa (Rep of),Female,13509
+2013,AFRICA,South Africa (Rep of),Male,18481
+2013,AFRICA,South Africa (Rep of),Not Stated,0
+2014,AFRICA,South Africa (Rep of),Female,12351
+2014,AFRICA,South Africa (Rep of),Male,17407
+2014,AFRICA,South Africa (Rep of),Not Stated,0
+2015,AFRICA,South Africa (Rep of),Female,14133
+2015,AFRICA,South Africa (Rep of),Male,18336
+2015,AFRICA,South Africa (Rep of),Not Stated,1
+2013,AMERICAS,Canada,Female,41128
+2013,AMERICAS,USA,Female,179196
+2013,AMERICAS,Canada,Male,51550
+2013,AMERICAS,USA,Male,312703
+2013,AMERICAS,Canada,Not Stated,7
+2013,AMERICAS,USA,Not Stated,47
+2014,AMERICAS,Canada,Female,41795
+2014,AMERICAS,USA,Female,179098
+2014,AMERICAS,Canada,Male,51032
+2014,AMERICAS,USA,Male,305813
+2014,AMERICAS,Canada,Not Stated,0
+2014,AMERICAS,USA,Not Stated,1
+2015,AMERICAS,Canada,Female,44297
+2015,AMERICAS,USA,Female,191435
+2015,AMERICAS,Canada,Male,51950
+2015,AMERICAS,USA,Male,308074
+2015,AMERICAS,USA,Not Stated,0
+2013,ASIA,China,Female,1250855
+2013,ASIA,Hong Kong SAR,Female,261970
+2013,ASIA,India,Female,339923
+2013,ASIA,Japan,Female,353412
+2013,ASIA,Malaysia,Female,607109
+2013,ASIA,Philippines,Female,396271
+2013,ASIA,South Korea,Female,244868
+2013,ASIA,Taiwan,Female,184706
+2013,ASIA,Thailand,Female,265122
+2013,ASIA,Vietnam,Female,222590
+2013,ASIA,China,Male,1017693
+2013,ASIA,Hong Kong SAR,Male,277653
+2013,ASIA,India,Male,592965
+2013,ASIA,Japan,Male,479207
+2013,ASIA,Malaysia,Male,673327
+2013,ASIA,Philippines,Male,291427
+2013,ASIA,South Korea,Male,226870
+2013,ASIA,Taiwan,Male,165212
+2013,ASIA,Thailand,Male,231970
+2013,ASIA,Vietnam,Male,157871
+2013,ASIA,China,Not Stated,1322
+2013,ASIA,Hong Kong SAR,Not Stated,187
+2013,ASIA,India,Not Stated,665
+2013,ASIA,Japan,Not Stated,226
+2013,ASIA,Malaysia,Not Stated,506
+2013,ASIA,Philippines,Not Stated,96
+2013,ASIA,South Korea,Not Stated,30
+2013,ASIA,Taiwan,Not Stated,390
+2013,ASIA,Thailand,Not Stated,317
+2013,ASIA,Vietnam,Not Stated,34
+2013,ASIA,ASEAN,Female,3195881
+2013,ASIA,ASEAN,Male,2969243
+2013,ASIA,ASEAN,Not Stated,1271
+2013,ASIA,Indonesia,Female,1587718
+2013,ASIA,Indonesia,Male,1500883
+2013,ASIA,Indonesia,Not Stated,258
+2014,ASIA,China,Female,936776
+2014,ASIA,Hong Kong SAR,Female,310711
+2014,ASIA,India,Female,342524
+2014,ASIA,Japan,Female,347228
+2014,ASIA,Malaysia,Female,584801
+2014,ASIA,Philippines,Female,389045
+2014,ASIA,South Korea,Female,292263
+2014,ASIA,Taiwan,Female,176529
+2014,ASIA,Thailand,Female,272520
+2014,ASIA,Vietnam,Female,246206
+2014,ASIA,China,Male,785603
+2014,ASIA,Hong Kong SAR,Male,320317
+2014,ASIA,India,Male,601107
+2014,ASIA,Japan,Male,477513
+2014,ASIA,Malaysia,Male,648233
+2014,ASIA,Philippines,Male,287436
+2014,ASIA,South Korea,Male,244712
+2014,ASIA,Taiwan,Male,160902
+2014,ASIA,Thailand,Male,233989
+2014,ASIA,Vietnam,Male,178201
+2014,ASIA,China,Not Stated,1
+2014,ASIA,Hong Kong SAR,Not Stated,1
+2014,ASIA,India,Not Stated,5
+2014,ASIA,Japan,Not Stated,0
+2014,ASIA,Malaysia,Not Stated,1
+2014,ASIA,Philippines,Not Stated,0
+2014,ASIA,South Korea,Not Stated,0
+2014,ASIA,Taiwan,Not Stated,0
+2014,ASIA,Thailand,Not Stated,0
+2014,ASIA,Vietnam,Not Stated,1
+2014,ASIA,ASEAN,Female,3184798
+2014,ASIA,ASEAN,Male,2928271
+2014,ASIA,ASEAN,Not Stated,7
+2014,ASIA,Indonesia,Female,1564904
+2014,ASIA,Indonesia,Male,1460273
+2014,ASIA,Indonesia,Not Stated,1
+2015,ASIA,China,Female,1191529
+2015,ASIA,Hong Kong SAR,Female,302069
+2015,ASIA,India,Female,384806
+2015,ASIA,Japan,Female,335818
+2015,ASIA,Malaysia,Female,558923
+2015,ASIA,Philippines,Female,384515
+2015,ASIA,South Korea,Female,317612
+2015,ASIA,Taiwan,Female,200939
+2015,ASIA,Thailand,Female,281219
+2015,ASIA,Vietnam,Female,230888
+2015,ASIA,China,Male,914635
+2015,ASIA,Hong Kong SAR,Male,307819
+2015,ASIA,India,Male,629179
+2015,ASIA,Japan,Male,453361
+2015,ASIA,Malaysia,Male,612153
+2015,ASIA,Philippines,Male,288859
+2015,ASIA,South Korea,Male,259469
+2015,ASIA,Taiwan,Male,177087
+2015,ASIA,Thailand,Male,235190
+2015,ASIA,Vietnam,Male,187378
+2015,ASIA,China,Not Stated,0
+2015,ASIA,Hong Kong SAR,Not Stated,0
+2015,ASIA,India,Not Stated,1
+2015,ASIA,Malaysia,Not Stated,1
+2015,ASIA,South Korea,Not Stated,1
+2015,ASIA,Vietnam,Not Stated,0
+2015,ASIA,ASEAN,Female,2990193
+2015,ASIA,ASEAN,Male,2757956
+2015,ASIA,ASEAN,Not Stated,6
+2015,ASIA,Indonesia,Female,1411886
+2015,ASIA,Indonesia,Male,1319801
+2015,ASIA,Indonesia,Not Stated,3
+2013,EUROPE,France,Female,66158
+2013,EUROPE,Germany,Female,102599
+2013,EUROPE,Netherlands,Female,30666
+2013,EUROPE,Russian Federation,Female,41833
+2013,EUROPE,UK,Female,191062
+2013,EUROPE,France,Male,93817
+2013,EUROPE,Germany,Male,148941
+2013,EUROPE,Netherlands,Male,52235
+2013,EUROPE,Russian Federation,Male,40236
+2013,EUROPE,UK,Male,270349
+2013,EUROPE,France,Not Stated,38
+2013,EUROPE,Germany,Not Stated,20
+2013,EUROPE,Netherlands,Not Stated,25
+2013,EUROPE,Russian Federation,Not Stated,65
+2013,EUROPE,UK,Not Stated,48
+2013,EUROPE,Scandinavia,Female,45044
+2013,EUROPE,Scandinavia,Male,67971
+2013,EUROPE,Scandinavia,Not Stated,88
+2014,EUROPE,France,Female,65292
+2014,EUROPE,Germany,Female,108999
+2014,EUROPE,Netherlands,Female,30490
+2014,EUROPE,Russian Federation,Female,46897
+2014,EUROPE,UK,Female,189192
+2014,EUROPE,France,Male,91589
+2014,EUROPE,Germany,Male,154514
+2014,EUROPE,Netherlands,Male,51321
+2014,EUROPE,Russian Federation,Male,43756
+2014,EUROPE,UK,Male,262739
+2014,EUROPE,France,Not Stated,1
+2014,EUROPE,Germany,Not Stated,0
+2014,EUROPE,Netherlands,Not Stated,0
+2014,EUROPE,Russian Federation,Not Stated,0
+2014,EUROPE,UK,Not Stated,0
+2014,EUROPE,Scandinavia,Female,43094
+2014,EUROPE,Scandinavia,Male,66362
+2014,EUROPE,Scandinavia,Not Stated,0
+2015,EUROPE,France,Female,65923
+2015,EUROPE,Germany,Female,122067
+2015,EUROPE,Netherlands,Female,29701
+2015,EUROPE,Russian Federation,Female,32789
+2015,EUROPE,UK,Female,202196
+2015,EUROPE,France,Male,91560
+2015,EUROPE,Germany,Male,164665
+2015,EUROPE,Netherlands,Male,49351
+2015,EUROPE,Russian Federation,Male,31053
+2015,EUROPE,UK,Male,271614
+2015,EUROPE,France,Not Stated,0
+2015,EUROPE,Scandinavia,Female,42194
+2015,EUROPE,Scandinavia,Male,63407
+2013,OCEANIA,Australia,Female,503449
+2013,OCEANIA,New Zealand,Female,55061
+2013,OCEANIA,Australia,Male,621451
+2013,OCEANIA,New Zealand,Male,65365
+2013,OCEANIA,Australia,Not Stated,279
+2013,OCEANIA,New Zealand,Not Stated,21
+2014,OCEANIA,Australia,Female,480574
+2014,OCEANIA,New Zealand,Female,54591
+2014,OCEANIA,Australia,Male,594304
+2014,OCEANIA,New Zealand,Male,64097
+2014,OCEANIA,Australia,Not Stated,0
+2014,OCEANIA,New Zealand,Not Stated,0
+2015,OCEANIA,Australia,Female,471474
+2015,OCEANIA,New Zealand,Female,59476
+2015,OCEANIA,Australia,Male,572092
+2015,OCEANIA,New Zealand,Male,68142
+2015,OCEANIA,Australia,Not Stated,2

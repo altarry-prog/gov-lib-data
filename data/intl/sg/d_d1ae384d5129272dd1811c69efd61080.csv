@@ -1,0 +1,93 @@
+﻿DataSeries,2025,2024,2023,2022,2021,2020,2019
+13 - 19 Years,10,11,11,11,10,11,11
+    Female,42,46,45,44,44,41,47
+        For Better Physical Health,74,72,68,71,70,77,67
+        Interest In The Sport,59,54,56,50,46,43,56
+        To Look Or Feel Good,45,43,34,35,41,39,34
+        For Better Mental Health/ To De-Stress,30,27,29,34,27,40,31
+        To Meet Other People,13,13,15,8,11,12,10
+        To Make Up For Sitting Down Too Much At Home / Working From Home,7,13,9,11,17,10,na
+        To Train For An Event Or Competition,6,9,10,9,10,20,22
+"        To Develop Skills That Help Me Perform Better At School, Work, Or Life In General",5,8,9,12,11,15,14
+"        Have More Spare Time For Sports (e.g. Fewer Family/ Work/ Study Commitments, Etc.)",3,4,1,5,6,8,6
+        The Facilities Are Near Where I Live/Work/Study,2,4,6,9,8,8,10
+    Male,58,54,55,56,56,59,53
+        For Better Physical Health,74,68,69,74,71,77,57
+        Interest In The Sport,66,65,72,64,58,61,58
+        To Look Or Feel Good,42,39,27,32,38,39,27
+        For Better Mental Health/ To De-Stress,29,26,27,26,27,38,27
+        To Meet Other People,17,23,20,17,15,20,16
+        To Train For An Event Or Competition,8,13,12,9,10,13,17
+"        To Develop Skills That Help Me Perform Better At School, Work, Or Life In General",4,8,10,15,12,15,18
+        To Make Up For Sitting Down Too Much At Home / Working From Home,4,6,9,7,11,9,na
+        The Facilities Are Near Where I Live/Work/Study,4,3,5,7,7,9,na
+"        Have More Spare Time For Sports (e.g. Fewer Family/ Work/ Study Commitments, Etc.)",3,3,4,5,7,13,4
+20 - 39 Years,35,35,34,35,35,35,35
+    Female,43,43,48,51,50,49,46
+        For Better Physical Health,82,71,65,76,80,84,73
+        To Look Or Feel Good,61,46,30,33,46,48,39
+        For Better Mental Health/ To De-Stress,39,32,32,43,34,50,37
+        Interest In The Sport,34,30,26,24,24,23,25
+        To Meet Other People,9,8,7,5,6,6,9
+        To Make Up For Sitting Down Too Much At Home / Working From Home,7,19,22,18,13,11,na
+"        Have More Spare Time For Sports (e.g. Fewer Family/ Work/ Study Commitments, Etc.)",4,6,4,2,3,7,6
+        The Facilities Are Near Where I Live/Work/Study,3,9,16,13,5,7,3
+"        To Develop Skills That Help Me Perform Better At School, Work, Or Life In General",3,1,2,3,2,4,7
+        To Create A New Exercise Routine On Top Of What I Was Already Doing,3,2,1,2,3,3,na
+    Male,57,57,52,49,50,51,54
+        For Better Physical Health,83,65,62,75,80,83,71
+        To Look Or Feel Good,53,41,36,34,40,48,30
+        Interest In The Sport,50,48,48,40,36,37,36
+        For Better Mental Health/ To De-Stress,37,31,32,35,32,45,32
+        To Meet Other People,12,15,16,12,11,14,11
+        To Make Up For Sitting Down Too Much At Home / Working From Home,6,14,14,13,9,9,0
+"        Have More Spare Time For Sports (e.g. Fewer Family/ Work/ Study Commitments, Etc.)",4,3,4,4,4,6,5
+"        To Develop Skills That Help Me Perform Better At School, Work, Or Life In General",3,2,5,3,5,6,8
+        To Train For An Event Or Competition,3,3,3,2,3,5,6
+        The Facilities Are Near Where I Live/Work/Study,2,9,12,16,8,11,2
+40 - 59 Years,35,36,35,35,35,35,34
+    Female,60,56,53,50,50,54,52
+        For Better Physical Health,86,87,82,87,86,88,75
+        To Look Or Feel Good,50,35,25,31,37,42,36
+        For Better Mental Health/ To De-Stress,44,36,32,37,32,40,39
+        Interest In The Sport,30,17,16,14,15,12,15
+        To Make Up For Sitting Down Too Much At Home / Working From Home,10,17,17,13,7,9,na
+        To Meet Other People,7,6,4,5,6,7,11
+        The Facilities Are Near Where I Live/Work/Study,3,5,12,11,4,4,2
+        Recover From Injury Or Illness,3,2,2,3,3,2,2
+        To Create A New Exercise Routine On Top Of What I Was Already Doing,3,2,2,1,2,2,na
+"        Have More Spare Time For Sports (e.g. Fewer Family/ Work/ Study Commitments, Etc.)",2,3,4,2,2,3,5
+    Male,40,44,47,50,50,46,48
+        For Better Physical Health,84,76,74,84,84,86,75
+        To Look Or Feel Good,44,26,18,24,36,39,25
+        For Better Mental Health/ To De-Stress,40,37,31,40,29,44,38
+        Interest In The Sport,32,25,27,22,24,20,20
+        To Meet Other People,11,7,7,7,8,5,8
+        To Make Up For Sitting Down Too Much At Home / Working From Home,6,20,16,14,8,6,na
+"        Have More Spare Time For Sports (e.g. Fewer Family/ Work/ Study Commitments, Etc.)",4,3,7,3,3,5,7
+        Recover From Injury Or Illness,4,1,1,2,2,2,3
+        To Create A New Exercise Routine On Top Of What I Was Already Doing,3,2,1,2,3,3,na
+        The Facilities Are Near Where I Live/Work/Study,2,10,13,14,6,6,2
+60 Years & Above,20,19,20,20,20,20,21
+    Female,55,56,52,53,54,52,57
+        For Better Physical Health,89,93,92,91,88,91,78
+        To Look Or Feel Good,36,21,13,19,23,29,20
+        For Better Mental Health/ To De-Stress,29,29,27,21,21,35,33
+        Interest In The Sport,26,11,11,10,17,11,9
+        To Meet Other People,8,8,8,8,10,12,17
+        To Create A New Exercise Routine On Top Of What I Was Already Doing,7,9,4,2,3,4,na
+        Recover From Injury Or Illness,6,4,4,5,6,7,4
+        To Make Up For Sitting Down Too Much At Home / Working From Home,5,10,5,4,4,4,na
+        The Facilities Are Near Where I Live/Work/Study,2,3,4,2,2,5,1
+"        Have More Spare Time For Sports (e.g. Fewer Family/ Work/ Study Commitments, Etc.)",2,1,1,1,1,2,4
+    Male,45,44,48,47,46,48,43
+        For Better Physical Health,86,93,90,89,88,90,85
+        To Look Or Feel Good,38,18,11,20,28,24,19
+        For Better Mental Health/ To De-Stress,29,27,26,26,22,24,29
+        Interest In The Sport,17,12,10,13,16,14,10
+        To Meet Other People,9,8,3,3,5,6,16
+        To Make Up For Sitting Down Too Much At Home / Working From Home,6,11,8,5,4,2,0
+        To Create A New Exercise Routine On Top Of What I Was Already Doing,6,7,6,3,3,4,na
+        Recover From Injury Or Illness,3,4,4,6,3,9,na
+"        Have More Spare Time For Sports (e.g. Fewer Family/ Work/ Study Commitments, Etc.)",2,1,0,0,2,3,4
+        The Facilities Are Near Where I Live/Work/Study,1,2,5,6,1,2,3
