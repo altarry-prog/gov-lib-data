@@ -176,7 +176,7 @@ def received(get_text=None):
             f"{r.get('자료', '').split('(')[0]} {int(r.get('건수')):,}" for r in wb if str(r.get("건수", "")).isdigit() and int(r["건수"]) > 0)
     lo = jload("data/lofin/meta.json") or {}
     if lo:
-        out["lofin"] = f"지방재정 표 — {lo.get('상태', '')}" + (f" · 분야별 {lo.get('분야별(시도) 줄', 0)}줄 · 공공시설 {lo.get('공공시설 줄', 0)}줄" if lo.get("상태") not in ("접속 안 됨",) else "(해외 IP 막힘, 국내 PC 경로 필요)")
+        out["lofin"] = (f"공공시설 운영현황 {int(lo.get('공공시설 줄') or 0):,}곳(시설별 이용인원·운영비·손익, PC 브라우저) — 문화·체육 시군구 묶음, 도서관·박물관·미술관·문예회관 1명당 운영비 비교표 · " if lo.get("공공시설 줄") else "") + f"지방재정 표 — {lo.get('상태', '')}" + (f" · 분야별 {lo.get('분야별(시도) 줄', 0)}줄 · 공공시설 {lo.get('공공시설 줄', 0)}줄" if lo.get("상태") not in ("접속 안 됨",) else "(해외 IP 막힘, 국내 PC 경로 필요)")
     sl, sg = jload("data/schoollib/meta.json") or {}, jload("data/sgis/meta.json") or {}
     if sl or sg:
         out["area-stats"] = f"학교도서관 현황 표 {len(sl.get('줄 수') or {})}묶음 · 읍면동 인구 표 {len(sg.get('연도별 줄') or {})}년치"
@@ -269,7 +269,9 @@ def build(get_text=http_text, today=None):
     if m:
         ys = (m.get("세부사업 연도별 줄") or {})
         span = (today or dt.date.today()).year - 2016 + 1
-        rows.append(item("lofin", len(ys), span, "연도", f"분야별 {m.get('분야별(시도) 줄', 0)}줄 · 공공시설 {m.get('공공시설 줄', 0)}줄"))
+        fy = len(m.get("연도별") or {})   # 2026-12-03: 공공시설 운영현황은 PC 브라우저로 받음(원천에 있는 해 전부)
+        rows.append(item("lofin", len(ys) + fy, span + fy, "연도",
+                         f"공공시설 운영현황 {int(m.get('공공시설 줄') or 0):,}곳({', '.join(sorted(m.get('연도별') or {}))}년, 다 받음) · 세부사업 예산·지출 {len(ys)}/{span}년(해외 서버 막힘, 국내 PC 경로 필요)"))
     else:
         rows.append({"워크플로": "lofin", "진행률": 0, "비고": "아직 결과 없음", "셈법": "완료형"})
 
