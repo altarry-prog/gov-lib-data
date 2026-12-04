@@ -6,7 +6,7 @@ import gg  # noqa: E402
 class TGG(unittest.TestCase):
     def test_parse_and_run(self):
         page = {"TBGGIBLLBR": [{"head": [{"list_total_count": 2}, {"RESULT": {"CODE": "INFO-000", "MESSAGE": "정상"}}, {"api_version": "1.0"}]},
-                               {"row": [{"SIGUN_NM": "부천시", "LIBRRY_NM": "상동도서관", "TELNO": "032-000-0000", "REFINE_WGS84_LAT": "37.5"},
+                               {"row": [{"SIGUN_NM": "부천시", "LIBRRY_NM": "상동도서관", "TELNO": "032-000-0000", "REFINE_WGS84_LAT": "37.5", "REFINE_WGS84_LOGT": "126.777"},
                                         {"SIGUN_NM": "수원시", "LIBRRY_NM": "가도서관"}]}]}
         with tempfile.TemporaryDirectory() as d:
             json.dump({"목록": [{"pk": "1", "inf": "X", "res": "TBGGIBLLBR", "이름": "경기도 공공도서관 현황"},
@@ -30,6 +30,7 @@ class TGG(unittest.TestCase):
                     self.assertNotIn("SECRETKEY99", t)
                     self.assertNotIn("032-000-0000", t)
                     self.assertNotIn("37.5", t)
+                    self.assertNotIn("126.777", t)   # 2026-12-04: 경도 칸(REFINE_WGS84_LOGT)이 걸러지지 않던 것
             meta = json.load(open(os.path.join(d, "out", "TBGGIBLLBR", "meta.json"), encoding="utf-8"))
             self.assertIn("경기데이터드림", meta["이용조건"])
 
