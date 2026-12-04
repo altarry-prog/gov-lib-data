@@ -72,6 +72,30 @@ def write(root, out, cnt, org, today):
     return "\n".join(L)
 
 
+AUTO_STD_SKIP = re.compile(r"주차|장례|묘지|화장|약국|병원|의료|어린이집|학원|교습|음식|숙박업소|이용업|미용")   # 문화 낱말에 걸려도 문화가 아닌 것
+
+
+def auto_add_std(sets_path, out, today, log=print):
+    """스스로 넓히기(2026-12-04): 목록명에 문화 낱말이 있는데 아직 안 모으는 표준데이터를 표준 수집 목록에 넣는다.
+    키 없는 받기(pk)만 쓰므로 tn 은 비워 둔다. 빼는 낱말에 걸리면 넣지 않는다. 넣은 것을 돌려준다."""
+    d = json.load(open(sets_path, encoding="utf-8"))
+    sets = d if isinstance(d, list) else d.setdefault("sets", [])
+    have = {s["pk"] for s in sets}
+    added = []
+    for x in out:
+        if x["유형"] != "STD" or x["문화 판정"] != "목록명" or not x["pk"] or x["pk"] in have or AUTO_STD_SKIP.search(x["목록명"]):
+            continue
+        sets.append({"pk": x["pk"], "slug": f"auto-{x['pk']}", "name": x["목록명"], "tn": "", "kind": "facility",
+                     "repo": "altarry-prog/culture-standard", "src": f"https://www.data.go.kr/data/{x['pk']}/standard.do",
+                     "추가": f"{today} 자동(총조사)"})
+        have.add(x["pk"])
+        added.append(x["목록명"])
+    if added:
+        json.dump(d, open(sets_path, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        log(f"표준데이터 자동 추가 {len(added)}종: " + ", ".join(added))
+    return added
+
+
 def main(argv=None):
     p = argparse.ArgumentParser()
     p.add_argument("--root", default=".")
@@ -82,6 +106,7 @@ def main(argv=None):
     sets = sets if isinstance(sets, list) else sets.get("sets", [])
     out, cnt, org = survey(rows, {s["pk"] for s in sets}, today)
     print(write(a.root, out, cnt, org, today))
+    auto_add_std(os.path.join(a.root, "catalog", "standard_sets.json"), out, today)
 
 
 if __name__ == "__main__":

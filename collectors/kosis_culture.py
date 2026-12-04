@@ -113,6 +113,15 @@ def run(out=OUT, key=None, get=http_get, minutes=60, today=None, log=print, refi
     else:   # 낱말을 새로 더했으면 그 낱말만 찾아 덧붙인다(2026-12-01 지방재정 낱말)
         used = {w for t in tables for w in (t.get("찾은 낱말") or "").split("/") if w}
         new_words = [w for w in WORDS if w not in used]
+        fp = os.path.join(out, "_found.json")   # 스스로 넓히기(2026-12-04): 30일마다 모든 낱말로 다시 찾아 새로 생긴 표를 덧붙인다
+        last = json.load(open(fp, encoding="utf-8")).get("찾은날", "") if os.path.exists(fp) else ""
+        try:
+            stale = (today - dt.date.fromisoformat(last)).days >= refind_days
+        except ValueError:
+            stale = True
+        if stale:
+            new_words = list(WORDS)
+            json.dump({"찾은날": today.isoformat()}, open(fp, "w", encoding="utf-8"), ensure_ascii=False)
         if new_words:
             have = {(t["기관코드"], t["표ID"]) for t in tables}
             add = [t for t in find_tables(get, key, words=new_words, log=log) if (t["기관코드"], t["표ID"]) not in have]
