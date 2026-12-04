@@ -39,10 +39,13 @@ def parse(text, res):
     return rows, total, "" if code in ("", "INFO-000") else code
 
 
-def fetch(res, key, get=None, size=300, max_pages=600, log=print):
+def fetch(res, key, get=None, size=300, max_pages=600, log=print, deadline=None, clock=time.monotonic):
     get = get or (lambda u: ca.http_get(u, timeout=150))   # 2026-11-30: 1000줄씩은 학교도서관·전문도서관·출판사에서 시간 초과 → 300줄, 150초
     rows, total, note = [], None, ""
     for p in range(1, max_pages + 1):
+        if deadline is not None and clock() > deadline:   # 2026-12-04: 실행 시간 한도에 걸리면 받은 것까지 다 잃는다 → 그 전에 멈추고 일부로 남김
+            note = f"시간 한도로 {p}쪽에서 멈춤(다음 실행에서 다시)"
+            break
         q = urllib.parse.urlencode({"KEY": key, "Type": "json", "pIndex": p, "pSize": size})
         try:
             got, t, err = parse(get(f"https://openapi.gg.go.kr/{res}?{q}"), res)
@@ -65,26 +68,42 @@ def fetch(res, key, get=None, size=300, max_pages=600, log=print):
     return {"rows": rows, "total": total, "비고": note, "상태": status, "url": f"https://openapi.gg.go.kr/{res}"}
 
 
-def run(only=None, get=ca.http_get, out=OUT, cat=CAT, log=print, today=None):
+def run(only=None, get=ca.http_get, out=OUT, cat=CAT, log=print, today=None, budget_min=None, clock=time.monotonic):
     key = os.environ.get("GG_KEY", "")
     if not key:
         raise SystemExit("GG_KEY 가 없습니다(Secrets).")
     today = (today or dt.date.today()).isoformat()
     with open(cat, encoding="utf-8") as f:
         items = json.load(f)["목록"]
-    summary = {}
+    # 2026-12-04: 워크플로 60분 한도에 걸려 취소되면 아무것도 반영되지 않는다(12-04 03:53Z, 체육시설 응답 지연).
+    #   GG_BUDGET_MIN(기본 40분)이 지나면 새 쪽·새 서비스를 시작하지 않고 받은 것만 남긴다.
+    budget_min = float(budget_min if budget_min is not None else os.environ.get("GG_BUDGET_MIN") or 40)
+    deadline = clock() + budget_min * 60
+    # only 로 일부만 다시 받아도 다른 서비스의 지난 결과는 지우지 않는다
+    sp = os.path.join(out, "_summary.json")
+    try:
+        summary = (json.load(open(sp, encoding="utf-8")) or {}).get("결과") or {}
+    except (OSError, ValueError):
+        summary = {}
     for it in items:
         if only and it["res"] not in only:
             continue
-        res = fetch(it["res"], key, get=get, log=log)
+        if clock() > deadline:
+            old = summary.get(it["res"]) or {"이름": it["이름"], "상태": "실패", "건수": 0, "전체": None}
+            summary[it["res"]] = {**old, "비고": "시간 한도로 이번 실행에서 건너뜀(지난 결과 유지)"}
+            log(f"{it['res']} {it['이름']}: 시간 한도로 건너뜀")
+            continue
+        res = fetch(it["res"], key, get=get, log=log, deadline=deadline, clock=clock)
         job = {"id": it["res"], "name": it["이름"], "kind": "facility", "key": "GG_KEY",
                "src": f"https://data.gg.go.kr/portal/data/service/selectServicePage.do?infId={it['inf']}", "license": LICENSE}
         if res["rows"]:
             ca.save(job, {**res, "rows": [ca.clean_row(r) for r in res["rows"]]}, root=out, today=today)
         summary[it["res"]] = {"이름": it["이름"], "상태": res["상태"], "건수": len(res["rows"]), "전체": res["total"], "비고": res["비고"]}
         log(f"{it['res']} {it['이름']}: {res['상태']} {len(res['rows'])}/{res['total']} {res['비고']}")
+    names = {it["res"] for it in items}
+    summary = {k: v for k, v in summary.items() if k in names}   # 목록에서 뺀 서비스는 지운다
     os.makedirs(out, exist_ok=True)
-    with open(os.path.join(out, "_summary.json"), "w", encoding="utf-8") as f:
+    with open(sp, "w", encoding="utf-8") as f:
         json.dump({"수집일": today, "이용조건": LICENSE, "결과": summary}, f, ensure_ascii=False, indent=1)
     return summary
 

@@ -26,7 +26,6 @@
     "POSESN_INST_NM",
     "REFINE_LOTNO_ADDR",
     "REFINE_ROADNM_ADDR",
-    "REFINE_WGS84_LOGT",
     "REFINE_ZIP_CD",
     "RM_MATR",
     "SIGUN_CD",
@@ -41,7 +40,9 @@
     "시도"
   ],
   "필드": [],
-  "버린칸": [],
+  "버린칸": [
+    "REFINE_WGS84_LOGT"
+  ],
   "저장방식": "공공시설 목록(전화·좌표·개인 칸 제외)+시군구 개수",
   "비고": "",
   "이용조건": "경기데이터드림 공공데이터(공공누리 제1유형 원칙, 데이터별 확인). 출처: 경기데이터드림 data.gg.go.kr"
