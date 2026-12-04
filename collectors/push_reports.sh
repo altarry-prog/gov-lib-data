@@ -1,9 +1,14 @@
 #!/usr/bin/env bash
 # 프리즘 최종보고서를 받아 비공개 저장소 culture-research 에 올린다.
 # 본문(index.csv, text/)은 저장소에, 원문 파일은 Release(reports-날짜) 첨부로. 필요: GH_TOKEN(=DATA_REPOS_TOKEN), MAX
+# 2026-12-04: Release 하나에 첨부 1000개 한도 → 하루에 여러 번 돌면 reports-날짜 가 차서 422 로 실행 전체가 실패하고
+#   받은 보고서를 다 잃었다(12-03 두 번, 108건씩). 자리가 남은 릴리스(reports-날짜, -2, -3 …)를 고르고,
+#   파일마다 다시 시도해 올리며, 끝내 못 올린 파일은 목록에서 빼(다음 실행에서 다시 받음) 끝까지 간다.
 set -euo pipefail
 MAX="${MAX:-300}"
-REPO="altarry-prog/culture-research"
+REPO="${REPO:-altarry-prog/culture-research}"
+LIMIT="${RELEASE_LIMIT:-990}"
+BASE_TAG="${TAG:-reports-$(date +%F)}"
 [ -n "${GH_TOKEN:-}" ] || { echo "::warning::DATA_REPOS_TOKEN 없음 — 보고서 원문 단계 건너뜀"; exit 0; }
 rm -rf cr out
 git clone -q --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" cr
@@ -11,9 +16,42 @@ kb=$(gh api "repos/${REPO}" --jq .size)
 echo "culture-research 크기 ${kb}KB"
 [ "$kb" -lt 4000000 ] || { echo "::error::culture-research 4GB 넘음"; exit 1; }
 python3 -u collectors/prism.py reports --out out --have cr/index.csv --max "$MAX"
-python3 - <<'PY'
-import csv, os
-new = list(csv.DictReader(open("out/new_index.csv", encoding="utf-8-sig")))
+mkdir -p out/files
+n=$(ls out/files | wc -l)
+
+# 자리가 남은 릴리스 고르기
+TAG="$BASE_TAG"
+if [ "$n" -gt 0 ]; then
+  i=1
+  while :; do
+    c=$(gh api "repos/${REPO}/releases/tags/${TAG}" --jq '.assets|length' 2>/dev/null || echo none)
+    if [ "$c" = none ]; then
+      gh release create "$TAG" -R "$REPO" --title "$TAG 정책연구 보고서 원문" --notes "프리즘 최종보고서. 목록은 index.csv(릴리스 칸)." >/dev/null
+      echo "새 릴리스 $TAG"; break
+    fi
+    if [ $((c + n)) -le "$LIMIT" ]; then echo "릴리스 $TAG (첨부 $c + $n)"; break; fi
+    i=$((i + 1)); TAG="${BASE_TAG}-${i}"
+    [ "$i" -le 50 ] || { echo "::error::빈 릴리스를 못 찾음"; exit 1; }
+  done
+fi
+
+# 파일마다 올리기(3번 시도, 못 올린 것은 건너뛰고 기록)
+: > out/upload_failed.txt
+for f in out/files/*; do
+  [ -e "$f" ] || continue
+  ok=0
+  for t in 1 2 3; do
+    if gh release upload "$TAG" "$f" -R "$REPO" --clobber >/dev/null; then ok=1; break; fi
+    sleep $((t * ${UPLOAD_WAIT:-15}))
+  done
+  [ "$ok" = 1 ] || { echo "::warning::올리기 실패(다음 실행에서 다시) $(basename "$f")"; basename "$f" >> out/upload_failed.txt; }
+done
+
+TAG="$TAG" python3 - <<'PY'
+import csv, os, json
+new = list(csv.DictReader(open("out/new_index.csv", encoding="utf-8-sig"))) if os.path.exists("out/new_index.csv") else []
+failed = set(open("out/upload_failed.txt", encoding="utf-8").read().split("\n")) - {""}
+new = [r for r in new if r.get("원문 파일", "") not in failed]
 old = list(csv.DictReader(open("cr/index.csv", encoding="utf-8-sig"))) if os.path.exists("cr/index.csv") else []
 tag = os.environ.get("TAG", "")
 for r in new: r["릴리스"] = tag
@@ -21,19 +59,20 @@ f = (list(old[0].keys()) if old else list(new[0].keys()) if new else ["파일키
 if "릴리스" not in f: f.append("릴리스")
 with open("cr/index.csv", "w", encoding="utf-8-sig", newline="") as fh:
     w = csv.DictWriter(fh, fieldnames=f, extrasaction="ignore"); w.writeheader(); w.writerows(old + new)
-print("index", len(old), "+", len(new))
-import json
+print("index", len(old), "+", len(new), "올리기 실패", len(failed))
 tot = int((json.load(open("data/research/prism.meta.json", encoding="utf-8")) or {}).get("최종보고서 파일") or 0)
 have = len(old) + len(new)
-json.dump({"받은 보고서": have, "전체 보고서": tot, "남은 보고서": max(0, tot - have), "이번에 받음": len(new), "릴리스": tag},
+json.dump({"받은 보고서": have, "전체 보고서": tot, "남은 보고서": max(0, tot - have), "이번에 받음": len(new), "올리기 실패": len(failed), "릴리스": tag},
           open("data/research/reports_progress.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 PY
-n=$(ls out/files | wc -l)
 [ "$n" -gt 0 ] || { echo "새 보고서 없음"; exit 0; }
-mkdir -p cr/text && cp -n out/text/*.md cr/text/ 2>/dev/null || true
-gh release view "$TAG" -R "$REPO" >/dev/null 2>&1 || gh release create "$TAG" -R "$REPO" --title "$TAG 정책연구 보고서 원문" --notes "프리즘 최종보고서 ${n}건. 목록은 index.csv(릴리스 칸)." 
-gh release upload "$TAG" out/files/* -R "$REPO" --clobber
+mkdir -p cr/text
+for t in out/text/*.md; do
+  [ -e "$t" ] || continue
+  grep -qxF "$(basename "${t%.md}")" <(sed 's/\.[^.]*$//' out/upload_failed.txt) && continue
+  cp -n "$t" cr/text/ 2>/dev/null || true
+done
 cd cr
 git config user.name "gov-lib-data bot"; git config user.email "actions@users.noreply.github.com"
 git add index.csv text
-git diff --cached --quiet || { git commit -qm "reports: ${TAG} 보고서 ${n}건(원문은 Release ${TAG})"; git push -q; }
+git diff --cached --quiet || { git commit -qm "reports: ${TAG} 보고서 ${n}건(원문은 Release ${TAG})"; for i in 1 2 3; do git push -q && break; git pull --rebase -q; done; }

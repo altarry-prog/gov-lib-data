@@ -1,0 +1,87 @@
+"""push_reports.sh: 릴리스 첨부 1000개 한도를 넘기면 다음 릴리스로, 한 파일 올리기 실패에도 끝까지 간다(2026-12-04)."""
+import csv
+import json
+import os
+import shutil
+import stat
+import subprocess
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCRIPT = os.path.join(ROOT, "collectors", "push_reports.sh")
+
+GH = r'''#!/usr/bin/env bash
+echo "gh $*" >> "$LOG"
+case "$1 $2" in
+  "api repos/o/cr") echo 100 ;;
+  "api repos/o/cr/releases/tags/"*)
+    t="${2##*/}"; f="$STATE/rel_$t"; [ -f "$f" ] || exit 1; cat "$f" ;;
+  "release create") echo 0 > "$STATE/rel_$3" ;;
+  "release upload")
+    case "$4" in *bad*) exit 1 ;; esac
+    f="$STATE/rel_$3"; echo $(( $(cat "$f") + 1 )) > "$f" ;;
+esac
+'''
+GIT = r'''#!/usr/bin/env bash
+if [ "$1" = clone ]; then mkdir -p cr; exit 0; fi
+exit 0
+'''
+PRISM = r'''
+import csv, os
+os.makedirs("out/files", exist_ok=True); os.makedirs("out/text", exist_ok=True)
+rows = []
+for k in ("a_1", "bad_1", "c_1"):
+    open(f"out/files/{k}.pdf", "wb").write(b"x" * 300)
+    open(f"out/text/{k}.md", "w").write("t")
+    rows.append({"파일키": k, "원문 파일": f"{k}.pdf"})
+with open("out/new_index.csv", "w", encoding="utf-8-sig", newline="") as f:
+    w = csv.DictWriter(f, fieldnames=["파일키", "원문 파일"]); w.writeheader(); w.writerows(rows)
+'''
+
+
+class PushReportsTest(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        self.bin = os.path.join(self.d, "bin")
+        self.state = os.path.join(self.d, "state")
+        for p in (self.bin, self.state, os.path.join(self.d, "collectors"), os.path.join(self.d, "data", "research")):
+            os.makedirs(p)
+        for name, body in (("gh", GH), ("git", GIT)):
+            p = os.path.join(self.bin, name)
+            open(p, "w").write(body)
+            os.chmod(p, os.stat(p).st_mode | stat.S_IEXEC)
+        open(os.path.join(self.d, "collectors", "prism.py"), "w").write(PRISM)
+        json.dump({"최종보고서 파일": 10}, open(os.path.join(self.d, "data", "research", "prism.meta.json"), "w"))
+
+    def tearDown(self):
+        shutil.rmtree(self.d)
+
+    def run_script(self):
+        env = dict(os.environ, PATH=self.bin + os.pathsep + os.environ["PATH"], GH_TOKEN="t", REPO="o/cr",
+                   TAG="reports-X", RELEASE_LIMIT="10", UPLOAD_WAIT="0", LOG=os.path.join(self.d, "log"), STATE=self.state)
+        return subprocess.run(["bash", SCRIPT], cwd=self.d, env=env, capture_output=True, text=True, timeout=60)
+
+    def test_full_release_rolls_over_and_failed_upload_is_skipped(self):
+        open(os.path.join(self.state, "rel_reports-X"), "w").write("9")   # 9 + 3 > 10 → 다음 릴리스
+        r = self.run_script()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertTrue(os.path.exists(os.path.join(self.state, "rel_reports-X-2")))
+        self.assertEqual(open(os.path.join(self.state, "rel_reports-X")).read().strip(), "9")
+        rows = list(csv.DictReader(open(os.path.join(self.d, "cr", "index.csv"), encoding="utf-8-sig")))
+        self.assertEqual([x["파일키"] for x in rows], ["a_1", "c_1"])   # 못 올린 bad_1 은 빼서 다음에 다시 받음
+        self.assertTrue(all(x["릴리스"] == "reports-X-2" for x in rows))
+        self.assertFalse(os.path.exists(os.path.join(self.d, "cr", "text", "bad_1.md")))
+        prog = json.load(open(os.path.join(self.d, "data", "research", "reports_progress.json")))
+        self.assertEqual((prog["이번에 받음"], prog["올리기 실패"], prog["릴리스"]), (2, 1, "reports-X-2"))
+
+    def test_release_with_room_is_reused(self):
+        open(os.path.join(self.state, "rel_reports-X"), "w").write("2")
+        r = self.run_script()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertFalse(os.path.exists(os.path.join(self.state, "rel_reports-X-2")))
+        self.assertEqual(open(os.path.join(self.state, "rel_reports-X")).read().strip(), "4")
+
+
+if __name__ == "__main__":
+    unittest.main()

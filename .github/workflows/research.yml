@@ -47,7 +47,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.DATA_REPOS_TOKEN }}
           MAX: ${{ github.event.inputs.max || '300' }}
-        run: TAG="reports-$(date +%F)" bash collectors/push_reports.sh
+        run: bash collectors/push_reports.sh   # 릴리스 reports-날짜(-2, -3 …: 첨부 1000개 한도)
       - name: 보고서 받은 수 저장
         if: ${{ !cancelled() }}
         run: |
