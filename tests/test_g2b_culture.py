@@ -31,6 +31,27 @@ class T(unittest.TestCase):
             for f in os.listdir(d):
                 self.assertNotIn("SECRETK", open(os.path.join(d, f), encoding="utf-8-sig").read())
 
+    def test_names_inside_corp_fields_and_executor_are_blanked(self):
+        r = G.clean({"corpList": "[1^주계약업체^단독^(주)가^홍길동^대한민국^^(주)가^^123][2^공동수급^분담^나^김철수^대한민국^^나^^456]",
+                     "opengCorpInfo": "가^123^홍길동^4550^0|나^456^김철수^1^2", "exctvNm": "권집행", "bidNtceNm": "도서관 연구 용역"})
+        self.assertNotIn("exctvNm", r)
+        self.assertNotIn("홍길동", r["corpList"] + r["opengCorpInfo"])
+        self.assertNotIn("김철수", r["corpList"] + r["opengCorpInfo"])
+        self.assertIn("(주)가", r["corpList"])
+        self.assertTrue(r["opengCorpInfo"].startswith("가^123^^4550"))
+
+    def test_old_rows_are_recleaned_on_save(self):
+        os.environ["DATA_GO_KR_KEY"] = "K"
+        old = G.time.sleep
+        G.time.sleep = lambda *a: None
+        self.addCleanup(setattr, G.time, "sleep", old)
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "result.csv"), "w", encoding="utf-8-sig", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=["_id", "bidNtceNm", "opengCorpInfo"]); w.writeheader()
+                w.writerow({"_id": "A", "bidNtceNm": "도서관 용역", "opengCorpInfo": "가^123^홍길동^1^2"})
+            G.run(since=(2026, 1), calls=1, minutes=0, get=lambda u: resp([]), out=d, today=dt.date(2026, 1, 20), log=lambda *a: None, wait=0)
+            self.assertNotIn("홍길동", open(os.path.join(d, "result.csv"), encoding="utf-8-sig").read())
+
     def test_error_header_is_failure(self):
         self.assertEqual(G.items_of(json.dumps({"response": {"header": {"resultCode": "30", "resultMsg": "SERVICE KEY IS NOT REGISTERED"}}}))[0], None)
 

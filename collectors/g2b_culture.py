@@ -36,7 +36,7 @@ KINDS = {
 TERMS = ["도서관", "박물관", "미술관", "문화시설", "문화예술회관", "공연장", "문화재단", "생활문화", "문화도시", "지역문화",
          "체육시설", "관광", "국가유산", "문화재", "독서", "기록관", "문화원", "문화예술"]
 KEEP = re.compile(r"계획|연구|조사|타당성|용역|설계|컨설팅|진단|평가|전략|로드맵|마스터플랜|검증|검토|자문|감리")   # 검증·검토 용역(남의 용역을 검토하는 일)도 본다
-DROP = re.compile(r"(?i)ofcl|tel|fax|mail|rprsnt|ceo|psnnm|chrgr|dmstcNm$|addr|adrs")
+DROP = re.compile(r"(?i)ofcl|tel|fax|mail|rprsnt|ceo|psnnm|chrgr|dmstcNm$|addr|adrs|exctv")   # exctvNm: 집행관 이름(2026-12-04)
 LICENSE = "공공데이터포털 조달청 나라장터 API(이용허락범위 제한 없음). 담당자·연락처·대표자 칸 제외"
 
 
@@ -86,8 +86,31 @@ def items_of(text):
     return it, int(body.get("totalCount") or 0), ""
 
 
+# 2026-12-04: 업체 묶음 칸 안에 대표자 이름이 들어 있다 → 그 자리만 비운다(업체명·사업자번호는 남김)
+#   corpList: [순번^주계약업체^단독^업체명^대표자명^국가^…^사업자번호] 여러 개
+#   opengCorpInfo: 업체명^사업자번호^대표자명^투찰금액^투찰률 (여러 개면 | 로 이어짐)
+NESTED = {"corpList": ("[]", 4), "opengCorpInfo": ("|", 2)}
+
+
+def blank_field(text, sep, idx):
+    if sep == "[]":
+        return re.sub(r"\[([^\]]*)\]", lambda m: "[" + blank_field(m.group(1), "", idx) + "]", text)
+    parts = text.split(sep) if sep else [text]
+    out = []
+    for part in parts:
+        f = part.split("^")
+        if len(f) > idx:
+            f[idx] = ""
+        out.append("^".join(f))
+    return sep.join(out) if sep else out[0]
+
+
 def clean(row):
-    return {k: ("" if v is None else str(v)) for k, v in row.items() if not DROP.search(k)}
+    out = {k: ("" if v is None else str(v)) for k, v in row.items() if not DROP.search(k)}
+    for k, (sep, idx) in NESTED.items():
+        if out.get(k):
+            out[k] = blank_field(out[k], sep, idx)
+    return out
 
 
 def params(spec, key, a, b, term, page, rows="100"):
@@ -138,7 +161,7 @@ def run(since=(2016, 1), calls=900, minutes=50, get=http_get, out=OUT, today=Non
         if os.path.exists(p):
             with open(p, encoding="utf-8-sig") as f:
                 for r in csv.DictReader(f):
-                    data[k][r["_id"]] = r
+                    data[k][r["_id"]] = clean(r)   # 지난 줄도 다시 걸러 저장(칸 규칙이 바뀌어도 남지 않게)
     used, t0, done = 0, time.time(), 0
     kused = {k: 0 for k in KINDS}   # 2026-12-03: 호출 한도는 API(종류)마다 따로 → 종류마다 calls 번까지
     span = state.setdefault("창", {})   # 종류마다 '입력범위값 초과'가 안 나는 기간(일)을 기억해 처음부터 그만큼 나눔
