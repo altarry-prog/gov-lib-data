@@ -24,3 +24,26 @@ class T(unittest.TestCase):
 
     def test_status_pct(self):
         self.assertEqual((P.status_pct("성공"), P.status_pct("일부"), P.status_pct("실패")), (100, 50, 0))
+
+
+class TestLocaldataFromFolders(unittest.TestCase):
+    """2026-12-04: 점검표가 덮여 32/63 으로 보이던 것 → 업종 폴더 meta.json 으로 센다."""
+    def test_folder_meta_wins_over_stale_check(self):
+        import json as _j, os as _o, tempfile as _t, sys as _s
+        _s.path.insert(0, _o.path.join(_o.path.dirname(__file__), "..", "collectors"))
+        import progress as P
+        with _t.TemporaryDirectory() as d:
+            _o.makedirs(_o.path.join(d, "data", "_check", "localdata"))
+            _j.dump({"결과": {"a": {"상태": "성공", "건수": 1}}}, open(_o.path.join(d, "data", "_check", "localdata", "0.json"), "w"))
+            for slug, st in (("a", "성공"), ("b", "성공"), ("c", "일부")):
+                _o.makedirs(_o.path.join(d, "data", f"localdata-{slug}"))
+                _j.dump({"자료": f"인허가 {slug}", "상태": st, "건수": 5}, open(_o.path.join(d, "data", f"localdata-{slug}", "meta.json"), "w"))
+            old = P.ROOT
+            P.ROOT = d
+            try:
+                r = P.localdata_results()
+            finally:
+                P.ROOT = old
+            self.assertEqual(sorted(r), ["a", "b", "c"])
+            self.assertEqual(r["a"]["건수"], 5)
+            self.assertEqual(r["c"]["상태"], "일부")

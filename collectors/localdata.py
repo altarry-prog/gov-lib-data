@@ -39,6 +39,11 @@ def run(shard=None, only=None, get=None, log=print, root=ROOT, minutes=120):
     out = os.path.join(root, "data", "_check", "localdata")
     os.makedirs(out, exist_ok=True)
     name = f"{shard[0]}.json" if shard else "all.json"
+    if only:   # 2026-12-04: only 로 몇 업종만 다시 받을 때 다른 업종 결과를 빈 점검표로 덮지 않는다
+        try:
+            summary = dict(json.load(open(os.path.join(out, name), encoding="utf-8")).get("결과") or {})
+        except (OSError, ValueError):
+            summary = {}
 
     def write():   # 2026-12-03: 업종 하나 끝날 때마다 적는다(일 제한에 끊겨도 받은 것까지는 남게)
         json.dump({"수집일": ca.TODAY.isoformat(), "결과": summary}, open(os.path.join(out, name), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
