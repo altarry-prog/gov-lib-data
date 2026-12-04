@@ -16,11 +16,13 @@ echo "gh $*" >> "$LOG"
 case "$1 $2" in
   "api repos/o/cr") echo 100 ;;
   "api repos/o/cr/releases/tags/"*)
-    t="${2##*/}"; f="$STATE/rel_$t"; [ -f "$f" ] || exit 1; cat "$f" ;;
-  "release create") echo 0 > "$STATE/rel_$3" ;;
+    t="${2##*/}"; f="$STATE/rel_$t"
+    # 진짜 gh 처럼 없는 릴리스는 404 본문을 표준출력에 찍고 실패
+    [ -f "$f" ] || { echo '{"message":"Not Found","status":"404"}'; exit 1; }; cat "$f" ;;
+  "release create") [ -f "$STATE/no_create" ] || echo 0 > "$STATE/rel_$3" ;;
   "release upload")
     case "$4" in *bad*) exit 1 ;; esac
-    f="$STATE/rel_$3"; echo $(( $(cat "$f") + 1 )) > "$f" ;;
+    f="$STATE/rel_$3"; [ -f "$f" ] || { echo "release not found" >&2; exit 1; }; echo $(( $(cat "$f") + 1 )) > "$f" ;;
 esac
 '''
 GIT = r'''#!/usr/bin/env bash
@@ -57,8 +59,8 @@ class PushReportsTest(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.d)
 
-    def run_script(self):
-        env = dict(os.environ, PATH=self.bin + os.pathsep + os.environ["PATH"], GH_TOKEN="t", REPO="o/cr",
+    def run_script(self, **extra):
+        env = dict(os.environ, **extra, PATH=self.bin + os.pathsep + os.environ["PATH"], GH_TOKEN="t", REPO="o/cr",
                    TAG="reports-X", RELEASE_LIMIT="10", UPLOAD_WAIT="0", LOG=os.path.join(self.d, "log"), STATE=self.state)
         return subprocess.run(["bash", SCRIPT], cwd=self.d, env=env, capture_output=True, text=True, timeout=60)
 
@@ -81,6 +83,23 @@ class PushReportsTest(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertFalse(os.path.exists(os.path.join(self.state, "rel_reports-X-2")))
         self.assertEqual(open(os.path.join(self.state, "rel_reports-X")).read().strip(), "4")
+
+    def test_missing_release_is_created(self):
+        r = self.run_script()   # 오늘 릴리스가 아직 없음(404 본문이 숫자 자리에 섞이면 안 됨)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertNotIn("arithmetic", r.stderr)
+        self.assertEqual(open(os.path.join(self.state, "rel_reports-X")).read().strip(), "2")
+        prog = json.load(open(os.path.join(self.d, "data", "research", "reports_progress.json")))
+        self.assertEqual((prog["이번에 받음"], prog["올리기 실패"]), (2, 1))
+
+    def test_stops_trying_after_consecutive_failures(self):
+        open(os.path.join(self.state, "no_create"), "w").write("1")   # 릴리스가 끝내 안 생김 → 올리기 모두 실패
+        r = self.run_script(STOP_AFTER="2")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        uploads = [x for x in open(os.path.join(self.d, "log")).read().splitlines() if "release upload" in x]
+        self.assertEqual(len(uploads), 2 * 3)   # 두 건만 3번씩 시도, 세 번째 파일은 시도 안 함
+        prog = json.load(open(os.path.join(self.d, "data", "research", "reports_progress.json")))
+        self.assertEqual((prog["이번에 받음"], prog["올리기 실패"]), (0, 3))
 
 
 if __name__ == "__main__":
