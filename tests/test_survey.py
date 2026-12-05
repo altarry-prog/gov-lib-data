@@ -17,5 +17,21 @@ class TSurvey(unittest.TestCase):
         self.assertNotIn("4", [x["pk"] for x in out])
 
 
+class TAutoStd(unittest.TestCase):
+    def test_auto_add(self):
+        import json, tempfile
+        out = [{"유형": "STD", "문화 판정": "목록명", "pk": "9001", "목록명": "전국공연장표준데이터"},
+               {"유형": "STD", "문화 판정": "목록명", "pk": "9002", "목록명": "전국문화재주차장표준데이터"},
+               {"유형": "STD", "문화 판정": "분류체계만", "pk": "9003", "목록명": "전국버스정류장표준데이터"},
+               {"유형": "FILE", "문화 판정": "목록명", "pk": "9004", "목록명": "어느시 도서관 현황"},
+               {"유형": "STD", "문화 판정": "목록명", "pk": "1", "목록명": "전국도서관표준데이터"}]
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "s.json")
+            json.dump({"sets": [{"pk": "1", "name": "전국도서관표준데이터"}]}, open(p, "w", encoding="utf-8"))
+            got = s.auto_add_std(p, out, "2026-12-04", log=lambda *a: None)
+            self.assertEqual(got, ["전국공연장표준데이터"])   # 주차장·분류만·파일·이미 있는 것은 빼고
+            self.assertEqual(s.auto_add_std(p, out, "2026-12-05", log=lambda *a: None), [])   # 두 번 넣지 않음
+
+
 if __name__ == "__main__":
     unittest.main()
