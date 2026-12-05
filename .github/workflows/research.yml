@@ -30,6 +30,8 @@ jobs:
         env: { DATA_GO_KR_KEY: "${{ secrets.DATA_GO_KR_KEY }}" }
         run: python3 -u collectors/council_minutes.py run
       - name: 프리즘 문화 분야 과제 목록
+        timeout-minutes: 90       # 12-05: 프리즘 무응답으로 이 단계가 3시간을 다 써 앞 단계 목록까지 못 올림
+        continue-on-error: true
         run: python3 -u collectors/prism.py list
       - name: LIMAC 지방 투자사업 타당성조사 목록·조사지침(키 없음)
         timeout-minutes: 15
