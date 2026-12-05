@@ -34,6 +34,35 @@ class TGG(unittest.TestCase):
             meta = json.load(open(os.path.join(d, "out", "TBGGIBLLBR", "meta.json"), encoding="utf-8"))
             self.assertIn("경기데이터드림", meta["이용조건"])
 
+    def test_time_budget_keeps_what_was_fetched_and_old_summary(self):
+        def page(n, total):
+            return json.dumps({"A": [{"head": [{"list_total_count": total}, {"RESULT": {"CODE": "INFO-000"}}]},
+                                     {"row": [{"SIGUN_NM": "부천시", "NM": f"x{i}"} for i in range(n)]}]})
+        now = [0.0]
+        def clock():
+            return now[0]
+        def get(url):
+            now[0] += 60 * 30   # 한 쪽에 30분 걸리는 느린 원천
+            return page(300, 900)
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "out"); os.makedirs(out)
+            json.dump({"결과": {"B": {"이름": "비", "상태": "성공", "건수": 5, "전체": 5, "비고": ""},
+                               "Z": {"이름": "다른 것", "상태": "성공", "건수": 7, "전체": 7, "비고": ""}}},
+                      open(os.path.join(out, "_summary.json"), "w"))
+            json.dump({"목록": [{"pk": "", "inf": "X", "res": "A", "이름": "에이"}, {"pk": "", "inf": "Y", "res": "B", "이름": "비"}]},
+                      open(os.path.join(d, "c.json"), "w"))
+            os.environ["GG_KEY"] = "K"
+            try:
+                s = gg.run(get=get, out=out, cat=os.path.join(d, "c.json"), log=lambda *a: None,
+                           today=dt.date(2026, 12, 4), budget_min=40, clock=clock)
+            finally:
+                del os.environ["GG_KEY"]
+            self.assertEqual((s["A"]["상태"], s["A"]["건수"]), ("일부", 600))   # 2쪽까지 받고 3쪽 앞에서 멈춤
+            self.assertIn("시간 한도", s["A"]["비고"])
+            self.assertEqual((s["B"]["상태"], s["B"]["건수"]), ("성공", 5))     # 시작 못 한 것은 지난 결과 유지
+            self.assertNotIn("Z", s)                                           # 목록에서 뺀 서비스는 지움
+            self.assertTrue(os.path.exists(os.path.join(out, "A", "list.csv")))
+
 
 if __name__ == "__main__":
     unittest.main()
