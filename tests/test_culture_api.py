@@ -97,6 +97,16 @@ class T(unittest.TestCase):
         x = "<dbs><db><mt10id>1</mt10id><fcltynm>A</fcltynm><sidonm>경기</sidonm><gugunnm>부천시</gugunnm></db></dbs>"
         self.assertEqual(ca.xml_items(x)[0]["fcltynm"], "A")
 
+    def test_check_merges_other_jobs_across_days(self):
+        import tempfile as _t
+        with _t.TemporaryDirectory() as d:
+            chk = os.path.join(d, "_check", "culture_api.json")
+            os.makedirs(os.path.dirname(chk))
+            json.dump({"수집일": "2026-12-01", "결과": {"a": "성공 1건", "b": "실패 0건", "gone": "성공 2건"}}, open(chk, "w"))
+            m = ca.write_check(chk, {"b": "성공 3건"}, "2026-12-03", {"a", "b"})
+            self.assertEqual(m, {"a": "성공 1건", "b": "성공 3건"})
+            self.assertEqual(json.load(open(chk))["결과"], m)
+
 
 if __name__ == "__main__":
     unittest.main()

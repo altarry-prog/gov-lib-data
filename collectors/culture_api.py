@@ -462,17 +462,22 @@ def main(argv=None):
         meta = save(job, res)
         summary[job["id"]] = f'{meta["상태"]} {meta["건수"]}건 {meta["비고"][:60]}'
         print(job["id"], summary[job["id"]], flush=True)
-    chk = os.path.join(ROOT, "_check", "culture_api.json")
-    os.makedirs(os.path.dirname(chk), exist_ok=True)
-    try:                                   # 작업을 하나씩 따로 돌려도(--only) 같은 날 결과는 합친다
-        old = json.load(open(chk, encoding="utf-8"))
-        if old.get("수집일") == TODAY.isoformat():
-            summary = {**old.get("결과", {}), **summary}
-    except (OSError, ValueError):
-        pass
-    with open(chk, "w", encoding="utf-8") as f:
-        json.dump({"수집일": TODAY.isoformat(), "결과": summary}, f, ensure_ascii=False, indent=2)
+    write_check(os.path.join(ROOT, "_check", "culture_api.json"), summary, TODAY.isoformat(), {j["id"] for j in JOBS})
     return 0
+
+
+def write_check(chk, summary, today, ids):
+    """점검표를 쓴다. 작업을 하나씩 따로 돌려도(--only) 다른 작업의 지난 결과는 남긴다.
+    2026-12-04: 같은 날일 때만 합쳐서, 다른 날 only=arte-groups 한 번에 28종이 1종으로 줄어 현황판이 0/1 로 보였다."""
+    os.makedirs(os.path.dirname(chk), exist_ok=True)
+    try:
+        old = json.load(open(chk, encoding="utf-8")).get("결과", {}) or {}
+    except (OSError, ValueError):
+        old = {}
+    merged = {k: v for k, v in {**old, **summary}.items() if k in ids}   # 목록에서 뺀 작업은 지움
+    with open(chk, "w", encoding="utf-8") as f:
+        json.dump({"수집일": today, "결과": merged}, f, ensure_ascii=False, indent=2)
+    return merged
 
 
 if __name__ == "__main__":
