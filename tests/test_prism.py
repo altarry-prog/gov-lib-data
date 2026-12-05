@@ -67,6 +67,41 @@ class TRetry(unittest.TestCase):
         finally:
             P.time.sleep = old
 
+    def test_list_skips_when_prism_down_and_keeps_old_files(self):
+        import prism as P
+        def post(url, data, raw=False, timeout=0):
+            raise OSError("timed out")
+        old = P.time.sleep
+        P.time.sleep = lambda *a: None
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                os.makedirs(os.path.join(d, P.OUT))
+                keep = os.path.join(d, P.OUT, "prism.csv")
+                open(keep, "w", encoding="utf-8").write("과제번호\n1-1\n")
+                logs = []
+                self.assertIsNone(P.run_list(d, post=post, queries=["도서관", "독서", "문화", "예술"], log=logs.append, delay=0))
+                self.assertEqual(open(keep, encoding="utf-8").read(), "과제번호\n1-1\n")   # 덮어쓰지 않음
+                self.assertEqual(sum("다시 시도" in x for x in logs), 8)   # 낱말 2개에서 멈춤(4개 다 돌지 않음)
+        finally:
+            P.time.sleep = old
+
+    def test_reports_stop_when_prism_down(self):
+        import prism as P
+        calls = []
+        def post(url, data, raw=False, timeout=0):
+            if raw:
+                calls.append(1)
+                raise OSError("timed out")
+            return fake(url, data, raw, timeout)
+        with tempfile.TemporaryDirectory() as d:
+            P.run_list(d, post=fake, today="2026-12-06", queries=["도서관"], log=lambda *a: None, delay=0)
+            fp = os.path.join(d, P.OUT, "prism_files.csv")
+            rows = list(csv.DictReader(open(fp, encoding="utf-8-sig")))
+            P.R.write(fp, [dict(rows[0], fileSn=str(i)) for i in range(20)])
+            idx = P.run_reports(d, out=os.path.join(d, "o"), post=post, log=lambda *a: None, delay=0)
+            self.assertEqual(idx, [])
+            self.assertEqual(len(calls), 6)   # 20개 다 기다리지 않고 6번째에서 멈춤
+
 
 if __name__ == "__main__":
     unittest.main()
