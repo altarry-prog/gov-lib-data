@@ -267,3 +267,13 @@ class DropBareLaLo(unittest.TestCase):
             self.assertTrue(ca.DROP.search(c), c)
         for c in ("addr", "dc", "trsureNm", "ercEra", "fcltyNm", "local", "class"):
             self.assertFalse(ca.DROP.search(c), c)
+
+
+class DropFounderName(unittest.TestCase):
+    def test_founder_name_dropped(self):
+        # 2026-12-06 점검: 경기데이터드림 작은도서관(TBGGIBLLBR) 설립자 이름 INSTLEDR_NM 이 공개 저장소에 남음
+        import culture_api as ca
+        r = ca.clean_row({"LIBRRY_NM": "작은도서관", "INSTLEDR_NM": "홍길동", "OPERT_INST_NM": "지자체", "설립자": "김"})
+        self.assertEqual(set(r), {"LIBRRY_NM", "OPERT_INST_NM"})
+        for c in ("LIBRRY_NM", "OPERT_METH", "READROOM_OPEN_TM_INFO", "DMSTC_BOOK_DATA_CNT", "FACLT_NM"):
+            self.assertFalse(ca.DROP.search(c), c)
