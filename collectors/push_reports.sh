@@ -24,7 +24,10 @@ TAG="$BASE_TAG"
 if [ "$n" -gt 0 ]; then
   i=1
   while :; do
-    c=$(gh api "repos/${REPO}/releases/tags/${TAG}" --jq '.assets|length' 2>/dev/null || echo none)
+    # 없는 릴리스면 gh 가 404 본문(JSON)을 표준출력에 찍고 실패한다 → 숫자가 아니면 모두 "없음"으로 본다
+    #   (12-04: 본문이 c 에 섞여 계산 오류 → 릴리스를 안 만들고 105건 올리기가 모두 실패, 시간 한도로 실행 취소)
+    c=$(gh api "repos/${REPO}/releases/tags/${TAG}" --jq '.assets|length' 2>/dev/null) || c=none
+    case "$c" in ''|*[!0-9]*) c=none ;; esac
     if [ "$c" = none ]; then
       gh release create "$TAG" -R "$REPO" --title "$TAG 정책연구 보고서 원문" --notes "프리즘 최종보고서. 목록은 index.csv(릴리스 칸)." >/dev/null
       echo "새 릴리스 $TAG"; break
@@ -35,16 +38,23 @@ if [ "$n" -gt 0 ]; then
   done
 fi
 
-# 파일마다 올리기(3번 시도, 못 올린 것은 건너뛰고 기록)
+# 파일마다 올리기(3번 시도, 못 올린 것은 건너뛰고 기록).
+# 연달아 STOP_AFTER(기본 5)건 실패하면 릴리스·토큰 문제로 보고 나머지는 시도하지 않고 실패로 적는다
+# (한 건에 1분 반씩 기다리다 실행 시간 한도에 걸려 받은 것까지 모두 잃지 않게).
 : > out/upload_failed.txt
+streak=0
 for f in out/files/*; do
   [ -e "$f" ] || continue
+  if [ "$streak" -ge "${STOP_AFTER:-5}" ]; then basename "$f" >> out/upload_failed.txt; continue; fi
   ok=0
   for t in 1 2 3; do
     if gh release upload "$TAG" "$f" -R "$REPO" --clobber >/dev/null; then ok=1; break; fi
     sleep $((t * ${UPLOAD_WAIT:-15}))
   done
-  [ "$ok" = 1 ] || { echo "::warning::올리기 실패(다음 실행에서 다시) $(basename "$f")"; basename "$f" >> out/upload_failed.txt; }
+  if [ "$ok" = 1 ]; then streak=0; else
+    streak=$((streak + 1)); echo "::warning::올리기 실패(다음 실행에서 다시) $(basename "$f")"; basename "$f" >> out/upload_failed.txt
+    [ "$streak" -lt "${STOP_AFTER:-5}" ] || echo "::error::연달아 ${streak}건 올리기 실패 — 남은 파일은 다음 실행으로 미룸(릴리스 ${TAG})"
+  fi
 done
 
 TAG="$TAG" python3 - <<'PY'
