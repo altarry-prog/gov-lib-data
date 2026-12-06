@@ -48,8 +48,9 @@ def ymd(s):
     return f"{s[:4]}-{s[4:6]}-{s[6:8]}" if len(s) >= 8 else s
 
 
-def search(query, collection, post=post, per=100, max_pages=100, delay=0.3, log=None):
-    """쪽을 넘기며 모은다. 새 결과가 안 나오면(같은 쪽 반복) 멈춘다."""
+def search(query, collection, post=post, per=100, max_pages=100, delay=0.3, log=None, failed=None):
+    """쪽을 넘기며 모은다. 새 결과가 안 나오면(같은 쪽 반복) 멈춘다.
+    첫 쪽부터 못 받으면 failed(목록)에 query 를 넣는다 — 프리즘이 통째로 응답하지 않는지 run_list 가 판단한다."""
     out, seen, start, part = [], set(), 0, {}
     for _ in range(max_pages):
         r = None
@@ -64,6 +65,8 @@ def search(query, collection, post=post, per=100, max_pages=100, delay=0.3, log=
         if r is None:
             if log:
                 log(f"  건너뜀: {collection} '{query}' {start}쪽(4번 실패) — 다음 실행에서 다시")
+            if failed is not None and start == 0:
+                failed.append(query)
             break
         part = (r.get(collection) or {})
         got = part.get("searchResultList") or []
@@ -79,14 +82,29 @@ def search(query, collection, post=post, per=100, max_pages=100, delay=0.3, log=
     return out
 
 
+DOWN_AFTER = 2   # 첫 쪽부터 못 받는 낱말이 연달아 이만큼이면 프리즘이 응답하지 않는 것으로 본다
+
+
 def run_list(root=".", post=post, today=None, queries=QUERIES, log=print, delay=0.3, budget_min=45):
+    """2026-12-05: 프리즘이 통째로 응답하지 않아(시간 초과) 낱말마다 9분씩 다시 시도하다 실행 3시간 한도로 취소됐고,
+    앞 단계에서 받은 목록까지 올리지 못했다. 낱말이 연달아 DOWN_AFTER 번 첫 쪽부터 실패하면 이번 목록은 건너뛰고
+    (있던 prism.csv·prism_files.csv 는 그대로 둔다) None 을 돌려준다. 과제를 하나도 못 받았을 때도 덮어쓰지 않는다."""
     today = today or datetime.date.today().isoformat()
     tasks, reports = {}, {}
+    run = 0
     for q in queries:
-        t = search(q, "task_inform", post=post, delay=delay, log=log)
+        failed = []
+        t = search(q, "task_inform", post=post, delay=delay, log=log, failed=failed)
+        run = run + 1 if failed else 0
+        if run >= DOWN_AFTER:
+            log(f"프리즘 응답 없음: 낱말 {run}개 연달아 실패 — 이번 목록은 건너뜀(있던 목록 그대로, 다음 실행에서 다시)")
+            return None
         for x in t:
             tasks.setdefault(x["ASMT_ID"], x)
         log(f"{q}: 과제 {len(t)} → 누적 과제 {len(tasks)}")
+    if not tasks:
+        log("프리즘 과제 0건 — 있던 목록을 덮어쓰지 않음")
+        return None
     culture = [aid for aid, x in tasks.items() if R.culture_axes(clean(x.get("ASMT_NM")) + " " + clean(x.get("KYWD_CN")))]
     # 이미 찾아 본 과제는 다시 찾지 않는다(prism_looked.txt). 한 번 실행에 budget_min 분까지만.
     lp = os.path.join(root, OUT, "prism_looked.txt")  # 과제명으로 찾아 본 과제
@@ -172,7 +190,7 @@ def run_reports(root=".", out="reports", have=None, max_n=300, post=post, today=
         done = {r["파일키"] for r in csv.DictReader(open(have, encoding="utf-8-sig"))}
     os.makedirs(os.path.join(out, "files"), exist_ok=True)
     os.makedirs(os.path.join(out, "text"), exist_ok=True)
-    idx = []
+    idx, run = [], 0
     todo = [f for f in files if f"{f['과제번호']}_{f['fileSn']}" not in done][:max_n]
     log(f"받을 보고서 {len(todo)} (이미 {len(done)}, 전체 {len(files)})")
     for f in todo:
@@ -184,7 +202,12 @@ def run_reports(root=".", out="reports", have=None, max_n=300, post=post, today=
                                                           "fileWkky": f["fileWkky"], "pdfTrsfYn": f["pdfTrsfYn"]}, raw=True, timeout=300)
         except Exception as e:  # noqa: BLE001
             log(f"실패 {key}: {str(e)[:80]}")
+            run += 1
+            if run >= DOWN_AFTER * 3:   # 연달아 6번 못 받으면 프리즘이 응답하지 않는 것으로 보고 멈춤(받은 것은 그대로 올림)
+                log(f"프리즘 응답 없음: 연달아 {run}번 실패 — 나머지는 다음 실행에서")
+                break
             continue
+        run = 0
         if len(b) < 200 or b[:200].lstrip().lower().startswith((b"<!doctype", b"<html", b"{")):
             log(f"실패 {key}: 파일 아님")
             continue
@@ -220,7 +243,8 @@ def main():
     ap.add_argument("--max", type=int, default=300)
     a = ap.parse_args()
     if a.cmd == "list":
-        run_list()
+        if run_list() is None:
+            print("::warning::프리즘 목록 건너뜀(응답 없음) — 있던 목록으로 다음 단계 진행")
     else:
         run_reports(out=a.out, have=a.have, max_n=a.max)
 
