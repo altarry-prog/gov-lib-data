@@ -20,7 +20,7 @@ jobs:
       - name: 수집
         timeout-minutes: 165
         env: { DATA_GO_KR_KEY: "${{ secrets.DATA_GO_KR_KEY }}" }
-        run: python3 -u collectors/g2b_culture.py check || true; python3 -u collectors/g2b_culture.py run --calls 950 --minutes 150
+        run: python3 -u collectors/g2b_culture.py check || true; python3 -u collectors/g2b_culture.py run --calls 950 --minutes 150 --parallel   # 12-06: 네 API 동시(한도가 따로) → 하루 호출 약 1,500 → 3,800
       - name: 반영
         if: ${{ !cancelled() }}
         run: |
