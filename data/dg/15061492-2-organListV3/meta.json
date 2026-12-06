@@ -14,13 +14,11 @@
     "ins_cb_yn_name",
     "ins_form_div_cd_name",
     "ins_found_div_cd_name",
-    "ins_head_officer",
     "ins_homepage",
     "ins_hrd_yn_name",
     "ins_ll_cd_name",
     "ins_local_yn_name",
     "ins_name",
-    "ins_officer",
     "ins_parent_yn_name",
     "ins_since",
     "ins_status_cd_name",
@@ -63,6 +61,8 @@
   "버린칸": [
     "ins_email",
     "ins_fax",
+    "ins_head_officer",
+    "ins_officer",
     "ins_tel"
   ],
   "저장방식": "공공시설 목록(전화·좌표·개인 칸 제외)+시군구 개수",

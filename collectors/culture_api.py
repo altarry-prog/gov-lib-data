@@ -24,7 +24,7 @@ import xml.etree.ElementTree as ET
 ROOT = "data"
 TODAY = dt.date.today()
 DROP = re.compile(r"(tel|phone|fax|전화|팩스|연락처|contact|mail|이메일|lat|lon|lng|위도|경도|mapx|mapy|좌표|crd|wgs84|logt$|_x$|_y$|^x$|^y$|lot$|_lat$|^lat$|geo_|coordinat|_la$|_lo$|^la$|^lo$|"
-                  r"rprsv|대표자|ceo|owner|담당자|관리자명|소유자|보유자|ledr_nm|leader|설립자|관장명|"
+                  r"rprsv|re?prsntv|reprsntcoach|head_officer|ins_officer|teacherNm|staffnm|^nttCn1$|대표자|ceo|owner|담당자|관리자명|소유자|보유자|ledr_nm|leader|설립자|관장명|"
                   r"^\ufeff?\s*이름\s*$|인명|instrctr|강사|성명|작성자|등록자|신청자|기안자|저자명|^author|writer|personNm|psnNm|chrgr|charger)", re.I)   # 사람 이름 칸(ledr_nm·설립자: 12-06 점검, 경기 작은도서관 TBGGIBLLBR 설립자 이름 323줄)
 ADDR_KEYS = ("ROAD_NM_ADDR", "LOTNO_ADDR", "rdnmadr", "lnmadr", "addr1", "address", "ADRES", "adres", "addr",
              "instAddr", "ADDRESS", "FCLTY_ROAD_NM_ADDR", "EDC_RDNMADR", "EDC_LNMADR", "faci_road_addr", "faci_addr", "소재지도로명주소", "소재지지번주소", "주소", "도로명주소", "지번주소",
@@ -210,8 +210,20 @@ def scrub(v):
     return PHONE.sub("[전화 지움]", EMAIL.sub("[메일 지움]", v))
 
 
+COORD = r"(?:12[4-9]|13[0-2]|3[3-9])\.[0-9]{4,}"
+COORD_PAIR = re.compile(rf"\s*{COORD}\s*,\s*{COORD}\s*")
+COORD_ONE = re.compile(rf"\s*{COORD}\s*")
+
+
+def no_coord(k, v):
+    """칸 이름(nttCn 등)으로 좌표인지 알 수 없는 칸: 값이 통째로 좌표면 비운다(2026-12-07 무형유산 공방·전수관)."""
+    if isinstance(v, str) and (COORD_PAIR.fullmatch(v) or (str(k).startswith("nttCn") and COORD_ONE.fullmatch(v))):
+        return ""
+    return v
+
+
 def clean_row(row):
-    return {k: scrub(v) for k, v in row.items() if (KEEP.search(str(k)) or not DROP.search(str(k))) and not isinstance(v, (dict, list))}
+    return {k: scrub(no_coord(k, v)) for k, v in row.items() if (KEEP.search(str(k)) or not DROP.search(str(k))) and not isinstance(v, (dict, list))}
 
 
 def fetch_kcisa_url(page_id, get=http_get):
