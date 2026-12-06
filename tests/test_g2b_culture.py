@@ -52,6 +52,31 @@ class T(unittest.TestCase):
             G.run(since=(2026, 1), calls=1, minutes=0, get=lambda u: resp([]), out=d, today=dt.date(2026, 1, 20), log=lambda *a: None, wait=0)
             self.assertNotIn("홍길동", open(os.path.join(d, "result.csv"), encoding="utf-8-sig").read())
 
+    def test_parallel_same_result_and_429_stops_kind(self):
+        """12-06: 네 종류를 동시에 돌려도 결과가 같고, 429(한도)면 그 종류만 멈추며 남은 묶음을 실패로 적지 않는다."""
+        import urllib.error
+        os.environ["DATA_GO_KR_KEY"] = "K"
+        old = G.time.sleep
+        G.time.sleep = lambda *a: None
+        self.addCleanup(setattr, G.time, "sleep", old)
+        def get(u):
+            if "CntrctInfoService" in u:
+                raise urllib.error.HTTPError(u, 429, "Too Many Requests", {}, None)
+            if "BidPublicInfoService02" in u and "bidNtceNm=%EB%8F%84%EC%84%9C%EA%B4%80" in u:
+                return resp([{"bidNtceNo": "B" + u.split("inqryBgnDt=")[1][:6], "bidNtceOrd": "000", "bidNtceNm": "도서관 건립 타당성 조사 용역"}])
+            return resp([])
+        res = []
+        for par in (False, True):
+            with tempfile.TemporaryDirectory() as d:
+                m = G.run(since=(2025, 10), calls=10000, get=get, out=d, today=dt.date(2026, 1, 20), log=lambda *a: None, wait=0, parallel=par)
+                rows = sorted(r["_id"] for r in csv.DictReader(open(os.path.join(d, "bid.csv"), encoding="utf-8-sig")))
+                st = json.load(open(os.path.join(d, "_state.json"), encoding="utf-8"))
+                self.assertFalse([k for k in st["실패"] if k.startswith("contract")])   # 429 는 실패로 적지 않음
+                self.assertFalse([k for k in st["끝난"] if k.startswith("contract")])
+                res.append((rows, m["건수"]["bid"]))
+        self.assertEqual(res[0], res[1])
+        self.assertGreater(len(res[0][0]), 0)
+
     def test_error_header_is_failure(self):
         self.assertEqual(G.items_of(json.dumps({"response": {"header": {"resultCode": "30", "resultMsg": "SERVICE KEY IS NOT REGISTERED"}}}))[0], None)
 
