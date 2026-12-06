@@ -5,7 +5,8 @@
 #   받은 보고서를 다 잃었다(12-03 두 번, 108건씩). 자리가 남은 릴리스(reports-날짜, -2, -3 …)를 고르고,
 #   파일마다 다시 시도해 올리며, 끝내 못 올린 파일은 목록에서 빼(다음 실행에서 다시 받음) 끝까지 간다.
 set -euo pipefail
-MAX="${MAX:-300}"
+MAX="${MAX:-600}"
+MINUTES="${MINUTES:-100}"   # 원문 받기에 쓸 시간(분). 올리기·반영 시간을 남긴다
 REPO="${REPO:-altarry-prog/culture-research}"
 LIMIT="${RELEASE_LIMIT:-990}"
 BASE_TAG="${TAG:-reports-$(date +%F)}"
@@ -15,7 +16,7 @@ git clone -q --depth 1 "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.gi
 kb=$(gh api "repos/${REPO}" --jq .size)
 echo "culture-research 크기 ${kb}KB"
 [ "$kb" -lt 4000000 ] || { echo "::error::culture-research 4GB 넘음"; exit 1; }
-python3 -u collectors/prism.py reports --out out --have cr/index.csv --max "$MAX"
+python3 -u collectors/prism.py reports --out out --have cr/index.csv --max "$MAX" --minutes "$MINUTES"
 mkdir -p out/files
 n=$(ls out/files | wc -l)
 
@@ -72,7 +73,9 @@ with open("cr/index.csv", "w", encoding="utf-8-sig", newline="") as fh:
 print("index", len(old), "+", len(new), "올리기 실패", len(failed))
 tot = int((json.load(open("data/research/prism.meta.json", encoding="utf-8")) or {}).get("최종보고서 파일") or 0)
 have = len(old) + len(new)
-json.dump({"받은 보고서": have, "전체 보고서": tot, "남은 보고서": max(0, tot - have), "이번에 받음": len(new), "올리기 실패": len(failed), "릴리스": tag},
+sk = "data/research/prism_report_skip.json"   # 받을 수 없는 원문(401·파일 아님·95MB 넘음)은 남은 것으로 세지 않음(이어 달리기가 끝나도록)
+gone = len(json.load(open(sk, encoding="utf-8"))) if os.path.exists(sk) else 0
+json.dump({"받은 보고서": have, "전체 보고서": tot, "받을 수 없음": gone, "남은 보고서": max(0, tot - have - gone), "이번에 받음": len(new), "올리기 실패": len(failed), "릴리스": tag},
           open("data/research/reports_progress.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 PY
 [ "$n" -gt 0 ] || { echo "새 보고서 없음"; exit 0; }

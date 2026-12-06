@@ -181,7 +181,22 @@ def mask(t):
     return t
 
 
-def run_reports(root=".", out="reports", have=None, max_n=300, post=post, today=None, log=print, delay=1.0):
+SKIP = "prism_report_skip.json"   # 받을 수 없는 원문(401·404·파일 아님·95MB 넘음) → 며칠 동안 다시 시도하지 않음
+SKIP_DAYS = 30
+GONE = (401, 403, 404, 410)       # 서버가 '이 파일은 줄 수 없다'고 답함 = 프리즘이 죽은 것이 아님
+
+
+def load_skip(root, today):
+    """2026-12-06: 받을 수 없는 원문 약 240건(401 Unauthorized 119, 파일 아님 80, 95MB 넘음 45)을 기억하지 않아
+    실행마다 맨 앞 300건 자리를 그 실패들이 다시 차지했다 → 실행당 새 보고서가 54건뿐. 이제 기록해 두고 SKIP_DAYS 동안 건너뛴다."""
+    p = os.path.join(root, OUT, SKIP)
+    skip = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
+    t = datetime.date.fromisoformat(today)
+    live = {k: v for k, v in skip.items() if (t - datetime.date.fromisoformat(v.get("날짜", today))).days < SKIP_DAYS}
+    return p, skip, live
+
+
+def run_reports(root=".", out="reports", have=None, max_n=600, post=post, today=None, log=print, delay=1.0, minutes=None, clock=time.time):
     today = today or datetime.date.today().isoformat()
     files = list(csv.DictReader(open(os.path.join(root, OUT, "prism_files.csv"), encoding="utf-8-sig")))
     tasks = {r["과제번호"]: r for r in csv.DictReader(open(os.path.join(root, OUT, "prism.csv"), encoding="utf-8-sig"))}
@@ -190,10 +205,25 @@ def run_reports(root=".", out="reports", have=None, max_n=300, post=post, today=
         done = {r["파일키"] for r in csv.DictReader(open(have, encoding="utf-8-sig"))}
     os.makedirs(os.path.join(out, "files"), exist_ok=True)
     os.makedirs(os.path.join(out, "text"), exist_ok=True)
-    idx, run = [], 0
-    todo = [f for f in files if f"{f['과제번호']}_{f['fileSn']}" not in done][:max_n]
-    log(f"받을 보고서 {len(todo)} (이미 {len(done)}, 전체 {len(files)})")
+    sp, skip, live = load_skip(root, today)
+    idx, run, t0, seen, todo = [], 0, clock(), set(), []
+    for f in files:   # 같은 파일키가 두 번 있으면 한 번만(12-06 두 번 받음 2건)
+        k = f"{f['과제번호']}_{f['fileSn']}"
+        if k in done or k in live or k in seen:
+            continue
+        seen.add(k)
+        todo.append(f)
+    todo = todo[:max_n]
+    log(f"받을 보고서 {len(todo)} (이미 {len(done)}, 받을 수 없어 건너뜀 {len(live)}, 전체 {len(files)})")
+
+    def gone(key, why):
+        skip[key] = {"날짜": today, "까닭": why}
+        log(f"건너뜀 {key}: {why} — {SKIP_DAYS}일 뒤 다시")
+
     for f in todo:
+        if minutes and clock() - t0 > minutes * 60:
+            log(f"시간 {minutes}분 다 씀 — 나머지는 다음 실행에서")
+            break
         key = f"{f['과제번호']}_{f['fileSn']}"
         ext = os.path.splitext(f["파일명"])[1].lower() or ".pdf"
         name = re.sub(r"[^0-9A-Za-z_\-]", "_", key) + ext
@@ -201,6 +231,11 @@ def run_reports(root=".", out="reports", have=None, max_n=300, post=post, today=
             b = post(ASMT + "/v1/progress/download-file", {"asmtId": f["과제번호"], "fileTypeCd": f["fileTypeCd"], "fileSn": f["fileSn"],
                                                           "fileWkky": f["fileWkky"], "pdfTrsfYn": f["pdfTrsfYn"]}, raw=True, timeout=300)
         except Exception as e:  # noqa: BLE001
+            code = getattr(e, "code", None)
+            if code in GONE:   # 이 파일만 못 줌(서버는 답함) → 기록하고 다음 파일. 연달아 실패로 세지 않는다
+                gone(key, f"HTTP {code}")
+                run = 0
+                continue
             log(f"실패 {key}: {str(e)[:80]}")
             run += 1
             if run >= DOWN_AFTER * 3:   # 연달아 6번 못 받으면 프리즘이 응답하지 않는 것으로 보고 멈춤(받은 것은 그대로 올림)
@@ -209,10 +244,10 @@ def run_reports(root=".", out="reports", have=None, max_n=300, post=post, today=
             continue
         run = 0
         if len(b) < 200 or b[:200].lstrip().lower().startswith((b"<!doctype", b"<html", b"{")):
-            log(f"실패 {key}: 파일 아님")
+            gone(key, "파일 아님")
             continue
         if len(b) > 95 * 1024 * 1024:
-            log(f"건너뜀 {key}: 95MB 넘음")
+            gone(key, "95MB 넘음")
             continue
         p = os.path.join(out, "files", name)
         with open(p, "wb") as fh:
@@ -231,6 +266,9 @@ def run_reports(root=".", out="reports", have=None, max_n=300, post=post, today=
         time.sleep(delay)
     R.write(os.path.join(out, "new_index.csv"), idx, ["파일키", "과제번호", "발주기관", "과제명", "연구종료", "분야", "원문 파일", "원래 이름", "크기", "sha256",
                                                        "본문 텍스트", "수집일", "원천", "이용조건"])
+    os.makedirs(os.path.dirname(sp), exist_ok=True)
+    with open(sp, "w", encoding="utf-8") as fh:
+        json.dump(dict(sorted(skip.items())), fh, ensure_ascii=False, indent=0)
     log(f"받은 보고서 {len(idx)}")
     return idx
 
@@ -240,13 +278,14 @@ def main():
     ap.add_argument("cmd", choices=["list", "reports"])
     ap.add_argument("--out", default="reports")
     ap.add_argument("--have", default=None)
-    ap.add_argument("--max", type=int, default=300)
+    ap.add_argument("--max", type=int, default=600)
+    ap.add_argument("--minutes", type=float, default=None)
     a = ap.parse_args()
     if a.cmd == "list":
         if run_list() is None:
             print("::warning::프리즘 목록 건너뜀(응답 없음) — 있던 목록으로 다음 단계 진행")
     else:
-        run_reports(out=a.out, have=a.have, max_n=a.max)
+        run_reports(out=a.out, have=a.have, max_n=a.max, minutes=a.minutes)
 
 
 if __name__ == "__main__":

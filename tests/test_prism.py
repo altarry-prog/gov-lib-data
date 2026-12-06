@@ -102,6 +102,52 @@ class TRetry(unittest.TestCase):
             self.assertEqual(idx, [])
             self.assertEqual(len(calls), 6)   # 20개 다 기다리지 않고 6번째에서 멈춤
 
+    def test_reports_remember_unavailable_files(self):
+        """12-06: 401·파일 아님은 기록해 다음 실행에서 건너뛰고, 연달아 401이 나와도 '프리즘 응답 없음'으로 멈추지 않는다."""
+        import prism as P
+        import urllib.error
+        calls = []
+        def post(url, data, raw=False, timeout=0):
+            if raw:
+                sn = int(data["fileSn"])
+                calls.append(sn)
+                if sn < 8:     # 앞 8개는 401(연달아 6번 넘게)
+                    raise urllib.error.HTTPError(url, 401, "Unauthorized", {}, None)
+                if sn == 8:
+                    return b"<html>not a file</html>" + b" " * 300
+                return b"%PDF-1.4 " + b"x" * 300
+            return fake(url, data, raw, timeout)
+        with tempfile.TemporaryDirectory() as d:
+            P.run_list(d, post=fake, today="2026-12-06", queries=["도서관"], log=lambda *a: None, delay=0)
+            fp = os.path.join(d, P.OUT, "prism_files.csv")
+            rows = list(csv.DictReader(open(fp, encoding="utf-8-sig")))
+            P.R.write(fp, [dict(rows[0], fileSn=str(i)) for i in range(12)] + [dict(rows[0], fileSn="11")])   # 11 은 두 번
+            idx = P.run_reports(d, out=os.path.join(d, "o"), post=post, today="2026-12-06", log=lambda *a: None, delay=0)
+            self.assertEqual(len(idx), 3)                      # 9, 10, 11 (11 은 한 번만)
+            skip = json.load(open(os.path.join(d, P.OUT, P.SKIP), encoding="utf-8"))
+            self.assertEqual(len(skip), 9)                     # 401 여덟 + 파일 아님 하나
+            self.assertEqual(skip["1-1_8"]["까닭"], "파일 아님")
+            calls.clear()
+            have = os.path.join(d, "o", "new_index.csv")
+            self.assertEqual(P.run_reports(d, out=os.path.join(d, "o2"), have=have, post=post, today="2026-12-07", log=lambda *a: None, delay=0), [])
+            self.assertEqual(calls, [])                        # 받을 수 없는 것을 다시 두드리지 않음
+            P.run_reports(d, out=os.path.join(d, "o3"), have=have, post=post, today="2027-01-10", log=lambda *a: None, delay=0)
+            self.assertEqual(len(calls), 9)                    # 30일 지나면 다시 시도
+
+    def test_reports_time_budget(self):
+        import prism as P
+        t = [0]
+        def clock():
+            t[0] += 61
+            return t[0]
+        with tempfile.TemporaryDirectory() as d:
+            P.run_list(d, post=fake, today="2026-12-06", queries=["도서관"], log=lambda *a: None, delay=0)
+            fp = os.path.join(d, P.OUT, "prism_files.csv")
+            rows = list(csv.DictReader(open(fp, encoding="utf-8-sig")))
+            P.R.write(fp, [dict(rows[0], fileSn=str(i)) for i in range(10)])
+            idx = P.run_reports(d, out=os.path.join(d, "o"), post=fake, log=lambda *a: None, delay=0, minutes=3, clock=clock)
+            self.assertLess(len(idx), 10)
+
 
 if __name__ == "__main__":
     unittest.main()
