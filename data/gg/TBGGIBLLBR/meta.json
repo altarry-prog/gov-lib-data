@@ -1,6 +1,6 @@
 {
   "자료": "경기도 공공도서관 현황",
-  "수집일": "2026-12-05",
+  "수집일": "2026-12-06",
   "상태": "성공",
   "건수": 323,
   "받은건수": 323,
@@ -16,7 +16,6 @@
     "ELECTRN_DATA_CNT",
     "FRN_BOOK_DATA_CNT",
     "HMPG_ADDR",
-    "INSTLEDR_NM",
     "LIBRRY_NM",
     "LOCPLC_ADDR",
     "NONBOOK_DATA_CNT",
