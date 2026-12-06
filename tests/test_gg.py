@@ -63,6 +63,32 @@ class TGG(unittest.TestCase):
             self.assertNotIn("Z", s)                                           # 목록에서 뺀 서비스는 지움
             self.assertTrue(os.path.exists(os.path.join(out, "A", "list.csv")))
 
+    def test_partial_does_not_overwrite_fuller_result(self):
+        # 2026-12-07: 망 오류로 조금만 받은 결과가 앞서 다 받은 것을 덮지 않고, 다음 서비스도 계속 받는다
+        fail = [False]
+        def get(url):
+            res = "A" if "/A?" in url else "B"
+            if fail[0] and res == "A" and "pIndex=2" in url:
+                raise TimeoutError("The read operation timed out")
+            n = 300 if "pIndex=1&" in url else 100
+            return json.dumps({res: [{"head": [{"list_total_count": 400}, {"RESULT": {"CODE": "INFO-000"}}]},
+                                     {"row": [{"SIGUN_NM": "부천시", "NM": f"x{i}"} for i in range(n)]}]})
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "out")
+            with open(os.path.join(d, "c.json"), "w") as f:
+                json.dump({"목록": [{"pk": "", "inf": "X", "res": r, "이름": r} for r in "AB"]}, f)
+            os.environ["GG_KEY"] = "K"
+            try:
+                for day in (5, 6):
+                    fail[0] = day == 6
+                    s = gg.run(get=get, out=out, cat=os.path.join(d, "c.json"), log=lambda *a: None, today=dt.date(2026, 12, day))
+            finally:
+                del os.environ["GG_KEY"]
+            self.assertEqual((s["A"]["상태"], s["A"]["건수"], s["B"]["건수"]), ("성공", 400, 400))
+            self.assertIn("앞선 정리본 유지", s["A"]["비고"])
+            with open(os.path.join(out, "A", "list.csv"), encoding="utf-8-sig") as f:
+                self.assertEqual(len(f.read().splitlines()), 401)
+
 
 if __name__ == "__main__":
     unittest.main()
