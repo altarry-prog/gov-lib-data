@@ -18,6 +18,7 @@ import json
 import os
 import re
 import sys
+import threading
 import time
 import urllib.parse
 import urllib.request
@@ -138,7 +139,7 @@ def split(a, b):
     return [(a, mid.strftime("%Y%m%d") + "2359"), ((mid + dt.timedelta(days=1)).strftime("%Y%m%d") + "0000", b)]
 
 
-def run(since=(2016, 1), calls=900, minutes=50, get=http_get, out=OUT, today=None, log=print, wait=0.3):
+def run(since=(2016, 1), calls=900, minutes=50, get=http_get, out=OUT, today=None, log=print, wait=0.3, parallel=False):
     today = today or dt.date.today()
     key = os.environ.get(KEY, "").strip()
     if not key:
@@ -153,7 +154,8 @@ def run(since=(2016, 1), calls=900, minutes=50, get=http_get, out=OUT, today=Non
     recent = set(allm[-2:])                                    # 최근 두 달은 매번 다시
     todo = [(k, t, m) for k in KINDS for m in allm for t in TERMS
             if f"{k}|{t}|{m}" not in state["끝난"] or m in recent]
-    todo.sort(key=lambda x: (f"{x[0]}|{x[1]}|{x[2]}" in state["실패"], x[2] not in recent, x[2]), reverse=False)
+    # 2026-12-06: 최근 달부터(쓸모 있는 최근 자료가 먼저 차도록). 실패한 묶음은 맨 뒤.
+    todo.sort(key=lambda x: (f"{x[0]}|{x[1]}|{x[2]}" in state["실패"], x[2] not in recent, -int(x[2].replace("-", ""))))
     data = {}
     for k in KINDS:
         p = os.path.join(out, f"{k}.csv")
@@ -162,63 +164,81 @@ def run(since=(2016, 1), calls=900, minutes=50, get=http_get, out=OUT, today=Non
             with open(p, encoding="utf-8-sig") as f:
                 for r in csv.DictReader(f):
                     data[k][r["_id"]] = clean(r)   # 지난 줄도 다시 걸러 저장(칸 규칙이 바뀌어도 남지 않게)
-    used, t0, done = 0, time.time(), 0
+    t0 = time.time()
     kused = {k: 0 for k in KINDS}   # 2026-12-03: 호출 한도는 API(종류)마다 따로 → 종류마다 calls 번까지
+    kdone = {k: 0 for k in KINDS}
     span = state.setdefault("창", {})   # 종류마다 '입력범위값 초과'가 안 나는 기간(일)을 기억해 처음부터 그만큼 나눔
-    for k, term, ym in todo:
-        if time.time() - t0 > minutes * 60:
-            break
-        if kused[k] >= calls:
-            continue
+
+    def work(k):
+        """한 종류(API)의 묶음을 차례로. 2026-12-06: 네 종류는 호출 한도가 따로라 동시에 돌린다(--parallel).
+        429(한도 넘음)가 끝내 나면 그 종류는 오늘 멈춘다 — 남은 묶음을 실패로 적지 않는다."""
         spec = KINDS[k]
-        wins, ok = chunks(window(ym), int(span.get(k) or 31)), True
-        while wins and ok:
-            a, b = wins.pop(0)
-            page = 1
-            while True:
-                q = params(spec, key, a, b, term, page)
-                u = spec["url"] + "?" + urllib.parse.urlencode(q)
-                text, err = None, ""
-                for i in range(3):
-                    used += 1
-                    kused[k] += 1
-                    try:
-                        text = get(u)
+        for kk, term, ym in todo:
+            if kk != k:
+                continue
+            if time.time() - t0 > minutes * 60 or kused[k] >= calls:
+                return
+            wins, ok = chunks(window(ym), int(span.get(k) or 31)), True
+            while wins and ok:
+                a, b = wins.pop(0)
+                page = 1
+                while True:
+                    q = params(spec, key, a, b, term, page)
+                    u = spec["url"] + "?" + urllib.parse.urlencode(q)
+                    text, err = None, ""
+                    for i in range(3):
+                        kused[k] += 1
+                        try:
+                            text = get(u)
+                            break
+                        except Exception as e:  # noqa: BLE001
+                            err = redact(e, key)[:120]
+                            time.sleep(3 * (i + 1))
+                    if text is None and "429" in err:
+                        log(f"{k}: 호출 한도(429) — 이 종류는 오늘 멈춤(호출 {kused[k]})")
+                        return
+                    if text is None:
+                        state["실패"][f"{k}|{term}|{ym}"] = {"날짜": today.isoformat(), "오류": err}
+                        ok = False
                         break
-                    except Exception as e:  # noqa: BLE001
-                        err = redact(e, key)[:120]
-                        time.sleep(3 * (i + 1))
-                if text is None:
-                    state["실패"][f"{k}|{term}|{ym}"] = {"날짜": today.isoformat(), "오류": err}
-                    ok = False
-                    break
-                its, total, msg = items_of(text)
-                if its is None and msg.startswith("07") and a[:8] < b[:8]:   # 입력범위값 초과 → 기간을 반으로 나눠 다시
-                    half = split(a, b)
-                    span[k] = min(int(span.get(k) or 31), days_of(*half[0]))
-                    wins = half + wins
-                    break
-                if its is None:
-                    state["실패"][f"{k}|{term}|{ym}"] = {"날짜": today.isoformat(), "오류": redact(msg, key)}
-                    ok = False
-                    break
-                for r in its:
-                    name = str(r.get("bidNtceNm") or r.get("cntrctNm") or r.get("prdctClsfcNoNm") or r.get("bfSpecRgstNm") or "")
-                    if not KEEP.search(name):
-                        continue
-                    rid = "-".join(str(r.get(x, "")) for x in spec["id"]) or name
-                    row = clean(r)
-                    row["_id"], row["_낱말"] = rid, term
-                    data[k][rid] = {**data[k].get(rid, {}), **row}
-                if page * 100 >= total or not its:
-                    break
-                page += 1
-                time.sleep(wait)
-        if ok:
-            state["끝난"][f"{k}|{term}|{ym}"] = today.isoformat()
-            state["실패"].pop(f"{k}|{term}|{ym}", None)
-            done += 1
-        time.sleep(wait)
+                    its, total, msg = items_of(text)
+                    if its is None and msg.startswith("07") and a[:8] < b[:8]:   # 입력범위값 초과 → 기간을 반으로 나눠 다시
+                        half = split(a, b)
+                        span[k] = min(int(span.get(k) or 31), days_of(*half[0]))
+                        wins = half + wins
+                        break
+                    if its is None:
+                        state["실패"][f"{k}|{term}|{ym}"] = {"날짜": today.isoformat(), "오류": redact(msg, key)}
+                        ok = False
+                        break
+                    for r in its:
+                        name = str(r.get("bidNtceNm") or r.get("cntrctNm") or r.get("prdctClsfcNoNm") or r.get("bfSpecRgstNm") or "")
+                        if not KEEP.search(name):
+                            continue
+                        rid = "-".join(str(r.get(x, "")) for x in spec["id"]) or name
+                        row = clean(r)
+                        row["_id"], row["_낱말"] = rid, term
+                        data[k][rid] = {**data[k].get(rid, {}), **row}
+                    if page * 100 >= total or not its:
+                        break
+                    page += 1
+                    time.sleep(wait)
+            if ok:
+                state["끝난"][f"{k}|{term}|{ym}"] = today.isoformat()
+                state["실패"].pop(f"{k}|{term}|{ym}", None)
+                kdone[k] += 1
+            time.sleep(wait)
+
+    if parallel:
+        ths = [threading.Thread(target=work, args=(k,)) for k in KINDS]
+        for t in ths:
+            t.start()
+        for t in ths:
+            t.join()
+    else:
+        for k in KINDS:
+            work(k)
+    used, done = sum(kused.values()), sum(kdone.values())
     for k, rows in data.items():
         if not rows:
             continue
@@ -269,10 +289,11 @@ if __name__ == "__main__":
     r.add_argument("--since", default="2016-01")
     r.add_argument("--calls", type=int, default=900)
     r.add_argument("--minutes", type=int, default=50)
+    r.add_argument("--parallel", action="store_true", help="네 종류(API)를 동시에(호출 한도가 종류마다 따로)")
     sub.add_parser("check")
     a = ap.parse_args()
     if a.cmd == "check":
         check()
         raise SystemExit(0)
     y, m = map(int, a.since.split("-"))
-    run(since=(y, m), calls=a.calls, minutes=a.minutes)
+    run(since=(y, m), calls=a.calls, minutes=a.minutes, parallel=a.parallel)
