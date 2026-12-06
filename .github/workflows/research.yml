@@ -6,7 +6,7 @@ on:
     - cron: "10 */4 * * *"   # 4시간마다(하루 6번). 밀린 프리즘 보고서를 다 찾으면 매일로 줄인다
   workflow_dispatch:
     inputs:
-      max: { description: "이번에 받을 보고서 수", required: false, default: "300" }
+      max: { description: "이번에 받을 보고서 수", required: false, default: "600" }
 permissions:
   contents: write
   actions: write
@@ -21,23 +21,34 @@ jobs:
         with: { python-version: "3.12" }
       - name: 시험
         run: python3 -m unittest discover -s tests
+      - name: 목록을 오늘 이미 받았나(이어 달리기 때는 원문만)
+        id: today
+        run: |
+          # 2026-12-06: 이어 달리기마다 목록 세 단계(연구용역 29분·회의록 28분·프리즘 11분)를 다시 돌아 실행 시간의 60%를 썼다.
+          D=$(python3 -c "import json;print(json.load(open('data/research/prism.meta.json')).get('수집일',''))" 2>/dev/null || true)
+          if [ "$D" = "$(date -u +%F)" ]; then echo "lists=done" >> "$GITHUB_OUTPUT"; echo "목록은 오늘($D, UTC) 받음 → 원문만"; fi
       - name: 공공데이터포털 기관별 연구용역 목록
+        if: steps.today.outputs.lists != 'done'
         env: { DATA_GO_KR_KEY: "${{ secrets.DATA_GO_KR_KEY }}" }
         run: python3 -u collectors/research.py run
       - name: 지방의회 회의록 문화 안건(세분화 '계획·정책')
+        if: steps.today.outputs.lists != 'done'
         continue-on-error: true
         timeout-minutes: 60
         env: { DATA_GO_KR_KEY: "${{ secrets.DATA_GO_KR_KEY }}" }
         run: python3 -u collectors/council_minutes.py run
       - name: 프리즘 문화 분야 과제 목록
+        if: steps.today.outputs.lists != 'done'
         timeout-minutes: 90       # 12-05: 프리즘 무응답으로 이 단계가 3시간을 다 써 앞 단계 목록까지 못 올림
         continue-on-error: true
         run: python3 -u collectors/prism.py list
       - name: LIMAC 지방 투자사업 타당성조사 목록·조사지침(키 없음)
+        if: steps.today.outputs.lists != 'done'
         timeout-minutes: 15
         continue-on-error: true
         run: python3 -u collectors/limac.py
       - name: 목록 반영(공개)
+        if: steps.today.outputs.lists != 'done'
         run: |
           git config user.name "gov-lib-data bot"
           git config user.email "actions@users.noreply.github.com"
@@ -48,12 +59,12 @@ jobs:
       - name: 보고서 원문 → culture-research(비공개)
         env:
           GH_TOKEN: ${{ secrets.DATA_REPOS_TOKEN }}
-          MAX: ${{ github.event.inputs.max || '300' }}
+          MAX: ${{ github.event.inputs.max || '600' }}
         run: bash collectors/push_reports.sh   # 릴리스 reports-날짜(-2, -3 …: 첨부 1000개 한도)
       - name: 보고서 받은 수 저장
         if: ${{ !cancelled() }}
         run: |
-          git add data/research/reports_progress.json 2>/dev/null || true
+          git add data/research/reports_progress.json data/research/prism_report_skip.json 2>/dev/null || true
           git diff --cached --quiet || { git commit -m "research: 보고서 원문 받은 수"; for i in 1 2 3 4 5; do git pull --rebase --autostash -q && git push -q && break; sleep $((i*10)); done; }
       - name: 남았으면 바로 다음 실행(쉬지 않기, 성공했을 때만)
         env: { GH_TOKEN: "${{ github.token }}" }
