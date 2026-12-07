@@ -79,7 +79,7 @@ def run(out=OUT, key=None, secret=None, get=http_get, years=None, today=None, lo
             if str(sido.get("errCd")) in ("-401", "-100"):
                 skipped.append(f"{y}: {sido.get('errCd')} {sido.get('errMsg')}")
             continue
-        rows = []
+        rows, sgg_names = [], {}
         for s in sido.get("result") or []:
             cd = s.get("adm_cd")
             try:
@@ -88,10 +88,16 @@ def run(out=OUT, key=None, secret=None, get=http_get, years=None, today=None, lo
             except Exception as e:  # noqa: BLE001
                 skipped.append(f"{y} {cd}: {str(e)[:100]}")
                 continue
+            try:   # 2026-12-07: 시군구 이름(SGIS 코드는 행안부와 달라 이름 없이는 시군구로 묶을 수 없음) — 실패해도 계속
+                sg = call(get, "stats/searchpopulation.json", wait=wait, hide=(tok,), accessToken=tok, year=y, adm_cd=cd, low_search=1)
+                sgg_names.update({str(r.get("adm_cd")): r.get("adm_nm", "") for r in sg.get("result") or [] if len(str(r.get("adm_cd", ""))) == 5})
+            except Exception as e:  # noqa: BLE001
+                skipped.append(f"{y} {cd} 시군구 이름: {str(e)[:80]}")
             hmap = {r.get("adm_cd"): r for r in hh.get("result") or []}
             for r in pop.get("result") or []:
                 h = hmap.get(r.get("adm_cd"), {})
-                rows.append({"연도": y, "시도코드": cd, "시도": s.get("adm_nm", ""), "행정구역코드": r.get("adm_cd", ""), "행정구역명": r.get("adm_nm", ""),
+                rows.append({"연도": y, "시도코드": cd, "시도": s.get("adm_nm", ""), "시군구코드": str(r.get("adm_cd", ""))[:5],
+                             "시군구": sgg_names.get(str(r.get("adm_cd", ""))[:5], ""), "행정구역코드": r.get("adm_cd", ""), "행정구역명": r.get("adm_nm", ""),
                              "인구": r.get("population", ""), "가구": h.get("household_cnt", ""), "평균가구원수": h.get("avg_family_member_cnt", "")})
             time.sleep(0.3)
         if rows:
@@ -100,6 +106,23 @@ def run(out=OUT, key=None, secret=None, get=http_get, years=None, today=None, lo
                 w.writeheader()
                 w.writerows(rows)
             counts[str(y)] = len(rows)
+    names = {}
+    for y in sorted(years, reverse=True):   # 가장 최근 연도 파일의 시군구 이름으로, 이름 칸이 없는 지난 연도 파일을 채운다(코드가 같은 곳만)
+        p = os.path.join(out, f"emd_{y}.csv")
+        if not os.path.exists(p):
+            continue
+        rs = list(csv.DictReader(open(p, encoding="utf-8-sig")))
+        if rs and rs[0].get("시군구") is not None:
+            names = names or {r["시군구코드"]: r["시군구"] for r in rs if r.get("시군구")}
+        elif rs and names:
+            for r in rs:
+                r["시군구코드"] = str(r.get("행정구역코드", ""))[:5]
+                r["시군구"] = names.get(r["시군구코드"], "")
+            cols = ["연도", "시도코드", "시도", "시군구코드", "시군구", "행정구역코드", "행정구역명", "인구", "가구", "평균가구원수"]
+            with open(p, "w", encoding="utf-8-sig", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
+                w.writeheader()
+                w.writerows(rs)
     old = {}
     try:
         old = json.load(open(os.path.join(out, "meta.json"), encoding="utf-8"))
@@ -108,7 +131,7 @@ def run(out=OUT, key=None, secret=None, get=http_get, years=None, today=None, lo
     meta = {"원천": "SGIS 통계지리정보서비스 OpenAPI(인구주택총조사)", "원천주소": "https://sgis.mods.go.kr/developer/html/newOpenApi/api/dataApi/census.html",
             "호출": [API + "stats/searchpopulation.json", API + "stats/household.json"], "수집일": today.isoformat(), "이용조건": LICENSE,
             "단위": "읍면동", "연도별 줄": {**old.get("연도별 줄", {}), **counts}, "건너뜀": skipped[:40],
-            "주의": "행정구역코드는 SGIS 체계(행안부 코드와 다름)", "상태": "일부" if skipped else ("완료" if counts or old.get("연도별 줄") else "자료 없음")}
+            "주의": "행정구역코드는 SGIS 체계(행안부 코드와 다름). 시군구 이름은 SGIS 시군구 목록(가장 최근 연도)으로 붙임", "상태": "일부" if skipped else ("완료" if counts or old.get("연도별 줄") else "자료 없음")}
     json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     log(f"SGIS 읍면동 인구: {counts}, 건너뜀 {len(skipped)}")
     return meta
