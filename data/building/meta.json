@@ -7,12 +7,41 @@
  "뺀 칸": "주소·좌표·대지위치",
  "대상": 1328,
  "붙임": 0,
- "주소 없음": 223,
- "건물 못 찾음": 1104,
+ "주소 없음": 1,
+ "건물 못 찾음": 30,
  "실패": [
-  "L2060147016: HTTP Error 503: Service Unavailable"
+  "30건 연달아 못 붙여 멈춤"
  ],
  "상태": "주소 변환 확인 필요",
  "주의": "도로명주소→지번으로 찾은 것이라 한 대지에 여러 동이면 '건물 고른 방법'을 본다. 복합건물·임차 도서관은 건물 전체 연면적일 수 있다.",
- "주소 변환 응답 칸": "addr_type, adm_cd, adm_nm, bd_main_nm, bd_sub_nm, jibun_main_no, jibun_sub_no, leg_cd, leg_nm, ri_cd, ri_nm, road_cd, road_nm, road_nm_main_no, road_nm_sub_no, sgg_cd, sgg_nm, sido_cd, sido_nm, x, y"
+ "주소 변환 응답 칸": "addr_type, adm_cd, adm_nm, bd_main_nm, bd_sub_nm, jibun_main_no, jibun_sub_no, leg_cd, leg_nm, ri_cd, ri_nm, road_cd, road_nm, road_nm_main_no, road_nm_sub_no, sgg_cd, sgg_nm, sido_cd, sido_nm, x, y",
+ "못 바꾼 모양": {
+  "leg_cd 10자리, 본번 있음": 30
+ },
+ "못 바꾼 예(지역 코드만)": [
+  {
+   "sido_cd": "32",
+   "sgg_cd": "32030",
+   "adm_cd": "32030620",
+   "leg_cd": "5115012100",
+   "ri_cd": "5115012100",
+   "addr_type": "6"
+  },
+  {
+   "sido_cd": "32",
+   "sgg_cd": "32030",
+   "adm_cd": "32030580",
+   "leg_cd": "5115011100",
+   "ri_cd": "5115011100",
+   "addr_type": "6"
+  },
+  {
+   "sido_cd": "32",
+   "sgg_cd": "32030",
+   "adm_cd": "32030110",
+   "leg_cd": "5115025022",
+   "ri_cd": "5115025022",
+   "addr_type": "6"
+  }
+ ]
 }
