@@ -14,6 +14,7 @@ import csv
 import datetime
 import gzip
 import shutil
+import signal
 import hashlib
 import io
 import json
@@ -164,6 +165,36 @@ def offload(d, pk, raw_dir, today, log=print):
     return True
 
 
+ITEM_SECONDS = int(os.environ.get("FILE_BULK_ITEM_SECONDS", "600"))
+
+
+class ItemTimeout(BaseException):   # 안쪽의 except Exception(다시 시도)이 삼키지 않게
+    pass
+
+
+class item_limit:
+    """자료 하나에 쓸 수 있는 시간(2026-12-07: 큰 파일 하나가 84분 멈춰 2시간 한도에 취소, 그 실행에서 받은 83건을 다 잃음)."""
+    def __init__(self, seconds):
+        self.seconds = seconds
+
+    def _stop(self, *_):
+        raise ItemTimeout(f"{self.seconds}초 넘게 걸려 건너뜀")
+
+    def __enter__(self):
+        try:
+            self.old = signal.signal(signal.SIGALRM, self._stop)
+        except (ValueError, AttributeError):   # 주 스레드가 아니거나 SIGALRM 이 없는 곳
+            self.seconds = 0
+        if self.seconds:
+            signal.alarm(self.seconds)
+
+    def __exit__(self, *_):
+        if self.seconds:
+            signal.alarm(0)
+            signal.signal(signal.SIGALRM, self.old)
+        return False
+
+
 def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=200, minutes=60, today=None, log=print, delay=1.0, refetch_path=REFETCH):
     today = today or datetime.date.today().isoformat()
     if rows is None:
@@ -205,53 +236,54 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
             break
         st = {**c, "상태": "", "건수": "", "지문": "", "비고": "", "수집일": today}
         try:
-            page = get(c["원천"]).decode("utf-8", "replace")
-            fields = sf.parse_page(page)["항목"]
-            lic = fields.get("이용허락범위", "") or next((x.strip() for x in LICENSE.findall(page) if x.strip() and "이용허락" not in x), "")
-            st["이용허락범위"] = re.sub(r"\s+", " ", lic.split('"')[0]).strip()[:60]
-            b, how = R.fetch_file(c["원천"], get=get, post=post, raw=page)
-            if b is None:
-                # 바로가기 자료는 실패가 아니라 '외부 링크' — 다시 하기 대상에서 빠짐(원천 수정일이 바뀌면 다시 봄)
-                st.update({"상태": "외부 링크" if how == R.EXTERNAL else "실패", "비고": how})
-            else:
-                fp = hashlib.sha256(b).hexdigest()[:16]
-                kind = R.kind_of(b)
-                ext = {"xlsx": "xlsx", "pdf": "pdf", "ole": "xls_or_hwp"}.get(kind, c["확장자"] or "csv")
-                d = os.path.join(out, c["pk"])
-                os.makedirs(d, exist_ok=True)
-                with open(os.path.join(raw_dir, f"{c['pk']}.{ext}"), "wb") as f:
-                    f.write(b)
-                meta = {"자료": c["목록명"], "제공기관": c["기관"], "원천 목록 번호": c["pk"], "원천": c["원천"], "받은 주소": how.split("&dataNm=")[0],
-                        "수집일": today, "기준일": c["수정일"], "이용조건": st["이용허락범위"] or "미확인", "분야": c["분야"], "원본": f"Release 첨부 {c['pk']}.{ext}",
-                        "크기": len(b), "지문": fp}
-                if no_derivative(meta["이용조건"]):
-                    meta.update({"상태": "성공(원본만)", "정리본": "공개 안 함", "정리본 안 둔 이유": NO_DERIV_NOTE})
-                elif kind in ("csv", "xlsx") and c["확장자"] in ("csv", "xlsx", ""):
-                    cols, data = table_rows(b, kind)
-                    clean = [ca.clean_row(r) for r in data]
-                    keep = [x for x in cols if any(x in r for r in clean[:50])] if clean else []
-                    buf = io.StringIO()
-                    w = csv.DictWriter(buf, fieldnames=keep, extrasaction="ignore")
-                    w.writeheader()
-                    w.writerows(clean)
-                    with gzip.open(os.path.join(d, "latest.csv.gz"), "wt", encoding="utf-8-sig", newline="") as f:
-                        f.write(buf.getvalue())
-                    counts = {}
-                    for r in data:
-                        k = ca.region_of(r)
-                        counts[k] = counts.get(k, 0) + 1
-                    save_csv(os.path.join(d, "by_sigungu.csv"),
-                             [{"시도": a or "(미상)", "시군구": s or "(미상)", "항목": c["목록명"], "값": v, "기준일": c["수정일"]} for (a, s), v in sorted(counts.items())],
-                             ["시도", "시군구", "항목", "값", "기준일"])
-                    meta.update({"건수": len(data), "남긴 칸": keep, "뺀 칸": [x for x in cols if x not in keep], "상태": "성공"})
-                    st["건수"] = len(data)
+            with item_limit(ITEM_SECONDS):
+                page = get(c["원천"]).decode("utf-8", "replace")
+                fields = sf.parse_page(page)["항목"]
+                lic = fields.get("이용허락범위", "") or next((x.strip() for x in LICENSE.findall(page) if x.strip() and "이용허락" not in x), "")
+                st["이용허락범위"] = re.sub(r"\s+", " ", lic.split('"')[0]).strip()[:60]
+                b, how = R.fetch_file(c["원천"], get=get, post=post, raw=page)
+                if b is None:
+                    # 바로가기 자료는 실패가 아니라 '외부 링크' — 다시 하기 대상에서 빠짐(원천 수정일이 바뀌면 다시 봄)
+                    st.update({"상태": "외부 링크" if how == R.EXTERNAL else "실패", "비고": how})
                 else:
-                    meta.update({"상태": "성공(원본만)", "비고": f"{kind} 형식이라 표로 풀지 않음"})
-                with open(os.path.join(d, "meta.json"), "w", encoding="utf-8") as f:
-                    json.dump(meta, f, ensure_ascii=False, indent=1)
-                offload(d, c["pk"], raw_dir, today, log)
-                st.update({"상태": meta["상태"], "지문": fp})
-        except Exception as e:  # noqa: BLE001
+                    fp = hashlib.sha256(b).hexdigest()[:16]
+                    kind = R.kind_of(b)
+                    ext = {"xlsx": "xlsx", "pdf": "pdf", "ole": "xls_or_hwp"}.get(kind, c["확장자"] or "csv")
+                    d = os.path.join(out, c["pk"])
+                    os.makedirs(d, exist_ok=True)
+                    with open(os.path.join(raw_dir, f"{c['pk']}.{ext}"), "wb") as f:
+                        f.write(b)
+                    meta = {"자료": c["목록명"], "제공기관": c["기관"], "원천 목록 번호": c["pk"], "원천": c["원천"], "받은 주소": how.split("&dataNm=")[0],
+                            "수집일": today, "기준일": c["수정일"], "이용조건": st["이용허락범위"] or "미확인", "분야": c["분야"], "원본": f"Release 첨부 {c['pk']}.{ext}",
+                            "크기": len(b), "지문": fp}
+                    if no_derivative(meta["이용조건"]):
+                        meta.update({"상태": "성공(원본만)", "정리본": "공개 안 함", "정리본 안 둔 이유": NO_DERIV_NOTE})
+                    elif kind in ("csv", "xlsx") and c["확장자"] in ("csv", "xlsx", ""):
+                        cols, data = table_rows(b, kind)
+                        clean = [ca.clean_row(r) for r in data]
+                        keep = [x for x in cols if any(x in r for r in clean[:50])] if clean else []
+                        buf = io.StringIO()
+                        w = csv.DictWriter(buf, fieldnames=keep, extrasaction="ignore")
+                        w.writeheader()
+                        w.writerows(clean)
+                        with gzip.open(os.path.join(d, "latest.csv.gz"), "wt", encoding="utf-8-sig", newline="") as f:
+                            f.write(buf.getvalue())
+                        counts = {}
+                        for r in data:
+                            k = ca.region_of(r)
+                            counts[k] = counts.get(k, 0) + 1
+                        save_csv(os.path.join(d, "by_sigungu.csv"),
+                                 [{"시도": a or "(미상)", "시군구": s or "(미상)", "항목": c["목록명"], "값": v, "기준일": c["수정일"]} for (a, s), v in sorted(counts.items())],
+                                 ["시도", "시군구", "항목", "값", "기준일"])
+                        meta.update({"건수": len(data), "남긴 칸": keep, "뺀 칸": [x for x in cols if x not in keep], "상태": "성공"})
+                        st["건수"] = len(data)
+                    else:
+                        meta.update({"상태": "성공(원본만)", "비고": f"{kind} 형식이라 표로 풀지 않음"})
+                    with open(os.path.join(d, "meta.json"), "w", encoding="utf-8") as f:
+                        json.dump(meta, f, ensure_ascii=False, indent=1)
+                    offload(d, c["pk"], raw_dir, today, log)
+                    st.update({"상태": meta["상태"], "지문": fp})
+        except (Exception, ItemTimeout) as e:  # noqa: BLE001
             st.update({"상태": "실패", "비고": ca.redact(str(e), key)[:120] if key else str(e)[:120]})
         state[c["pk"]] = st
         done += 1
