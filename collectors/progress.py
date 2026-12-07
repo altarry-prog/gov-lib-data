@@ -264,8 +264,10 @@ def build(get_text=http_text, today=None):
     pr = jload("data/research/prism.meta.json") or {}
     if rp or m:   # 2026-12-03: 진행률은 가장 오래 걸리는 프리즘 최종보고서 원문 기준(목록은 다 받음)
         have, tot = int(rp.get("받은 보고서") or 0), int(rp.get("전체 보고서") or pr.get("최종보고서 파일") or 0)
-        rows.append(item("research", have, tot or have, "보고서",
-                         f"프리즘 원문 하루 400건쯤(비공개 저장소) · 과제 목록 {int(pr.get('과제') or 0):,}건 다 받음 · 공공데이터포털 연구용역 표 {(m or {}).get('받은 자료', '')}/{(m or {}).get('찾은 자료', '')}"))
+        gone = int(rp.get("받을 수 없음") or 0)   # 2026-12-07: 401·파일 아님 등 받을 수 없는 원문은 끝난 것으로 셈(아니면 90%에서 멈춰 보임)
+        rows.append(item("research", have + gone, tot or have, "보고서",
+                         f"프리즘 원문 {have:,}개 받음 · 받을 수 없음 {gone:,}(401·파일 아님·95MB 넘음, 30일 뒤 다시) · 남음 {int(rp.get('남은 보고서') or 0):,}(비공개 저장소)"
+                         f" · 과제 목록 {int(pr.get('과제') or 0):,}건 다 받음 · 공공데이터포털 연구용역 표 {(m or {}).get('받은 자료', '')}/{(m or {}).get('찾은 자료', '')}"))
 
     g2 = jload("data/g2b_culture/meta.json")
     if g2:
