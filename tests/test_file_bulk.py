@@ -30,6 +30,25 @@ def post(url, data, timeout=0):
 
 
 class T(unittest.TestCase):
+    def test_stuck_item_is_skipped(self):
+        # 2026-12-07: 한 자료가 멈춰도 그 건만 실패로 적고 다음 자료를 받는다
+        import time
+        def slow(url, timeout=0):
+            if "FILE_1001" in url:
+                time.sleep(30)
+            return get(url)
+        old, FB.ITEM_SECONDS = FB.ITEM_SECONDS, 1
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                t0 = time.time()
+                s = FB.run(os.path.join(d, "data"), os.path.join(d, "raw"), "K", get=slow, post=post, rows=LIST, today="2026-12-07", log=lambda *a: None, delay=0)
+                self.assertLess(time.time() - t0, 20)
+                self.assertEqual((s["받은 자료"], s["실패"], s["남은 것"]), (1, 1, 0))
+                st = FB.load_state(os.path.join(d, "data", "_state.csv"))
+                self.assertIn("넘게 걸려 건너뜀", st["1001"]["비고"])
+        finally:
+            FB.ITEM_SECONDS = old
+
     def test_run_and_resume(self):
         with tempfile.TemporaryDirectory() as d:
             out, raw = os.path.join(d, "data"), os.path.join(d, "raw")
