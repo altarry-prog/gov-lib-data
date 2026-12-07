@@ -1,11 +1,14 @@
 name: g2b-culture
 # 나라장터 문화 분야 용역(입찰공고·사전규격·개찰·계약) — 계획·연구·조사·타당성·설계 용역 목록. 2016-01~ 한 달씩, 하루 900회까지.
-# 매일 + 수동. 남은 묶음이 있어도 하루 한도 때문에 이어 달리기는 하지 않는다(다음 날 예약이 이어 받음). 키 DATA_GO_KR_KEY.
+# 매일 + 수동. 키 DATA_GO_KR_KEY.
+# 2026-12-07: bid·result·contract 는 운영계정(하루 10만 회) → 종류마다 한도를 따로(collectors/g2b_culture.py LIMITS),
+# 남은 묶음이 있고 이번에 운영계정 쪽을 하나라도 끝냈으면 바로 다음 실행(이어 달리기). prespec(개발계정 1천 회)은 매일 예약으로만.
 on:
   schedule: [{ cron: "23 18 * * *" }]   # 매일 03:23(한국 시각)
   workflow_dispatch:
 permissions:
   contents: write
+  actions: write
 concurrency: { group: "${{ github.workflow }}", cancel-in-progress: false }
 jobs:
   g2b:
@@ -18,9 +21,11 @@ jobs:
       - name: 시험
         run: python3 -m unittest discover -s tests
       - name: 수집
-        timeout-minutes: 165
+        timeout-minutes: 160
         env: { DATA_GO_KR_KEY: "${{ secrets.DATA_GO_KR_KEY }}" }
-        run: python3 -u collectors/g2b_culture.py check || true; python3 -u collectors/g2b_culture.py run --calls 950 --minutes 150 --parallel   # 12-06: 네 API 동시(한도가 따로) → 하루 호출 약 1,500 → 3,800
+        run: |
+          python3 -u collectors/g2b_culture.py check || true   # 키가 종류마다 되는지 먼저(하루 창), 안 되는 종류는 건너뜀
+          python3 -u collectors/g2b_culture.py run --minutes 140 --parallel --skip-bad-key
       - name: 반영
         if: ${{ !cancelled() }}
         run: |
@@ -28,3 +33,9 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add -A data/g2b_culture data/_check/g2b_check.json
           git diff --cached --quiet || { git commit -qm "g2b-culture: $(date +%F) 수집"; for i in 1 2 3 4 5; do git pull --rebase --autostash -q && git push -q && break; sleep $((i*10)); done; }
+      - name: 남았으면 바로 다음 실행(운영계정 쪽을 이번에 끝낸 게 있을 때만)
+        if: ${{ success() }}
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          read LEFT DONE < <(python3 -c "import json;m=json.load(open('data/g2b_culture/meta.json'));k=m.get('종류별',{});print(m.get('운영계정 남은 묶음',0), sum(v.get('끝낸 묶음',0) for n,v in k.items() if v.get('한도',0)>5000))" 2>/dev/null || echo "0 0")
+          if [ "${LEFT:-0}" -gt 0 ] && [ "${DONE:-0}" -gt 0 ]; then echo "운영계정 남은 묶음 $LEFT (이번에 $DONE 끝냄) → 다음 실행"; gh workflow run g2b-culture.yml --ref main -R "${{ github.repository }}"; else echo "이어 달리기 안 함(남은 $LEFT, 이번에 끝냄 $DONE)"; fi

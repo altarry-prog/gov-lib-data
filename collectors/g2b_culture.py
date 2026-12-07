@@ -8,7 +8,7 @@
 - 계약      15129427  https://apis.data.go.kr/1230000/ao/CntrctInfoService/getCntrctInfoListServcPPSSrch
 검색: 문화 낱말(도서관·박물관·문화시설 …)로 한 달씩 찾고, 이름에 계획·연구·조사·타당성·용역·설계·컨설팅이 든 것만 남긴다.
 저장: data/g2b_culture/<종류>.csv(공고번호 기준 중복 없음), meta.json, _state.json. 담당자·전화·이메일·대표자 칸은 저장하지 않는다.
-하루 호출 한도(개발계정 1,000회/API)를 넘지 않게 --calls 로 끊고, 남으면 다음 실행이 이어 받는다.
+하루 호출 한도는 종류마다 따로(LIMITS: bid·result·contract 운영계정 10만, prespec 개발계정 1천, 2026-12-07). 남으면 다음 실행이 이어 받는다.
 사용: python3 collectors/g2b_culture.py run [--since 2016-01] [--calls 900] [--minutes 50]
 """
 import argparse
@@ -34,6 +34,9 @@ KINDS = {
     "contract": {"url": B + "ao/CntrctInfoService/getCntrctInfoListServcPPSSrch", "q": "cntrctNm", "id": ("untyCntrctNo",), "pk": "15129427",
                  "date": ("inqryBgnDate", "inqryEndDate", 8)},   # 계약은 날짜 칸 이름·자리수가 다름(필수값 08 오류)
 }
+# 2026-12-07: bid·result·contract 는 운영계정 승인(하루 100,000회), prespec 은 개발계정(하루 1,000회) 그대로 → 종류마다 한도를 따로 둔다.
+LIMITS = {"bid": 95000, "result": 95000, "contract": 95000, "prespec": 950}
+AUTH = re.compile(r"SERVICE_KEY|NOT_REGISTERED|UNREGISTERED|DEADLINE|LIMITED_NUMBER|\b(20|22|30|31|32)\b")
 TERMS = ["도서관", "박물관", "미술관", "문화시설", "문화예술회관", "공연장", "문화재단", "생활문화", "문화도시", "지역문화",
          "체육시설", "관광", "국가유산", "문화재", "독서", "기록관", "문화원", "문화예술"]
 KEEP = re.compile(r"계획|연구|조사|타당성|용역|설계|컨설팅|진단|평가|전략|로드맵|마스터플랜|검증|검토|자문|감리")   # 검증·검토 용역(남의 용역을 검토하는 일)도 본다
@@ -140,7 +143,7 @@ def split(a, b):
     return [(a, mid.strftime("%Y%m%d") + "2359"), ((mid + dt.timedelta(days=1)).strftime("%Y%m%d") + "0000", b)]
 
 
-def run(since=(2016, 1), calls=900, minutes=50, get=http_get, out=OUT, today=None, log=print, wait=0.3, parallel=False):
+def run(since=(2016, 1), calls=None, minutes=50, get=http_get, out=OUT, today=None, log=print, wait=0.3, parallel=False, limits=None, skip=()):
     today = today or dt.date.today()
     key = os.environ.get(KEY, "").strip()
     if not key:
@@ -151,6 +154,11 @@ def run(since=(2016, 1), calls=900, minutes=50, get=http_get, out=OUT, today=Non
     if state.get("판") != 2:   # 2026-12-03: 오류 응답을 0건 성공으로 적은 bid·result·contract 묶음을 지우고 다시
         state["끝난"] = {k: v for k, v in state["끝난"].items() if k.split("|")[0] == "prespec"}
         state["판"] = 2
+    # 2026-12-07: 하루 한도(429)로 '실패'에 적힌 묶음(722)은 실패가 아니다 → 지워서 맨 뒤로 밀리지 않고 다시 받게 한다.
+    state["실패"] = {k: v for k, v in state["실패"].items() if "429" not in str(v.get("오류", ""))}
+    lim = dict(LIMITS, **(limits or {}))
+    if calls:   # 예전 --calls(모든 종류 같은 한도)
+        lim = {k: calls for k in KINDS}
     allm = months(since, today)
     recent = set(allm[-2:])                                    # 최근 두 달은 매번 다시
     todo = [(k, t, m) for k in KINDS for m in allm for t in TERMS
@@ -177,7 +185,7 @@ def run(since=(2016, 1), calls=900, minutes=50, get=http_get, out=OUT, today=Non
         for kk, term, ym in todo:
             if kk != k:
                 continue
-            if time.time() - t0 > minutes * 60 or kused[k] >= calls:
+            if time.time() - t0 > minutes * 60 or kused[k] >= lim[k]:
                 return
             wins, ok = chunks(window(ym), int(span.get(k) or 31)), True
             while wins and ok:
@@ -230,15 +238,26 @@ def run(since=(2016, 1), calls=900, minutes=50, get=http_get, out=OUT, today=Non
                 kdone[k] += 1
             time.sleep(wait)
 
+    stopped = {}
+
+    def work_safe(k):
+        if k in skip:
+            stopped[k] = "건너뜀(키 확인 실패)"
+            return
+        try:
+            work(k)
+        except Exception as e:  # noqa: BLE001  한 종류가 죽어도 나머지·저장은 계속
+            stopped[k] = "오류: " + redact(e, key)[:100]
+
     if parallel:
-        ths = [threading.Thread(target=work, args=(k,)) for k in KINDS]
+        ths = [threading.Thread(target=work_safe, args=(k,)) for k in KINDS]
         for t in ths:
             t.start()
         for t in ths:
             t.join()
     else:
         for k in KINDS:
-            work(k)
+            work_safe(k)
     used, done = sum(kused.values()), sum(kdone.values())
     for k, rows in data.items():
         if not rows:
@@ -248,15 +267,18 @@ def run(since=(2016, 1), calls=900, minutes=50, get=http_get, out=OUT, today=Non
             w = csv.DictWriter(f, fieldnames=fields)
             w.writeheader()
             w.writerows(sorted(rows.values(), key=lambda r: r["_id"]))
-    left = sum(1 for k in KINDS for m in allm for t in TERMS if f"{k}|{t}|{m}" not in state["끝난"])
+    kleft = {k: sum(1 for m in allm for t in TERMS if f"{k}|{t}|{m}" not in state["끝난"]) for k in KINDS}
+    left = sum(kleft.values())
     meta = {"자료": "나라장터 문화 분야 용역(입찰공고·사전규격·개찰결과·계약) — 계획·연구·조사·타당성·설계 용역만",
             "원천": {k: f"https://www.data.go.kr/data/{v['pk']}/openapi.do" for k, v in KINDS.items()},
             "수집일": today.isoformat(), "기간": f"{allm[0]}~{allm[-1]}", "낱말": TERMS, "건수": {k: len(v) for k, v in data.items()},
             "이번 호출": used, "이번에 끝낸 묶음": done, "남은 것": left, "실패": len(state["실패"]),
+            "종류별": {k: {"호출": kused[k], "한도": lim[k], "끝낸 묶음": kdone[k], "남은 묶음": kleft[k], **({"멈춤": stopped[k]} if k in stopped else {})} for k in KINDS},
+            "운영계정 남은 묶음": sum(v for k, v in kleft.items() if lim[k] > 5000),
             "상태": "성공" if not left and not state["실패"] else "일부", "이용조건": LICENSE}
     json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     json.dump(state, open(sp, "w", encoding="utf-8"), ensure_ascii=False, indent=0, sort_keys=True)
-    log(json.dumps({k: meta[k] for k in ("건수", "이번 호출", "남은 것", "실패", "상태")}, ensure_ascii=False))
+    log(json.dumps({k: meta[k] for k in ("건수", "이번 호출", "남은 것", "실패", "상태", "종류별")}, ensure_ascii=False))
     return meta
 
 
@@ -264,8 +286,8 @@ def check(get=http_get, today=None, term="도서관", out=os.path.join(ROOT, "da
     """2026-12-03: bid·result·contract 가 몇백 묶음째 0건 → 종류마다 지난달 한 번씩 불러 응답 머리만 남긴다(키는 가림)."""
     key = os.environ.get(KEY, "")
     today = today or dt.date.today()
-    last = (today.replace(day=1) - dt.timedelta(days=1))
-    a, b = window(f"{last.year:04d}-{last.month:02d}")
+    last = today - dt.timedelta(days=7)   # 2026-12-07: 한 달 창은 bid·result·contract 에서 '07 입력범위값 초과'라 키 확인이 안 됨 → 하루 창
+    a, b = last.strftime("%Y%m%d") + "0000", last.strftime("%Y%m%d") + "2359"
     res = {}
     for k, spec in KINDS.items():
         q = params(spec, key, a, b, term, 1, rows="5")
@@ -277,6 +299,9 @@ def check(get=http_get, today=None, term="도서관", out=os.path.join(ROOT, "da
                       "응답 앞부분": redact(text[:200], key) if not its else ""}
         except Exception as e:  # noqa: BLE001
             res[k] = {"오류": redact(e, key)[:160]}
+        r = res[k]
+        bad = r.get("받은 줄") is None or (r.get("오류") and (AUTH.search(str(r["오류"]) + str(r.get("응답 앞부분", ""))) or "429" in str(r["오류"])))
+        r["키"] = "됨" if not bad else ("한도(429)" if "429" in str(r.get("오류", "")) else "안 됨")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     json.dump({"확인일": today.isoformat(), "기간": f"{a}~{b}", "낱말": term, "결과": res}, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(json.dumps(res, ensure_ascii=False))
@@ -288,7 +313,8 @@ if __name__ == "__main__":
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run")
     r.add_argument("--since", default="2016-01")
-    r.add_argument("--calls", type=int, default=900)
+    r.add_argument("--calls", type=int, default=0, help="모든 종류 같은 한도(예전 방식). 0이면 LIMITS")
+    r.add_argument("--skip-bad-key", action="store_true", help="data/_check/g2b_check.json 에서 키가 '안 됨'인 종류는 건너뜀")
     r.add_argument("--minutes", type=int, default=50)
     r.add_argument("--parallel", action="store_true", help="네 종류(API)를 동시에(호출 한도가 종류마다 따로)")
     sub.add_parser("check")
@@ -297,4 +323,11 @@ if __name__ == "__main__":
         check()
         raise SystemExit(0)
     y, m = map(int, a.since.split("-"))
-    run(since=(y, m), calls=a.calls, minutes=a.minutes, parallel=a.parallel)
+    skip = ()
+    if a.skip_bad_key:
+        try:
+            ck = json.load(open(os.path.join(ROOT, "data", "_check", "g2b_check.json"), encoding="utf-8"))["결과"]
+            skip = tuple(k for k, v in ck.items() if v.get("키") == "안 됨")
+        except (OSError, ValueError, KeyError):
+            skip = ()
+    run(since=(y, m), calls=a.calls or None, minutes=a.minutes, parallel=a.parallel, skip=skip)
