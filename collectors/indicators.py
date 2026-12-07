@@ -41,12 +41,18 @@ def sido(x):
     return SIDO.get(x, x[:2])
 
 
-def libsta(root):
-    fs = sorted(glob.glob(os.path.join(root, "data", "libsta_ref", "tables", "*_원자료_분석용.csv.gz")))
-    if not fs:
+def libsta_years(root):
+    return sorted(os.path.basename(f)[:4] for f in glob.glob(os.path.join(root, "data", "libsta_ref", "tables", "*_원자료_분석용.csv.gz")))
+
+
+def libsta(root, year=None):
+    ys = libsta_years(root)
+    if not ys:
         return [], ""
-    rows = list(csv.DictReader(io.StringIO(gzip.open(fs[-1], "rt", encoding="utf-8-sig").read())))
-    return rows, os.path.basename(fs[-1])[:4]
+    year = year or ys[-1]
+    p = os.path.join(root, "data", "libsta_ref", "tables", f"{year}_원자료_분석용.csv.gz")
+    rows = list(csv.DictReader(io.StringIO(gzip.open(p, "rt", encoding="utf-8-sig").read())))
+    return rows, year
 
 
 def population(root):
@@ -77,10 +83,19 @@ def population(root):
     return out, ym
 
 
-def run(root=ROOT, defs=DEF, today=None, log=print):
+def run(root=ROOT, defs=DEF, today=None, log=print, year=None, latest=True):
+    """year: 결과표 연도(없으면 가장 최근). latest=True 면 by_sigungu.csv·rank_경기.csv 도 쓴다. 해마다 by_sigungu_<연도>.csv·rank_경기_<연도>.csv."""
     today = today or dt.date.today().isoformat()
     spec = json.load(open(defs, encoding="utf-8"))
-    rows, year = libsta(root)
+    rows, year = libsta(root, year)
+    alias = (spec.get("칸 별칭") or {}).get(year, {})
+    header = set(rows[0]) if rows else set()
+
+    def col(c):
+        return alias.get(c, c)
+
+    def has(cs):   # 정의 칸이 그 해 표에 모두 있어야 계산(없으면 0 이 아니라 '계산 안 됨')
+        return all(col(c) in header for c in cs)
     pop, ym = population(root)
     if not rows:
         log("국가도서관통계 결과표 없음")
@@ -108,16 +123,17 @@ def run(root=ROOT, defs=DEF, today=None, log=print):
             if isinstance(ind["분자"], str):
                 numer = base.get(ind["분자"], base.get(ind["분자"].lstrip("@")))
             else:
-                numer = sum(base.get(c, 0) for c in ind["분자"])
+                numer = sum(base.get(col(c), 0) for c in ind["분자"]) if has(ind["분자"]) else None
             denom_key = ind.get("분모")
             if denom_key is None:
                 denom = 1
             elif denom_key in vals:   # 앞에서 계산한 지표 값(예: 사서 수)
                 denom = vals[denom_key]
             elif denom_key == "loans":
-                denom = sum(base.get(c, 0) for c in ("인쇄자료대출_어린이_합계", "인쇄자료대출_청소년_합계", "인쇄자료대출_성인_합계"))
+                lc = ("인쇄자료대출_어린이_합계", "인쇄자료대출_청소년_합계", "인쇄자료대출_성인_합계")
+                denom = sum(base.get(col(c), 0) for c in lc) if has(lc) else None
             elif denom_key == "budget":
-                denom = base.get("2025년도 결산액_합계")
+                denom = base.get(col("2025년도 결산액_합계")) if has(["2025년도 결산액_합계"]) else None
             else:
                 denom = base.get(denom_key)
             ok = numer is not None and denom not in (None, 0)
@@ -126,15 +142,16 @@ def run(root=ROOT, defs=DEF, today=None, log=print):
             long.append({"시도": sd, "시군구": sg, "지표id": ind["id"], "지표": ind["이름"], "값": "" if v is None else v, "단위": ind["단위"],
                          "분자": "" if numer is None else round(numer, 2), "분모": "" if denom in (None,) else round(denom, 2) if denom_key else "",
                          "기준": f"국가도서관통계 {year}년 결과표" + (f" · 주민등록 인구 {ym}" if denom_key == "인구" or str(ind["분자"]).startswith("@인구") else ""),
-                         "값 빠진 관": max([a.get("#빈:" + c, 0) for c in ind["분자"]] or [0]) if isinstance(ind["분자"], list) else 0,
+                         "값 빠진 관": max([a.get("#빈:" + col(c), 0) for c in ind["분자"]] or [0]) if isinstance(ind["분자"], list) else 0,
                          "상태": "" if ok else "계산 안 됨"})
     out = os.path.join(root, "data", "indicators")
     os.makedirs(out, exist_ok=True)
     fields = ["시도", "시군구", "지표id", "지표", "값", "단위", "분자", "분모", "기준", "값 빠진 관", "상태"]
-    with open(os.path.join(out, "by_sigungu.csv"), "w", encoding="utf-8-sig", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=fields)
-        w.writeheader()
-        w.writerows(long)
+    for name in ([f"by_sigungu_{year}.csv"] + (["by_sigungu.csv"] if latest else [])):
+        with open(os.path.join(out, name), "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=fields)
+            w.writeheader()
+            w.writerows(long)
     for sd in ("경기",):   # 시도 안 순위표(경기부터). 순위는 값이 큰 쪽이 1위(사서 1명당 인구는 작은 쪽이 1위)
         sub = [x for x in long if x["시도"] == sd and x["값"] != ""]
         by = {}
@@ -148,19 +165,26 @@ def run(root=ROOT, defs=DEF, today=None, log=print):
                 t[iid] = x["값"]
                 t[iid + "_순위"] = f"{i}/{len(xs)}"
         cols = ["시군구"] + [c for ind in spec["지표"] for c in (ind["id"], ind["id"] + "_순위")]
-        with open(os.path.join(out, f"rank_{sd}.csv"), "w", encoding="utf-8-sig", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
-            w.writeheader()
-            w.writerows(sorted(table.values(), key=lambda t: t["시군구"]))
+        for name in ([f"rank_{sd}_{year}.csv"] + ([f"rank_{sd}.csv"] if latest else [])):
+            with open(os.path.join(out, name), "w", encoding="utf-8-sig", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
+                w.writeheader()
+                w.writerows(sorted(table.values(), key=lambda t: t["시군구"]))
     meta = {"자료": "근거 숫자 표(시군구 × 지표)", "만든 날": today, "정의": "catalog/indicators.json", "지표 수": len(spec["지표"]),
             "시군구 수": len(agg), "인구와 못 맞춘 시군구": unmatched, "기준": f"국가도서관통계 {year}년 결과표, 주민등록 인구 {ym}",
             "원천": ["https://www.libsta.go.kr", "https://www.data.go.kr/data/15108071/openapi.do"],
             "이용조건": "국가도서관통계 공개 통계(출처: 국립중앙도서관)·주민등록 인구 통계(출처: 행정안전부)",
             "주의": "범위는 공공도서관 결과표(작은도서관·학교도서관 제외). 결과표의 결산은 그 해 결산, 인구는 기준 연월 값이라 해가 다를 수 있음. 인과로 읽지 않는다", "상태": "완료"}
-    json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    log(f"근거 숫자 표: 시군구 {len(agg)} · 지표 {len(spec['지표'])} · 인구 못 맞춤 {len(unmatched)}")
+    meta["계산 안 된 지표"] = sorted({x["지표id"] for x in long if x["상태"]})
+    if not latest:
+        meta["주의"] += f". 인구는 {ym} 한 시점으로 나눔(해마다 인구가 아님)"
+    json.dump(meta, open(os.path.join(out, "meta.json" if latest else f"meta_{year}.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    log(f"근거 숫자 표 {year}: 시군구 {len(agg)} · 지표 {len(spec['지표'])} · 인구 못 맞춤 {len(unmatched)}")
     return meta
 
 
 if __name__ == "__main__":
+    ys = libsta_years(ROOT)
+    for y in ys[-2:-1]:   # 작년(최근 하나 전) 표 — 작년 비교용(H28 요청 12-07)
+        run(year=y, latest=False)
     run()
