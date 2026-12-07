@@ -44,9 +44,9 @@ button{font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--line)
 <h2>받는 중 <span class="tag" id="wfn1"></span></h2>
 <p class="tag">아직 다 받지 못한 것(진행률 100% 미만) — 이어 달리기·예약으로 계속 받는 중</p>
 <table><thead><tr><th>수집</th><th>받는 것</th><th>진행률</th><th>상태</th><th>마지막 실행</th><th>지난 24시간</th></tr></thead><tbody id="wf"></tbody></table>
-<h2>막힘·확인 필요 <span class="tag" id="wfn3"></span></h2>
-<p class="tag">마지막 실행이 실패·취소됐거나, 원천이 막혀 받은 것이 없는 것</p>
-<table><thead><tr><th>수집</th><th>받는 것</th><th>진행률</th><th>상태</th><th>마지막 실행</th><th>무엇이 막혔나</th></tr></thead><tbody id="wfbad"></tbody></table>
+<h2>멈춤·막힘 <span class="tag" id="wfn3"></span></h2>
+<p class="tag">마지막 실행이 실패·취소됐거나, 48시간 넘게 받은 수가 그대로이거나, 원천·키 문제로 더 받을 수 없는 것 — 오른쪽 칸에 이유</p>
+<table><thead><tr><th>수집</th><th>받는 것</th><th>진행률</th><th>상태</th><th>마지막 실행</th><th>멈춘 이유</th></tr></thead><tbody id="wfbad"></tbody></table>
 <h2>다 받음 <span class="tag" id="wfn2"></span></h2>
 <p class="tag">받을 것을 다 받은 것(진행률 100%) — 예약에 따라 새 자료만 다시 받음. 받은 것: [형태] 수량 — 주제별 대략 수</p>
 <table><thead><tr><th>수집</th><th>받는 것</th><th>받은 것(대략)</th><th>마지막 실행</th></tr></thead><tbody id="wfdone"></tbody></table>
@@ -115,11 +115,11 @@ async function load(){
    const pp=P[k]&&typeof P[k]["진행률"]==="number"?P[k]["진행률"]:null;
    const Pk=P[k]||{};const got=Pk["받은 것"]||(Pk["받음"]!=null?fmt(Pk["받음"])+" "+(Pk["단위"]||"")+(Pk["전체"]!=null&&Pk["전체"]!==Pk["받음"]?" / "+fmt(Pk["전체"]):""):"")+(Pk["비고"]?(Pk["받음"]!=null?" · ":"")+Pk["비고"]:"");
    const when=r?`<a href="${r.html_url}">${ago(r.created_at)}</a>`:'<span class="tag">-</span>';
-   const group=pp!==null&&pp>=100?"done":((cls==="bad"||cls==="warn")||(pp===0&&cls!=="run"))?"bad":(pp===null&&cls==="ok")?"done":"going";
+   const group=pp!==null&&pp>=100?"done":((cls==="bad"||cls==="warn")||(pp===0&&cls!=="run")||Pk["멈춤 이유"])?"bad":(pp===null&&cls==="ok")?"done":"going";
    const name=`<td>${WF[k][0]}<div class="tag">${k}</div></td>`;
    const html={
     going:`<tr>${name}<td class="desc">${WF[k][1]}${Pk["받은 것"]?`<div class="tag" style="margin-top:4px">받은 것: ${Pk["받은 것"]}</div>`:""}<div class="tag">${Pk["비고"]||""}</div></td><td>${pctCell(P[k])}</td><td><span class="dot ${cls}"></span>${st}</td><td>${when}</td><td class="tag">${sum||"-"}</td></tr>`,
-    bad:`<tr>${name}<td class="desc">${WF[k][1]}</td><td>${pctCell(P[k])}</td><td><span class="dot ${cls==="ok"?"warn":cls}"></span>${st}</td><td>${when}</td><td class="tag">${Pk["비고"]||"-"}</td></tr>`,
+    bad:`<tr>${name}<td class="desc">${WF[k][1]}</td><td>${pctCell(P[k])}</td><td><span class="dot ${cls==="ok"?"warn":cls}"></span>${st}</td><td>${when}</td><td class="tag">${Pk["멈춤 이유"]?`<b>멈춤</b> — ${Pk["멈춤 이유"]}`:(cls==="bad"?"마지막 실행 실패 — ":cls==="warn"?"취소·오래 쉼 — ":"")+(Pk["비고"]||"-")}</td></tr>`,
     done:`<tr>${name}<td class="desc">${WF[k][1]}</td><td>${got||"-"}</td><td>${when}${cls==="bad"?' <span class="dot bad"></span>마지막 실행 실패':""}</td></tr>`}[group];
    return {group,pp:pp===null?101:pp,name:WF[k][0],html}});
   const pick=g=>rows.filter(x=>x.group===g);

@@ -494,7 +494,12 @@ def add_eta(p, now=None, path=HIST):
         if r.get("멈춤") and v < 100:   # 수집기가 더 받을 것이 없다고 한 경우
             r["예상"] = r.pop("멈춤")
             r.pop("예상 끝", None)
-        if r["워크플로"] == "g2b-culture" and v < 100:   # 하루 호출 한도(900번)로 도는 수집은 하루에 끝내는 묶음 수로 셈
+            r["멈춤 이유"] = r["예상"]
+        elif v < 100 and "늘지 않음" in str(r.get("예상", "")):   # 2026-12-07: 48시간 그대로면 '멈춤'으로 따로 보이고 이유(비고)를 붙인다
+            r["멈춤 이유"] = r.get("비고") or "이유 확인 중"
+        if r["워크플로"] == "g2b-culture" and v < 100 and "늘지 않음" not in str(r.get("예상", "")) and "일쯤" in str(r.get("예상", "")):
+            pass   # 2026-12-07: 하루 여러 번 도는 수집은 실행 한 번이 아니라 최근 48시간 속도로 센 값이 맞음(실행 한 번 111묶음 → 56일로 잘못 보였음)
+        elif r["워크플로"] == "g2b-culture" and v < 100:   # 속도를 아직 못 재면 실행 한 번에 끝낸 묶음으로 셈
             g = jload("data/g2b_culture/meta.json") or {}
             per, left = int(g.get("이번에 끝낸 묶음") or 0), int(g.get("남은 것") or 0)
             if per > 0 and left:
