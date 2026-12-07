@@ -97,3 +97,15 @@ class SkipRecentTest(unittest.TestCase):
                     raise AssertionError("2025 는 25일 안에 받았으니 건너뛰어야 함")
                 return '{"resultCode":"success","list":[]}'
             S.run(out=d, key="K", get=get, today=_d.date(2026, 12, 3), log=lambda *a: None, wait=0, sgg={})
+
+
+class TDisk(unittest.TestCase):
+    def test_existing_old_files_counted(self):
+        """지난 실행이 남긴 2년 전 파일이 '줄 수'에 없으면 파일에서 세어 채운다(현황판 39/45 멈춤)."""
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "2024", "초등_자료보유.csv"); os.makedirs(os.path.dirname(p))
+            open(p, "w", encoding="utf-8-sig").write("SCHUL_NM\n가\n나\n")
+            json.dump({"줄 수": {}, "수집일": "2026-12-01"}, open(os.path.join(d, "meta.json"), "w"))
+            m = S.run(out=d, key="K", get=lambda u, timeout=60: '{"resultCode":"success","list":[]}',
+                      today=dt.date(2026, 12, 7), log=lambda *a: None, wait=0, sgg={})
+            self.assertEqual(m["줄 수"].get("2024 초등 자료보유"), 2)
