@@ -33,6 +33,24 @@ class T(unittest.TestCase):
             self.assertEqual(m["비공개로 옮김"]["파일"], "data_kcisa-104.tar.gz")
             self.assertEqual(P.targets(r), ["data/indie-bookstores"])   # 옮긴 뒤엔 다시 안 잡힘
 
+    def test_size_move_keeps_index_and_removes_subdir(self):
+        with tempfile.TemporaryDirectory() as r:
+            os.makedirs(os.path.join(r, "catalog"))
+            for f in ("license_rules.json", "private_move.json"):
+                shutil.copy(os.path.join(ROOT, "catalog", f), os.path.join(r, "catalog", f))
+            mk(r, "data/kosis", "KOSIS 공유서비스 이용약관", files=("tables.csv", "_state.csv"))
+            os.makedirs(os.path.join(r, "data/kosis/tables"))
+            for n in ("101_A.csv", "101_B.csv"):
+                open(os.path.join(r, "data/kosis/tables", n), "w").write("a\n")
+            self.assertNotIn("data/kosis", P.targets(r))          # 이름 없이 부르면 안 잡음(다른 워크플로)
+            self.assertIn("data/kosis", P.targets(r, big=True))
+            gone = P.prune("data/kosis", root=r, today=dt.date(2026, 12, 7))
+            self.assertEqual(gone, ["tables/ (2개)"])
+            self.assertEqual(sorted(os.listdir(os.path.join(r, "data/kosis"))), ["_state.csv", "meta.json", "tables.csv"])
+            m = json.load(open(os.path.join(r, "data/kosis/meta.json"), encoding="utf-8"))
+            self.assertIn("용량", m["비공개로 옮김"]["까닭"])
+            self.assertNotIn("data/kosis", P.targets(r, big=True))   # 색인만 남으면 다시 안 잡힘
+
 
 if __name__ == "__main__":
     unittest.main()
