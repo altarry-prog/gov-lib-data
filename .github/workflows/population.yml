@@ -22,7 +22,9 @@ jobs:
       - name: 수집
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
-        run: python3 collectors/population.py
+        run: |
+          python3 collectors/population.py
+          python3 collectors/population.py --year-ends 2015 || echo "::warning::연말 인구 일부 실패"
       - name: 근거 묶음 다시 만들기
         run: python3 tools/bundle.py --all
       - name: 반영

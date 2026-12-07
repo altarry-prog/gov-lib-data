@@ -53,3 +53,16 @@ class TYear(unittest.TestCase):
             self.assertEqual(rows["budget_pc"]["값"], "50.0")          # '2025년도 결산액_합계' → 2024 '결산액_합계'
             self.assertEqual(rows["loans_pc"]["상태"], "계산 안 됨")    # 대출 칸 없음 → 0 이 아님
             self.assertFalse(os.path.exists(os.path.join(d, "data", "indicators", "by_sigungu.csv")))
+
+
+class TPopYear(unittest.TestCase):
+    def test_year_end_population_used(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "data", "population"))
+            for nm, tot, ym in (("by_sigungu.csv", "1000", "202610"), ("by_sigungu_202412.csv", "500", "202412")):
+                with open(os.path.join(d, "data", "population", nm), "w", encoding="utf-8-sig", newline="") as f:
+                    w = csv.DictWriter(f, fieldnames=["시도", "시군구", "총인구", "statsYm"]); w.writeheader(); w.writerow({"시도": "경기도", "시군구": "부천시", "총인구": tot, "statsYm": ym})
+            p, ym = I.population(d, "2024")
+            self.assertEqual((p[("경기", "부천시")]["인구"], ym), (500.0, "202412"))
+            p, ym = I.population(d, "2025")
+            self.assertEqual(ym, "202610")

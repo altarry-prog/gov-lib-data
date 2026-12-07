@@ -83,7 +83,7 @@ def tidy(raw, sido):
     return {"시도": sido, "시군구": nm, "행정기관코드": code, "총인구": tot, **raw}
 
 
-def run(ym=None):
+def run(ym=None, name="by_sigungu.csv", meta_name="meta.json"):
     key = os.environ.get("DATA_GO_KR_KEY")
     today = dt.date.today()
     ym = ym or (today.replace(day=1) - dt.timedelta(days=40)).strftime("%Y%m")   # 두 달 전(공표 여유)
@@ -159,18 +159,41 @@ def run(ym=None):
     os.makedirs(ROOT, exist_ok=True)
     if out:
         cols = list(dict.fromkeys(k for r in out for k in r))
-        with open(os.path.join(ROOT, "by_sigungu.csv"), "w", encoding="utf-8-sig", newline="") as f:
+        with open(os.path.join(ROOT, name), "w", encoding="utf-8-sig", newline="") as f:
             w = csv.DictWriter(f, fieldnames=cols); w.writeheader(); w.writerows(out)
     meta = {"자료": "시군구 주민등록 인구(성·연령별)", "수집일": today.isoformat(), "기준연월": ym,
             "상태": "성공" if out and not [e for e in errs if not e.startswith("전국 조회로 채움")] else ("일부" if out else "실패"), "시군구수": len(out),
             "원천": SRC, "호출주소": URL, "오류": errs, "저장방식": "시군구별 집계(개인 정보 없음)", "이용조건": LICENSE}
-    with open(os.path.join(ROOT, "meta.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(ROOT, meta_name), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=2)
     print(json.dumps({k: meta[k] for k in ("상태", "시군구수", "기준연월", "오류")}, ensure_ascii=False))
     return meta
 
 
+def year_ends(first=2015, today=None, root=None):
+    """2026-12-07 H28 요청: 해마다 연말(12월) 인구 → by_sigungu_<연도>12.csv. 이미 있는 해는 건너뜀(연말 값은 바뀌지 않음)."""
+    today = today or dt.date.today()
+    root = root or ROOT
+    done = []
+    for y in range(first, today.year):
+        nm = f"by_sigungu_{y}12.csv"
+        if os.path.exists(os.path.join(root, nm)):
+            continue
+        try:
+            m = run(f"{y}12", name=nm, meta_name=f"meta_{y}12.json")
+            done.append(f"{y}12 {m.get('상태')} {m.get('시군구수')}")
+        except Exception as e:  # noqa: BLE001  한 해 실패로 멈추지 않음
+            done.append(f"{y}12 실패 {redact(e)[:80]}")
+    print("연말 인구:", done)
+    return done
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--ym")
-    run(ap.parse_args().ym)
+    ap.add_argument("--year-ends", type=int, help="이 해부터 작년까지 연말(12월) 인구를 따로 받음")
+    a = ap.parse_args()
+    if a.year_ends:
+        year_ends(a.year_ends)
+    else:
+        run(a.ym)

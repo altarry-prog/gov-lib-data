@@ -55,8 +55,11 @@ def libsta(root, year=None):
     return rows, year
 
 
-def population(root):
+def population(root, year=None):
     p = os.path.join(root, "data", "population", "by_sigungu.csv")
+    yp = os.path.join(root, "data", "population", f"by_sigungu_{year}12.csv") if year else ""
+    if yp and os.path.exists(yp):   # 2026-12-07: 결과표 그 해 연말 인구가 있으면 그것으로 나눈다(해 비교가 맞게)
+        p = yp
     out, ym = {}, ""
     if not os.path.exists(p):
         return out, ym
@@ -79,7 +82,7 @@ def population(root):
         cur["인구"] += num(r.get("총인구") or r.get("totNmprCnt")) or 0
         cur["인구70+"] += sum(v for a, v in ages.items() if a >= 70)
         cur["인구0-19"] += sum(v for a, v in ages.items() if a < 20)
-        ym = r.get("statsYm") or ym
+        ym = r.get("statsYm") or r.get("statsYm".lower()) or ym
     return out, ym
 
 
@@ -88,6 +91,7 @@ def run(root=ROOT, defs=DEF, today=None, log=print, year=None, latest=True):
     today = today or dt.date.today().isoformat()
     spec = json.load(open(defs, encoding="utf-8"))
     rows, year = libsta(root, year)
+    pop, ym = population(root, year)
     alias = (spec.get("칸 별칭") or {}).get(year, {})
     header = set(rows[0]) if rows else set()
 
@@ -96,7 +100,6 @@ def run(root=ROOT, defs=DEF, today=None, log=print, year=None, latest=True):
 
     def has(cs):   # 정의 칸이 그 해 표에 모두 있어야 계산(없으면 0 이 아니라 '계산 안 됨')
         return all(col(c) in header for c in cs)
-    pop, ym = population(root)
     if not rows:
         log("국가도서관통계 결과표 없음")
         return {}
@@ -176,8 +179,8 @@ def run(root=ROOT, defs=DEF, today=None, log=print, year=None, latest=True):
             "이용조건": "국가도서관통계 공개 통계(출처: 국립중앙도서관)·주민등록 인구 통계(출처: 행정안전부)",
             "주의": "범위는 공공도서관 결과표(작은도서관·학교도서관 제외). 결과표의 결산은 그 해 결산, 인구는 기준 연월 값이라 해가 다를 수 있음. 인과로 읽지 않는다", "상태": "완료"}
     meta["계산 안 된 지표"] = sorted({x["지표id"] for x in long if x["상태"]})
-    if not latest:
-        meta["주의"] += f". 인구는 {ym} 한 시점으로 나눔(해마다 인구가 아님)"
+    if not str(ym).startswith(str(year)):
+        meta["주의"] += f". 인구는 {ym} 한 시점으로 나눔(결과표 {year}년 연말 인구가 아직 없음)"
     json.dump(meta, open(os.path.join(out, "meta.json" if latest else f"meta_{year}.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     log(f"근거 숫자 표 {year}: 시군구 {len(agg)} · 지표 {len(spec['지표'])} · 인구 못 맞춤 {len(unmatched)}")
     return meta
