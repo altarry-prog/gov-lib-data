@@ -21,7 +21,7 @@ gh release view "$TAG" -R "$REPO" >/dev/null 2>&1 || gh release create "$TAG" -R
 mkdir -p /tmp/pm
 n=0; f=0
 ONLY="$*"   # 폴더를 주면 그 폴더만(kcisa-big 갈래마다)
-for d in $(python3 collectors/private_move.py list); do
+for d in $(python3 collectors/private_move.py list ${ONLY:+--big}); do   # 폴더를 이름으로 줄 때만 용량 자료(kosis 등)도
   if [ -n "$ONLY" ] && ! echo " $ONLY " | grep -q " $d "; then continue; fi
   name=$(echo "$d" | tr '/' '_').tar.gz
   tar czf "/tmp/pm/$name" --exclude='meta.json' "$d" || { f=$((f+1)); continue; }

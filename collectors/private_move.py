@@ -9,6 +9,7 @@ import datetime as dt
 import glob
 import json
 import os
+import shutil
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -25,19 +26,33 @@ def conf(root=ROOT):
         return {}
 
 
-def has_public(d):
-    return any(os.path.isfile(os.path.join(d, f)) and not f.startswith("_") and f != "meta.json" and f.endswith(DATA_EXT) for f in os.listdir(d))
+def keep_files(rel, root=ROOT):
+    """공개 쪽에 남길 작은 색인 파일(용량 때문에 옮기는 자료, 2026-12-07). 예: data/kosis 의 tables.csv(표 목록)."""
+    return set((conf(root).get("남길 파일") or {}).get(rel) or [])
 
 
-def targets(root=ROOT):
+def has_public(d, keep=()):
+    for f in os.listdir(d):
+        p = os.path.join(d, f)
+        if f.startswith("_") or f == "meta.json" or f in keep:
+            continue
+        if os.path.isfile(p) and f.endswith(DATA_EXT):
+            return True
+        if os.path.isdir(p) and any(n.endswith(DATA_EXT) for _, _, ns in os.walk(p) for n in ns):   # 하위 폴더(예: kosis/tables/)
+            return True
+    return False
+
+
+def targets(root=ROOT, big=False):
+    """big=True 일 때만 '용량으로 옮길 자료'도 넣는다(그 자료를 받는 워크플로가 폴더를 이름으로 줄 때). 다른 워크플로가 1GB 넘는 묶음을 매번 올리지 않게."""
     c = conf(root)
-    kinds, extra = set(c.get("옮길 판정") or []), set(c.get("더 옮길 자료") or [])
+    kinds, extra = set(c.get("옮길 판정") or []), set(c.get("더 옮길 자료") or []) | (set(c.get("용량으로 옮길 자료") or []) if big else set())
     rules = L.load_rules(os.path.join(root, "catalog", "license_rules.json"))
     out = []
     for p in sorted(glob.glob(os.path.join(root, "data", "**", "meta.json"), recursive=True)):
         d = os.path.dirname(p)
         rel = os.path.relpath(d, root).replace(os.sep, "/")
-        if not has_public(d):
+        if not has_public(d, keep_files(rel, root)):
             continue
         try:
             m = json.load(open(p, encoding="utf-8"))
@@ -56,18 +71,26 @@ def targets(root=ROOT):
 
 def prune(rel, root=ROOT, today=None, where="culture-research(비공개) Release from-public"):
     d = os.path.join(root, rel)
+    keep = keep_files(rel, root)
     gone = []
     for f in sorted(os.listdir(d)):
         p = os.path.join(d, f)
-        if f == "meta.json" or f.startswith("_"):
+        if f == "meta.json" or f.startswith("_") or f in keep:
             continue
         if os.path.isfile(p):
             os.remove(p)
             gone.append(f)
+        elif os.path.isdir(p):   # 하위 폴더째(예: kosis/tables/ 8천여 표)
+            n = sum(len(ns) for _, _, ns in os.walk(p))
+            shutil.rmtree(p)
+            gone.append(f"{f}/ ({n}개)")
     mp = os.path.join(d, "meta.json")
     m = json.load(open(mp, encoding="utf-8"))
+    big = rel in (conf(root).get("용량으로 옮길 자료") or [])
     m["비공개로 옮김"] = {"곳": where, "파일": rel.replace("/", "_") + ".tar.gz", "날짜": (today or dt.date.today()).isoformat(), "뺀 파일": gone,
-                        "까닭": "이용조건이 애매해 공개 저장소에 두지 않음(2026-12-07 사용자 결정)"}
+                        "남긴 파일": sorted(keep),
+                        "까닭": ("용량 아끼기 — 공개 데이터 저장소는 작은 색인·집계만 두고 원본·큰 표는 비공개 Release 로(2026-12-07 사용자 결정)" if big
+                               else "이용조건이 애매해 공개 저장소에 두지 않음(2026-12-07 사용자 결정)")}
     json.dump(m, open(mp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     return gone
 
@@ -75,7 +98,7 @@ def prune(rel, root=ROOT, today=None, where="culture-research(비공개) Release
 if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "list"
     if cmd == "list":
-        print("\n".join(targets()))
+        print("\n".join(targets(big="--big" in sys.argv)))
     elif cmd == "prune":
         for r in sys.argv[2:]:
             print(r, "뺌:", ", ".join(prune(r)))
