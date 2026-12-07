@@ -45,5 +45,17 @@
   "코드북누적": 0,
   "건너뜀": [],
   "원자료": "누리집 이용약관 동의가 필요해 받지 않음(목록만)"
+ },
+ "비공개로 옮김": {
+  "곳": "culture-research(비공개) Release from-public",
+  "파일": "data_mcst.tar.gz",
+  "날짜": "2026-12-07",
+  "뺀 파일": [
+   "report_files.csv",
+   "report_files.meta.json",
+   "reports.csv",
+   "tables.csv"
+  ],
+  "까닭": "이용조건이 애매해 공개 저장소에 두지 않음(2026-12-07 사용자 결정)"
  }
 }

@@ -1,28 +1,37 @@
 {
-  "자료": "전국 독립서점",
-  "수집일": "2026-12-05",
-  "상태": "성공",
-  "건수": 327,
-  "받은건수": 327,
-  "원천전체건수": 327,
-  "앞선시도": [],
-  "시군구수": 123,
-  "원천": "https://www.culture.go.kr/data/openapi/openapiView.do?id=623",
-  "호출주소": "https://api.kcisa.kr/openapi/API_CIA_089/request",
-  "남긴칸": [],
-  "필드": [
-    "ADDRESS",
-    "CNTC_RESRCE_NO",
-    "CONTACT_POINT",
-    "COORDINATES",
-    "DESCRIPTION",
-    "ISSUED_DATE",
-    "SUBJECT_KEYWORD",
-    "SUB_DESCRIPTION",
-    "TITLE"
+ "자료": "전국 독립서점",
+ "수집일": "2026-12-05",
+ "상태": "성공",
+ "건수": 327,
+ "받은건수": 327,
+ "원천전체건수": 327,
+ "앞선시도": [],
+ "시군구수": 123,
+ "원천": "https://www.culture.go.kr/data/openapi/openapiView.do?id=623",
+ "호출주소": "https://api.kcisa.kr/openapi/API_CIA_089/request",
+ "남긴칸": [],
+ "필드": [
+  "ADDRESS",
+  "CNTC_RESRCE_NO",
+  "CONTACT_POINT",
+  "COORDINATES",
+  "DESCRIPTION",
+  "ISSUED_DATE",
+  "SUBJECT_KEYWORD",
+  "SUB_DESCRIPTION",
+  "TITLE"
+ ],
+ "버린칸": [],
+ "저장방식": "시군구별 개수만(업소 목록은 저장하지 않음)",
+ "비고": "327/327건",
+ "이용조건": "각 원천 기관 이용조건(공공데이터포털 이용허락범위·공공누리)을 따른다",
+ "비공개로 옮김": {
+  "곳": "culture-research(비공개) Release from-public",
+  "파일": "data_indie-bookstores.tar.gz",
+  "날짜": "2026-12-07",
+  "뺀 파일": [
+   "by_sigungu.csv"
   ],
-  "버린칸": [],
-  "저장방식": "시군구별 개수만(업소 목록은 저장하지 않음)",
-  "비고": "327/327건",
-  "이용조건": "각 원천 기관 이용조건(공공데이터포털 이용허락범위·공공누리)을 따른다"
+  "까닭": "이용조건이 애매해 공개 저장소에 두지 않음(2026-12-07 사용자 결정)"
+ }
 }

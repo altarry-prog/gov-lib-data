@@ -94,5 +94,17 @@
   "2024": 3943,
   "2025": 4015,
   "2026": 3652
+ },
+ "비공개로 옮김": {
+  "곳": "culture-research(비공개) Release from-public",
+  "파일": "data_lofin.tar.gz",
+  "날짜": "2026-12-07",
+  "뺀 파일": [
+   "budget_library.csv.gz",
+   "by_sigungu.csv",
+   "culture_facility_compare.csv",
+   "public_facilities.csv"
+  ],
+  "까닭": "이용조건이 애매해 공개 저장소에 두지 않음(2026-12-07 사용자 결정)"
  }
 }
