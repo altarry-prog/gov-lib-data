@@ -108,6 +108,14 @@ class T(unittest.TestCase):
             self.assertEqual(json.load(open(chk))["결과"], m)
 
 
+class DropCoords3(unittest.TestCase):
+    def test_more_coordinate_columns(self):
+        # 2026-12-07 저녁 점검: 이름이 다른 좌표 칸과, 원천이 칸을 밀어 넣어 좌표가 들어온 홈페이지 칸
+        r = ca.clean_row({"TTL": "a", "adresLa": "35.17", "adresLo": "129.1", "lttd": "35.1", "LGTD": "129.1", "logitude": "128.1", "gpsX": "126.9", "gpsY": "37.5",
+                          "XCNTS": "37.5", "YDNTS": "127.0", "delegatee": "홍길동", "hompage": "35.12345", "majorContents": "126.12345", "homepage": "http://a.kr"})
+        self.assertEqual(r, {"TTL": "a", "hompage": "", "majorContents": "", "homepage": "http://a.kr"})
+
+
 class DropPersonNames2(unittest.TestCase):
     def test_representative_teacher_and_coord_value(self):
         # 2026-12-07 점검: 대표자(RPRSNTV_NM)·기관장·강사·직원 이름과 nttCn 칸의 좌표가 공개 저장소에 남음

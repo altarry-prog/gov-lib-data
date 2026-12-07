@@ -11,8 +11,6 @@
   "호출주소": "https://apis.data.go.kr/6260000/BusanVsGnrsInfoService/getVsGnrsInfo",
   "남긴칸": [
     "adres",
-    "adresLa",
-    "adresLo",
     "items",
     "numOfRows",
     "pageNo",

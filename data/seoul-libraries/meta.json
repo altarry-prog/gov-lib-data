@@ -18,9 +18,7 @@
     "LBRRY_NAME",
     "LBRRY_SEQ_NO",
     "LBRRY_SE_NAME",
-    "OP_TIME",
-    "XCNTS",
-    "YDNTS"
+    "OP_TIME"
   ],
   "필드": [
     "ADRES",

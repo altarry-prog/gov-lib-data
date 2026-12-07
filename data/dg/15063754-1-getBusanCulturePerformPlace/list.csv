@@ -1,625 +1,625 @@
-﻿addr,attech,attr,attr_genre,attr_pbl,items,lttd,numOfRows,openYear,pageNo,placeCnt,placeId,placeNm,rent_url,rent_yn,resultCode,resultMsg,seatCnt,sido,sigungu,totalCount,url
-,,,,,,,,,,,,,,,00,NORMAL_CODE,,,,,
-부산광역시 해운대구 수영강변대로 120 (우동),http://busandabom.net/images/place/20200409061149639.jpg,공공(문예회관),종합,공공,,35.1711778,,2011,,2,FC000175,영화의전당,http://www.dureraum.org/bcc/contents/contentsView.do?rbsIdx=127,Y,,,4841,부산,해운대구,,http://www.dureraum.org/bcc/main/main.do?rbsIdx=1
-부산광역시 금정구 체육공원로 7 (구서동),http://busandabom.net/images/place/20200410083025912.jpg,공공(문예회관),종합,공공,,35.2459085,,2000,,3,FC000160,금정문화회관,http://art.geumjeong.go.kr/sub/template.asp?midx=57,Y,,,1498,부산,금정구,,http://art.geumjeong.go.kr/
-부산광역시 중구 대교로 135 (중앙동5가 22),http://busandabom.net/images/place/20200313112907772.jpg,기타(비공연장),종합,,,35.1021992,,-,,1,FC002306,카페 노티스,https://www.instagram.com/notice.1950/,Y,,,90,부산,중구,,https://www.instagram.com/notice.1950/
-부산 남구 황령대로319번가길 147  (대연동),http://busandabom.net/images/place/20200410103315218.jpg,공공(기타),종합,공공,,35.15245,,2015,,1,FC001454,대동골문화센터,https://www.bsnamgu.go.kr/index.namgu?menuCd=DOM_000000109002001000&cpath=,Y,,,140,부산,남구,,http://www.bsnamgu.go.kr/index.namgu?menuCd=DOM_000000602005000000
-부산광역시 남구 수영로322번길 32 (대연동),http://busandabom.net/images/place/20200427094324610.jpg,기타(비공연장),종합,,,35.1363864,,-,,1,FC002273,바이널 언더그라운드,,N,,,300,부산,남구,,-
-부산광역시 동래구 문화로 80 (명륜동),http://busandabom.net/images/place/20200409050036634.jpg,공공(문예회관),종합,공공,,35.2120008,,1999,,3,FC000164,동래문화회관,http://www.dongnae.go.kr/culture/board/list.dongnae?boardId=BBS_0000232&&menuCd=DOM_000000602004000000&startPage=1&&cpath=%2Fculture,Y,,,876,부산,동래구,,http://www.dongnae.go.kr/culture/index.dongnae?menuCd=DOM_000000605001000000
-부산광역시 해운대구 해운대해변로298번길 24 (중동),http://busandabom.net/images/place/20200312044253349.jpg,민간(대학로 외),전시,,,35.1600145,,1992,,1,FC002185,레디움아트센터,,N,,,30,부산,해운대구,,http://www.radiumartcenter.com/
-부산광역시 해운대구 센텀남대로 59 (우동),http://busandabom.net/images/place/noimg2.jpg,기타(비공연장),종합,,,35.1698426,,2007,,1,FC001734,롯데시네마 [센텀시티],null,N,,,319,부산,해운대구,,https://www.lottecinema.co.kr/
-부산광역시 해운대구 센텀서로 20 (우동),http://busandabom.net/images/place/20200312044223853.jpg,기타(비공연장),전시,,,35.171322,,2019,,1,FC002422,뮤지엄 원,,N,,,0,부산,해운대구,,https://kunst1.co.kr/
-부산광역시 해운대구 센텀동로 57 (우동),http://busandabom.net/images/place/20200410014401060.jpg,민간(대학로 외),종합,공공,,35.1740397,,2007,,1,FC002157,부산디자인진흥원,http://www.dcb.or.kr/institutions/?in_code=1015&ir_sdate=2020-04-23&ir_edate=2020-04-23#move_top,Y,,,354,부산,해운대구,,http://www.dcb.or.kr/
-부산광역시 연제구 월드컵대로 344 (거제동),http://busandabom.net/images/place/20200409061637718.jpg,공공(기타),종합,공공,,35.190034,,2012,,3,FC001725,부산 종합운동장,http://www.busan.go.kr/stadium/sfguidefree,Y,,,72417,부산,연제구,,http://www.busan.go.kr/health/complexmain
-부산광역시 북구 낙동북로 737-1 (구포동),http://busandabom.net/images/place/20200409045717132.jpg,공공(기타),종합,공공,,35.199130,,2013,,2,FC001402,부산학생예술문화회관,https://www.bacs.go.kr/06_inst/03_inst.php,Y,,,1056,부산,북구,,http://www.bacs.go.kr/main/main.php
-부산광역시 중구 민주공원길 19 (영주동),http://busandabom.net/images/place/20200410093053257.jpg,공공(문예회관),종합,공공,,35.1100718,,1999,,2,FC000853,민주공원,http://www.demopark.or.kr/RequestVisit/requestvisit_01_intro.asp,Y,,,539,부산,중구,,http://www.demopark.or.kr/ParkFacilities/parkfacilities_02_03.asp
-부산광역시 북구 금곡대로46번길 50 (덕천동),http://busandabom.net/images/place/20200410101333354.jpg,공공(문예회관),종합,공공,,35.2134491,,2005,,1,FC000827,북구문화예술회관,https://www.bsbukgu.go.kr/index.bsbukgu?menuCd=DOM_000000402003003001,Y,,,341,부산,북구,,https://www.bsbukgu.go.kr/index.bsbukgu?menuCd=DOM_000000402003001001
-부산광역시 동구 자성로133번길 16 (범일동),http://busandabom.net/images/place/20211027030748486.jpg,공공(문예회관),종합,공공,,35.138781,,1973,,2,FC000497,부산시민회관,http://www.bscc.or.kr/rental/sub/?mcode=1201010000,Y,,,2013,부산,동구,,http://www.bscc.or.kr/citizen/06_intro/?mcode=1006050100
-부산광역시 남구 용소로 78 (대연동),http://busandabom.net/images/place/20200410102004801.jpg,공공(기타),종합,공공,,35.1307275,,2011,,1,FC000257,부산예술회관,http://www.bscc.or.kr/rental/sub/?mcode=1201010000,Y,,,240,부산,남구,,http://www.bsart.or.kr/html/main/index.asp
-부산 사상구 삼락동 29-46 (삼락동),http://busandabom.net/images/place/20200410105414576.jpg,공공(기타),종합,공공,,35.168844,,-,,1,FC001973,삼락생태공원,null,N,,,0,부산,사상구,,https://www.busan.go.kr/nakdong/samrakpark01
-부산광역시 영도구 함지로79번길 6 (동삼동),http://busandabom.net/images/place/20211027031936865.jpg,공공(문예회관),종합,공공,,35.0753352,,2009,,3,FC000828,영도문화예술회관,http://www.yeongdo.go.kr/reserve/01786/02394/02395.web,Y,,,588,부산,영도구,,http://www.yeongdo.go.kr/culture.web
-부산광역시 남구 용소로7번길 15-1 (대연동),http://busandabom.net/images/place/20200427094514927.jpg,기타(비공연장),종합,,,35.1372204,,-,,1,FC002241,오방가르드,null,N,,,0,부산,남구,,https://www.facebook.com/Ovantgarde/
-부산 기장군 기장읍 시랑리 706,http://busandabom.net/images/place/noimg2.jpg,기타(비공연장),종합,,,35.192669,,-,,1,FC002159,오시리아 관광단지,null,N,,,0,부산,부산진구,,http://osiria.bmc.busan.kr/osiria/main.do
-부산광역시 해운대구 APEC로 68 (우동),http://busandabom.net/images/place/noimg2.jpg,공공(기타),종합,공공,,35.1673905,,1991,,1,FC001084,올림픽기념 국민생활관 [부산],http://www.saba.or.kr/2016/sub_05/subpg_05_02.html,Y,,,112,부산,해운대구,,http://www.saba.or.kr/
-부산광역시 사하구 낙동남로1233번길 25 (하단동),http://busandabom.net/images/place/20200312041923720.jpg,공공(문예회관),종합,공공,,35.1099098,,2002,,2,FC000178,을숙도문화회관,https://www.saha.go.kr/eulsukdo/contents.do?mId=0303000000,Y,,,950,부산,사하구,,http://www.saha.go.kr/eulsukdo/contents.do?mId=0103000000
-부산광역시 서구 망양로 72 (동대신동3가),http://busandabom.net/images/place/20211102020620721.jpg,기타(비공연장),종합,,,35.1154415,,-,,1,FC002429,전차카페,,N,,,0,부산,서구,,https://blog.naver.com/jeonchacafe
-부산광역시 북구 백양대로 1167 (구포동),http://busandabom.net/images/place/20211104011006024.jpg,공공(기타),종합,,,35.2064389,,2013,,1,FC001479,창조문화활력센터 소극장 624,,N,,,108,부산,북구,,https://business.facebook.com/capb2014/
-부산광역시 금정구 금정로 94 (장전동),http://busandabom.net/images/place/noimg2.jpg,기타(비공연장),종합,,,35.232893,,-,,1,FC002220,크로체,null,N,,,30,부산,금정구,,https://www.facebook.com/pages/category/Grocery-Store/%EB%AA%BD%EC%8A%88%EC%8A%88%EC%95%A4%ED%81%AC%EB%A1%9C%EC%B2%B4Kr-1822951811079241/
-부산 영도구 동삼동 산 29-1,http://busandabom.net/images/place/20200312044346408.jpg,기타(비공연장),종합,공공,,35.0597259,,2004,,1,FC001741,태종대,null,N,,,300,부산,영도구,,http://taejongdae.bisco.or.kr/
-부산광역시 해운대구 양운로 97 (좌동),http://busandabom.net/images/place/20200410092508600.jpg,공공(문예회관),종합,공공,,35.1711676,,2007,,2,FC000832,해운대문화회관,http://www.haeundae.go.kr/reserve/index.do?menuCd=DOM_000000505004000000&&cpath=%2Fculture,Y,,,458,부산,해운대구,,http://hcc.haeundae.go.kr/
-부산광역시 해운대구 달맞이길62번길 47 (중동),http://busandabom.net/images/place/20200409060839818.jpg,기타(비공연장),종합,공공,,35.158405,,-,,1,FC002133,해운대 해수욕장,https://www.haeundae.go.kr/index.do?menuCd=DOM_000000505002000000&ds_major_cd=true&ds_minor_cd=false&ds_prg_cd=false&agency=&divd_cd=&mng_val5=&title=&status=&rec_st_dt=&rec_ed_dt=&op_st_dt=&op_ed_dt=&page_no=1&res_no=2019010040,Y,,,12000,부산,해운대구,,http://www.haeundae.go.kr/tour/index.do?menuCd=DOM_000000302000000000
-부산광역시 북구 낙동대로1739번길 7 (구포동),http://busandabom.net/images/place/20200410105803597.jpg,공공(기타),종합,공공,,35.223071,,-,,1,FC002216,화명생태공원,null,N,,,0,부산,북구,,http://www.busan.go.kr/nakdong/hwamyungpark01
-부산광역시 해운대구 APEC로 58 부산시립미술관,http://busandabom.net/images/place/20200410011845885.jpg,전시,전시,공공,,35.166811,,1998,,0,BCP00085,부산시립미술관,http://art.busan.go.kr/01_guide/guide07.jsp,Y,,,0,부산,해운대구,,https://art.busan.go.kr/
-부산광역시 중구 동광길 43 메르씨엘 지하 1층,http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.104764,,,,0,BCP00087,오픈스페이스 배,,N,,,0,부산,중구,,http://www.spacebae.com/
-부산광역시 부산진구 서전로57번길 27 1층,http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.158991,,,,0,BCP00088,스튜디오 퓨어파이브,,N,,,0,부산,부산진구,,https://www.instagram.com/p/B8GZ787FTV4/
-부산광역시 해운대구 해운대해변로 299 BMW빌딩 2층,http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.161365,,,,0,BCP00089,BMW Photo Space,,N,,,0,부산,해운대구,,http://www.bmwphotospace.kr/page/?BCD=2&MCD=2&idx=40
-부산광역시 사하구 낙동남로 1191,http://busandabom.net/images/place/20200410020745205.jpg,,전시,공공,,35.109366,,2017,,0,BCP00090,부산현대미술관,http://www.busan.go.kr/moca/lend,Y,,,0,부산,사하구,,http://www.busan.go.kr/moca/index
-부산광역시 남구 유엔평화로 63 (대연동),http://busandabom.net/images/place/noimg2.jpg,,전시,공공,,35.129746,,1978,,0,BCP00091,부산박물관,,N,,,0,부산,남구,,http://museum.busan.go.kr/busan/index
-부산광역시 해운대구 우동 1413,http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.166251,,,,0,BCP00092,이우환 공간,,N,,,0,부산,해운대구,,http://art.busan.go.kr/spaceleeufan/sub/07.jsp
-부산광역시 부산진구 동천로 58,http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.154054,,,,0,BCP00093,서면미술관,,N,,,0,부산,부산진구,,https://blog.naver.com/sm_museum
-부산광역시 부산진구 개금동 백양대로 227 (개금동),http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.157330,,,,0,BCP00001,한국신발관,,N,,,0,부산,부산진구,,http://www.k-shoes.kr
-부산광역시 해운대구 센텀동로 57 (우동 1457번지),http://busandabom.net/images/place/20200409044443978.jpg,,전시,공공,,35.174052,,,,0,BCP00002,부산디자인진흥원 전시실,http://www.dcb.or.kr/03_info/?mcode=0403010100,Y,,,0,부산,해운대구,,http://www.dcb.or.kr/bbs/page.php?hid=0301
-부산광역시 중구 대청로126번길 12 (동광동3가),http://busandabom.net/images/place/20200409044719779.jpg,,전시,공공,,35.101750,,2017,,0,BCP00004,부산영화체험박물관,https://busanbom.modoo.at/?link=7303yalu,Y,,,0,부산,중구,,https://busanbom.modoo.at/
-부산광역시 해운대구 센텀동로 41 센텀벤처타운 2층 201호,http://busandabom.net/images/place/noimg2.jpg,,전시,공공,,35.172924,,,,0,BCP00005,부산 스마트시티 전시관,,N,,,20,부산,해운대구,,http://www.k-smartcity.kr
-부산광역시 해운대구 좌4동 좌동로 162,http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.175186,,,,0,BCP00006,아세안문화원,https://www.ach.or.kr/ct/3/5/1,Y,,,0,부산,해운대구,,http://www.ach.or.kr
-부산광역시 동구 초량3동 중앙대로 260번길 11,http://busandabom.net/images/place/noimg2.jpg,,전시,공공,,35.120280,,,,0,BCP00007,부산과학체험관,https://scinuri.pen.go.kr/sub02/sub03.bsc,Y,,,0,부산,동구,,http://scinuri.pen.go.kr
-부산광역시 사하구 낙동남로 1233번길 1(하단동 1150-2),http://busandabom.net/images/place/20200409044035444.jpg,,전시,공공,,35.108269,,,,0,BCP00008,낙동강문화관,https://www.riverguide.go.kr/kor/boardList.do?menuIdx=357&bbscd=17,Y,,,0,부산,사하구,,http://www.riverguide.go.kr/kor/page.do?menuIdx=508
-부산광역시 연제구 경기장로 28(거제동),http://busandabom.net/images/place/20200410040044016.jpg,,전시,공공,,35.190311,,,,0,BCP00009,국가기록원 역사기록관,,N,,,0,부산,연제구,,http://www.archives.go.kr/next/organ/historyRepository01.do
-부산광역시 기장군 기장읍 해안로 216,http://busandabom.net/images/place/20200410035121355.jpg,,전시,공공,,35.193411,,,,0,BCP00010,국립수산과학관,,N,,,0,부산,기장군,,http://www.fsm.go.kr/
-부산광역시 연제구 연산9동 토곡로 70(연산동),http://busandabom.net/images/place/20200410034310252.jpg,,전시,공공,,35.182692,,,,0,BCP00011,부산광역시과학교육원,,N,,,0,부산,연제구,,https://www.bise.go.kr/main.asp
-부산광역시 영도구 전망로 181,http://busandabom.net/images/place/20200409045049004.jpg,,전시,공공,,35.052399,,,,0,BCP00013,영도해양문화공간,,N,,,0,부산,영도구,,http://taejongdae.bisco.or.kr/facil/facil07/facil07_4/
-부산광역시 강서구 르노삼성대로 61,http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.089571,,,,0,BCP00015,르노삼성자동차 문화관,,N,,,0,부산,강서구,,http://www.renaultsamsungm.com/
-부산광역시 중구 대청동4가 중구로 71,http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.104373,,,,0,BCP00016,가톨릭센터 전시실,http://www.bccenter.or.kr/,Y,,,0,부산,중구,,http://www.bccenter.or.kr
-부산광역시 수영구 남천1동 수영로 429,http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.145138,,,,0,BCP00017,KBS전시실,,N,,,0,부산,수영구,,
-부산광역시 부산진구 초읍동 성지곡로 33번길 29-28,http://busandabom.net/images/place/noimg2.jpg,,전시,공공,,35.185607,,,,0,BCP00018,부산 어린이회관 과학관,,N,,,0,부산,부산진구,,http://www.childpia.kr
-부산광역시 동래구 사직2동 사직로 77 부산시체육회관 1층,http://busandabom.net/images/place/20200313112735121.jpg,,전시,공공,,35.194809,,,,0,BCP00019,부산국제경기대회기념전시관,http://www.sports.busan.kr/,Y,,,0,부산,동래구,,http://www.sports.busan.kr
-부산광역시 금정구 장전로 45,http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.229047,,,,0,BCP00020,벽촌아트갤러리,,N,,,0,부산,금정구,,
-부산광역시 금정구 부곡로 50번길(부곡동 386-6) ML빌딩 1층,http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.220509,,,,0,BCP00021,해동갤러리,,N,,,0,부산,금정구,,http://hd-gallery.wavework.kr/
-부산광역시 금정구 부산대학로50번길 49-1,http://busandabom.net/images/place/20211102013652364.jpg,,종합,,,35.233586,,2005,,0,BCP00023,복합문화예술공간 MERGE,,N,,,0,부산,금정구,,https://blog.naver.com/openartsmerge
-부산광역시 금정구 죽전1길 29,http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.252378,,2006,,0,BCP00024,킴스아트필드미술관,,N,,,0,부산,금정구,,https://kafmuseum.modoo.at
-부산광역시 중구 대청로 126번길 12 2층,http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.101875,,,,0,BCP00026,트릭아이미술관 부산점,,N,,,0,부산,중구,,http://www.trickeye.com/busan
-부산광역시 해운대구 해운대로 452번길 16,http://busandabom.net/images/place/20200409045425432.jpg,,전시,공공,,35.162836,,,,0,BCP00029,부산프랑스문화원  ART SPACE,http://www.artspace-afbusan.kr/application.php?idx=1,Y,,,0,부산,해운대구,,http://www.artspace-afbusan.kr
-부산광역시 해운대구 해운대로452번길 16,http://busandabom.net/images/place/20200313112654298.jpg,,전시,,,35.163175,,2007,,0,BCP00030,고은사진미술관,,N,,,0,부산,해운대구,,http://www.goeunmuseum.kr
-부산광역시 수영구 광안해변로 219 수영구 문화센터 2층,http://busandabom.net/images/place/20200410023627761.jpg,,전시,공공,,35.153801,,,,0,BCP00032,바다갤러리,,N,,,0,부산,수영구,,http://www.suyeongcc.or.kr/
-부산광역시 해운대구 마린시티1로 167 까멜리아 상가 127호,http://busandabom.net/images/place/20200313112604655.jpg,,전시,,,35.157739,,1975,,0,BCP00034,공간화랑(해운대),,N,,,0,부산,해운대구,,http://www.kongkan.kr
-부산광역시 중구 중앙대로 130 한광빌딩 4층,http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.109022,,,,0,BCP00036,한광미술관,,N,,,0,부산,중구,,http://asiaart.co.kr
-부산광역시 해운대구 달맞이길 117번나길 111,http://busandabom.net/images/place/20200407113946822.jpg,,전시,,,35.161716,,1992,,0,BCP00037,김성종 추리문학관,,N,,,0,부산,해운대구,,http://www.007spyhouse.com
-부산광역시 해운대구 해운대해변로 287 씨클라우드호텔 상가 111&112호,http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.160489,,2006,,0,BCP00038,갤러리화인,http://www.galleryfine.com/_module_/index.fine?module=company&pmmu=1&smmu=2,Y,,,0,부산,해운대구,,http://www.galleryfine.com/
-부산광역시 해운대구 센텀1로 9 롯데갤러리움 E동 309호,http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.167633,,,,0,BCP00039,갤러리 Form,http://galleryform.com/technote7/board.php?board=Floor&command=body&no=2,Y,,,0,부산,해운대구,,http://www.galleryform.com/
-부산광역시 사상구 낙동대로 1498,http://busandabom.net/images/place/20200313112850921.jpg,,전시,,,35.192220,,1984,,0,BCP00040,타워갤러리,,N,,,0,부산,사상구,,
-부산광역시 수영구 광남로 94번길 6,http://busandabom.net/images/place/20200409044244397.jpg,,전시,,,35.150123,,,,0,BCP00042,도시갤러리,,N,,,0,부산,수영구,,
-부산광역시 부산진구 범양로 79번길,http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.171546,,2003,,0,BCP00044,갤러리예가,,N,,,0,부산,남구,,http://www.yehga.co.kr/
-부산광역시 수영구 민락본동로11번길 21,http://busandabom.net/images/place/20200409043821553.jpg,,전시,,,35.157660,,,,0,BCP00045,갤러리 블루홀,,N,,,0,부산,수영구,,
-부산광역시 해운대구 중2동 달맞이길65번길 171,http://busandabom.net/images/place/20200409045325737.jpg,,전시,,,35.156890,,,,0,BCP00046,조현화랑 달맞이,,N,,,0,부산,해운대구,,http://www.johyungallery.com
-부산광역시 중구 광복동2가 1-2,http://busandabom.net/images/place/20200409045155001.jpg,,전시,공공,,35.101176,,1992,,0,BCP00047,용두산 미술전시관,,N,,,0,부산,중구,,
-부산광역시 동래구 온천동 차밭골로50번길 22 (온천동),http://busandabom.net/images/place/20200313112750111.jpg,,전시,,,35.218282,,2017,,0,BCP00048,"아트케이(구,수가화랑)",,N,,,0,부산,동래구,,
-부산광역시 사상구 학감대로 242,http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.152562,,,,0,BCP00049,사상갤러리,,N,,,0,부산,사상구,,
-부산광역시 해운대구 마린시티1로 167 까멜리아상가 127호,http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.157771,,1975,,0,BCP00051,부산공간화랑,,N,,,0,부산,부산진구,,http://www.kongkan.kr/
-부산광역시 수영구 광안해변로 광안리해수욕장,http://busandabom.net/images/place/20200409044344683.jpg,,전시,,,35.153474,,2007,,0,BCP00052,바다 빛 미술관,,N,,,0,부산,수영구,,
-부산광역시 해운대구 달맞이길117번나길 162 2층,http://busandabom.net/images/place/20200409044320744.jpg,,전시,,,35.159369,,2007,,0,BCP00053,맥화랑,,N,,,0,부산,해운대구,,http://www.gallerymac.kr
-부산광역시 해운대구 센텀중앙로97 스카이비즈 A동 3105호,http://busandabom.net/images/place/20200409044303426.jpg,,전시,,,35.175115,,2008,,0,BCP00054,마린갤러리,,N,,,0,부산,해운대구,,
-부산광역시 해운대구 달맞이길 93 쉘리타운 2층,http://busandabom.net/images/place/20200409043730197.jpg,,전시,,,35.159380,,,,0,BCP00055,갤러리 몽마르트르,,N,,,0,부산,해운대구,,-
-부산광역시 해운대구 중동2로 (달맞이고개),http://busandabom.net/images/place/20200409044223724.jpg,,전시,,,35.157512,,1992,,0,BCP00056,달맞이 갤러리촌,,N,,,0,부산,해운대구,,
-부산광역시 수영구 수영로476번길 29 3층,http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.152559,,,,0,BCP00057,가양갤러리,,N,,,0,부산,수영구,,
-부산광역시 남구 분포로 66-30 3층,http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.131633,,,,0,BCP00058,갤러리P&O,http://bspando.alltheway.kr/?doc=sub_04,Y,,,0,부산,남구,,
-부산광역시 동래구 동래로 136번길 14,http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.205244,,,,0,BCP00059,갤러리공감,,N,,,0,부산,동래구,,
-부산광역시 해운대구 해운대해변로 298번길 5 2층,http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.160943,,2009,,0,BCP00060,데이트갤러리,,N,,,0,부산,해운대구,,http://www.gallery-date.com/index.html
-부산광역시 해운대구 해운대해변로 296 파라다이스호텔 신관 B1,http://busandabom.net/images/place/20200313112618252.jpg,,전시,,,35.160030,,2014,,0,BCP00061,갤러리마레,,N,,,0,부산,해운대구,,https://www.gallerymare.com/
-"부산광역시 해운대구 해운대해변로298번길 24 (중동, 팔레드시즈 2층)",http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.160213,,2008,,0,BCP00062,갤러리미고,,N,,,0,부산,해운대구,,
-부산광역시 부산진구 신천대로 188,http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.158564,,2009,,0,BCP00063,갤러리봄,,N,,,0,부산,부산진구,,http://blog.daum.net/gallerybom
-부산광역시 서구 흑교로 99 (부용동),http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.107410,,,,0,BCP00064,갤러리시선,,N,,,0,부산,서구,,
-부산 해운대구 달맞이길 187 3층,http://busandabom.net/images/place/20200313112630632.jpg,,전시,,,35.157750,,2012,,0,BCP00065,갤러리 아트숲,,N,,,0,부산,해운대구,,https://www.galleryartsoop.com/
-부산광역시 기장군 철마면 미동길 7-20,http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.28960,,2017,,0,BCP00066,갤러리예동,,N,,,0,부산,기장군,,https://www.facebook.com/pages/%EA%B0%A4%EB%9F%AC%EB%A6%AC%EC%98%88%EB%8F%99/1410069345987569
-"부산광역시 기장군 기장읍 대변로 74, CUBE10동 1층",http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.22511,,,,0,BCP00067,갤러리우,,N,,,0,부산,기장군,,https://www.gallerywoo.net/
-부산광역시 해운대구 달맞이길117번길 53 1층,http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.160075,,,,0,BCP00068,갤러리이듬,,N,,,0,부산,해운대구,,
-부산광역시 수영구 좌수영로 127,http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.1754422,,2010,,0,BCP00069,갤러리이배,,N,,,0,부산,수영구,,http://www.galleryleebae.com
-부산광역시 해운대구 달맞이길65번길 56 CK빌딩 1층,http://busandabom.net/images/place/20200313112642745.jpg,,전시,,,35.159775,,2012,,0,BCP00070,갤러리조이,,N,,,0,부산,해운대구,,http://www.galleryjoy.com/
-부산광역시 남구 수영로 282 현대오피스텔 (대연동),http://busandabom.net/images/place/20200427092936007.jpg,,전시,,,35.135884,,,,0,BCP00071,갤러리포,,N,,,0,부산,남구,,https://cpfo.tistory.com/
-부산광역시 수영구 수영로497번가길 30,http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.149987,,,,0,BCP00072,갤러리루나,,N,,,0,부산,수영구,,
-부산광역시 수영구 광남로172번길 2 (민락동),http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.156306,,2007,,0,BCP00073,미광화랑,,N,,,0,부산,수영구,,http://www.mkart.net/
-부산광역시 해운대구 마린시티2로 33 제니스스퀘어 A타워 607호,http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.157551,,,,0,BCP00074,서린스페이스,null,N,,,0,부산,해운대구,,https://www.instagram.com/sungwonartgallery/
-부산 동래구 아시아드대로 250 1층 성원아트갤러리,http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.205882,,,,0,BCP00075,성원아트갤러리,,N,,,0,부산,동래구,,https://www.instagram.com/sungwonartgallery/
-부산광역시 부산진구 서면문화로14 (부전1동 397-45),http://busandabom.net/images/place/20200428111440566.jpg,,전시,,,35.159056,,,,0,BCP00076,소민아트센터,null,N,,,0,부산,부산진구,,https://blog.naver.com/sominart2014
-부산광역시 해운대구 해운대해변로30 엑소디움상가1.2층,http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.163149,,,,0,BCP00077,소울아트스페이스,null,N,,,0,부산,해운대구,,http://www.soulartspace.com/
-부산광역시 해운대구 중동149-1 (좌동순환로8번길 78 해운대메트로하이츠),http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.169476,,,,0,BCP00078,아인갤러리,null,N,,,0,부산,해운대구,,
-부산광역시 해운대구 해운대해변로298번길 24 팔레드시즈 104동 2층 18호,http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.160320,,,,0,BCP00079,유진화랑,null,N,,,0,부산,해운대구,,http://yoojingallery.com/
-부산광역시 해운대구 마린시티3로 46 우신골든메르시아 상가 105호,http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.155127,,,,0,BCP00080,인트로갤러리,null,N,,,0,부산,해운대구,,
-부산광역시 해운대구 달맞이길117번가길 120-33,http://busandabom.net/images/place/20200428100103212.jpg,,전시,,,35.157684,,,,0,BCP00081,채스아트센터,https://chaesart.modoo.at/?link=8gyd9k0l,Y,,,0,부산,해운대구,,https://chaesart.modoo.at/
-부산광역시 수영구 광남로 223번길 6 1층,http://busandabom.net/images/place/noimg2.jpg,,전시,,,35.159188,,,,0,BCP00082,춘자아트갤러리,null,N,,,0,부산,수영구,,
-"부산광역시 금정구 부산대학로64번길 120, 201호",http://busandabom.net/images/place/20200414033142200.jpg,,전시,,,35.236745,,,,0,BCP00083,판갤러리,null,N,,,0,부산,금정구,,
-부산광역시 사하구 옥천로75번길 17 1층,http://busandabom.net/images/place/20200427015202675.jpg,,전시,,,35.093850,,,,0,BCP00084,해오름 갤러리,,N,,,0,부산,사하구,,https://blog.naver.com/haeoleumgallery
-부산광역시 수영구 수미로50번가길 3 지하전시장,http://busandabom.net/images/place/20211104011543913.jpg,1,종합,,,35.172373,,2020,,1,BCP90094,공간 힘,http://www.spaceheem.com,N,,,1,부산,수영구,,http://www.spaceheem.com
-부산광역시 연제구 중앙대로 1001 2층 시청전시실,http://busandabom.net/images/place/noimg2.jpg,,전시,공공,,35.179805,,1996,,0,BCP00095,부산시청 전시실,https://www.busan.go.kr/bhexhibition01,Y,,,0,부산,연제구,,https://www.busan.go.kr/bhexhibition01
-부산광역시 수영구 망미2동 구락로123번길 20,http://busandabom.net/images/place/20211104030507143.jpg,,전시,,,35.176728,,,,0,BCP00096,국제갤러리,,N,,,0,부산,수영구,,https://www.kukjegallery.com/
-부산광역시 해운대구 해운대해변로298번길 25,http://busandabom.net,,전시,,,35.160940,,2020,,0,BCP00098,파라드 갤러리,,N,,,0,부산,해운대구,,http://www.ymparade.kr/kor/kor_gree.do
-부산광역시 해운대구 해운대해변로 302 3층 305호,http://busandabom.net/images/place/20211029043717098.jpg,,전시,,,35.161023,,,,0,BCP00099,갤러리이알디 부산,,N,,,0,부산,해운대구,,http://galerieerd.com/
-부산광역시 영도구 해양로301번길 45 (동삼동 1156),http://busandabom.net/images/place/20211029042354473.jpg,,종합,공공,,35.078487,,2012,,0,BCP00100,국립해양박물관,https://www.knmm.or.kr/?folder=information&page=viewing,Y,,,0,부산,영도구,,https://www.knmm.or.kr/
-부산광역시 부산진구 서면로 39,http://busandabom.net/images/place/20211029043429079.jpg,,종합,,,35.154260,,,,0,FC002785,KT&G상상마당 부산,https://www.sangsangmadang.com/rental,Y,,,0,부산,부산진구,,https://www.sangsangmadang.com/main/BS
-부산광역시 중구 영초길 51,http://busandabom.net/images/place/20211029044024746.jpg,,전시,,,35.113539,,2018,,0,BCP00103,영주맨션,,N,,,0,부산,중구,,
-부산광역시 해운대구 센텀남대로 35 신세계백화점 센텀시티 6층,http://busandabom.net/images/place/20211104030738440.jpg,,전시,,,35.168713,,,,0,BCP00104,신세계갤러리 센텀시티,,N,,,0,부산,해운대구,,https://www.shinsegae.com/culture/gallery/about.do?storeSeq=8
-부산광역시 사하구 다산로 106번길 6,http://busandabom.net/images/place/20211029042742948.jpg,공공(전시),전시,공공,,35.061554,,2013,,0,BCP00105,홍티아트센터,,N,,,100,부산,사하구,,https://www.instagram.com/hongtiartcenter/
-부산광역시 해운대구 해운대해변로298번길 24 1층 공예시대,http://busandabom.net/images/place/20211029043003955.jpg,,전시,,,35.160320,,,,0,BCP00027,공예시대,,N,,,0,부산,해운대구,,
-부산광역시 부산대학로 63번길 2(장전동) 부산대학교 NC백화점(효원문화회관)8층,http://busandabom.net/images/place/20211029045736849.jpg,,전시,,,35.23414,,,,0,BCP00012,부산대학교 아트센터,https://artscenter.pusan.ac.kr/artscenter/52832/subview.do,Y,,,0,부산,금정구,,https://artscenter.pusan.ac.kr/
-부산광역시 사상구 강변대로532번길 94 3층,http://busandabom.net/images/place/20211029042605881.jpg,,전시,,,35.13039,,2006,,0,BCP00028,523쿤스트독,,N,,,0,부산,사상구,,https://www.523kunstdoc.co.kr/
-부산광역시 수영구 광남로 14 지하 1층,null,,전시,,,35.14428,,,,0,BCP00014,B1 SPACE CSB,,N,,,0,부산,수영구,,
-부산 부산진구 서전로46번길 32,http://busandabom.net/images/place/20211104031037156.jpg,,전시,,,35.15654,,,,0,BCP00022,굿굿웨더,,N,,,0,부산,부산진구,,
-부산광역시 금정구 금정로 143-2 502호,http://busandabom.net/images/place/20211029045920275.jpg,,전시,,,35.23777,,2020,,0,BCP00106,예술공간 이일구,,N,,,0,부산,금정구,,https://artspace219.wixsite.com/art219
-부산광역시 사상구 괘법동 572-19,http://busandabom.net/images/place/20211029050222375.jpg,,종합,,,35.16231,,2013,,0,BCP00031,사상인디스테이션,,N,,,0,부산,사상구,,https://www.facebook.com/catssasang
-부산 해운대구 달맞이길 239-11 상가동 1층 달맞이 우성 빌라트,http://busandabom.net/images/place/20220210050244831.jpg,,전시,,,35.16219,,2019,,0,BCP00033,제뉴인갤러리,,N,,,0,부산,해운대구,,https://blog.naver.com/jinee4784
-부산 해운대구 해운대해변로 305,http://busandabom.net/images/place/20211029050423592.jpg,,전시,,,35.16176,,2014,,0,BCP00035,갤러리 래,http://www.galleryrae.com/audihall/audihall.html,Y,,,0,부산,해운대구,,http://www.galleryrae.com/
-부산광역시 중구 대청동2가 대청로90번길 3-1 2층,http://busandabom.net,,전시,,,35.10284,,,,0,BCP00041,갤러리 네거티브,,N,,,0,부산,중구,,https://www.gallerynegative.com/
-부산광역시 북구 금곡대로 616번길 99 2층,null,,전시,,,35.26529,,,,0,BCP00043,공간 소두,,N,,,0,부산,북구,,
-"부산광역시 해운대구 달맞이길 65번길 154, 지하2층",http://busandabom.net/images/place/20211104031519229.jpg,,전시,,,35.15674,,,,0,BCP00050,카린갤러리,,N,,,0,부산,해운대구,,http://www.instagram.com/carin__official
-부산광역시 해운대구 달맞이길65번길 69,http://busandabom.net/images/place/20211104033457847.jpg,,전시,,,35.15978,,2019,,0,BCP00086,레이어드,,N,,,0,부산,해운대구,,https://blog.naver.com/layered-g
-부산광역시 중구 중앙대로 2 롯데백화점광복점 아쿠아몰 10층,http://busandabom.net/images/place/20211104033619678.jpg,,전시,,,35.09854,,2010,,0,BCP00094,롯데갤러리 광복점,,N,,,0,부산,중구,,https://www.lotteshopping.com/lotteGallery/lotteGallery?cstr=0333
-부산광역시 사상구 사상로310번길 33(덕포동),http://busandabom.net/images/place/20201230103613249.jpg,,종합,공공,,35.17300,,2020,,1,FC002460,부산도서관,https://library.busan.go.kr/busanlibrary/html.do?menu_idx=202,Y,,,0,부산,사상구,,https://library.busan.go.kr/busanlibrary/index.do
-부산광역시 영도구 와치로 259,http://busandabom.net/images/place/20211102021713776.jpg,,종합,,,35.07624,,2020,,0,BCP00107,영도놀이마루,,N,,,0,부산,영도구,,http://www.ydnrmr.kr/
-부산 해운대구 달맞이길 193,null,,전시,,,35.15847,,,,0,BCP00108,노멀스토어앤스페이스,,N,,,0,부산,해운대구,,
-부산광역시 부산진구 서전로 46번길 10-7 4층,http://busandabom.net,,전시,,,35.15739,,,,0,BCP00109,스테이아웃사이드(유기체),,N,,,0,부산,부산진구,,https://www.instagram.com/yugiche_stayoutside/
-부산광역시 중구 영주로 68 3층,null,,전시,,,35.11346,,,,0,BCP00110,인문학당 달리,,N,,,0,부산,중구,,https://blog.naver.com/whitenoise99
-부산광역시 부산진구 중앙대로 672 삼정타워 8층,http://busandabom.net/images/place/20211104034031948.jpg,,전시,,,35.15307,,,,0,BCP00111,삼정갤러리,,N,,,0,부산,부산진구,,
-부산광역시 수영구 수영성로 7,http://busandabom.net/images/place/20211104034842965.jpg,,전시,,,35.17006,,,,0,BCP00112,갤러리하나,,N,,,0,부산,수영구,,
-부산광역시 연제구 교대로 24,http://busandabom.net/images/place/20211118112656646.jpg,,전시,,,35.19549,,2016,,0,BCP00113,한새뮤지엄,http://museum.bnue.ac.kr/Home/Contents.mbz?action=MAPP_1710260026,Y,,,0,부산,연제구,,http://museum.bnue.ac.kr/Home/Main.mbz
-"부산광역시 중구 초량상로 5번길 20, 2층",http://busandabom.net/images/place/20211103054521741.jpg,,전시,,,35.11303,,,,0,BCP00114,로크에이,,N,,,0,부산,중구,,https://blog.naver.com/young_youare
-부산광역시 해운대구 달맞이길117번가길 175 4층,http://busandabom.net/images/place/20211103054849759.jpg,,전시,,,35.15972,,,,0,BCP00115,카페 인 부산,,N,,,0,부산,해운대구,,
-부산광역시 중구 광복중앙로 13 2층,http://busandabom.net/images/place/20211029041914175.jpg,,전시,,,35.10080,,2011,,0,BCP00116,BNK부산은행 갤러리,https://www.bnkgallery.co.kr/main.php?main=apply&gno=1&sno=3,Y,,,0,부산,중구,,https://www.bnkgallery.co.kr/index.php
-"부산광역시 중구 광복중앙로 13, BNK아트시네마 3층",http://busandabom.net/images/place/20211029041825772.jpg,,종합,공공,,35.10079,,,,0,BCP00117,청년작당소,,N,,,0,부산,중구,,
-부산광역시 부산진구 전포대로224번길 17,http://busandabom.net/images/place/20211028013649006.jpg,,전시,,,35.15685,,,,0,BCP00118,별일,,N,,,0,부산,부산진구,,https://blog.naver.com/byulilart
-부산광역시 수영구 좌수영로125번길 14-3,http://busandabom.net/images/place/20211028013219314.jpg,,전시,,,35.17586,,,,0,BCP00119,워킹하우스뉴욕,,N,,,0,부산,수영구,,https://blog.naver.com/whny8186
-부산광역시 북구 학사로 128,http://busandabom.net/images/place/20211028012421597.jpg,,전시,공공,,35.23369,,2007,,0,BCP00120,부산어촌민속관,,N,,,0,부산,북구,,https://www.busan.go.kr/sea/onfolkintro
-부산광역시 해운대구 좌동로63번길 23,http://busandabom.net/images/place/20211028013914519.jpg,,전시,,,35.17192,,,,0,BCP00121,리빈갤러리,,N,,,0,부산,해운대구,,https://blog.naver.com/livein_gallery
-부산광역시 사상구 엄궁남로 15,http://busandabom.net/images/place/20211103055431163.jpg,,전시,,,35.12552,,,,0,BCP00122,파니니브런치,,N,,,0,부산,사상구,,
-부산광역시 해운대구 해운대해변로 292 4층,http://busandabom.net/images/place/20211029040044180.jpg,,전시,,,35.16023,,,,0,BCP00123,에디션 알리앙스,,N,,,0,부산,해운대구,,https://www.instagram.com/edition.alliance/
-부산광역시 수영구 망미번영로52번길 5 지하1층,http://busandabom.net/images/place/20211028014211971.jpg,,전시,,,35.17194,,,,0,BCP00124,영영,,N,,,0,부산,수영구,,
-"부산광역시 금정구 범어천로 38번길 1, 3F",null,,전시,,,35.26986,,,,0,BCP00125,오아시스,,N,,,0,부산,금정구,,
-부산광역시 금정구 금샘로 35,http://busandabom.net/images/place/20211118112351865.jpg,,전시,,,35.22905,,,,0,BCP00126,디오티미술관,https://dotmuseum.co.kr/%EB%8C%80%EA%B4%80%EC%95%88%EB%82%B4,Y,,,0,부산,금정구,,https://dotmuseum.co.kr/
-부산광역시 사하구 홍티로 76,http://busandabom.net/images/place/20211118112153504.jpg,,전시,,,35.06149,,,,0,BCP00127,홍티예술촌,,N,,,0,부산,사하구,,https://culturebug27.blog.me/
-부산 수영구 광남로 146,http://busandabom.net/images/place/20211029042119133.jpg,,전시,,,35.15456,,,,0,BCP00128,광안갤러리,,N,,,0,부산,수영구,,https://www.instagram.com/gallery_gwangan/
-부산 금정구 금샘로 30-5,http://busandabom.net/images/place/20211027023505378.jpg,,전시,,,35.22904,,,,0,BCP00129,아트스페이스리,,N,,,0,부산,금정구,,https://artspacelee.modoo.at/
-부산광역시 기장군 일광면 삼성2길3,null,,전시,,,35.26572,,,,0,BCP00130,커뮤널테이블,,N,,,0,부산,기장군,,
-부산광역시 해운대구 센텀남대로 35,http://busandabom.net,,전시,,,35.16880,,,,0,BCP00131,신세계백화점 센텀시티,,N,,,0,부산,해운대구,,
-부산 기장군 기장읍 기장해안로 268-32 아난티코브 상가 오브제후드,http://busandabom.net/images/place/20211028011925798.jpg,,전시,,,35.197538397241075,,2020,,0,BCP00132,오브제후드,https://www.objecthood.co.kr/contactus,Y,,,0,부산,기장군,,https://www.objecthood.co.kr/
-부산광역시 부산진구 가야대로 772 롯데백화점 부산본점 7F,null,,전시,,,35.15714,,,,0,BCP00133,바나나롱 갤러리,,N,,,0,부산,부산진구,,
-"부산광역시 연제구 중앙대로 1099 해암빌딩, 4층 (e웰니스치과)",http://busandabom.net,,전시,,,35.18605,,,,0,BCP00134,이웰갤러리 연산점,,N,,,0,부산,연제구,,
-,http://busandabom.net,,전시,공공,,35.20568,,,,0,BCP00135,감동진 갤러리,,N,,,0,부산,북구,,
-부산광역시 북구 구포만세길 113,null,,전시,,,35.20708,,,,0,BCP00136,만세갤러리,,N,,,0,부산,북구,,
-부산광역시 부산진구 성지곡로15,http://busandabom.net,,종합,공공,,35.18425,,2000,,0,FC002485,부산광역시 학생교육문화회관,https://home.pen.go.kr/yeyak/fclty/selectFcltyList.do?srchRsSysId=becs&mi=14871,Y,,,0,부산,부산진구,,https://home.pen.go.kr/becs
-부산광역시 중구 책방골목길 16,http://busandabom.net,,전시,,,35.10349,,,,0,BCP00137,갤러리 터16,,N,,,0,부산,중구,,
-"부산광역시 중구 동광길 49(동광동, 40계단문화관)",http://busandabom.net,,전시,공공,,35.10509,,2003,,0,BCP00138,40계단문화관,,N,,,0,부산,중구,,http://www.bsjunggu.go.kr/tour/index.junggu?menuCd=DOM_000000208001001000
-부산광역시 진구 서전로 37번길 20 2층,http://busandabom.net/images/place/20211029052717449.jpg,,전시,공공,,35.15892,,2021,,0,BCP00139,전리단 갤러리,,N,,,0,부산,부산진구,,http://www.bsjincf.or.kr/main.php
-부산광역시 동구 수정공원남로 28 수정아파트 4동 A408호,http://busandabom.net/images/place/20211029052403264.jpg,,전시,,,35.12719,,2017,,0,BCP00140,갤러리수정,http://www.gallerysujeong.com/bbs/board.php?bo_table=gallery_03&wr_id=1,Y,,,0,부산,동구,,http://www.gallerysujeong.com/
-부산광역시 연제구 거제대로180,null,,종합,공공,,35.18442,,,,0,BCP00141,연제구 복합문화센터,,N,,,0,부산,연제구,,
-부산광역시 부산진구 중앙대로 888,null,,전시,,,35.16982,,2020,,0,BCP00142,목화갤러리,,N,,,0,부산,부산진구,,http://mokhwagallery.com/
-부산광역시 금정구 부산대학로63번길 2,null,,전시,공공,,35.23399,,1956,,0,BCP00143,부산대학교 박물관,,N,,,0,부산,금정구,,https://pnumuseum.pusan.ac.kr/pnumuseum/index..do
-부산광역시 수영구 광남로 213번길 6,null,,전시,,,35.15925,,,,0,BCP00144,갤러리 무아,,N,,,0,부산,수영구,,
-부산광역시 중구 40계단길 7,null,,전시,,,35.10421,,,,0,BCP00145,창의가게,,N,,,0,부산,중구,,
-부산광역시 수영구 연수로335번길 22,null,,전시,,,35.17274,,,,0,BCP00146,이젤갤러리,,N,,,0,부산,수영구,,https://blog.naver.com/easel2015
-부산광역시 남구 우암로 84-1,http://busandabom.net/images/place/20211029053314789.jpg,,전시,공공,,35.11859,,,,0,BCP00147,감만창의문화촌,http://www.bscf.or.kr/10/0205.php,Y,,,0,부산,남구,,http://www.bscf.or.kr/10/02.php
-"부산광역시 해운대구 센텀중앙로 55, 지하 1층 B1",http://busandabom.net/images/place/20211029053449250.jpg,,전시,,,35.17337,,,,0,BCP00148,아트소향,,N,,,0,부산,해운대구,,https://www.artsohyang.com/
-부산광역시 동래구 명륜로 106 (명륜동) 혜준B/D 1F,http://busandabom.net/images/place/20211029053639363.jpg,,종합,,,35.20349,,2011,,0,FC003480,스페이스움,http://www.spaceum.kr/hire,Y,,,0,부산,동래구,,http://www.spaceum.kr/main
-부산광역시 남구 용소로19번길 15 대정빌딩 2층,null,,전시,,,35.13713,,,,0,BCP00150,카페위드,https://cafewith1.modoo.at/?link=3szb1hjx,Y,,,0,부산,남구,,https://cafewith1.modoo.at/
-부산광역시 수영구 민락본동로11번길 53,null,,전시,,,35.15728,,,,0,BCP00151,써니갤러리,,N,,,0,부산,수영구,,
-부산광역시 해운대구 우동1로20번가길 28 2층,http://busandabom.net,,전시,,,35.16636,,,,0,BCP00152,브루커피 해운대,,N,,,0,부산,해운대구,,
-부산광역시 금정구 범어사로 311,http://busandabom.net/images/place/20211029053921217.jpg,,전시,,,35.28019,,,,0,BCP00153,갤러리산,,N,,,0,부산,금정구,,https://pf.kakao.com/_JEkDxb
-"부산광역시 금정구 금샘로24 금성빌딩 3층,6층",http://busandabom.net,,전시,,,35.228082960551,,2021,,0,BCP00154,아트스페이스 이신,,N,,,0,부산,금정구,,
-부산광역시 해운대구 해운대해변로298번길 25 영무파라드호텔 3층 더코르소 갤러리,null,,전시,,,35.16106,,,,0,BCP00155,더코르소갤러리,,N,,,0,부산,해운대구,,
-부산광역시 해운대구 해운대로 632 깨끗한빌딩 3층,http://busandabom.net/images/place/20211104012311835.jpg,,전시,,,35.16402,,,,0,BCP00156,퀸즈아트갤러리,,N,,,0,부산,해운대구,,
-부산광역시 부산진구 시민공원로 30(부암동),null,,전시,공공,,35.16273,,,,0,BCP00157,부산진구청 백양홀,https://www.busanjin.go.kr/index.busanjin?menuCd=DOM_000000103001006000,Y,,,0,부산,부산진구,,https://www.busanjin.go.kr/index.busanjin
-부산광역시 금정구 금강로 252-1,null,,종합,,,35.23069,,,,0,FC002521,금정예술공연지원센터,http://www.gjfac.org/gjfac/template.php?midx=167,Y,,,0,부산,금정구,,http://www.gjfac.org/gjfac/main.php
-부산광역시 연제구 중앙대로 1067,http://busandabom.net/images/place/20211104011920305.jpg,,전시,,,35.18360,,,,0,BCP00158,타워아트갤러리,,N,,,0,부산,연제구,,http://www.towerartgallery.co.kr
-부산광역시 해운대구 해운대해변로 292 4층,http://busandabom.net/images/place/20211029054330442.jpg,,전시,,,35.16017,,,,0,BCP00159,가나아트 부산,,N,,,0,부산,해운대구,,http://ganaart.com
-부산광역시 동구 범일로65번길 21,http://busandabom.net/images/place/20211104011352214.jpg,,전시,,,35.13593,,2021,,1,BCP00160,아이테르,,N,,,15,부산,동구,,https://aither5.modoo.at/
-부산광역시 동래구 복천로 63,null,,전시,공공,,35.20854,,,,0,BCP00161,복천박물관,,N,,,0,부산,동래구,,https://museum.busan.go.kr/bokcheon/index
-부산광역시 중구 부평동 2가 57-2번지,null,,전시,,,35.09974,,,,0,BCP00162,부평아트스페이스,,N,,,0,부산,중구,,
-부산광역시 북구 학사로 135 화명역,null,,종합,,,35.24007,,2020,,0,FC002526,청년아트스테이션,,N,,,0,부산,북구,,
-부산광역시 영도구 해양로247번길 35 2층,http://busandabom.net,,전시,,,35.08721,,,,0,BCP00163,스크랩(SCRAB),,N,,,0,부산,영도구,,https://www.instagram.com/scrab_busan/
-부산광역시 기장군 일광면 이천6길 7,http://busandabom.net/images/place/20211104020541218.jpg,,전시,,,35.26874,,2021,,0,BCP00164,갤러리한스,,N,,,0,부산,기장군,,
-부산광역시 해운대구 송정광어골로 45 501호,http://busandabom.net/images/place/20211104015421747.jpg,,전시,,,35.17747,,,,0,BCP00165,도모갤러리,,N,,,0,부산,해운대구,,
-부산 수영구 무학로 52 2층,http://busandabom.net/images/place/20211104015800645.jpg,,전시,,,35.16123,,,,0,BCP00166,TKOE STUDIO,,N,,,0,부산,수영구,,http://www.tkoe.studio
-부산광역시 서구 구덕로 225,http://busandabom.net/images/place/20211104020357284.jpg,,전시,,,35.104706,,,,0,BCP00167,동아대학교 석당미술관,http://dms.donga.ac.kr/museumsd/10958/subview.do,Y,,,0,부산,서구,,http://dms.donga.ac.kr/museumsd/index.do
-부산광역시 해운대구 달맞이길 30 랜드마크 타워동,http://busandabom.net/images/place/20211104020157305.jpg,,전시,,,35.16005,,,,0,BCP00168,아트스텔라,,N,,,0,부산,해운대구,,http://artstellar.co.kr/
-부산광역시 기장군 장안읍 장안로 202 2층,http://busandabom.net/images/place/20211104015954611.jpg,,전시,,,35.35773,,,,0,BCP00169,갤러리M,,N,,,0,부산,기장군,,https://www.instagram.com/gallerym.official/
-부산광역시 수영수 수영로 482,null,,전시,,,35.15025,,,,0,BCP00170,금련산역 갤러리,,N,,,0,부산,수영구,,
-부산광역시 기장군 기장읍 동부산관광6로 59,http://busandabom.net/images/place/20211104013705119.jpg,,전시,공공,,35.20453,,2015,,0,BCP00171,국립부산과학관,https://www.sciport.or.kr/kor/CMS/Contents/Contents.do?mCode=MN051,Y,,,0,부산,기장군,,https://www.sciport.or.kr/kor/Main.do
-부산광역시 남구 홍곡로 320번길 106,http://busandabom.net/images/place/20211104013550664.jpg,,전시,공공,,35.12500,,,,0,BCP00172,유엔평화기념관,http://unpm.or.kr/newhome/sub.php?MenuID=5,Y,,,0,부산,남구,,http://unpm.or.kr/
-부산광역시 서구 보수대로242번길 8,http://busandabom.net/images/place/20211104021410956.jpg,,전시,,,35.11613,,,,0,BCP00173,kz art space gallery,,N,,,0,부산,서구,,https://gallerykzartspace.blogspot.com
-부산광역시 동래구 석사북로95번길 9,null,,전시,,,35.20604,,,,0,BCP00174,마루 studio & gallery,,N,,,0,부산,동래구,,
-부산광역시 동구 조방로26번길 9,http://busandabom.net/images/place/20211104021116409.jpg,,전시,,,35.13985,,,,0,BCP00175,PD아트 갤러리,,N,,,0,부산,동구,,
-부산광역시 금정구 부산대학로38번길 21 1층 카페 의정서,http://busandabom.net,,전시,,,35.23234,,,,0,BCP00176,의정서,,N,,,0,부산,금정구,,http://instagram.com/cafe_uijeongseo
-부산광역시 연제구 교대로16번길 20,null,,전시,,,35.19658,,,,0,BCP00177,책과아이들,,N,,,0,부산,연제구,,https://cafe.daum.net/bookandkid
-부산광역시 수영구 민락동 광안해변로344번길 17-22 4층,http://busandabom.net,,전시,,,35.1550267,,,,0,BCP00178,아리안갤러리,,N,,,0,부산,수영구,,http://ariangallery.com/
-부산광역시 해운대구 좌동순환로 23,null,,전시,,,35.16860,,,,0,BCP00179,산목아트갤러리,http://sanmokart.co.kr/sub/customer/rental.asp,Y,,,0,부산,해운대구,,http://sanmokart.co.kr/
-부산광역시 동래구 우장춘로 175(온천동),null,,전시,공공,,35.2219542,,,,0,BCP00180,부산해양자연사박물관,,N,,,0,부산,동래구,,https://www.busan.go.kr/sea/index
-부산광역시 중구 백산길 13,http://busandabom.net/images/place/20211103021820196.jpg,,종합,공공,,35.1017802,,,,0,FC002544,한성1918 부산생활문화센터,http://1918.bscf.or.kr/index.php?pagecode=P000000031,Y,,,0,부산,중구,,http://1918.bscf.or.kr/
-부산광역시 동구 자성로 99,null,,전시,공공,,35.1360428,,,,0,BCP00181,조선통신사 역사관,,N,,,0,부산,동구,,http://www.tongsinsa.com/html/
-부산광역시 사하구 낙동남로 1240(하단동),null,,전시,공공,,35.10458,,2007,,0,BCP00182,낙동강하구에코센터,,N,,,0,부산,사하구,,https://www.busan.go.kr/wetland/index
-부산광역시 해운대구 해운대해변로 292 B1 1호,http://busandabom.net/images/place/20211118110156355.jpg,,종합,,,35.16009,,,,0,FC002548,오르페오 해운대,,N,,,0,부산,해운대구,,http://www.instagram.com/ode.orfeo
-부산광역시 금정구 서동로149번길 8,null,,종합,,,35.21521,,,,0,BCP00184,서동예술창작공간,,N,,,0,부산,금정구,,https://seodongartspace.modoo.at/?link=abm6j9cx
-부산광역시 부산진구 엄광로 491,http://busandabom.net/images/place/20211103022302057.jpg,,종합,,,35.14443,,,,0,BCP00185,호천문화플랫폼,,N,,,0,부산,부산진구,,
-부산광역시 영도구 해양로195번길 180 (동삼동),http://busandabom.net/images/place/20211103021453906.jpg,기타(비공연장),종합,,,35.0863911924487,,2021,,1,FC005179,피아크,,N,,,0,부산,영도구,,
-"부산광역시 수영구 수영로 464번길 19, 2층",null,,전시,,,35.14736,,,,0,BCP00187,"gallery, the old",,N,,,0,부산,수영구,,
-부산광역시 서구 대티로161번길 48,null,,전시,,,35.11531,,,,0,BCP00188,까메오갤러리,,N,,,0,부산,서구,,
-부산광역시 수영구 망미번영로85번가길 9,null,,전시,,,35.17589,,,,0,BCP00189,현대미술회관,,N,,,0,부산,수영구,,
-부산광역시 서구 임시수도기념로 45,null,,전시,공공,,35.10367,,,,0,BCP00190,임시수도기념관,,N,,,0,부산,서구,,https://museum.busan.go.kr/monument/index
-부산광역시 영도구 태종로 794 2층,http://busandabom.net/images/place/20211104022333524.jpg,,전시,,,35.06586,,,,0,BCP00192,갤러리 태종,,N,,,0,부산,영도구,,https://www.instagram.com/taejong_gallery
-부산광역시 연제구 교대로 24,null,,전시,,,35.19569,,,,0,BCP00193,한새갤러리,http://hansaegallery.com/page_UWZP29,Y,,,0,부산,연제구,,http://hansaegallery.com/
-부산광역시 중구 해관로 62-1,http://busandabom.net/images/place/20211104024855625.jpg,,전시,,,35.10454,,2010,,0,BCP00194,또따또가 갤러리,,N,,,0,부산,중구,,http://tttg.kr/xe/
-부산 기장군 기장읍 동부산관광로 8 롯데몰 메종동부산 1층,http://busandabom.net/images/place/20211104025213986.jpg,,전시,,,35.19280,,,,0,BCP00195,브릭캠퍼스 부산,,N,,,0,부산,기장군,,http://www.brickcampus.com/
-부산광역시 수영구 민락수변로239번길 8 2층,null,,전시,,,35.16301,,2021,,0,BCP00196,이웰갤러리 센텀점,,N,,,0,부산,수영구,,https://www.ewellgallery.com/
-부산 영도구 태종로105번길 37-3,http://busandabom.net/images/place/20211102022742323.jpg,,종합,,,35.09285,,,,0,BCP00197,AREA6,,N,,,0,부산,영도구,,https://blog.naver.com/area6yeongdo
-부산광역시 해운대구 중동2로 11,http://busandabom.net,,전시,,,35.16325,,,,0,BCP00198,해운대구청 작은 갤러리,,N,,,0,부산,해운대구,,
-부산광역시 북구 구포만세길 82 구포역 2F,http://busandabom.net,,전시,,,35.20564,,,,0,BCP00199,국철 구포역 2층,,N,,,0,부산,북구,,
-부산 중구 중구로 13 남포문고 지하1층,null,,전시,,,35.09905,,,,0,BCP00200,남포문고 138 문화공간 갤러리,,N,,,0,부산,중구,,
-부산광역시 해운대구 센텀중앙로 55 동서대학교 센텀캠퍼스 2층 206호,null,,전시,,,35.17325,,,,0,BCP00201,임권택영화박물관,,N,,,0,부산,해운대구,,http://www.iktfilm.co.kr/
-부산광역시 중구 대청로135번길 3-1,null,,전시,,,35.10321,,,,0,BCP00202,스페이스닻,,N,,,0,부산,중구,,
-부산광역시 부산진구 중앙대로666길 50 E동 1층,null,,전시,,,35.15184,,,,0,BCP00203,정준호 갤러리,,N,,,0,부산,부산진구,,
-부산광역시 부산진구 신천대로50번길 66 5층,null,,전시,,,35.15375,,,,0,BCP00204,서면 모멘트 갤러리,,N,,,0,부산,부산진구,,
-부산광역시 동구 초량상로 117-8,null,,전시,,,35.12229,,,,0,BCP00205,신기루아트팩토리,,N,,,0,부산,동구,,
-부산광역시 부산진구 서면문화로 10 8층,null,,전시,,,35.15885,,,,0,BCP00206,리 갤러리,,N,,,0,부산,부산진구,,
-부산광역시 남구 우암로362번길 17 지하1층,null,,전시,,,37.6055279,,,,0,BCP00207,장고개1987 지하갤러리,,N,,,0,부산,남구,,http://instagram.com/janggogae1987
-부산광역시 수영구 광안동 수영로521번길 63,http://busandabom.net,,전시,공공,,35.152472,,,,0,BCP00208,부산전통예술관,,N,,,0,부산,수영구,,https://www.btac.co.kr/
-부산광역시 동구 망양로590번길 3 1층,http://busandabom.net,,전시,,,35.122885,,,,0,BCP00209,스페이스 매트리스,,N,,,0,부산,동구,,
-부산광역시 영도구 하나길 788 2층,http://busandabom.net,,전시,,,35.09298,,,,0,BCP00210,오늘의 양식,,N,,,0,부산,영도구,,https://www.instagram.com/yum.yum.books
-부산광역시 기장군 정관읍 정관중앙로 122,http://busandabom.net,,전시,공공,,35.327020,,2015,,0,BCP00211,정관박물관,https://museum.busan.go.kr/jeonggwan/jgreantinfo,Y,,,0,부산,기장군,,https://museum.busan.go.kr/jeonggwan/index
-부산광역시 수영구 망미번영로 25-2,http://busandabom.net,,전시,,,35.104706,,,,0,BCP00212,장애 예술인 창작 공간 온그루,,N,,,0,부산,수영구,,https://www.instagram.com/ongru_busan/
-부산광역시 사하구 다송로 59,http://busandabom.net/images/place/20211102020333761.jpg,,종합,,,35.062621,,,,0,BCP00213,두송생활문화센터,,N,,,0,부산,사하구,,https://blog.naver.com/doosong59
-부산광역시 남구 용소로13번길 36-1,null,,전시,,,35.13733,,,,0,BCP00214,대연동 문화골목,,N,,,0,부산,남구,,
-부산광역시 금정구 개좌로 162 예술지구_p,http://busandabom.net/images/place/20211102014759328.jpg,,종합,,,35.22595,,2013,,0,FC002553,예술지구_p,,N,,,0,부산,금정구,,http://artdp.org/
-부산광역시 서구 구덕로 225,null,,전시,,,35.10429,,,,0,BCP00215,동아대학교 석당박물관,,N,,,0,부산,서구,,http://museum.donga.ac.kr/sites/museum/index.do
-부산광역시 해운대구 청사포로58번길 100 1층,null,,전시,,,35.16102,,,,0,BCP00216,북청화첩,,N,,,0,부산,해운대구,,
-부산광역시 해운대구 APEC로 55,http://busandabom.net/images/place/20211029015011910.jpg,공공(기타),종합,공공,,35.16902,,2012,,0,FC002557,벡스코 제1전시장,,N,,,0,부산,해운대구,,http://www.bexco.co.kr/exhall1/Main.do
-부산광역시 동래구 충렬대로236번길 28,http://busandabom.net/images/place/20211102014327301.jpg,,종합,,,35.20138,,2021,,0,BCP00217,허그라운드,,N,,,0,부산,동래구,,
-부산광역시 동구 초량상로 117-8,null,,전시,,,35.1222589,,,,0,BCP00218,양옥집,,N,,,0,부산,동구,,
-부산광역시 남구 분포로 145 W스퀘어 1층 1015호,null,,전시,,,35.1318472,,,,0,BCP00219,갤러리휴,,N,,,0,부산,남구,,http://www.instagram.com/gallery_hue_official
-부산광역시 부산진구 전포대로 209번길26,http://busandabom.net/images/place/20211112033147946.jpg,,종합,,,35.1561868,,,,0,BCP00220,놀이마루,https://home.pen.go.kr/nrmr/cm/cntnts/cntntsView.do?mi=11503&cntntsId=1699,Y,,,0,부산,부산진구,,https://home.pen.go.kr/nrmr/main.do
-부산광역시 금정구 금샘로 401 3층,null,,전시,,,35.25897,,,,0,BCP00221,김진서의 문화살롱,,N,,,0,부산,금정구,,http://instagram.com/jinseo_salon
-부산광역시 사하구 감내1로 163번길 34-2 2층,http://busandabom.net/images/place/20211118105341832.jpg,,종합,공공,,35.09593,,,,0,BCP00222,감천문화마을,,N,,,0,부산,사하구,,
-부산광역시 금정구 동부곡로5번길 101 지하1층,null,,전시,,,35.2303378,,,,0,BCP00223,제이무브먼트 갤러리,,N,,,0,부산,금정구,,
-부산광역시 동래구 충렬대로 181번길 112,null,,전시,,,35.208683,,,,0,BCP00224,브루커피 동래,,N,,,0,부산,동래구,,https://www.instagram.com/vrewcoffee_busan/
-부산광역시 동래구 우장춘로 195-46,http://busandabom.net,,종합,공공,,35.222617,,2019,,1,FC002560,부산민속예술관,,N,,,0,부산,동래구,,
-부산광역시 수영구 망미번영로63번길 61-4,http://busandabom.net,,전시,,,35.1723509,,,,0,BCP00225,아트랩,,N,,,0,부산,수영구,,https://artlabkorea.modoo.at/
-부산광역시 동구 초량상로157번길 19,http://busandabom.net,,전시,,,35.1249047,,,,0,BCP00226,온뜰,,N,,,0,부산,동구,,https://blog.naver.com/on_dduel
-부산광역시 북구 산성로12번길 21 우신상가 지하1층,null,,종합,,,35.2377075,,,,0,FC002564,무사이,,N,,,0,부산,북구,,https://mousai0042.modoo.at/
-부산광역시 부산진구 시민공원로 73,http://busandabom.net,,종합,공공,,35.1659955,,,,0,BCP00227,부산시민공원,http://www.citizenpark.or.kr/02_par/par01.asp,Y,,,0,부산,부산진구,,http://www.citizenpark.or.kr/
-부산광역시 남구 분포로 101,null,,전시,,,35.1326803,,2021,,0,BCP00228,해성아트센터,,N,,,0,부산,남구,,https://hsartbay.com/
-부산광역시 연제구 중앙대로 999,null,,전시,공공,,35.179196,,,,0,BCP00229,부산경찰청,,N,,,0,부산,연제구,,http://www.bspolice.go.kr/
-부산광역시 금정구 부산대학로 38,null,,전시,,,35.2313852,,,,0,BCP00230,카페 아가미,,N,,,0,부산,금정구,,https://blog.naver.com/roroco
-부산광역시 수영구 수영로513번길 18,null,,종합,,,35.1520381,,,,0,BCP00231,공간 나.라,,N,,,0,부산,수영구,,https://www.instagram.com/spacena.ra/
-부산광역시 동래구 온천천로471번가길 12-1 1층,null,,전시,,,35.1917321,,,,0,BCP00232,퍼사운즈,,N,,,0,부산,동래구,,https://www.instagram.com/persounds/
-부산광역시 수영구 망미동 475-1,null,,전시,,,35.1766941,,,,0,BCP00233,현대모터스튜디오 부산,,N,,,0,부산,수영구,,https://motorstudio.hyundai.com/busan/ln/main.do?strgCd=04
-부산광역시 중구 복병산길 20,http://busandabom.net,,전시,공공,,35.1035915,,2021,,0,BCP00234,부산광역시 중구문화원,,N,,,0,부산,중구,,
-부산광역시 중구 대청로 67-1,http://busandabom.net,,종합,,,35.1031252,,1950,,0,FC002574,보수동책방골목,,N,,,0,부산,중구,,http://www.bosubook.com/
-부산광역시 남구 홍곡로320번길 100,null,,전시,공공,,35.12499,,,,0,BCP00235,국립일제강제동원역사관,,N,,,0,부산,남구,,
-부산광역시 기장군 장안읍 임랑해안길 1 박태준기념관,null,,전시,,,35.3165461,,,,0,BCP00237,박태준기념관,,N,,,0,부산,기장군,,
-부산광역시 부산진구 범일로 181,http://busandabom.net,,종합,,,35.1463087,,,,0,BCP00236,사립학교교직원연금공단,,N,,,0,부산,부산진구,,
-부산광역시 북구 구포만세길 113,http://busandabom.net,,종합,,,35.2067713,,,,0,BCP00238,북구문화예술플랫폼,https://ad6.modoo.at/?link=44yy3n3o,Y,,,0,부산,북구,,https://ad6.modoo.at/?link=d2cbw2ut
-부산광역시 해운대구 좌동로14번길 54,http://busandabom.net,,전시,,,35.1677095,,,,0,BCP00239,gbd,,N,,,0,부산,해운대구,,https://blog.naver.com/gbdhaeundae
-"부산광역시 사상구 강변대로532번길 94 1, 2층",null,,전시,,,35.1303362,,,,0,BCP00240,라벨스하이디 엄궁갤러리점,,N,,,0,부산,사상구,,https://www.instagram.com/heidi._.gallery/
-부산광역시 금정구 부산대학로63번길 2,null,,종합,,,35.2339681,,,,0,BCP00241,효원문화회관,,N,,,0,부산,금정구,,
-부산광역시 해운대구 해운대로91번길 21-5 지하1층 아티컬,http://busandabom.net,,전시,,,35.1891085,,,,0,BCP00242,ARTHICUL,,N,,,0,부산,해운대구,,https://www.instagram.com/arthicul
-부산광역시 강서구 명지국제6로 168,http://busandabom.net,,전시,,,35.0929416,,2022,,0,BCP00243,스타필드 시티 명지,,N,,,0,부산,강서구,,https://www.starfield.co.kr/myeongji/main.do
-부산광역시 해운대구 해운대해변로 292 7층,http://busandabom.net,,전시,,,35.1600161,,2021,,0,BCP00244,M컨템포러리,,N,,,0,부산,해운대구,,https://www.instagram.com/m.contemporary_busan
-"부산광역시 중구 중앙대로 77, 2층",null,,전시,,,35.1045462,,,,0,BCP00245,소소갤러리,,N,,,0,부산,중구,,
-부산광역시 해운대구 중동 산42-66번지,null,,전시,,,35.1559838,,,,0,BCP00246,바다소리 갤러리,,N,,,0,부산,해운대구,,
-부산광역시 중구 흑교로 56,http://busandabom.net,,전시,,,35.104683,,,,0,BCP00247,갤러리H,,N,,,0,부산,중구,,
-부산광역시 수영구 광안해변로 245-1,http://busandabom.net,,전시,,,35.1549424,,,,0,BCP00248,오렌지바다,,N,,,0,부산,수영구,,http://www.instagram.com/orangebada_busan
-부산광역시 기장군 기장읍 차성서로101번길 12-8,null,,전시,,,35.224678,,,,0,BCP00249,그릿커피,,N,,,0,부산,기장군,,
-부산광역시 해운대구 송정구덕포길 100,null,,전시,,,35.1717038,,,,0,BCP00250,젬스톤 송정점,,N,,,0,부산,영도구,,http://www.gemstone2017.com
-부산광역시 남구 분포로 101,null,,전시,,,35.1326803,,,,0,BCP00252,해성아트베이,,N,,,0,부산,남구,,http://hsartbay.com/
-부산광역시 영도구 봉래나루로 138,null,,전시,,,35.0954416,,,,0,BCP00253,블루포트2021,,N,,,0,부산,영도구,,
-부산광역시 사하구 윤공단로 12 2층,http://busandabom.net,,종합,,,35.0548138,,,,0,FC002584,다대포예술기지,,N,,,0,부산,사하구,,https://www.instagram.com/ddp.artbase.official/
-"부산광역시 해운대구 달맞이길117번가길 107-24 1, 2층",null,,전시,,,35.1623598,,,,0,BCP00254,더소가 카페 달맞이점,,N,,,0,부산,해운대구,,https://www.instagram.com/thesoga.tealife/
-부산광역시 사하구 제석로 42,null,,전시,,,35.1047594,,,,0,BCP00255,브라운박스커피,,N,,,0,부산,사하구,,https://www.instagram.com/brownbox_coffee
-부산광역시 해운대구 달맞이길 30 엘시티포디움동 3층,null,,전시,,,35.1605006,,,,0,BCP00256,서정아트 부산,,N,,,0,부산,해운대구,,https://seojung-art.com/
-부산광역시 동구 고관로 13번길 32,null,,전시,,,35.1214358,,2022,,0,BCP00257,갤러리 림해,,N,,,0,부산,동구,,
-부산광역시 해운대구 엘시티 더몰 포비움동 3059호,http://busandabom.net,,전시,,,35.1603363,,,,0,BCP00258,오션갤러리,,N,,,0,부산,해운대구,,https://www.oceangallery.kr/
-부산광역시 기장군 기장읍 당사로1길 30,null,,전시,,,35.1857882,,,,0,BCP00259,착한갤러리,,N,,,0,부산,기장군,,
-부산광역시 해운대구 달맞이길 117번가길 120-35,null,,전시,,,35.1578005,,,,0,BCP00260,갤러리 휘,,N,,,0,부산,해운대구,,
-부산광역시 해운대구 센텀중앙로 170,null,,종합,공공,,35.1823183,,,,0,FC002587,해운대구 문화복합센터,http://hudcc.haeundae.go.kr/kor/sub03/01.index.php,Y,,,0,부산,해운대구,,http://hudcc.haeundae.go.kr/kor/
-부산광역시 영도구 해양로195번길 180 피아크 2층,null,,종합,,,35.0863801,,,,0,FC002594,포르쉐나우,,N,,,0,부산,영도구,,https://porschenow.kr/
-부산광역시 수영구 수영로 663,null,,전시,,,35.1649926,,2017,,0,BCP00261,딥슬립커피,,N,,,0,부산,수영구,,https://www.instagram.com/deepsleepcoffee2017
-부산광역시 해운대구 달맞이길 30 LCT 랜드마크타워동 100층,null,,전시,,,24.386496,,,,0,BCP00262,갤러리 더 스카이,,N,,,0,부산,해운대구,,https://gallerythesky.com/
-부산광역시 북구 낙동대로1694번나길 2 2층,http://busandabom.net,,전시,,,35.206049,,2022,,0,BCP00263,프린체 갤러리,,N,,,0,부산,북구,,https://www.instagram.com/printze_spanish/
-부산광역시 수영구 광남로 52 1층,null,,전시,,,35.147087,,,,0,BCP00264,언더커피,,N,,,0,부산,수영구,,https://www.instagram.com/under_coffee_espresso/
-부산광역시 동구 충장대로 255,http://busandabom.net,,종합,공공,,35.128802,,2022,,0,FC002604,문화플랫폼 시민마당,,N,,,0,부산,동구,,http://www.bsdonggu.go.kr/tour/index.donggu?menuCd=DOM_000000308001001000
-부산광역시 수영구 망미번영로63번길 16 1층,null,,전시,,,35.173616,,,,0,BCP00265,비온후,,N,,,0,부산,수영구,,https://blog.naver.com/beonwhobook
-부산광역시 수영구 수영동 467-17 지하1층,null,,전시,,,35.172988,,,,0,BCP00266,플래그엠,,N,,,0,부산,수영구,,
-부산광역시 부산진구 월드컵대로 462,http://busandabom.net,,종합,공공,,35.183530,,,,0,FC002610,부산광역시립 시민도서관,,N,,,0,부산,부산진구,,https://home.pen.go.kr/siminlib/main.do
-부산광역시 동구 중앙대로 210,null,,종합,공공,,35.115086,,2019,,0,FC002613,부산유라시아플랫폼,,N,,,0,부산,동구,,http://www.beplatform.or.kr/beplatform/
-부산광역시 중구 책방골목길16 흰색건물 안쪽건물 2층,http://busandabom.net,,전시,,,35.103332,,,,0,BCP00267,북테온 갤러리,https://blog.naver.com/booktaeon/222701728978,Y,,,0,부산,중구,,https://blog.naver.com/booktaeon/
-부산광역시 수영구 광안해변로 179 1층,null,,전시,,,35.150593,,,,0,BCP00268,까사부사노 광안점,,N,,,0,부산,수영구,,https://www.instagram.com/casabusano
-부산광역시 해운대구 구남로 17-1 1층,null,,전시,,,35.162523,,,,0,BCP00269,까사부사노 해운대점,,N,,,0,부산,해운대구,,https://www.instagram.com/casabusano
-부산광역시 사상구 백양대로 567,null,,전시,,,35.158273,,,,0,BCP00270,갤러리GL,,N,,,0,부산,사상구,,
-부산광역시 남구 진남로127번길 86 상가동 지하,null,,전시,,,35.137650,,,,0,BCP00271,project space RELEASE,,N,,,0,부산,남구,,https://www.instagram.com/release_projectspace/
-부산광역시 해운대구 해운대로 621 해운대역(폐역),null,,종합,,,35.163993,,,,0,FC002621,해운대 아틀리에 칙칙폭폭,,N,,,0,부산,해운대구,,
-부산광역시 수영구 구락로141번길 63,null,,종합,,,35.177803,,,,0,FC002623,Kiswire Center,,N,,,0,부산,수영구,,www.kiswiremuseum.org/
-부산광역시 해운대구 달맞이길 30,null,,종합,,,35.159964,,,,0,BCP00272,시그니엘 부산,,N,,,0,부산,해운대구,,https://www.lottehotel.com/busan-signiel/ko.html
-부산광역시 기장군 정관읍 정관중앙로 138,null,,종합,공공,,35.325345,,,,0,FC002625,정관도서관,,N,,,0,부산,기장군,,http://jglib.gijang.go.kr/
-부산광역시 부산진구 전포동,null,,종합,,,35.164195,,,,0,FC002628,송상현광장,http://www.songsanghyeon.com/song/Contents.do?mCode=MN0012,Y,,,0,부산,부산진구,,http://www.songsanghyeon.com/song/Main.do
-부산광역시 기장군 일광면 못골길 6,null,,전시,,,35.306167,,,,0,BCP00273,문동240,,N,,,0,부산,기장군,,https://www.instagram.com/moondong240/
-부산광역시 해운대구 청사포로 73-3 1F,null,,전시,,,,,,,0,BCP00274,갤러리청사포,,N,,,0,부산,해운대구,,
-부산광역시 사상구 낙동대로1258번길 36,null,,전시,,,35.172061,,,,0,BCP00275,사상생활사박물관,https://www.sasang.go.kr/index.sasang?menuCd=DOM_000000805003003000,Y,,,0,부산,사상구,,https://www.sasang.go.kr/lmuseum/index.sasang
-부산광역시 연제구 쌍미천로84번길 6,null,,전시,,,35.180512,,,,0,BCP00276,월월월 앳더 모먼츠,https://wolwolwol.modoo.at/?link=5smjqoy1,Y,,,0,부산,연제구,,https://wolwolwol.modoo.at
-부산광역시 강서구 낙동남로682번길 262,null,,전시,,,35.115882,,,,0,BCP00277,포레스트3002,,N,,,0,부산,강서구,,
-부산광역시 남구 신선로 428,null,,종합,,,35.124219,,,,0,FC002637,동명대학교 동명스타디움,,N,,,0,부산,남구,,
-부산광역시 중구 구덕로48번길 4 2층,null,,전시,,,35.098607,,,,0,BCP00278,mM Artgallery,,N,,,0,부산,중구,,
-부산광역시 부산진구 동성로 35 1층,null,,전시,,,35.153596,,,,0,BCP00279,벤처 : 템플 오브 템포,,N,,,0,부산,부산진구,,https://www.instagram.com/vntr_templeoftempo
-부산광역시 수영구 광안해변로 245-1,null,,전시,,,35.154938,,,,0,BCP00280,오랜지바다,,N,,,0,부산,수영구,,https://orangebadabusan.modoo.at
-부산광역시 중구 보수대로 110 1층,http://busandabom.net,,종합,,,35.105601,,,,0,BCP00281,구박갤러리 사진미술관,,N,,,0,부산,중구,,
-부산광역시 수영구 망미번영로 86-2,null,,전시,,,35.174665,,,,0,FC002640,비콘그라운드 플레이그라운드,https://www.b-con.or.kr/02_res/res01_4.asp,Y,,,0,부산,수영구,,http://www.b-con.or.kr
-부산광역시 기장군 기장읍 당사로 3길 33,null,,전시,,,35.183801,,,,0,BCP00282,PH갤러리,,N,,,0,부산,기장군,,
-부산광역시 해운대구 좌동로14번길 54,null,,전시,,,35.168715,,,,0,BCP00283,middleman,,N,,,0,부산,해운대구,,
-부산광역시 금정구 금강로335번길 10-1,null,,종합,,,35.238107,,,,0,FC002643,재미난복수,,N,,,0,부산,금정구,,
-부산광역시 해운대구 APEC로 30,null,,종합,,,35.165805,,,,0,FC002647,벡스코 제2전시장,,N,,,0,부산,해운대구,,http://www.bexco.co.kr/exhall2/Main.do
-부산광역시 중구 용두산길 37-55,null,,종합,,,35.100654,,,,0,FC002659,용두산공원,,N,,,0,부산,중구,,https://www.bisco.or.kr/yongdusanpark/
-부산광역시 금정구 금사로 130,null,,종합,,,35.223315,,,,0,FC002664,캠퍼스디 부산,,N,,,0,부산,금정구,,https://www.instagram.com/campusd_busan/
-부산광역시 금정구 수림로49번길 42 1층,null,,전시,,,35.238074,,,,0,BCP00284,히컵커피,,N,,,0,부산,금정구,,http://instagram.com/hiccupcoffee
-부산광역시 수영구 민락수변로17번길 56,null,,종합,,,35.154288,,2022,,0,FC002665,밀락더마켓,,N,,,0,부산,수영구,,https://www.instagram.com/millac_the_market_official
-부산광역시 연제구 중앙대로 1079 장천빌딩 2층,null,,전시,,,35.184473,,,,0,BCP00285,화승그룹,,N,,,0,부산,연제구,,
-부산광역시 금정구 오륜대로 243 2층,null,,전시,,,35.247865,,,,0,BCP00286,"륜 갤러리 (구, 김민정 갤러리)",,N,,,0,부산,기장군,,
-부산광역시 사상구 강변대로532번길 94 2층,null,,전시,,,35.130193,,,,0,BCP00287,523갤러리,,N,,,0,부산,사상구,,
-부산광역시 해운대구 좌동순환로433번길 38-15 2층,null,,전시,,,35.161903,,,,0,BCP00288,어컴퍼니 (accompany),,N,,,0,부산,해운대구,,http://www.ac-company.co.kr
-부산광역시 해운대구 해운대해변로 140 해운대홈플러스 지하1층,http://busandabom.net,,전시,,,35.158450,,,,0,BCP00289,프린트에이드,,N,,,0,부산,해운대구,,
-부산광역시 기장군 일광읍 일광로 188,null,,종합,,,35.266538,,,,0,FC002668,부산 일광 특설무대,,N,,,0,부산,기장군,,
-부산광역시 동구 망양로 978,null,,종합,,,35.141484,,,,0,FC002670,부산패션비즈센터,,N,,,0,부산,동구,,http://www.fabiz.kr
-부산광역시 해운대구 달맞이길 30,null,,전시,,,35.160279,,,,0,BCP00290,LCT,,N,,,0,부산,해운대구,,
-부산광역시 서구 해돋이로 163,null,,전시,,,35.091800,,,,0,BCP00291,아트스페이스 미리네163,,N,,,0,부산,서구,,
-부산광역시 연제구 월드컵대로 344,http://busandabom.net,,전시,공공,,35.189880,,,,0,FC002844,부산아시아드주경기장,,N,,,0,부산,연제구,,http://www.busan.go.kr/health/complexmain
-부산광역시 동구 충장대로 206,http://busandabom.net,,종합,,,35.117362,,,,0,FC002677,부산항 국제여객터미널,,N,,,0,부산,동구,,http://www.busanpa.com/bpt/Contents.do?mCode=MN0006
-부산광역시 부산진구 가야대로548번길 109,null,,종합,,,35.1497754,,,,0,FC002678,감고개공원,,N,,,0,부산,부산진구,,
-부산광역시 중구 신창동4가 56-4,null,,전시,,,35.1005882,,,,0,BCP00292,국제지하도가상가 미술의거리,,N,,,0,부산,중구,,
-"부산광역시 수영구 광남로94번길 6 1, 2층",null,,전시,,,35.1501421,,,,0,BCP00293,도시파빌리온,,N,,,0,부산,수영구,,https://www.instagram.com/dosi_pavilion
-부산광역시 해운대구 해운대해변로298번길 24 1층 21호,null,,전시,,,35.1602037,,,,0,BCP00294,루트갤러리,,N,,,0,부산,해운대구,,https://blog.naver.com/rtgall
-부산광역시 남구 고동골로28번길 7,null,,전시,,,35.1396753,,,,0,BCP00295,문현아트센터,,N,,,0,부산,남구,,
-부산광역시 해운대구 해운대로177번길 10-6,null,,전시,,,35.1820647,,,,0,BCP00296,갤러리177,,N,,,0,부산,해운대구,,
-부산광역시 강서구 명지오션시티10로 95,null,,종합,,,35.087544,,,,0,FC002687,명지동 근린공원,,N,,,0,부산,강서구,,
-부산광역시 해운대구 중동1로37번길 10,null,,전시,,,35.1623326,,,,0,BCP00297,랄프깁슨사진미술관,,N,,,0,부산,해운대구,,http://www.gibsongoeunmuseum.com/
-부산광역시 수영구 수미로63번길 7,null,,전시,,,35.1740661,,,,0,BCP00298,갤러리메이,,N,,,0,부산,수영구,,https://www.instagram.com/gallerymei/
-부산광역시 동구 홍곡로 75,null,,전시,,,35.1256395,,,,0,BCP00299,문화공감수정,,N,,,0,부산,동구,,
-부산광역시 사하구 홍티로 76,null,,전시,,,35.0613629,,,,0,BCP00300,홍티끄티,,N,,,0,부산,사하구,,
-부산광역시 수영구 민락동 176-33,null,,종합,,,35.1553916,,,,0,FC002695,광안해변공원,,N,,,0,부산,수영구,,
-부산광역시 부산진구 동평로131번길 94,null,,전시,,,35.1681798,,,,0,BCP00301,신선마을 공유센터,,N,,,0,부산,부산진구,,
-부산광역시 금정구 금샘로 538,http://busandabom.net,,전시,,,35.2703444,,,,0,BCP00302,솔트갤러리,https://www.instagram.com/saltgallery_official/,Y,,,0,부산,금정구,,https://www.instagram.com/saltgallery_official/
-부산광역시 남구 신선로 428,null,,전시,,,35.124256,,,,0,BCP00303,동명대학교 갤러리,,N,,,0,부산,남구,,
-부산광역시 중구 대청로138번길 3 1층,http://busandabom.net,,전시,,,35.1025378,,,,0,BCP00304,갤러리 플레이리스트,https://www.instagram.com/galleryplaylist_alternative/,Y,,,0,부산,중구,,https://www.instagram.com/galleryplaylist/
-부산 동래구 충렬대로 219 1층,http://busandabom.net,,전시,,,35.202318,,,,0,BCP00305,아트스페이스 링크,,N,,,0,부산,동래구,,https://www.instagram.com/artspacelink
-부산광역시 기장군 기장읍 기장해안로 268-32,null,,종합,,,35.1976638,,,,0,FC002704,살롱 드 이터널저니,,N,,,0,부산,기장군,,https://ananti.kr/ko/cove/CV0502
-부산광역시 해운대구 마린시티1로 127 아라트리움,null,,전시,,,35.1548398,,,,0,BCP00306,갤러리아리랑,,N,,,0,부산,해운대구,,https://www.instagram.com/arirangallery_official/?utm_medium=copy_link
-부산광역시 사하구 윤공단로75번길 19 1층,null,,전시,,,35.0583856,,,,0,BCP00307,스페이스 위버멘쉬,,N,,,0,부산,사하구,,http://www.instagram.com/official_ubermensch
-부산광역시 서구 구덕로 120,null,,종합,,,35.0979244,,,,0,FC002708,서구청 다목적홀,,N,,,0,부산,서구,,
-부산광역시 남구 분포로 145 스퀘어동 1143호,http://busandabom.net,,전시,,,35.1338545,,,,0,BCP00308,갤러리어썸,,N,,,0,부산,남구,,https://www.instagram.com/gallery_awesome_
-"부산광역시 사하구 감내2로 170, 2층",null,,전시,,,35.0987841,,,,0,BCP00309,우주의바다,,N,,,0,부산,사하구,,https://www.instagram.com/dalightu
-"부산광역시 수영구 수영로 677 수영역 2,4번 출구 지하상가 13호",null,,전시,,,35.1675174,,,,0,BCP00310,문화매개공간 쌈,,N,,,0,부산,수영구,,https://www.facebook.com/artssam
-부산광역시 수영구 광남로 14,null,,전시,,,35.1441294,,,,0,BCP00311,씨에스비라운지,,N,,,0,부산,수영구,,
-부산광역시 해운대구 좌동순환로 23,null,,전시,,,35.1685542,,,,0,BCP00312,산목&휘 갤러리,,N,,,0,부산,해운대구,,https://www.instagram.com/sanmok_hwi_gallery
-부산광역시 중구 광복로85번길 5-5 1층,http://busandabom.net,,전시,,,35.0988162,,,,0,BCP00313,힐갤러리,,N,,,0,부산,중구,,
-부산광역시 강서구 영강길17번가길 42 3층,null,,전시,,,35.1053013,,,,0,BCP00314,갤러리생각하는정원,,N,,,0,부산,강서구,,
-"부산광역시 동구 중앙대로214번길 7-8, 3층",http://busandabom.net,,전시,,,35.1161875,,,,0,BCP00315,아스티갤러리,,N,,,0,부산,동구,,http://astihotel.therealweb.co.kr/gallery
-부산광역시 해운대구 좌동순환로 473 로데오아울렛 B동 2층,http://busandabom.net,,전시,,,35.1637208,,,,0,BCP00316,프로젝트 허먼,,N,,,0,부산,해운대구,,https://www.instagram.com/galleryhermon/
-부산광역시 사상구 광장로 7 르네시떼,null,,전시,,,35.1643625,,,,0,BCP00317,르네시떼,,N,,,0,부산,사상구,,
-부산광역시 금정구 청룡로 42 더유엘 아파트 상가 101~102호,null,,전시,,,35.2758548,,,,0,BCP00318,브릭필드,,N,,,0,부산,금정구,,https://www.instagram.com/cafe_brickfield/
-부산광역시 중구 대청로 104,null,,종합,,,35.1026721,,,,0,FC002718,부산근현대역사관,,N,,,0,부산,중구,,https://www.busan.go.kr/mmch
-부산광역시 부산진구 서면로 39,null,,전시,,,35.154301,,2019,,0,BCP00319,아트컨티뉴 부산CGV 아트라운지점,,N,,,0,부산,부산진구,,https://www.artcontinue.com/
-부산 영도구 와치로 51번길 2,null,,전시,,,35.088132,,2016,,0,BCP00320,신기산업,,N,,,0,부산,영도구,,http://sinki.co.kr/
-부산 해운대구 동백로 67,null,,전시,,,35.156049,,,,0,BCP00321,웨스틴 조선 부산,,N,,,0,부산,해운대구,,https://www.josunhotel.com/hotel/westinBusan.do
-부산 기장군 기장읍 당사로1길 30 1층,null,,전시,,,35.183974,,,,0,BCP00322,갤러리김손,,N,,,0,부산,기장군,,https://www.instagram.com/gallerykimson/?igshid=ZDdkNTZiNTM%3D
-부산광역시 해운대구 해운대해변로 292 4층,http://busandabom.net/images/place/20230412014817087.jpg,,전시,,,35.160023,,,,0,BCP00323,오케이앤피 부산,,N,,,0,부산,해운대구,,https://oknp.kr/space/galleries/
-부산 영도구 웃서발로51번길 21-4,null,,전시,,,35.080171,,,,0,BCP00324,홍매실해피하우스,,N,,,0,부산,영도구,,
-부산 해운대구 달맞이길 65번길 60 2층,null,,전시,,,35.159600,,,,0,BCP00325,해운대k갤러리,,N,,,0,부산,해운대구,,https://blog.naver.com/kgalleryk
-부산 기장군 일광읍 해빛5로 21-3 3층 304호,null,,전시,,,35.260744,,,,0,BCP00326,갤러리 해빛,,N,,,0,부산,기장군,,https://www.instagram.com/gallery_haebit/
-부산 영도구 해양로247번길 35 2층,null,,전시,,,35.087243,,,,0,BCP00327,스타트플러스 부산,,N,,,0,부산,영도구,,http://yooyeon.art/
-부산 해운대구 해운대해변로298번길 5,null,,전시,,,35.160918,,,,0,BCP00328,조현갤러리,,N,,,0,부산,해운대구,,http://www.johyungallery.com/
-부산광역시 해운대구 좌동순환로8번길 67,null,,전시,,,35.169475,,,,0,BCP00329,연오재 부산,,N,,,0,부산,해운대구,,https://www.instagram.com/yeonoje/
-부산광역시 사하구 감내1로 197번길 26,null,,전시,,,35.096608,,,,0,BCP00330,치우림,,N,,,0,부산,사하구,,https://meetflow197.wixsite.com/chiulim
-부산광역시 해운대구 센텀남대로 59 롯대백화점 센텀시티점 2층,null,,전시,,,35.169757,,,,0,BCP00331,아트피앤비,,N,,,0,부산,해운대구,,https://blog.naver.com/artpnb
-부산 해운대구 센텀중앙로 145 상가2동,null,,전시,,,35.180601,,,,0,BCP00332,갤러리호박 Gallery HO BAAK,,N,,,0,부산,해운대구,,
-부산 기장군 기장읍 동부산관광7로 31,null,,종합,,,35.188618,,,,0,FC002722,오페라바움,,N,,,0,부산,기장군,,
-부산 강서구 낙동남로682번길 262 카페 포레스트3002 B1,http://busandabom.net,,종합,,,35.115882,,2018,,0,FC002724,오션컬처팩토리,,N,,,0,부산,강서구,,https://www.instagram.com/oceanculturefactory/
-부산 사상구 강변대로532번길 94 3층 공간523,http://busandabom.net,,종합,,,35.130357,,,,0,FC003904,공간523,,N,,,0,부산,사상구,,https://blog.naver.com/gonggan_523
-부산 금정구 수림로85번길 64 1층 카페0101,null,,종합,,,35.237038,,,,0,FC002730,카페0101,,N,,,0,부산,금정구,,
-부산광역시 영도구 영선대로 76-2,null,,종합,,,35.087439,,,,0,FC002734,영도콘서트하우스,,N,,,0,부산,영도구,,
-부산 해운대구 우동3로11번길 3 2층,http://busandabom.net/images/place/20250826034400424.jpg,,종합,,,35.167068,,2023,,1,FC004684,비바아첼,,N,,,60,부산,해운대구,,https://www.instagram.com/vivaacell_chamber_hall/
-부산광역시 기장군 기장읍 당사로1길 11,null,,전시,,,35.185416,,,,0,BCP00333,갤러리 순,,N,,,0,부산,기장군,,http://www.gallerysoon.co.kr/index.php
-부산 수영구 광남로 67-4,null,,전시,,,35.148575,,,,0,BCP00334,소비지,,N,,,0,부산,수영구,,https://www.instagram.com/sobusy_gallery/
-"부산 해운대구 달맞이길 193 1층, 2층",null,,전시,,,35.158507,,,,0,BCP00335,아시안아트웍스 부산,,N,,,0,부산,해운대구,,https://asianartworks.net/index.php
-부산 해운대구 달맞이길 30,null,,전시,,,35.159927,,,,0,BCP00336,엑스 더 스카이,,N,,,0,부산,해운대구,,http://www.busanxthesky.com/xthesky/xthesky.html
-부산 남구 용소로 7 5층 KVART 갤러리,null,,전시,,,35.136715,,,,0,BCP00337,케이브이아트,,N,,,0,부산,남구,,https://blog.naver.com/kvart79
-부산광역시 기장군 기장읍 기장해안로 267-7,null,,전시,,,35.199385,,,,0,BCP00338,빌라쥬 드 아난티,,N,,,0,부산,기장군,,https://ananti.kr/ko/village
-부산 해운대구 대천로42번길 8 2층,null,,전시,,,35.170479,,,,0,BCP00339,커피153,,N,,,0,부산,해운대구,,
-부산광역시 수영구 황령산로 22번길 8,null,,전시,,,35.148156,,2023,,0,BCP00340,비트리갤러리,,N,,,0,부산,수영구,,https://ko.b-treegallery.com/
-부산 중구 구덕로 5 14F,null,,전시,,,35.097622,,,,0,BCP00341,Gallery SAP,,N,,,0,부산,중구,,https://www.instagram.com/gallerysap_official
-"부산 수영구 좌수영로125번길 14-3 1층, 2층",null,,전시,,,35.175574,,,,0,BCP00342,유니랩스 갤러리,,N,,,0,부산,수영구,,https://www.unilapse.com/
-부산 해운대구 달맞이길 30 엑스더스카이 1F/100F,null,,전시,,,35.159889,,,,0,BCP00343,스텔라갤러리,,N,,,0,부산,해운대구,,https://www.instagram.com/stellargallery_busan
-부산 금정구 장전온천천로 93,null,,전시,,,35.233278,,,,0,BCP00344,부산커피,,N,,,0,부산,금정구,,
-"부산광역시 해운대구 달맞이길 30, 엘시티더몰 3층",null,,전시,,,35.160646,,,,0,BCP00345,ATELIER 3061,,N,,,0,부산,해운대구,,
-"부산광역시 기장군 일광읍 박영준길 8, 3층",http://busandabom.net,,전시,,,35.299217,,2023,,0,BCP00346,갤러리 미듬,,N,,,0,부산,기장군,,https://blog.naver.com/gallery_midm
-부산 해운대구 우동1로20번길 57,null,,종합,,,35.165155,,,,0,BCP00347,프라다바코 아몬드,,N,,,0,부산,해운대구,,https://www.instagram.com/ho_ki_park/
-부산 수영구 광안해변로 100,null,,전시,,,35.142927,,,,0,BCP00348,QNA 공간수영,,N,,,0,부산,수영구,,
-부산 해운대구 재송2로 17 남성선파크타운 1동 상가,null,,전시,,,35.192629,,,,0,BCP00349,쿤스트캄머,,N,,,0,부산,해운대구,,
-부산 영도구 대교로46번길 46,null,,종합,,,35.095223,,,,0,FC002747,끄티 봉래,,N,,,0,부산,영도구,,https://www.instagram.com/ggti_official/
-부산 연제구 교대로 24 한새뮤지엄 1층,null,,전시,,,35.195332,,,,0,BCP00350,부산교육대학교 한새갤러리,,N,,,0,부산,연제구,,
-부산 기장군 기장읍 기장해안로 268-32,http://busandabom.net,,전시,,,35.197634,,,,0,BCP00351,아난티 힐튼 부산,,N,,,0,부산,기장군,,https://ananti.kr/ko/busan
-부산 중구 대청로141번길 18-1,null,,전시,,,35.104378,,,,0,BCP00352,18-1갤러리,,N,,,0,부산,중구,,
-부산 중구 동광길 42 4층 406호,null,,전시,,,35.104677,,,,0,BCP00353,"안녕,예술가",,N,,,0,부산,중구,,https://www.instagram.com/open_helloartist
-부산 금정구 기찰로 94,null,,전시,공공,,35.239104,,2021,,0,BCP00354,금샘도서관,,N,,,0,부산,금정구,,https://www.geumjeong.go.kr/gslib/index.geumj
-부산 수영구 수미로50번길 45,null,,전시,공공,,35.171385,,2023,,0,BCP00355,무인화랑,,N,,,0,부산,수영구,,
-부산 해운대구 좌동순환로 420,null,,전시,,,35.162098,,,,0,BCP00356,에임빌라,,N,,,0,부산,해운대구,,http://aimvilla.com/
-부산 동구 증산동로 17,null,,전시,,,35.134195,,,,0,BCP00357,제이작업실,,N,,,0,부산,동구,,https://www.instagram.com/j2artspace/
-부산 해운대구 해운대로483번가길 39 1층 로터스갤러리,null,,전시,,,35.164421,,,,0,BCP00358,로터스,,N,,,0,부산,해운대구,,https://blog.naver.com/lotus_1
-부산 해운대구 센텀남대로 35,null,,전시,,,35.168738,,,,0,BCP00359,MPX GALLERY BUSAN,,N,,,0,부산,해운대구,,https://www.instagram.com/mpx_gallery/
-부산 동구 범일로 125 현대백화점부산점,null,,전시,,,35.141248,,,,0,BCP00360,현대백화점 부산점,,N,,,0,부산,동구,,https://www.ehyundai.com/newPortal/DP/DP000000_V.do?branchCd=B00124000
-부산 북구 학사로 140 2층 202호,null,,종합,,,35.234935,,,,0,BCP00361,공간 화,,N,,,0,부산,북구,,https://blog.naver.com/space_hwa
-부산 수영구 광남로 42 국보빌딩 로비층,null,,종합,,,35.146341,,,,0,BCP00362,갤러리케이 아트노믹스 부산센터,,N,,,0,부산,수영구,,https://www.artnomics.co.kr/
-부산 해운대구 송정광어골로 85-1,null,,전시,,,35.173837,,,,0,BCP00363,리나갤러리 부산,,N,,,0,부산,해운대구,,https://www.linagallery.com/
-부산 남구 분포로 61 A동 2층 201호,null,,전시,,,35.131689,,,,0,BCP00364,갤러리 앱스트랙트,,N,,,0,부산,남구,,https://www.instagram.com/galleryabstract.art
-부산 해운대구 해운대해변로 292 4층 2에이호,null,,전시,,,35.160114,,,,0,BCP00365,스페이스 토핑,,N,,,0,부산,해운대구,,https://www.instagram.com/space.toping/
-부산 중구 용두산길 37-30,null,,전시,공공,,35.101179,,,,0,BCP00366,부산타워,,N,,,0,부산,중구,,https://www.instagram.com/busantower_official/
-부산 금정구 금정로 79,http://busandabom.net/images/place/20250225035138459.jpg,전시장,전시,,,35.231774,,,,0,BCP00367,스페이스 포포,,N,,,0,부산,금정구,,http://spacefofo.kr/wp/
-"부산시 해운대구 달맞이길65번길 154, 2층",http://busandabom.net,,전시,,,35.156522,,,,0,BCP00368,RAC(알앤씨),,N,,,0,부산,해운대구,,
-부산광역시 부산진구 시민공원로 73 (범전동) 시민사랑채(미로전시실),http://busandabom.net,,전시,공공,,35.170134,,,,0,BCP00369,부산시민공원 미로전시실,https://www.citizenpark.or.kr/02_par/par02_1_1.asp,Y,,,0,부산,부산진구,,
-부산광역시 부산진구 가야대로 772,null,,전시,,,35.156800,,,,0,BCP00370,롯데백화점 2층청년두드림센터,,N,,,0,부산,부산진구,,
-부산광역시 동구 중앙대로 380,null,,종합,,,35.128957,,,,0,BCP00371,문화플랫폼,,N,,,0,부산,동구,,
-"부산광역시 수영구 광남로 102 (광안동, 에이스 로얄 팰리스)",http://busandabom.net,,종합,,,35.150970,,,,0,FC003956,어댑터씨어터,,N,,,0,부산,수영구,,
-수영구 수영로 554번가길 8,http://busandabom.net,광안리 카페,종합,,,35.154653,,,,0,FC002754,카페 대니얼스,,N,,,0,부산,수영구,,
-KR 부산광역시 동구 충장대로 160 협성마리나G7 B동 1층,http://busandabom.net,,종합,,,35.116403,,,,0,FC002755,북두칠성도서관,,N,,,0,부산,동구,,
-부산광역시 남구 용소로 45,http://busandabom.net,,종합,,,35.132352,,,,0,FC002756,국립부경대학교 대학극장,,N,,,0,부산,남구,,
-부산 기장군 장안읍 임랑해안길 1 박태준기념관,http://busandabom.net/images/place/20240613011404121.jpg,,전시,,,35.316769,,2021년,,0,BCP00372,박태준기념관,,N,,,0,부산,기장군,,https://www.gijang.go.kr/ptjmemorial
-부산광역시 기장군 일광읍 기장해안로 1299-4 1층,null,,종합,,,35.259954,,,,0,FC002757,복합문화공간 더락,,N,,,0,부산,기장군,,
-부산시 기장군 기장읍 동부산 관광7로 31 헬로시티,null,,종합,,,35.188657,,,,0,FC002758,헬로시티,,N,,,0,부산,기장군,,
-부산광역시 영도구 하나길 807 지하1층,null,,종합,,,35.094014,,,,0,FC002759,아트센트,,N,,,0,부산,영도구,,
-부산광역시 동구 수정동 수정공원로 72 1층,null,,종합,,,35.132389,,,,0,FC002760,스페이스 수정,,Y,,,0,부산,동구,,https://naver.me/xvtUujGQ
-"금정구 체육공원로 17(골든악기사 옆), B1",null,,종합,,,35.246059,,,,0,FC002761,금정아트홀,,N,,,0,부산,금정구,,
-부산광역시 사하구 하단동 200,null,,종합,,,35.103934,,,,0,FC002762,원불교 부산역사기념관,,N,,,0,부산,사하구,,
-부산광역시 동구 범일동 211-2,null,,종합,,,35.136200,,,,0,FC002763,POPO STUDIO,,N,,,0,부산,동구,,
-명지국제8로 270 8층,null,,종합,,,35.09749,,,,0,FC002764,명지국제8로 270,,N,,,0,부산,강서구,,
-부산광역시 해운대구 해운대해변로298번길 5,null,,종합,,,35.160938,,,,0,BCP00373,조현화랑 해운대,,N,,,0,부산,해운대구,,
-수영구 광안해변로 446 경동센텀메르빌 상가 104동 105호,null,,종합,,,35.161454,,,,0,FC002765,Cafe 아프리카,,N,,,0,부산,수영구,,
-부산광역시 영도구 청학남로 47번길 20,null,,종합,,,35.089348,,,,0,FC002766,아포지테라스,,N,,,0,부산,영도구,,https://www.apogeeterrace.com/aboutus
-부산광역시 부산진구 백양대로136번길 41 진성빌딩 B1,null,,종합,,,35.161855,,,,0,FC002767,마루아트홀,,N,,,0,부산,부산진구,,
-부산광역시 동구 이순신대로 164 (초량동),http://busandabom.net,,종합,,,35.114539,,,,0,FC002768,북항친수공원,,N,,,0,부산,동구,,www.bisco.or.kr/northportwaterfrontpark/
-부산광역시 금정구 체육공원로399번길 324,null,,종합,,,35.289657,,,,0,BCP00374,창작공간 두구,,N,,,0,부산,금정구,,
-부산광역시 남구 수영로 324,null,,종합,,,35.137986,,,,0,BCP00375,경성대 부경대 역사,,N,,,0,부산,남구,,
-"부산광역시 부산진구 부전동 512-3 갤러리라함 1, 2층",null,,종합,,,35.156446,,,,0,BCP00376,갤러리라함,,N,,,0,부산,부산진구,,
-부산광역시 영도구 해양로247번길 29 아르떼뮤지엄 부산,null,,종합,,,35.087087,,,,0,BCP00377,아르떼뮤지엄,,N,,,0,부산,영도구,,https://kr.artemuseum.com/BUSAN
-,null,민간(대학로 외),종합,,,35.190538,,,,0,BCP00378,하이클래식아트홀,,N,,,0,부산,연제구,,www.instagram.com/hiqlassic_art_hall/
-"부산시 해운대구 센텀중앙로 97 (센텀스카이비즈), B동 506호",null,,종합,,,35.174980,,,,0,BCP00379,아트플래닝,,N,,,0,부산,해운대구,,http://art-planning.co.kr/index.php
-부산 북구 구만덕로59번길 42-10,null,"카페,갤러리",종합,,,35.216672,,,,0,BCP00380,M543 Cafe. Gallery,,N,,,0,부산,북구,,
-부산광역시 기장군 일광면 동백리 286-2,null,카페,종합,,,35.282419,,,,0,FC002769,헤이든,,N,,,0,부산,기장군,,
-부산 북구 기찰로 3 유니다로얄 빌딩 B1,null,,종합,,,35.211803,,,,0,BCP00381,갤러리 유피,,N,,,0,부산,북구,,
-부산 수영구 수영로554번가길 22 1-2층,null,,종합,,,35.153988,,,,0,BCP00382,복합문화공간 헬멧,,N,,,0,부산,수영구,,
-부산광역시 부산진구 당감서로94번길 8 (부암동) 백양문화예술회관,http://busandabom.net,,종합,공공,,35.168844,,,,0,FC004044,백양문화예술회관 공연장,,N,,,0,부산,부산진구,,
-,null,,종합,,,35.168064,,,,0,BCP00383,부산시민공원 예술촌갤러리2,,N,,,0,부산,부산진구,,
-부산광역시 부산진구 범전동 부산시민공원 다솜갤러리,null,,종합,,,35.168656,,,,0,BCP00384,부산시민공원 다솜갤러리,,N,,,0,부산,부산진구,,
-부산광역시 부산진구 서전로46번길 10-7 (전포동),http://busandabom.net,,종합,,,35.157191,,,,0,FC004042,유기체 (4F),,N,,,0,부산,부산진구,,
-부산광역시 수영구 광안해변로 229 켄트호텔,null,,종합,,,35.154313,,,,0,FC002772,켄트호텔,,N,,,0,부산,수영구,,
-"부산광역시 해운대구 달맞이길 30 (중동, 엘시티)",http://busandabom.net,,종합,,,35.160574,,,,0,FC004034,클럽디 오아시스,,N,,,0,부산,해운대구,,
-부산광역시 금정구 금정도서관로 33,null,,종합,,,35.272633,,,,0,BCP00385,금정도서관,,N,,,0,부산,금정구,,
-재송동 535 KR 부산광역시 해운대구 부산 해운대구 재반로27번길 36-13 구 갤러리하이,null,,종합,,,35.182868,,,,0,BCP00386,스페이스 하이,,N,,,0,부산,해운대구,,
-부산광역시 동구 초량로 79-6 1층,http://busandabom.net/images/place/20250520052407941.jpg,,종합,,,35.120137,,,,0,BCP00387,낭만시간연구소,,N,,,0,부산,동구,,
-부산광역시 부산진구 마철로 65,null,,종합,,,35.157414,,,,0,BCP00388,당감2동 중앙체육공원,,N,,,0,부산,부산진구,,
-부산광역시 해운대구 동백로 116,null,,종합,,,35.152509,,,,0,FC002774,누리마루 APEC 하우스,,N,,,0,부산,해운대구,,
-산광역시 남구 용소로28번길 16,null,,종합,,,35.134972,,,,0,FC002775,연습실 '소감',,N,,,0,부산,남구,,
-부산광역시 수영구 광안동 199-7,http://busandabom.net/images/place/20260106043701399.jpg,도심형 문화복합시설,종합,,,35.150463,,2024,,0,BCP00389,포디움다이브,,N,,,1000,부산,수영구,,https://www.instagram.com/podiumdive
-부산시 해운대구 해운대해변로302 대림맨션 305호,null,,종합,,,35.161085,,,,0,BCP00390,갤러리 ERD 부산,,N,,,0,부산,해운대구,,http://galerieerd.com/info/#contact-erd
-부산 부산진구 전포대로224번길 17 스페이스 별일,null,,종합,,,35.156605,,,,0,BCP00391,스페이스 별일,,N,,,0,부산,부산진구,,
-"부산시 수영구 황령산로7번길 60 (남천동 59-6), 1~2층",http://busandabom.net/images/place/20241004055048521.jpg,,전시,,,35.146777,,,,0,BCP00392,도모헌,,N,,,0,부산,수영구,,https://archivist.kr/media?m=pt&c=s&i=1727666901
-부산 수영구 망미번영로52번길 105 2층,null,,종합,,,35.168919,,,,0,BCP00393,어라이즈 아트스페이스,,N,,,0,부산,수영구,,
-부산광역시 남구 대연동707,null,,종합,,,35.126880,,,,0,BCP00394,평화공원,,N,,,0,부산,남구,,
-부산 금정구 장전온천천로101번길 10 1층,null,,종합,,,35.234109,,,,0,BCP00395,파인드 아워 유니버스,,N,,,0,부산,금정구,,
-부산광역시 해운대구 해운대로 621 해운대플랫폼,null,,종합,,,35.186787,,,,0,BCP00396,해운대플랫폼,,N,,,0,부산,해운대구,,
-부산광역시 동구 구청로 8,null,,종합,,,35.128951,,,,0,FC002776,동구국민체육문예센터,,N,,,0,부산,동구,,
-부산 북구 학사로 135,null,,종합,,,35.229304,,,,0,BCP00397,새물갤러리,,N,,,0,부산,북구,,
-부산 부산진구 새싹로 10,http://busandabom.net,,종합,,,35.1589078061161,,,,0,BCP00398,복합예술공간 별채,,N,,,0,부산,부산진구,,
-부산광역시 영도구 대교로46번길 46 8층,null,,종합,,,35.0950968902108,,,,0,FC002777,사우어영도,,N,,,0,부산,영도구,,
-부산광역시 수영구 광남로 189-1,http://busandabom.net,,종합,,,35.1578563434314,,,,0,FC004167,유어타입 본점,,N,,,0,부산,수영구,,
-부산 부산진구 중앙대로666번길 50,null,,전시,,,35.151843130536,,,,0,BCP00399,동천문화홀,,N,,,0,부산,부산진구,,
-부산 금정구 장전온천천로 93,null,,종합,,,35.2332830669602,,,,0,BCP00400,부산 커피 & 지누갤러리,,N,,,0,부산,금정구,,
-부산 남구 황령대로319번가길 193,http://busandabom.net,,종합,,,35.1504478374876,,,,0,FC002779,듀스포레,,N,,,0,부산,남구,,
-부산진구 서면 동문굿모닝힐 갤러리 인터페이스,null,,종합,,,35.1618108,,,,0,BCP00401,갤러리 인터페이스,,N,,,0,부산,부산진구,,galleryinterface.modoo.at
-부산 해운대구 센텀동로 25 1층 132호,null,,전시,,,35.1719091709265,,,,0,BCP00402,코코앤켈리,,N,,,0,부산,해운대구,,
-부산 부산진구 중앙대로666번길 50 더샵센트럴스타아파트 B1층,null,,종합,,,35.151843130536,,,,0,BCP00403,더샵센트럴스타아파트,,N,,,0,부산,부산진구,,
-부산광역시 수영구 광남로 14 (남천동) 301호,http://busandabom.net,,종합,,,35.1440982378701,,,,0,FC004253,하우스오브베르 공연장,,N,,,0,부산,수영구,,
-부산광역시 사상구 학감대로 242 (감전동) 사상구청 지하1층,null,,종합,,,35.1525507231581,,,,0,FC002780,사상구청,,N,,,0,부산,사상구,,
-부산광역시 수영구 망미번영로52번길 27,null,,종합,,,35.1711771079232,,,,0,FC002781,예술공유공간 푸른달,,N,,,0,부산,수영구,,
-부산 해운대구 달맞이길 239-16 2층,http://busandabom.net,,전시,,,35.1624539,,,,0,BCP00404,아트솔루션,,N,,,0,부산,해운대구,,
-부산 해운대구 송정구덕포길 37,null,,종합,,,35.17404290674,,,,0,BCP00405,송정마리나,,N,,,0,부산,해운대구,,
-부산 해운대구 달맞이길117번가길 219 ECKE,null,,전시,,,35.1612533482198,,,,0,BCP00406,에케,,N,,,0,부산,해운대구,,
-부산광역시 해운대구 마린시티2로 2 (우동),null,,종합,,,35.1593255869405,,,,0,FC002783,케이콘서트홀,,N,,,0,부산,해운대구,,
-주소 부산 해운대구 재반로27번길 36-13,null,,종합,,,35.1827202,,,,0,BCP00407,갤러리 하이,,N,,,0,부산,해운대구,,
-부산광역시 동래구 충렬대로181번길 114-6,http://busandabom.net,,종합,,,35.2086150382719,,,,0,FC004045,피아체레스튜디오,,N,,,0,부산,동래구,,
-부산광역시 부산진구 동평로 250 (연지동),http://busandabom.net,,종합,,,35.169372768364,,,,0,FC004296,부산콘서트홀,,N,,,0,부산,부산진구,,
-부산광역시 해운대구 센텀중앙로 97 (재송동),http://busandabom.net,,종합,,,35.1751629116698,,,,0,FC004307,센텀아트홀,,N,,,0,부산,해운대구,,
-"부산 해운대구 달맞이길65번길 154, 2층",null,,전시,,,35.1565249148798,,,,0,BCP00408,메종드카린,,N,,,0,부산,해운대구,,
-부산광역시 부산진구 서전로58번길 16 (전포동),http://busandabom.net,,종합,,,35.157088186607,,,,0,FC004332,필슈파스 (4F),,N,,,0,부산,부산진구,,
-부산 부산진구 가야대로 772 롯데백화점 부산본점 에비뉴엘 2F 갤러리티,null,,전시,,,35.156789983664,,,,0,BCP00409,갤러리티,,N,,,0,부산,부산진구,,
-부산 동구 고관로13번나길 22 1층,null,,종합,,,35.1218636332019,,,,0,BCP00410,오초량,,N,,,0,부산,동구,,
-부산 동구 중앙대로 206,http://busandabom.net,,종합,,,35.115177724452096,,,,0,FC002789,도시철도 1호선 부산역,,N,,,0,부산,동구,,
-부산 수영구 수영성로 43,null,,종합,,,35.1712117064374,,,,0,FC002790,수영사적공원 야외놀이마당,,N,,,0,부산,수영구,,
-부산시 수영구 광안해변로 27-32,http://busandabom.net,,종합,,,35.1378776,,,,0,FC002791,재즈프레소 레코드바,,N,,,0,부산,수영구,,
-부산시 수영구 광안해변로 108번길 54 태광빌라 2층,http://busandabom.net,,종합,,,35.1467465,,,,0,FC002792,광안리남매,,N,,,0,부산,수영구,,
-"부산시 서구 자갈치로 1, 2층",http://busandabom.net,,종합,,,35.0964593693352,,,,0,FC002793,게네랄파우제,,N,,,0,부산,서구,,
-부산시 기장군 정관읍 병산로 303-1,http://busandabom.net,,종합,,,35.3527848063937,,,,0,FC002794,유정1995,,N,,,0,부산,기장군,,
-"부산시 금정구 금강로 279-1, 3층",http://busandabom.net,,종합,,,35.2330374817691,,,,0,FC002795,음악공간 길,,N,,,0,부산,금정구,,
-부산시 북구 만덕대로 28번길 48 2층,null,,종합,,,35.2087191211429,,,,0,FC002796,하프 데이즈,,N,,,0,부산,북구,,
-부산시 금정구 부곡로 141번길 1 5층,null,,종합,,,35.2283989101702,,,,0,FC002797,BFGE 음악홀,,N,,,0,부산,금정구,,
-"부산시 기장군 일광읍 일광로 617,1층",null,,종합,,,35.2972360105999,,,,0,FC002798,박물관카페알라딘,,N,,,0,부산,기장군,,
-부산 기장군 정관읍 정관3로 51 정관롯데캐슬2차 201동,null,,종합,,,35.3299435263106,,,,0,FC002799,뮤지카오스,,N,,,0,부산,기장군,,
-부산시 기장해안로 1299-4 1층,null,,종합,,,35.2599405121388,,,,0,FC002800,더 락,,N,,,0,부산,기장군,,
-부산시 해운대구 세실로 102 3층,null,,종합,,,35.1735581546841,,,,0,FC002801,나무의자,,N,,,0,부산,해운대구,,
-부산 해운대구 중동 1774-5 로데오아울렛 B동 2층,http://busandabom.net,,종합,,,35.1636226384702,,,,0,FC002802,로데오아울렛,,N,,,0,부산,해운대구,,
-부산 사하구 낙동대로 82-7,null,,종합,,,35.105732280686,,,,0,FC002803,부산갤러리,,N,,,0,부산,사하구,,
-부산 동구 범일로 125,null,,종합,,,35.1412817256576,,,,0,FC002804,커넥트현대 부산점,,N,,,0,부산,동구,,
-부산 수영구 남천동로 74-12,null,,종합,,,35.1438499904727,,,,0,FC002805,에브리싱글 골프앤라이프,,N,,,0,부산,수영구,,
-부산 강서구 명지국제1로 141,http://busandabom.net/images/place/20251021040306718.jpg,,종합,공공,,35.1020948179891,,2026,,2,FC004469,낙동아트센터,,N,,,1279,부산,강서구,,https://blog.naver.com/nakdong_artcenter
-"부산시 강서구 체육공원로6번길 50,5층",null,,종합,,,35.2058363982982,,,,0,FC002807,레오앤 갤러리,,N,,,0,부산,강서구,,
-부산 수영구 민락동 110-19,null,,종합,,,35.1549499052132,,,,0,FC002808,민락수변공원,,N,,,0,부산,수영구,,
-부산 중구 백산길 11,null,,종합,,,35.101959341193,,,,0,FC002809,백산기념관,,N,,,0,부산,중구,,
-부산 해운대구 수영강변대로 140,null,,종합,,,35.1727293737267,,,,0,FC002810,부산문화콘텐츠콤플렉스,,N,,,0,부산,해운대구,,
-"부산 영도구 태종로 727 (동삼동, 국립한국해양대학교)",null,,종합,,,35.0744069144856,,,,0,FC002811,국립한국해양대학교,,N,,,0,부산,영도구,,
-부산 영도구 봉래나루로 214 1층,null,,종합,,,35.0964725832342,,,,0,FC002812,스페이스 원지,,N,,,0,부산,영도구,,
-부산 사상구 학장동 753-11,null,,종합,,,35.1387560869417,,,,0,FC002813,일산수지,,N,,,0,부산,사상구,,
-부산 부산진구 중앙대로 883,null,,종합,,,129.0682123,,,,0,FC002814,마스터피스,,N,,,0,부산,부산진구,,
-부산 해운대구 센텀중앙로 105,null,,종합,,,129.1242830,,,,0,FC002815,부산극동방송,,N,,,0,부산,해운대구,,
-부산 영도구 상리로 63-16,null,,종합,공공,,35.08638841044065,,,,0,FC002816,상리종합사회복지관,,N,,,0,부산,영도구,,
-부산 동구 망양로 897 지하2층,http://busandabom.net,,종합,,,129.0494994,,,,0,FC004607,제페토(GEPPETTO),,N,,,0,부산,동구,,
-부산광역시 금정구 오륜대로 57,null,,종합,,,35.2446753071785,,,,0,FC004654,부산가톨릭대학교,,N,,,0,부산,금정구,,
-부산 동래구 명륜로112번길 107 2층,null,,종합,,,35.2025788712386,,,,0,FC004655,동래한켠,,N,,,0,부산,동래구,,
-부산 해운대구 좌동순환로433번길 30,null,,종합,,,35.1608372044455,,,,0,FC004656,어바웃모제이갤러리,,N,,,0,부산,해운대구,,
-부산 부산진구 시민공원로 73,null,,종합,,,35.1655426683447,,,,0,FC004657,부산시민공원 숲속북카페,,N,,,0,부산,부산진구,,
-부산시 금정구 금정로 187,null,,종합,,,35.2414331852373,,,,0,FC004685,블레싱룸,,N,,,0,부산,금정구,,
-"부산 수영구 연수로 285-1 1층, 지하",null,,종합,,,35.1732336689605,,,,0,FC004731,카페 포토이(Cafe Potoi),,N,,,0,부산,수영구,,
-부산 서구 보동길 294-19,null,,종합,,,35.1142462011736,,,,0,FC004686,닥밭골 한지체험관,,N,,,0,부산,서구,,
-"부산광역시 해운대구 구남로11번길 30 (우동, 해운대역 푸르지오 더원)",null,,종합,,,35.16359002882,,,,0,FC004736,더원하우스콘서트홀,,N,,,0,부산,해운대구,,
-부산 금정구 체육공원로 595,http://busandabom.net,,종합,,,35.2938197417116,,,,0,FC004737,붐빌 space bv,,N,,,0,부산,금정구,,
-부산광역시 수영구 광안로22번길 60 2층,null,,종합,,,35.1537801419829,,,,0,FC004738,스페이스167,,N,,,0,부산,수영구,,
-"부산광역시 영도구 번영길 8, 3층",http://busandabom.net/images/place/20260206034159237.jpg,,종합,,,35.0923285994198,,,,0,FC004739,청년희망플랫폼 다:이룸,,N,,,0,부산,영도구,,https://www.instagram.com/youngdo_youngman4661
-부산광역시 수영구 황령산로 42,null,,종합,,,35.1492922554433,,,,0,FC004740,부산중앙교회,,N,,,0,부산,수영구,,
-부산 북구 효열로203번길 34,null,,종합,,,35.2632329598898,,,,0,FC004741,금곡도서관,,N,,,0,부산,북구,,https://www.bsbukgu.go.kr/bglib/index.bsbukgu
-부산 북구 의성로47번길 45-2,null,,종합,,,35.2168941976932,,,,0,FC004742,덕천도서관,,N,,,0,부산,북구,,https://www.bsbukgu.go.kr/dclib/index.bsbukgu
-부산 강서구 대저로 269 2층,http://busandabom.net/images/place/20260224112456718.jpg,공공(교육체험영화),종합,공공,,35.213297163153,,2025,,1,FC004743,서부산영상미디어센터,https://wbusan.dureraum.org/space/list,Y,,,0,부산,강서구,,https://wbusan.dureraum.org/
-부산 동구 망양로580번길 2,null,,종합,,,35.1220958828546,,,,0,FC004744,유치환의우체통,,N,,,0,부산,동구,,
-부산 금정구 장전온천천로 48,null,,종합,,,35.2296168581211,,,,0,FC004745,부산대역 문화나눔터(부산대역1번출구),,N,,,0,부산,금정구,,
-부산시 남구 고동골로28번길 7,null,,종합,,,35.1396457,,,,0,FC004746,갤러리아트톡,,N,,,0,부산,남구,,
-부산 강서구 신호산단2로 21 3층 305호,http://busandabom.net/images/place/20260414045331724.jpg,공공(갤러리),종합,,,35.087089,,2026,,0,FC004747,강서구 공공갤러리,,N,,,0,부산,강서구,,https://www.bsgangseo.go.kr/
-부산 해운대구 센텀중앙로 55,null,,종합,,,35.1730461532695,,,,0,FC004320,동서대학교 민석 소극장,,N,,,0,부산,해운대구,,
-부산 영도구 해양로301번길 14,null,,종합,,,35.0804962165906,,,,0,FC004748,부산복합문화공간 새모,,N,,,0,부산,영도구,,
-부산 수영구 광남로 77-1 2층,null,,종합,,,35.1492909557876,,,,0,FC004749,컴팩트프리덤,,N,,,0,부산,수영구,,
-부산 해운대구 달맞이길 30 포디움동 1001호,http://busandabom.net/images/place/20260616025353946.jpg,,전시,,,35.1613327099223,,1992,,3,FC004750,지그재그 아트센터,,N,,,500,부산,해운대구,,https://zigzagartcenter.com/
-부산 중구 광복중앙로 13 부산은행 2층,null,,종합,,,35.1006011889232,,,,0,FC004843,마스커피랩 남포점,,N,,,0,부산,중구,,
-"부산광역시 부산진구 중앙대로 658 (부전동) 교보생명빌딩 1층, 지하 1층",null,,종합,,,35.151530173625,,,,0,FC004387,교보문고 부산점,,N,,,0,부산,부산진구,,
-사하구 낙동대로 528 2층,http://busandabom.net,,전시,,,35.11122456787101,,,,0,FC004844,나인일 갤러리,,N,,,0,부산,사하구,,
-부산 중구 동광길 42,null,,종합,,,35.1045964444461,,,,0,FC004845,부산 중구 동광길 특별전시장,,N,,,0,부산,중구,,
-부산광역시 해운대구 좌동순환로418 2층,null,,전시,,,35.1620784685036,,,,0,FC004846,프로젝트 어컴퍼니,,N,,,0,부산,해운대구,,
-부산 해운대구 해운대해변로 292,null,,종합,,,35.1600663074705,,,,0,FC004847,그랜드조선 부산,,N,,,0,부산,해운대구,,
-부산 부산진구 시민공원로 73,http://busandabom.net,,전시,공공,,35.1655426683447,,,,0,FC004848,부산시민공원역사관,,N,,,0,부산,부산진구,,
-부산 금정구 체육공원로399번길 324,null,,종합,,,35.2891217351743,,,,0,FC004849,스포원파크,,N,,,0,부산,금정구,,https://www.spo1.or.kr/main/main.do
-"부산광역시 부산진구 부전동 가야대로 772  롯데백화점 부산본점 8F, 롯데면세점",null,,전시,,,35.156789983664,,,,0,FC004850,갤러리 온아트하랑,,N,,,0,부산,부산진구,,
-부산광역시 기장군 기장읍 동부산관광1로 60,null,,종합,,,35.1925150334899,,,,0,FC004922,라우어 콘서트홀,,N,,,0,부산,기장군,,
-부산 연제구 연수로208번길 16,http://busandabom.net,공공(도서관),종합,공공,,35.1729556272843,,2020,,0,FC004852,연제만화도서관,,N,,,0,부산,연제구,,yeonje.go.kr/manhwalib
-"부산광역시 남구 수영로 267번길 61 (대연동, 남구도서관)",http://busandabom.net,공공(도서관),종합,공공,,35.1376966788941,,,,0,FC004853,남구도서관,,N,,,0,부산,남구,,https://bsnamgu.go.kr/library/
-부산광역시 북구 은행나무로 26(만덕2동 843번지),http://busandabom.net,,종합,공공,,35.2072412658823,,,,0,FC004854,만덕도서관,,N,,,0,부산,북구,,https://www.bsbukgu.go.kr/mdlib/index.bsbukgu
-부산 동구 영초윗길 22-1,http://busandabom.net,,전시,,,35.1171009721601,,,,0,FC004855,명란브랜드연구소,,N,,,0,부산,동구,,
-부산광역시 사하구 다대낙조2길 9(다대동),http://busandabom.net,,종합,공공,,35.0504281551354,,,,0,FC004856,다대도서관,,N,,,0,부산,사하구,,
-부산 중구 중구로 120,http://busandabom.net,공공(갤러리),전시,공공,,35.1062062247712,,,,0,FC004857,NICE 중구 갤러리,,N,,,0,부산,중구,,
-부산 해운대구 좌동순환로 458 헷세드가구 4층,http://busandabom.net,,전시,,,35.1620745459366,,,,0,FC004858,해운대 바다 갤러리,,N,,,0,부산,해운대구,,
-"부산 동구 증산로 16번길 55, B1 [출처] 지은미 작가 초대展 2026.6.20~7.19|작성자 simsgallery1655b1",http://busandabom.net,,전시,,,35.1327960937619,,,,0,FC004859,심스갤러리,,N,,,0,부산,동구,,
-부산 북구 금곡대로616번길 139 1-2층,http://busandabom.net,,전시,,,35.2668121,,,,0,FC004860,스페이스119 (SPACE 119),,N,,,0,부산,북구,,
-부산 동구 초량중로21번길 5-2,http://busandabom.net,민간(카페),종합,,,35.1141408485822,,,,0,FC004861,오포르투,,N,,,0,부산,동구,,
-주소 부산 해운대구 좌동순환로8번길 49 2층,http://busandabom.net,민간(갤러리),전시,,,35.1688202,,,,0,FC004863,갤러리 재희,,N,,,0,부산,해운대구,,
-부산 남구 문현금융로 30,http://busandabom.net,,전시,,,35.1455011799358,,,,0,FC004862,BNK 부산은행본점 로비,,N,,,0,부산,남구,,https://www.busanbank.co.kr/
-부산 해운대구 좌동로 21,http://busandabom.net,,전시,,,35.1683283087848,,,,0,FC004865,갤러리 궁,,N,,,0,부산,해운대구,,
-부산 부산진구 서전로10번길 36 지하1층,null,,종합,,,35.1563643676563,,,,0,FC004866,아웃풋,,N,,,0,부산,부산진구,,
-부산 수영구 수영로554번가길 22 1-2층,null,,종합,,,35.1553349,,,,0,FC004867,카페 헬멧,,N,,,0,부산,수영구,,
-부산 해운대구 중동1로19번길 15,null,,전시,,,35.1636977233019,,,,0,FC004868,오갤러리,,N,,,0,부산,해운대구,,
-부산 동구 초량동 1202,null,,종합,공공,,35.1136770532736,,,,0,FC004869,부산역광장,,N,,,0,부산,동구,,
-부산 동래구 명륜로112번길 61,null,,종합,공공,,35.203309391663,,,,0,FC004870,동래부동헌,,N,,,0,부산,동래구,,
-부산 금정구 금샘로 24 금성빌딩 6층,null,,전시,,,35.228082960551,,,,0,FC004871,스페이스 이신,,N,,,0,부산,금정구,,
-부산 연제구 연제로 2,null,,종합,공공,,35.1762117404623,,,,0,FC004872,연제구청,,N,,,0,부산,연제구,,
-부산 중구 대교로 135 1층,null,,종합,,,35.1022038034641,,,,0,FC004873,노티스,,N,,,0,부산,중구,,
-부산 해운대구 우동1로38번길 12 2층 202호,http://busandabom.net,민간(서점),종합,,,35.1652617755124,,,,0,FC004875,미지의 세계,,N,,,0,부산,해운대구,,
-부산 기장군 기장읍 기장해안로 268-32,http://busandabom.net,,종합,,,35.1981238814521,,,,0,FC004876,아난티 앳 부산 코브,,N,,,0,부산,기장군,,
-부산 부산진구 성지로 90 2층,null,,종합,,,,,,,0,FC004877,초읍동새마을금고 본점 우리동네MG갤러리,,N,,,0,부산,부산진구,,
-부산 중구 중구로 71 2층,null,민간(카페),종합,,,35.1043508740386,,,,0,FC004878,가톨릭센터 공간101.1,,N,,,0,부산,중구,,
-부산 서구 해돋이로335번길 4,null,,종합,,,35.1058992734368,,,,0,FC004879,녹천탕,,N,,,0,부산,서구,,
-부산 기장군 정관읍 모전로 11,null,공공(기타),종합,공공,,35.3403832448746,,,,0,FC005056,정관에듀파크,,N,,,626,부산,기장군,,
-부산 중구 대청로126번길 26-1 1층,null,기타(비공연장),종합,,,35.10049424987779,,,,0,FC005072,매일이 다르다,,N,,,0,부산,중구,,
-부산 연제구 중앙대로 1001 1층,null,,종합,공공,,35.179735278020225,,,,0,FC004880,부산광역시청,,N,,,0,부산,연제구,,https://www.busan.go.kr/index
-부산 해운대구 해운대로570번길 23 8층,http://busandabom.net,민간(갤러리),전시,,,35.16063355977297,,,,0,FC004881,허먼갤러리,,N,,,0,부산,해운대구,,https://www.galleryhermon.com/
-부산 부산진구 서면로 15-6,null,민간(갤러리),전시,,,35.152285749643916,,,,0,FC004882,백년ABU갤러리,,N,,,0,부산,부산진구,,https://www.instagram.com/abulifegallery/
-부산 강서구 대저로277번길 9,null,민간(기타),종합,,,35.2129498236534,,,,0,FC004884,사덕시장,,N,,,0,부산,강서구,,
-부산 금정구 범어사로 296,null,민간(박물관),종합,,,35.2784074594095,,,,0,FC004885,범어사 성보박물관,,N,,,0,부산,금정구,,https://www.beomeomuseum.org/
-부산광역시 사상구 광장로 108-1,null,공공(갤러리),전시,공공,,35.1623085367126,,,,0,FC004886,사상아트갤러리,https://www.sasang.go.kr/board/view.sasang?boardId=BBS_0000001&menuCd=DOM_000000104008001000&dataSid=568750,Y,,,0,부산,사상구,,
-부산광역시 남구 용소로 45 (대연동),null,공공(기타),종합,공공,,35.1311780304316,,,,1,FC005114,국립부경대학교 대연캠퍼스,,N,,,0,부산,남구,,https://www.pknu.ac.kr/main
-부산 중구 대청로53번길 8,null,민간(갤러리),전시,,,35.1034293605552,,,,0,FC004887,프랙티스 유기력,,N,,,0,부산,중구,,https://www.instagram.com/practice.ygr
-부산 동구 자성로 99 (범일동),http://busandabom.net,공공(기타),종합,공공,,35.1357407990218,,,,0,FC004888,부산진성 서문,,N,,,0,부산,동구,,https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaCpno=2332100190000&pageNo=1_1_1_0
-부산 중구 중앙동7가 80,null,공공(기타),종합,공공,,35.0965766442209,,,,0,FC004890,유라리광장,,N,,,0,부산,중구,,
-부산 강서구 명지동 3392,null,공공(기타),종합,공공,,35.1014642942223,,,,0,FC004891,울림공원,128.927089209407,N,,,0,부산,강서구,,
-부산 남구 용소로14번길 8 1층,null,민간(기타),종합,,,35.1361231970139,,,,0,FC004892,유엔남구대학로자율상권조합 용소랑,,N,,,0,부산,남구,,
-부산광역시 수영구 망미번영로52번길 5 (수영동) 지하 1층,null,기타(비공연장),종합,,,35.1717988455708,,,,1,FC005145,전시공간 영영,,N,,,0,부산,수영구,,https://www.instagram.com/space.youngyoung/
-부산광역시 동래구 중앙대로 1276 (사직동),null,기타(비공연장),종합,,,35.2003492232037,,,,1,FC005191,부전교회,,N,,,0,부산,동래구,,https://www.bujeon.org/
-부산광역시 남구 문현금융로 40,null,기타(비공연장),종합,,,35.1464917263976,,,,0,FC004893,BIFC(부산국제금융센터),,N,,,0,부산,남구,,http://www.ifcbusan.co.kr/
-부산 수영구 민락수변로 243,null,기타(비공연장),종합,,,35.1641035234731,,,,0,FC004894,프레임타워,,N,,,0,부산,수영구,,
-부산 기장군 기장읍 당사로1길 28,null,기타(비공연장),종합,,,35.1843230102076,,,,0,FC004895,물푸레,,N,,,0,부산,기장군,,
-부산 부산진구 중앙대로666번길 50 더샵센트럴스타 B1,null,기타(비공연장),종합,,,35.1518342155363,,,,0,FC004896,덕스(DUEX) 부산,,N,,,0,부산,부산진구,,https://www.duex.co.kr/
-,,,,,,,,,,,,,,,00,NORMAL_CODE,,,,,
-,,,,,,,1000,,2,,,,,,,,,,,621,
+﻿addr,attech,attr,attr_genre,attr_pbl,items,numOfRows,openYear,pageNo,placeCnt,placeId,placeNm,rent_url,rent_yn,resultCode,resultMsg,seatCnt,sido,sigungu,totalCount,url
+,,,,,,,,,,,,,,00,NORMAL_CODE,,,,,
+부산광역시 해운대구 수영강변대로 120 (우동),http://busandabom.net/images/place/20200409061149639.jpg,공공(문예회관),종합,공공,,,2011,,2,FC000175,영화의전당,http://www.dureraum.org/bcc/contents/contentsView.do?rbsIdx=127,Y,,,4841,부산,해운대구,,http://www.dureraum.org/bcc/main/main.do?rbsIdx=1
+부산광역시 금정구 체육공원로 7 (구서동),http://busandabom.net/images/place/20200410083025912.jpg,공공(문예회관),종합,공공,,,2000,,3,FC000160,금정문화회관,http://art.geumjeong.go.kr/sub/template.asp?midx=57,Y,,,1498,부산,금정구,,http://art.geumjeong.go.kr/
+부산광역시 중구 대교로 135 (중앙동5가 22),http://busandabom.net/images/place/20200313112907772.jpg,기타(비공연장),종합,,,,-,,1,FC002306,카페 노티스,https://www.instagram.com/notice.1950/,Y,,,90,부산,중구,,https://www.instagram.com/notice.1950/
+부산 남구 황령대로319번가길 147  (대연동),http://busandabom.net/images/place/20200410103315218.jpg,공공(기타),종합,공공,,,2015,,1,FC001454,대동골문화센터,https://www.bsnamgu.go.kr/index.namgu?menuCd=DOM_000000109002001000&cpath=,Y,,,140,부산,남구,,http://www.bsnamgu.go.kr/index.namgu?menuCd=DOM_000000602005000000
+부산광역시 남구 수영로322번길 32 (대연동),http://busandabom.net/images/place/20200427094324610.jpg,기타(비공연장),종합,,,,-,,1,FC002273,바이널 언더그라운드,,N,,,300,부산,남구,,-
+부산광역시 동래구 문화로 80 (명륜동),http://busandabom.net/images/place/20200409050036634.jpg,공공(문예회관),종합,공공,,,1999,,3,FC000164,동래문화회관,http://www.dongnae.go.kr/culture/board/list.dongnae?boardId=BBS_0000232&&menuCd=DOM_000000602004000000&startPage=1&&cpath=%2Fculture,Y,,,876,부산,동래구,,http://www.dongnae.go.kr/culture/index.dongnae?menuCd=DOM_000000605001000000
+부산광역시 해운대구 해운대해변로298번길 24 (중동),http://busandabom.net/images/place/20200312044253349.jpg,민간(대학로 외),전시,,,,1992,,1,FC002185,레디움아트센터,,N,,,30,부산,해운대구,,http://www.radiumartcenter.com/
+부산광역시 해운대구 센텀남대로 59 (우동),http://busandabom.net/images/place/noimg2.jpg,기타(비공연장),종합,,,,2007,,1,FC001734,롯데시네마 [센텀시티],null,N,,,319,부산,해운대구,,https://www.lottecinema.co.kr/
+부산광역시 해운대구 센텀서로 20 (우동),http://busandabom.net/images/place/20200312044223853.jpg,기타(비공연장),전시,,,,2019,,1,FC002422,뮤지엄 원,,N,,,0,부산,해운대구,,https://kunst1.co.kr/
+부산광역시 해운대구 센텀동로 57 (우동),http://busandabom.net/images/place/20200410014401060.jpg,민간(대학로 외),종합,공공,,,2007,,1,FC002157,부산디자인진흥원,http://www.dcb.or.kr/institutions/?in_code=1015&ir_sdate=2020-04-23&ir_edate=2020-04-23#move_top,Y,,,354,부산,해운대구,,http://www.dcb.or.kr/
+부산광역시 연제구 월드컵대로 344 (거제동),http://busandabom.net/images/place/20200409061637718.jpg,공공(기타),종합,공공,,,2012,,3,FC001725,부산 종합운동장,http://www.busan.go.kr/stadium/sfguidefree,Y,,,72417,부산,연제구,,http://www.busan.go.kr/health/complexmain
+부산광역시 북구 낙동북로 737-1 (구포동),http://busandabom.net/images/place/20200409045717132.jpg,공공(기타),종합,공공,,,2013,,2,FC001402,부산학생예술문화회관,https://www.bacs.go.kr/06_inst/03_inst.php,Y,,,1056,부산,북구,,http://www.bacs.go.kr/main/main.php
+부산광역시 중구 민주공원길 19 (영주동),http://busandabom.net/images/place/20200410093053257.jpg,공공(문예회관),종합,공공,,,1999,,2,FC000853,민주공원,http://www.demopark.or.kr/RequestVisit/requestvisit_01_intro.asp,Y,,,539,부산,중구,,http://www.demopark.or.kr/ParkFacilities/parkfacilities_02_03.asp
+부산광역시 북구 금곡대로46번길 50 (덕천동),http://busandabom.net/images/place/20200410101333354.jpg,공공(문예회관),종합,공공,,,2005,,1,FC000827,북구문화예술회관,https://www.bsbukgu.go.kr/index.bsbukgu?menuCd=DOM_000000402003003001,Y,,,341,부산,북구,,https://www.bsbukgu.go.kr/index.bsbukgu?menuCd=DOM_000000402003001001
+부산광역시 동구 자성로133번길 16 (범일동),http://busandabom.net/images/place/20211027030748486.jpg,공공(문예회관),종합,공공,,,1973,,2,FC000497,부산시민회관,http://www.bscc.or.kr/rental/sub/?mcode=1201010000,Y,,,2013,부산,동구,,http://www.bscc.or.kr/citizen/06_intro/?mcode=1006050100
+부산광역시 남구 용소로 78 (대연동),http://busandabom.net/images/place/20200410102004801.jpg,공공(기타),종합,공공,,,2011,,1,FC000257,부산예술회관,http://www.bscc.or.kr/rental/sub/?mcode=1201010000,Y,,,240,부산,남구,,http://www.bsart.or.kr/html/main/index.asp
+부산 사상구 삼락동 29-46 (삼락동),http://busandabom.net/images/place/20200410105414576.jpg,공공(기타),종합,공공,,,-,,1,FC001973,삼락생태공원,null,N,,,0,부산,사상구,,https://www.busan.go.kr/nakdong/samrakpark01
+부산광역시 영도구 함지로79번길 6 (동삼동),http://busandabom.net/images/place/20211027031936865.jpg,공공(문예회관),종합,공공,,,2009,,3,FC000828,영도문화예술회관,http://www.yeongdo.go.kr/reserve/01786/02394/02395.web,Y,,,588,부산,영도구,,http://www.yeongdo.go.kr/culture.web
+부산광역시 남구 용소로7번길 15-1 (대연동),http://busandabom.net/images/place/20200427094514927.jpg,기타(비공연장),종합,,,,-,,1,FC002241,오방가르드,null,N,,,0,부산,남구,,https://www.facebook.com/Ovantgarde/
+부산 기장군 기장읍 시랑리 706,http://busandabom.net/images/place/noimg2.jpg,기타(비공연장),종합,,,,-,,1,FC002159,오시리아 관광단지,null,N,,,0,부산,부산진구,,http://osiria.bmc.busan.kr/osiria/main.do
+부산광역시 해운대구 APEC로 68 (우동),http://busandabom.net/images/place/noimg2.jpg,공공(기타),종합,공공,,,1991,,1,FC001084,올림픽기념 국민생활관 [부산],http://www.saba.or.kr/2016/sub_05/subpg_05_02.html,Y,,,112,부산,해운대구,,http://www.saba.or.kr/
+부산광역시 사하구 낙동남로1233번길 25 (하단동),http://busandabom.net/images/place/20200312041923720.jpg,공공(문예회관),종합,공공,,,2002,,2,FC000178,을숙도문화회관,https://www.saha.go.kr/eulsukdo/contents.do?mId=0303000000,Y,,,950,부산,사하구,,http://www.saha.go.kr/eulsukdo/contents.do?mId=0103000000
+부산광역시 서구 망양로 72 (동대신동3가),http://busandabom.net/images/place/20211102020620721.jpg,기타(비공연장),종합,,,,-,,1,FC002429,전차카페,,N,,,0,부산,서구,,https://blog.naver.com/jeonchacafe
+부산광역시 북구 백양대로 1167 (구포동),http://busandabom.net/images/place/20211104011006024.jpg,공공(기타),종합,,,,2013,,1,FC001479,창조문화활력센터 소극장 624,,N,,,108,부산,북구,,https://business.facebook.com/capb2014/
+부산광역시 금정구 금정로 94 (장전동),http://busandabom.net/images/place/noimg2.jpg,기타(비공연장),종합,,,,-,,1,FC002220,크로체,null,N,,,30,부산,금정구,,https://www.facebook.com/pages/category/Grocery-Store/%EB%AA%BD%EC%8A%88%EC%8A%88%EC%95%A4%ED%81%AC%EB%A1%9C%EC%B2%B4Kr-1822951811079241/
+부산 영도구 동삼동 산 29-1,http://busandabom.net/images/place/20200312044346408.jpg,기타(비공연장),종합,공공,,,2004,,1,FC001741,태종대,null,N,,,300,부산,영도구,,http://taejongdae.bisco.or.kr/
+부산광역시 해운대구 양운로 97 (좌동),http://busandabom.net/images/place/20200410092508600.jpg,공공(문예회관),종합,공공,,,2007,,2,FC000832,해운대문화회관,http://www.haeundae.go.kr/reserve/index.do?menuCd=DOM_000000505004000000&&cpath=%2Fculture,Y,,,458,부산,해운대구,,http://hcc.haeundae.go.kr/
+부산광역시 해운대구 달맞이길62번길 47 (중동),http://busandabom.net/images/place/20200409060839818.jpg,기타(비공연장),종합,공공,,,-,,1,FC002133,해운대 해수욕장,https://www.haeundae.go.kr/index.do?menuCd=DOM_000000505002000000&ds_major_cd=true&ds_minor_cd=false&ds_prg_cd=false&agency=&divd_cd=&mng_val5=&title=&status=&rec_st_dt=&rec_ed_dt=&op_st_dt=&op_ed_dt=&page_no=1&res_no=2019010040,Y,,,12000,부산,해운대구,,http://www.haeundae.go.kr/tour/index.do?menuCd=DOM_000000302000000000
+부산광역시 북구 낙동대로1739번길 7 (구포동),http://busandabom.net/images/place/20200410105803597.jpg,공공(기타),종합,공공,,,-,,1,FC002216,화명생태공원,null,N,,,0,부산,북구,,http://www.busan.go.kr/nakdong/hwamyungpark01
+부산광역시 해운대구 APEC로 58 부산시립미술관,http://busandabom.net/images/place/20200410011845885.jpg,전시,전시,공공,,,1998,,0,BCP00085,부산시립미술관,http://art.busan.go.kr/01_guide/guide07.jsp,Y,,,0,부산,해운대구,,https://art.busan.go.kr/
+부산광역시 중구 동광길 43 메르씨엘 지하 1층,http://busandabom.net/images/place/noimg2.jpg,,전시,,,,,,0,BCP00087,오픈스페이스 배,,N,,,0,부산,중구,,http://www.spacebae.com/
+부산광역시 부산진구 서전로57번길 27 1층,http://busandabom.net/images/place/noimg2.jpg,,전시,,,,,,0,BCP00088,스튜디오 퓨어파이브,,N,,,0,부산,부산진구,,https://www.instagram.com/p/B8GZ787FTV4/
+부산광역시 해운대구 해운대해변로 299 BMW빌딩 2층,http://busandabom.net/images/place/noimg2.jpg,,전시,,,,,,0,BCP00089,BMW Photo Space,,N,,,0,부산,해운대구,,http://www.bmwphotospace.kr/page/?BCD=2&MCD=2&idx=40
+부산광역시 사하구 낙동남로 1191,http://busandabom.net/images/place/20200410020745205.jpg,,전시,공공,,,2017,,0,BCP00090,부산현대미술관,http://www.busan.go.kr/moca/lend,Y,,,0,부산,사하구,,http://www.busan.go.kr/moca/index
+부산광역시 남구 유엔평화로 63 (대연동),http://busandabom.net/images/place/noimg2.jpg,,전시,공공,,,1978,,0,BCP00091,부산박물관,,N,,,0,부산,남구,,http://museum.busan.go.kr/busan/index
+부산광역시 해운대구 우동 1413,http://busandabom.net/images/place/noimg2.jpg,,전시,,,,,,0,BCP00092,이우환 공간,,N,,,0,부산,해운대구,,http://art.busan.go.kr/spaceleeufan/sub/07.jsp
+부산광역시 부산진구 동천로 58,http://busandabom.net/images/place/noimg2.jpg,,전시,,,,,,0,BCP00093,서면미술관,,N,,,0,부산,부산진구,,https://blog.naver.com/sm_museum
+부산광역시 부산진구 개금동 백양대로 227 (개금동),http://busandabom.net/images/place/noimg2.jpg,,전시,,,,,,0,BCP00001,한국신발관,,N,,,0,부산,부산진구,,http://www.k-shoes.kr
+부산광역시 해운대구 센텀동로 57 (우동 1457번지),http://busandabom.net/images/place/20200409044443978.jpg,,전시,공공,,,,,0,BCP00002,부산디자인진흥원 전시실,http://www.dcb.or.kr/03_info/?mcode=0403010100,Y,,,0,부산,해운대구,,http://www.dcb.or.kr/bbs/page.php?hid=0301
+부산광역시 중구 대청로126번길 12 (동광동3가),http://busandabom.net/images/place/20200409044719779.jpg,,전시,공공,,,2017,,0,BCP00004,부산영화체험박물관,https://busanbom.modoo.at/?link=7303yalu,Y,,,0,부산,중구,,https://busanbom.modoo.at/
+부산광역시 해운대구 센텀동로 41 센텀벤처타운 2층 201호,http://busandabom.net/images/place/noimg2.jpg,,전시,공공,,,,,0,BCP00005,부산 스마트시티 전시관,,N,,,20,부산,해운대구,,http://www.k-smartcity.kr
+부산광역시 해운대구 좌4동 좌동로 162,http://busandabom.net/images/place/noimg2.jpg,,전시,,,,,,0,BCP00006,아세안문화원,https://www.ach.or.kr/ct/3/5/1,Y,,,0,부산,해운대구,,http://www.ach.or.kr
+부산광역시 동구 초량3동 중앙대로 260번길 11,http://busandabom.net/images/place/noimg2.jpg,,전시,공공,,,,,0,BCP00007,부산과학체험관,https://scinuri.pen.go.kr/sub02/sub03.bsc,Y,,,0,부산,동구,,http://scinuri.pen.go.kr
+부산광역시 사하구 낙동남로 1233번길 1(하단동 1150-2),http://busandabom.net/images/place/20200409044035444.jpg,,전시,공공,,,,,0,BCP00008,낙동강문화관,https://www.riverguide.go.kr/kor/boardList.do?menuIdx=357&bbscd=17,Y,,,0,부산,사하구,,http://www.riverguide.go.kr/kor/page.do?menuIdx=508
+부산광역시 연제구 경기장로 28(거제동),http://busandabom.net/images/place/20200410040044016.jpg,,전시,공공,,,,,0,BCP00009,국가기록원 역사기록관,,N,,,0,부산,연제구,,http://www.archives.go.kr/next/organ/historyRepository01.do
+부산광역시 기장군 기장읍 해안로 216,http://busandabom.net/images/place/20200410035121355.jpg,,전시,공공,,,,,0,BCP00010,국립수산과학관,,N,,,0,부산,기장군,,http://www.fsm.go.kr/
+부산광역시 연제구 연산9동 토곡로 70(연산동),http://busandabom.net/images/place/20200410034310252.jpg,,전시,공공,,,,,0,BCP00011,부산광역시과학교육원,,N,,,0,부산,연제구,,https://www.bise.go.kr/main.asp
+부산광역시 영도구 전망로 181,http://busandabom.net/images/place/20200409045049004.jpg,,전시,공공,,,,,0,BCP00013,영도해양문화공간,,N,,,0,부산,영도구,,http://taejongdae.bisco.or.kr/facil/facil07/facil07_4/
+부산광역시 강서구 르노삼성대로 61,http://busandabom.net/images/place/noimg2.jpg,,전시,,,,,,0,BCP00015,르노삼성자동차 문화관,,N,,,0,부산,강서구,,http://www.renaultsamsungm.com/
+부산광역시 중구 대청동4가 중구로 71,http://busandabom.net/images/place/noimg2.jpg,,전시,,,,,,0,BCP00016,가톨릭센터 전시실,http://www.bccenter.or.kr/,Y,,,0,부산,중구,,http://www.bccenter.or.kr
+부산광역시 수영구 남천1동 수영로 429,http://busandabom.net/images/place/noimg2.jpg,,전시,,,,,,0,BCP00017,KBS전시실,,N,,,0,부산,수영구,,
+부산광역시 부산진구 초읍동 성지곡로 33번길 29-28,http://busandabom.net/images/place/noimg2.jpg,,전시,공공,,,,,0,BCP00018,부산 어린이회관 과학관,,N,,,0,부산,부산진구,,http://www.childpia.kr
+부산광역시 동래구 사직2동 사직로 77 부산시체육회관 1층,http://busandabom.net/images/place/20200313112735121.jpg,,전시,공공,,,,,0,BCP00019,부산국제경기대회기념전시관,http://www.sports.busan.kr/,Y,,,0,부산,동래구,,http://www.sports.busan.kr
+부산광역시 금정구 장전로 45,http://busandabom.net/images/place/noimg2.jpg,,전시,,,,,,0,BCP00020,벽촌아트갤러리,,N,,,0,부산,금정구,,
+부산광역시 금정구 부곡로 50번길(부곡동 386-6) ML빌딩 1층,http://busandabom.net/images/place/noimg2.jpg,,전시,,,,,,0,BCP00021,해동갤러리,,N,,,0,부산,금정구,,http://hd-gallery.wavework.kr/
+부산광역시 금정구 부산대학로50번길 49-1,http://busandabom.net/images/place/20211102013652364.jpg,,종합,,,,2005,,0,BCP00023,복합문화예술공간 MERGE,,N,,,0,부산,금정구,,https://blog.naver.com/openartsmerge
+부산광역시 금정구 죽전1길 29,http://busandabom.net/images/place/noimg2.jpg,,전시,,,,2006,,0,BCP00024,킴스아트필드미술관,,N,,,0,부산,금정구,,https://kafmuseum.modoo.at
+부산광역시 중구 대청로 126번길 12 2층,http://busandabom.net/images/place/noimg2.jpg,,전시,,,,,,0,BCP00026,트릭아이미술관 부산점,,N,,,0,부산,중구,,http://www.trickeye.com/busan
+부산광역시 해운대구 해운대로 452번길 16,http://busandabom.net/images/place/20200409045425432.jpg,,전시,공공,,,,,0,BCP00029,부산프랑스문화원  ART SPACE,http://www.artspace-afbusan.kr/application.php?idx=1,Y,,,0,부산,해운대구,,http://www.artspace-afbusan.kr
+부산광역시 해운대구 해운대로452번길 16,http://busandabom.net/images/place/20200313112654298.jpg,,전시,,,,2007,,0,BCP00030,고은사진미술관,,N,,,0,부산,해운대구,,http://www.goeunmuseum.kr
+부산광역시 수영구 광안해변로 219 수영구 문화센터 2층,http://busandabom.net/images/place/20200410023627761.jpg,,전시,공공,,,,,0,BCP00032,바다갤러리,,N,,,0,부산,수영구,,http://www.suyeongcc.or.kr/
+부산광역시 해운대구 마린시티1로 167 까멜리아 상가 127호,http://busandabom.net/images/place/20200313112604655.jpg,,전시,,,,1975,,0,BCP00034,공간화랑(해운대),,N,,,0,부산,해운대구,,http://www.kongkan.kr
+부산광역시 중구 중앙대로 130 한광빌딩 4층,http://busandabom.net/images/place/noimg2.jpg,,전시,,,,,,0,BCP00036,한광미술관,,N,,,0,부산,중구,,http://asiaart.co.kr
+부산광역시 해운대구 달맞이길 117번나길 111,http://busandabom.net/images/place/20200407113946822.jpg,,전시,,,,1992,,0,BCP00037,김성종 추리문학관,,N,,,0,부산,해운대구,,http://www.007spyhouse.com
+부산광역시 해운대구 해운대해변로 287 씨클라우드호텔 상가 111&112호,http://busandabom.net/images/place/noimg2.jpg,,전시,,,,2006,,0,BCP00038,갤러리화인,http://www.galleryfine.com/_module_/index.fine?module=company&pmmu=1&smmu=2,Y,,,0,부산,해운대구,,http://www.galleryfine.com/
+부산광역시 해운대구 센텀1로 9 롯데갤러리움 E동 309호,http://busandabom.net/images/place/noimg2.jpg,,전시,,,,,,0,BCP00039,갤러리 Form,http://galleryform.com/technote7/board.php?board=Floor&command=body&no=2,Y,,,0,부산,해운대구,,http://www.galleryform.com/
+부산광역시 사상구 낙동대로 1498,http://busandabom.net/images/place/20200313112850921.jpg,,전시,,,,1984,,0,BCP00040,타워갤러리,,N,,,0,부산,사상구,,
+부산광역시 수영구 광남로 94번길 6,http://busandabom.net/images/place/20200409044244397.jpg,,전시,,,,,,0,BCP00042,도시갤러리,,N,,,0,부산,수영구,,
+부산광역시 부산진구 범양로 79번길,http://busandabom.net/images/place/noimg2.jpg,,전시,,,,2003,,0,BCP00044,갤러리예가,,N,,,0,부산,남구,,http://www.yehga.co.kr/
+부산광역시 수영구 민락본동로11번길 21,http://busandabom.net/images/place/20200409043821553.jpg,,전시,,,,,,0,BCP00045,갤러리 블루홀,,N,,,0,부산,수영구,,
+부산광역시 해운대구 중2동 달맞이길65번길 171,http://busandabom.net/images/place/20200409045325737.jpg,,전시,,,,,,0,BCP00046,조현화랑 달맞이,,N,,,0,부산,해운대구,,http://www.johyungallery.com
+부산광역시 중구 광복동2가 1-2,http://busandabom.net/images/place/20200409045155001.jpg,,전시,공공,,,1992,,0,BCP00047,용두산 미술전시관,,N,,,0,부산,중구,,
+부산광역시 동래구 온천동 차밭골로50번길 22 (온천동),http://busandabom.net/images/place/20200313112750111.jpg,,전시,,,,2017,,0,BCP00048,"아트케이(구,수가화랑)",,N,,,0,부산,동래구,,
+부산광역시 사상구 학감대로 242,http://busandabom.net/images/place/noimg2.jpg,,전시,,,,,,0,BCP00049,사상갤러리,,N,,,0,부산,사상구,,
+부산광역시 해운대구 마린시티1로 167 까멜리아상가 127호,http://busandabom.net/images/place/noimg2.jpg,,전시,,,,1975,,0,BCP00051,부산공간화랑,,N,,,0,부산,부산진구,,http://www.kongkan.kr/
+부산광역시 수영구 광안해변로 광안리해수욕장,http://busandabom.net/images/place/20200409044344683.jpg,,전시,,,,2007,,0,BCP00052,바다 빛 미술관,,N,,,0,부산,수영구,,
+부산광역시 해운대구 달맞이길117번나길 162 2층,http://busandabom.net/images/place/20200409044320744.jpg,,전시,,,,2007,,0,BCP00053,맥화랑,,N,,,0,부산,해운대구,,http://www.gallerymac.kr
+부산광역시 해운대구 센텀중앙로97 스카이비즈 A동 3105호,http://busandabom.net/images/place/20200409044303426.jpg,,전시,,,,2008,,0,BCP00054,마린갤러리,,N,,,0,부산,해운대구,,
+부산광역시 해운대구 달맞이길 93 쉘리타운 2층,http://busandabom.net/images/place/20200409043730197.jpg,,전시,,,,,,0,BCP00055,갤러리 몽마르트르,,N,,,0,부산,해운대구,,-
+부산광역시 해운대구 중동2로 (달맞이고개),http://busandabom.net/images/place/20200409044223724.jpg,,전시,,,,1992,,0,BCP00056,달맞이 갤러리촌,,N,,,0,부산,해운대구,,
+부산광역시 수영구 수영로476번길 29 3층,http://busandabom.net/images/place/noimg2.jpg,,전시,,,,,,0,BCP00057,가양갤러리,,N,,,0,부산,수영구,,
+부산광역시 남구 분포로 66-30 3층,http://busandabom.net/images/place/noimg2.jpg,,전시,,,,,,0,BCP00058,갤러리P&O,http://bspando.alltheway.kr/?doc=sub_04,Y,,,0,부산,남구,,
+부산광역시 동래구 동래로 136번길 14,http://busandabom.net/images/place/noimg2.jpg,,전시,,,,,,0,BCP00059,갤러리공감,,N,,,0,부산,동래구,,
+부산광역시 해운대구 해운대해변로 298번길 5 2층,http://busandabom.net/images/place/noimg2.jpg,,전시,,,,2009,,0,BCP00060,데이트갤러리,,N,,,0,부산,해운대구,,http://www.gallery-date.com/index.html
+부산광역시 해운대구 해운대해변로 296 파라다이스호텔 신관 B1,http://busandabom.net/images/place/20200313112618252.jpg,,전시,,,,2014,,0,BCP00061,갤러리마레,,N,,,0,부산,해운대구,,https://www.gallerymare.com/
+"부산광역시 해운대구 해운대해변로298번길 24 (중동, 팔레드시즈 2층)",http://busandabom.net/images/place/noimg2.jpg,,전시,,,,2008,,0,BCP00062,갤러리미고,,N,,,0,부산,해운대구,,
+부산광역시 부산진구 신천대로 188,http://busandabom.net/images/place/noimg2.jpg,,전시,,,,2009,,0,BCP00063,갤러리봄,,N,,,0,부산,부산진구,,http://blog.daum.net/gallerybom
+부산광역시 서구 흑교로 99 (부용동),http://busandabom.net/images/place/noimg2.jpg,,전시,,,,,,0,BCP00064,갤러리시선,,N,,,0,부산,서구,,
+부산 해운대구 달맞이길 187 3층,http://busandabom.net/images/place/20200313112630632.jpg,,전시,,,,2012,,0,BCP00065,갤러리 아트숲,,N,,,0,부산,해운대구,,https://www.galleryartsoop.com/
+부산광역시 기장군 철마면 미동길 7-20,http://busandabom.net/images/place/noimg2.jpg,,전시,,,,2017,,0,BCP00066,갤러리예동,,N,,,0,부산,기장군,,https://www.facebook.com/pages/%EA%B0%A4%EB%9F%AC%EB%A6%AC%EC%98%88%EB%8F%99/1410069345987569
+"부산광역시 기장군 기장읍 대변로 74, CUBE10동 1층",http://busandabom.net/images/place/noimg2.jpg,,전시,,,,,,0,BCP00067,갤러리우,,N,,,0,부산,기장군,,https://www.gallerywoo.net/
+부산광역시 해운대구 달맞이길117번길 53 1층,http://busandabom.net/images/place/noimg2.jpg,,전시,,,,,,0,BCP00068,갤러리이듬,,N,,,0,부산,해운대구,,
+부산광역시 수영구 좌수영로 127,http://busandabom.net/images/place/noimg2.jpg,,전시,,,,2010,,0,BCP00069,갤러리이배,,N,,,0,부산,수영구,,http://www.galleryleebae.com
+부산광역시 해운대구 달맞이길65번길 56 CK빌딩 1층,http://busandabom.net/images/place/20200313112642745.jpg,,전시,,,,2012,,0,BCP00070,갤러리조이,,N,,,0,부산,해운대구,,http://www.galleryjoy.com/
+부산광역시 남구 수영로 282 현대오피스텔 (대연동),http://busandabom.net/images/place/20200427092936007.jpg,,전시,,,,,,0,BCP00071,갤러리포,,N,,,0,부산,남구,,https://cpfo.tistory.com/
+부산광역시 수영구 수영로497번가길 30,http://busandabom.net/images/place/noimg2.jpg,,전시,,,,,,0,BCP00072,갤러리루나,,N,,,0,부산,수영구,,
+부산광역시 수영구 광남로172번길 2 (민락동),http://busandabom.net/images/place/noimg2.jpg,,전시,,,,2007,,0,BCP00073,미광화랑,,N,,,0,부산,수영구,,http://www.mkart.net/
+부산광역시 해운대구 마린시티2로 33 제니스스퀘어 A타워 607호,http://busandabom.net/images/place/noimg2.jpg,,전시,,,,,,0,BCP00074,서린스페이스,null,N,,,0,부산,해운대구,,https://www.instagram.com/sungwonartgallery/
+부산 동래구 아시아드대로 250 1층 성원아트갤러리,http://busandabom.net/images/place/noimg2.jpg,,전시,,,,,,0,BCP00075,성원아트갤러리,,N,,,0,부산,동래구,,https://www.instagram.com/sungwonartgallery/
+부산광역시 부산진구 서면문화로14 (부전1동 397-45),http://busandabom.net/images/place/20200428111440566.jpg,,전시,,,,,,0,BCP00076,소민아트센터,null,N,,,0,부산,부산진구,,https://blog.naver.com/sominart2014
+부산광역시 해운대구 해운대해변로30 엑소디움상가1.2층,http://busandabom.net/images/place/noimg2.jpg,,전시,,,,,,0,BCP00077,소울아트스페이스,null,N,,,0,부산,해운대구,,http://www.soulartspace.com/
+부산광역시 해운대구 중동149-1 (좌동순환로8번길 78 해운대메트로하이츠),http://busandabom.net/images/place/noimg2.jpg,,전시,,,,,,0,BCP00078,아인갤러리,null,N,,,0,부산,해운대구,,
+부산광역시 해운대구 해운대해변로298번길 24 팔레드시즈 104동 2층 18호,http://busandabom.net/images/place/noimg2.jpg,,전시,,,,,,0,BCP00079,유진화랑,null,N,,,0,부산,해운대구,,http://yoojingallery.com/
+부산광역시 해운대구 마린시티3로 46 우신골든메르시아 상가 105호,http://busandabom.net/images/place/noimg2.jpg,,전시,,,,,,0,BCP00080,인트로갤러리,null,N,,,0,부산,해운대구,,
+부산광역시 해운대구 달맞이길117번가길 120-33,http://busandabom.net/images/place/20200428100103212.jpg,,전시,,,,,,0,BCP00081,채스아트센터,https://chaesart.modoo.at/?link=8gyd9k0l,Y,,,0,부산,해운대구,,https://chaesart.modoo.at/
+부산광역시 수영구 광남로 223번길 6 1층,http://busandabom.net/images/place/noimg2.jpg,,전시,,,,,,0,BCP00082,춘자아트갤러리,null,N,,,0,부산,수영구,,
+"부산광역시 금정구 부산대학로64번길 120, 201호",http://busandabom.net/images/place/20200414033142200.jpg,,전시,,,,,,0,BCP00083,판갤러리,null,N,,,0,부산,금정구,,
+부산광역시 사하구 옥천로75번길 17 1층,http://busandabom.net/images/place/20200427015202675.jpg,,전시,,,,,,0,BCP00084,해오름 갤러리,,N,,,0,부산,사하구,,https://blog.naver.com/haeoleumgallery
+부산광역시 수영구 수미로50번가길 3 지하전시장,http://busandabom.net/images/place/20211104011543913.jpg,1,종합,,,,2020,,1,BCP90094,공간 힘,http://www.spaceheem.com,N,,,1,부산,수영구,,http://www.spaceheem.com
+부산광역시 연제구 중앙대로 1001 2층 시청전시실,http://busandabom.net/images/place/noimg2.jpg,,전시,공공,,,1996,,0,BCP00095,부산시청 전시실,https://www.busan.go.kr/bhexhibition01,Y,,,0,부산,연제구,,https://www.busan.go.kr/bhexhibition01
+부산광역시 수영구 망미2동 구락로123번길 20,http://busandabom.net/images/place/20211104030507143.jpg,,전시,,,,,,0,BCP00096,국제갤러리,,N,,,0,부산,수영구,,https://www.kukjegallery.com/
+부산광역시 해운대구 해운대해변로298번길 25,http://busandabom.net,,전시,,,,2020,,0,BCP00098,파라드 갤러리,,N,,,0,부산,해운대구,,http://www.ymparade.kr/kor/kor_gree.do
+부산광역시 해운대구 해운대해변로 302 3층 305호,http://busandabom.net/images/place/20211029043717098.jpg,,전시,,,,,,0,BCP00099,갤러리이알디 부산,,N,,,0,부산,해운대구,,http://galerieerd.com/
+부산광역시 영도구 해양로301번길 45 (동삼동 1156),http://busandabom.net/images/place/20211029042354473.jpg,,종합,공공,,,2012,,0,BCP00100,국립해양박물관,https://www.knmm.or.kr/?folder=information&page=viewing,Y,,,0,부산,영도구,,https://www.knmm.or.kr/
+부산광역시 부산진구 서면로 39,http://busandabom.net/images/place/20211029043429079.jpg,,종합,,,,,,0,FC002785,KT&G상상마당 부산,https://www.sangsangmadang.com/rental,Y,,,0,부산,부산진구,,https://www.sangsangmadang.com/main/BS
+부산광역시 중구 영초길 51,http://busandabom.net/images/place/20211029044024746.jpg,,전시,,,,2018,,0,BCP00103,영주맨션,,N,,,0,부산,중구,,
+부산광역시 해운대구 센텀남대로 35 신세계백화점 센텀시티 6층,http://busandabom.net/images/place/20211104030738440.jpg,,전시,,,,,,0,BCP00104,신세계갤러리 센텀시티,,N,,,0,부산,해운대구,,https://www.shinsegae.com/culture/gallery/about.do?storeSeq=8
+부산광역시 사하구 다산로 106번길 6,http://busandabom.net/images/place/20211029042742948.jpg,공공(전시),전시,공공,,,2013,,0,BCP00105,홍티아트센터,,N,,,100,부산,사하구,,https://www.instagram.com/hongtiartcenter/
+부산광역시 해운대구 해운대해변로298번길 24 1층 공예시대,http://busandabom.net/images/place/20211029043003955.jpg,,전시,,,,,,0,BCP00027,공예시대,,N,,,0,부산,해운대구,,
+부산광역시 부산대학로 63번길 2(장전동) 부산대학교 NC백화점(효원문화회관)8층,http://busandabom.net/images/place/20211029045736849.jpg,,전시,,,,,,0,BCP00012,부산대학교 아트센터,https://artscenter.pusan.ac.kr/artscenter/52832/subview.do,Y,,,0,부산,금정구,,https://artscenter.pusan.ac.kr/
+부산광역시 사상구 강변대로532번길 94 3층,http://busandabom.net/images/place/20211029042605881.jpg,,전시,,,,2006,,0,BCP00028,523쿤스트독,,N,,,0,부산,사상구,,https://www.523kunstdoc.co.kr/
+부산광역시 수영구 광남로 14 지하 1층,null,,전시,,,,,,0,BCP00014,B1 SPACE CSB,,N,,,0,부산,수영구,,
+부산 부산진구 서전로46번길 32,http://busandabom.net/images/place/20211104031037156.jpg,,전시,,,,,,0,BCP00022,굿굿웨더,,N,,,0,부산,부산진구,,
+부산광역시 금정구 금정로 143-2 502호,http://busandabom.net/images/place/20211029045920275.jpg,,전시,,,,2020,,0,BCP00106,예술공간 이일구,,N,,,0,부산,금정구,,https://artspace219.wixsite.com/art219
+부산광역시 사상구 괘법동 572-19,http://busandabom.net/images/place/20211029050222375.jpg,,종합,,,,2013,,0,BCP00031,사상인디스테이션,,N,,,0,부산,사상구,,https://www.facebook.com/catssasang
+부산 해운대구 달맞이길 239-11 상가동 1층 달맞이 우성 빌라트,http://busandabom.net/images/place/20220210050244831.jpg,,전시,,,,2019,,0,BCP00033,제뉴인갤러리,,N,,,0,부산,해운대구,,https://blog.naver.com/jinee4784
+부산 해운대구 해운대해변로 305,http://busandabom.net/images/place/20211029050423592.jpg,,전시,,,,2014,,0,BCP00035,갤러리 래,http://www.galleryrae.com/audihall/audihall.html,Y,,,0,부산,해운대구,,http://www.galleryrae.com/
+부산광역시 중구 대청동2가 대청로90번길 3-1 2층,http://busandabom.net,,전시,,,,,,0,BCP00041,갤러리 네거티브,,N,,,0,부산,중구,,https://www.gallerynegative.com/
+부산광역시 북구 금곡대로 616번길 99 2층,null,,전시,,,,,,0,BCP00043,공간 소두,,N,,,0,부산,북구,,
+"부산광역시 해운대구 달맞이길 65번길 154, 지하2층",http://busandabom.net/images/place/20211104031519229.jpg,,전시,,,,,,0,BCP00050,카린갤러리,,N,,,0,부산,해운대구,,http://www.instagram.com/carin__official
+부산광역시 해운대구 달맞이길65번길 69,http://busandabom.net/images/place/20211104033457847.jpg,,전시,,,,2019,,0,BCP00086,레이어드,,N,,,0,부산,해운대구,,https://blog.naver.com/layered-g
+부산광역시 중구 중앙대로 2 롯데백화점광복점 아쿠아몰 10층,http://busandabom.net/images/place/20211104033619678.jpg,,전시,,,,2010,,0,BCP00094,롯데갤러리 광복점,,N,,,0,부산,중구,,https://www.lotteshopping.com/lotteGallery/lotteGallery?cstr=0333
+부산광역시 사상구 사상로310번길 33(덕포동),http://busandabom.net/images/place/20201230103613249.jpg,,종합,공공,,,2020,,1,FC002460,부산도서관,https://library.busan.go.kr/busanlibrary/html.do?menu_idx=202,Y,,,0,부산,사상구,,https://library.busan.go.kr/busanlibrary/index.do
+부산광역시 영도구 와치로 259,http://busandabom.net/images/place/20211102021713776.jpg,,종합,,,,2020,,0,BCP00107,영도놀이마루,,N,,,0,부산,영도구,,http://www.ydnrmr.kr/
+부산 해운대구 달맞이길 193,null,,전시,,,,,,0,BCP00108,노멀스토어앤스페이스,,N,,,0,부산,해운대구,,
+부산광역시 부산진구 서전로 46번길 10-7 4층,http://busandabom.net,,전시,,,,,,0,BCP00109,스테이아웃사이드(유기체),,N,,,0,부산,부산진구,,https://www.instagram.com/yugiche_stayoutside/
+부산광역시 중구 영주로 68 3층,null,,전시,,,,,,0,BCP00110,인문학당 달리,,N,,,0,부산,중구,,https://blog.naver.com/whitenoise99
+부산광역시 부산진구 중앙대로 672 삼정타워 8층,http://busandabom.net/images/place/20211104034031948.jpg,,전시,,,,,,0,BCP00111,삼정갤러리,,N,,,0,부산,부산진구,,
+부산광역시 수영구 수영성로 7,http://busandabom.net/images/place/20211104034842965.jpg,,전시,,,,,,0,BCP00112,갤러리하나,,N,,,0,부산,수영구,,
+부산광역시 연제구 교대로 24,http://busandabom.net/images/place/20211118112656646.jpg,,전시,,,,2016,,0,BCP00113,한새뮤지엄,http://museum.bnue.ac.kr/Home/Contents.mbz?action=MAPP_1710260026,Y,,,0,부산,연제구,,http://museum.bnue.ac.kr/Home/Main.mbz
+"부산광역시 중구 초량상로 5번길 20, 2층",http://busandabom.net/images/place/20211103054521741.jpg,,전시,,,,,,0,BCP00114,로크에이,,N,,,0,부산,중구,,https://blog.naver.com/young_youare
+부산광역시 해운대구 달맞이길117번가길 175 4층,http://busandabom.net/images/place/20211103054849759.jpg,,전시,,,,,,0,BCP00115,카페 인 부산,,N,,,0,부산,해운대구,,
+부산광역시 중구 광복중앙로 13 2층,http://busandabom.net/images/place/20211029041914175.jpg,,전시,,,,2011,,0,BCP00116,BNK부산은행 갤러리,https://www.bnkgallery.co.kr/main.php?main=apply&gno=1&sno=3,Y,,,0,부산,중구,,https://www.bnkgallery.co.kr/index.php
+"부산광역시 중구 광복중앙로 13, BNK아트시네마 3층",http://busandabom.net/images/place/20211029041825772.jpg,,종합,공공,,,,,0,BCP00117,청년작당소,,N,,,0,부산,중구,,
+부산광역시 부산진구 전포대로224번길 17,http://busandabom.net/images/place/20211028013649006.jpg,,전시,,,,,,0,BCP00118,별일,,N,,,0,부산,부산진구,,https://blog.naver.com/byulilart
+부산광역시 수영구 좌수영로125번길 14-3,http://busandabom.net/images/place/20211028013219314.jpg,,전시,,,,,,0,BCP00119,워킹하우스뉴욕,,N,,,0,부산,수영구,,https://blog.naver.com/whny8186
+부산광역시 북구 학사로 128,http://busandabom.net/images/place/20211028012421597.jpg,,전시,공공,,,2007,,0,BCP00120,부산어촌민속관,,N,,,0,부산,북구,,https://www.busan.go.kr/sea/onfolkintro
+부산광역시 해운대구 좌동로63번길 23,http://busandabom.net/images/place/20211028013914519.jpg,,전시,,,,,,0,BCP00121,리빈갤러리,,N,,,0,부산,해운대구,,https://blog.naver.com/livein_gallery
+부산광역시 사상구 엄궁남로 15,http://busandabom.net/images/place/20211103055431163.jpg,,전시,,,,,,0,BCP00122,파니니브런치,,N,,,0,부산,사상구,,
+부산광역시 해운대구 해운대해변로 292 4층,http://busandabom.net/images/place/20211029040044180.jpg,,전시,,,,,,0,BCP00123,에디션 알리앙스,,N,,,0,부산,해운대구,,https://www.instagram.com/edition.alliance/
+부산광역시 수영구 망미번영로52번길 5 지하1층,http://busandabom.net/images/place/20211028014211971.jpg,,전시,,,,,,0,BCP00124,영영,,N,,,0,부산,수영구,,
+"부산광역시 금정구 범어천로 38번길 1, 3F",null,,전시,,,,,,0,BCP00125,오아시스,,N,,,0,부산,금정구,,
+부산광역시 금정구 금샘로 35,http://busandabom.net/images/place/20211118112351865.jpg,,전시,,,,,,0,BCP00126,디오티미술관,https://dotmuseum.co.kr/%EB%8C%80%EA%B4%80%EC%95%88%EB%82%B4,Y,,,0,부산,금정구,,https://dotmuseum.co.kr/
+부산광역시 사하구 홍티로 76,http://busandabom.net/images/place/20211118112153504.jpg,,전시,,,,,,0,BCP00127,홍티예술촌,,N,,,0,부산,사하구,,https://culturebug27.blog.me/
+부산 수영구 광남로 146,http://busandabom.net/images/place/20211029042119133.jpg,,전시,,,,,,0,BCP00128,광안갤러리,,N,,,0,부산,수영구,,https://www.instagram.com/gallery_gwangan/
+부산 금정구 금샘로 30-5,http://busandabom.net/images/place/20211027023505378.jpg,,전시,,,,,,0,BCP00129,아트스페이스리,,N,,,0,부산,금정구,,https://artspacelee.modoo.at/
+부산광역시 기장군 일광면 삼성2길3,null,,전시,,,,,,0,BCP00130,커뮤널테이블,,N,,,0,부산,기장군,,
+부산광역시 해운대구 센텀남대로 35,http://busandabom.net,,전시,,,,,,0,BCP00131,신세계백화점 센텀시티,,N,,,0,부산,해운대구,,
+부산 기장군 기장읍 기장해안로 268-32 아난티코브 상가 오브제후드,http://busandabom.net/images/place/20211028011925798.jpg,,전시,,,,2020,,0,BCP00132,오브제후드,https://www.objecthood.co.kr/contactus,Y,,,0,부산,기장군,,https://www.objecthood.co.kr/
+부산광역시 부산진구 가야대로 772 롯데백화점 부산본점 7F,null,,전시,,,,,,0,BCP00133,바나나롱 갤러리,,N,,,0,부산,부산진구,,
+"부산광역시 연제구 중앙대로 1099 해암빌딩, 4층 (e웰니스치과)",http://busandabom.net,,전시,,,,,,0,BCP00134,이웰갤러리 연산점,,N,,,0,부산,연제구,,
+,http://busandabom.net,,전시,공공,,,,,0,BCP00135,감동진 갤러리,,N,,,0,부산,북구,,
+부산광역시 북구 구포만세길 113,null,,전시,,,,,,0,BCP00136,만세갤러리,,N,,,0,부산,북구,,
+부산광역시 부산진구 성지곡로15,http://busandabom.net,,종합,공공,,,2000,,0,FC002485,부산광역시 학생교육문화회관,https://home.pen.go.kr/yeyak/fclty/selectFcltyList.do?srchRsSysId=becs&mi=14871,Y,,,0,부산,부산진구,,https://home.pen.go.kr/becs
+부산광역시 중구 책방골목길 16,http://busandabom.net,,전시,,,,,,0,BCP00137,갤러리 터16,,N,,,0,부산,중구,,
+"부산광역시 중구 동광길 49(동광동, 40계단문화관)",http://busandabom.net,,전시,공공,,,2003,,0,BCP00138,40계단문화관,,N,,,0,부산,중구,,http://www.bsjunggu.go.kr/tour/index.junggu?menuCd=DOM_000000208001001000
+부산광역시 진구 서전로 37번길 20 2층,http://busandabom.net/images/place/20211029052717449.jpg,,전시,공공,,,2021,,0,BCP00139,전리단 갤러리,,N,,,0,부산,부산진구,,http://www.bsjincf.or.kr/main.php
+부산광역시 동구 수정공원남로 28 수정아파트 4동 A408호,http://busandabom.net/images/place/20211029052403264.jpg,,전시,,,,2017,,0,BCP00140,갤러리수정,http://www.gallerysujeong.com/bbs/board.php?bo_table=gallery_03&wr_id=1,Y,,,0,부산,동구,,http://www.gallerysujeong.com/
+부산광역시 연제구 거제대로180,null,,종합,공공,,,,,0,BCP00141,연제구 복합문화센터,,N,,,0,부산,연제구,,
+부산광역시 부산진구 중앙대로 888,null,,전시,,,,2020,,0,BCP00142,목화갤러리,,N,,,0,부산,부산진구,,http://mokhwagallery.com/
+부산광역시 금정구 부산대학로63번길 2,null,,전시,공공,,,1956,,0,BCP00143,부산대학교 박물관,,N,,,0,부산,금정구,,https://pnumuseum.pusan.ac.kr/pnumuseum/index..do
+부산광역시 수영구 광남로 213번길 6,null,,전시,,,,,,0,BCP00144,갤러리 무아,,N,,,0,부산,수영구,,
+부산광역시 중구 40계단길 7,null,,전시,,,,,,0,BCP00145,창의가게,,N,,,0,부산,중구,,
+부산광역시 수영구 연수로335번길 22,null,,전시,,,,,,0,BCP00146,이젤갤러리,,N,,,0,부산,수영구,,https://blog.naver.com/easel2015
+부산광역시 남구 우암로 84-1,http://busandabom.net/images/place/20211029053314789.jpg,,전시,공공,,,,,0,BCP00147,감만창의문화촌,http://www.bscf.or.kr/10/0205.php,Y,,,0,부산,남구,,http://www.bscf.or.kr/10/02.php
+"부산광역시 해운대구 센텀중앙로 55, 지하 1층 B1",http://busandabom.net/images/place/20211029053449250.jpg,,전시,,,,,,0,BCP00148,아트소향,,N,,,0,부산,해운대구,,https://www.artsohyang.com/
+부산광역시 동래구 명륜로 106 (명륜동) 혜준B/D 1F,http://busandabom.net/images/place/20211029053639363.jpg,,종합,,,,2011,,0,FC003480,스페이스움,http://www.spaceum.kr/hire,Y,,,0,부산,동래구,,http://www.spaceum.kr/main
+부산광역시 남구 용소로19번길 15 대정빌딩 2층,null,,전시,,,,,,0,BCP00150,카페위드,https://cafewith1.modoo.at/?link=3szb1hjx,Y,,,0,부산,남구,,https://cafewith1.modoo.at/
+부산광역시 수영구 민락본동로11번길 53,null,,전시,,,,,,0,BCP00151,써니갤러리,,N,,,0,부산,수영구,,
+부산광역시 해운대구 우동1로20번가길 28 2층,http://busandabom.net,,전시,,,,,,0,BCP00152,브루커피 해운대,,N,,,0,부산,해운대구,,
+부산광역시 금정구 범어사로 311,http://busandabom.net/images/place/20211029053921217.jpg,,전시,,,,,,0,BCP00153,갤러리산,,N,,,0,부산,금정구,,https://pf.kakao.com/_JEkDxb
+"부산광역시 금정구 금샘로24 금성빌딩 3층,6층",http://busandabom.net,,전시,,,,2021,,0,BCP00154,아트스페이스 이신,,N,,,0,부산,금정구,,
+부산광역시 해운대구 해운대해변로298번길 25 영무파라드호텔 3층 더코르소 갤러리,null,,전시,,,,,,0,BCP00155,더코르소갤러리,,N,,,0,부산,해운대구,,
+부산광역시 해운대구 해운대로 632 깨끗한빌딩 3층,http://busandabom.net/images/place/20211104012311835.jpg,,전시,,,,,,0,BCP00156,퀸즈아트갤러리,,N,,,0,부산,해운대구,,
+부산광역시 부산진구 시민공원로 30(부암동),null,,전시,공공,,,,,0,BCP00157,부산진구청 백양홀,https://www.busanjin.go.kr/index.busanjin?menuCd=DOM_000000103001006000,Y,,,0,부산,부산진구,,https://www.busanjin.go.kr/index.busanjin
+부산광역시 금정구 금강로 252-1,null,,종합,,,,,,0,FC002521,금정예술공연지원센터,http://www.gjfac.org/gjfac/template.php?midx=167,Y,,,0,부산,금정구,,http://www.gjfac.org/gjfac/main.php
+부산광역시 연제구 중앙대로 1067,http://busandabom.net/images/place/20211104011920305.jpg,,전시,,,,,,0,BCP00158,타워아트갤러리,,N,,,0,부산,연제구,,http://www.towerartgallery.co.kr
+부산광역시 해운대구 해운대해변로 292 4층,http://busandabom.net/images/place/20211029054330442.jpg,,전시,,,,,,0,BCP00159,가나아트 부산,,N,,,0,부산,해운대구,,http://ganaart.com
+부산광역시 동구 범일로65번길 21,http://busandabom.net/images/place/20211104011352214.jpg,,전시,,,,2021,,1,BCP00160,아이테르,,N,,,15,부산,동구,,https://aither5.modoo.at/
+부산광역시 동래구 복천로 63,null,,전시,공공,,,,,0,BCP00161,복천박물관,,N,,,0,부산,동래구,,https://museum.busan.go.kr/bokcheon/index
+부산광역시 중구 부평동 2가 57-2번지,null,,전시,,,,,,0,BCP00162,부평아트스페이스,,N,,,0,부산,중구,,
+부산광역시 북구 학사로 135 화명역,null,,종합,,,,2020,,0,FC002526,청년아트스테이션,,N,,,0,부산,북구,,
+부산광역시 영도구 해양로247번길 35 2층,http://busandabom.net,,전시,,,,,,0,BCP00163,스크랩(SCRAB),,N,,,0,부산,영도구,,https://www.instagram.com/scrab_busan/
+부산광역시 기장군 일광면 이천6길 7,http://busandabom.net/images/place/20211104020541218.jpg,,전시,,,,2021,,0,BCP00164,갤러리한스,,N,,,0,부산,기장군,,
+부산광역시 해운대구 송정광어골로 45 501호,http://busandabom.net/images/place/20211104015421747.jpg,,전시,,,,,,0,BCP00165,도모갤러리,,N,,,0,부산,해운대구,,
+부산 수영구 무학로 52 2층,http://busandabom.net/images/place/20211104015800645.jpg,,전시,,,,,,0,BCP00166,TKOE STUDIO,,N,,,0,부산,수영구,,http://www.tkoe.studio
+부산광역시 서구 구덕로 225,http://busandabom.net/images/place/20211104020357284.jpg,,전시,,,,,,0,BCP00167,동아대학교 석당미술관,http://dms.donga.ac.kr/museumsd/10958/subview.do,Y,,,0,부산,서구,,http://dms.donga.ac.kr/museumsd/index.do
+부산광역시 해운대구 달맞이길 30 랜드마크 타워동,http://busandabom.net/images/place/20211104020157305.jpg,,전시,,,,,,0,BCP00168,아트스텔라,,N,,,0,부산,해운대구,,http://artstellar.co.kr/
+부산광역시 기장군 장안읍 장안로 202 2층,http://busandabom.net/images/place/20211104015954611.jpg,,전시,,,,,,0,BCP00169,갤러리M,,N,,,0,부산,기장군,,https://www.instagram.com/gallerym.official/
+부산광역시 수영수 수영로 482,null,,전시,,,,,,0,BCP00170,금련산역 갤러리,,N,,,0,부산,수영구,,
+부산광역시 기장군 기장읍 동부산관광6로 59,http://busandabom.net/images/place/20211104013705119.jpg,,전시,공공,,,2015,,0,BCP00171,국립부산과학관,https://www.sciport.or.kr/kor/CMS/Contents/Contents.do?mCode=MN051,Y,,,0,부산,기장군,,https://www.sciport.or.kr/kor/Main.do
+부산광역시 남구 홍곡로 320번길 106,http://busandabom.net/images/place/20211104013550664.jpg,,전시,공공,,,,,0,BCP00172,유엔평화기념관,http://unpm.or.kr/newhome/sub.php?MenuID=5,Y,,,0,부산,남구,,http://unpm.or.kr/
+부산광역시 서구 보수대로242번길 8,http://busandabom.net/images/place/20211104021410956.jpg,,전시,,,,,,0,BCP00173,kz art space gallery,,N,,,0,부산,서구,,https://gallerykzartspace.blogspot.com
+부산광역시 동래구 석사북로95번길 9,null,,전시,,,,,,0,BCP00174,마루 studio & gallery,,N,,,0,부산,동래구,,
+부산광역시 동구 조방로26번길 9,http://busandabom.net/images/place/20211104021116409.jpg,,전시,,,,,,0,BCP00175,PD아트 갤러리,,N,,,0,부산,동구,,
+부산광역시 금정구 부산대학로38번길 21 1층 카페 의정서,http://busandabom.net,,전시,,,,,,0,BCP00176,의정서,,N,,,0,부산,금정구,,http://instagram.com/cafe_uijeongseo
+부산광역시 연제구 교대로16번길 20,null,,전시,,,,,,0,BCP00177,책과아이들,,N,,,0,부산,연제구,,https://cafe.daum.net/bookandkid
+부산광역시 수영구 민락동 광안해변로344번길 17-22 4층,http://busandabom.net,,전시,,,,,,0,BCP00178,아리안갤러리,,N,,,0,부산,수영구,,http://ariangallery.com/
+부산광역시 해운대구 좌동순환로 23,null,,전시,,,,,,0,BCP00179,산목아트갤러리,http://sanmokart.co.kr/sub/customer/rental.asp,Y,,,0,부산,해운대구,,http://sanmokart.co.kr/
+부산광역시 동래구 우장춘로 175(온천동),null,,전시,공공,,,,,0,BCP00180,부산해양자연사박물관,,N,,,0,부산,동래구,,https://www.busan.go.kr/sea/index
+부산광역시 중구 백산길 13,http://busandabom.net/images/place/20211103021820196.jpg,,종합,공공,,,,,0,FC002544,한성1918 부산생활문화센터,http://1918.bscf.or.kr/index.php?pagecode=P000000031,Y,,,0,부산,중구,,http://1918.bscf.or.kr/
+부산광역시 동구 자성로 99,null,,전시,공공,,,,,0,BCP00181,조선통신사 역사관,,N,,,0,부산,동구,,http://www.tongsinsa.com/html/
+부산광역시 사하구 낙동남로 1240(하단동),null,,전시,공공,,,2007,,0,BCP00182,낙동강하구에코센터,,N,,,0,부산,사하구,,https://www.busan.go.kr/wetland/index
+부산광역시 해운대구 해운대해변로 292 B1 1호,http://busandabom.net/images/place/20211118110156355.jpg,,종합,,,,,,0,FC002548,오르페오 해운대,,N,,,0,부산,해운대구,,http://www.instagram.com/ode.orfeo
+부산광역시 금정구 서동로149번길 8,null,,종합,,,,,,0,BCP00184,서동예술창작공간,,N,,,0,부산,금정구,,https://seodongartspace.modoo.at/?link=abm6j9cx
+부산광역시 부산진구 엄광로 491,http://busandabom.net/images/place/20211103022302057.jpg,,종합,,,,,,0,BCP00185,호천문화플랫폼,,N,,,0,부산,부산진구,,
+부산광역시 영도구 해양로195번길 180 (동삼동),http://busandabom.net/images/place/20211103021453906.jpg,기타(비공연장),종합,,,,2021,,1,FC005179,피아크,,N,,,0,부산,영도구,,
+"부산광역시 수영구 수영로 464번길 19, 2층",null,,전시,,,,,,0,BCP00187,"gallery, the old",,N,,,0,부산,수영구,,
+부산광역시 서구 대티로161번길 48,null,,전시,,,,,,0,BCP00188,까메오갤러리,,N,,,0,부산,서구,,
+부산광역시 수영구 망미번영로85번가길 9,null,,전시,,,,,,0,BCP00189,현대미술회관,,N,,,0,부산,수영구,,
+부산광역시 서구 임시수도기념로 45,null,,전시,공공,,,,,0,BCP00190,임시수도기념관,,N,,,0,부산,서구,,https://museum.busan.go.kr/monument/index
+부산광역시 영도구 태종로 794 2층,http://busandabom.net/images/place/20211104022333524.jpg,,전시,,,,,,0,BCP00192,갤러리 태종,,N,,,0,부산,영도구,,https://www.instagram.com/taejong_gallery
+부산광역시 연제구 교대로 24,null,,전시,,,,,,0,BCP00193,한새갤러리,http://hansaegallery.com/page_UWZP29,Y,,,0,부산,연제구,,http://hansaegallery.com/
+부산광역시 중구 해관로 62-1,http://busandabom.net/images/place/20211104024855625.jpg,,전시,,,,2010,,0,BCP00194,또따또가 갤러리,,N,,,0,부산,중구,,http://tttg.kr/xe/
+부산 기장군 기장읍 동부산관광로 8 롯데몰 메종동부산 1층,http://busandabom.net/images/place/20211104025213986.jpg,,전시,,,,,,0,BCP00195,브릭캠퍼스 부산,,N,,,0,부산,기장군,,http://www.brickcampus.com/
+부산광역시 수영구 민락수변로239번길 8 2층,null,,전시,,,,2021,,0,BCP00196,이웰갤러리 센텀점,,N,,,0,부산,수영구,,https://www.ewellgallery.com/
+부산 영도구 태종로105번길 37-3,http://busandabom.net/images/place/20211102022742323.jpg,,종합,,,,,,0,BCP00197,AREA6,,N,,,0,부산,영도구,,https://blog.naver.com/area6yeongdo
+부산광역시 해운대구 중동2로 11,http://busandabom.net,,전시,,,,,,0,BCP00198,해운대구청 작은 갤러리,,N,,,0,부산,해운대구,,
+부산광역시 북구 구포만세길 82 구포역 2F,http://busandabom.net,,전시,,,,,,0,BCP00199,국철 구포역 2층,,N,,,0,부산,북구,,
+부산 중구 중구로 13 남포문고 지하1층,null,,전시,,,,,,0,BCP00200,남포문고 138 문화공간 갤러리,,N,,,0,부산,중구,,
+부산광역시 해운대구 센텀중앙로 55 동서대학교 센텀캠퍼스 2층 206호,null,,전시,,,,,,0,BCP00201,임권택영화박물관,,N,,,0,부산,해운대구,,http://www.iktfilm.co.kr/
+부산광역시 중구 대청로135번길 3-1,null,,전시,,,,,,0,BCP00202,스페이스닻,,N,,,0,부산,중구,,
+부산광역시 부산진구 중앙대로666길 50 E동 1층,null,,전시,,,,,,0,BCP00203,정준호 갤러리,,N,,,0,부산,부산진구,,
+부산광역시 부산진구 신천대로50번길 66 5층,null,,전시,,,,,,0,BCP00204,서면 모멘트 갤러리,,N,,,0,부산,부산진구,,
+부산광역시 동구 초량상로 117-8,null,,전시,,,,,,0,BCP00205,신기루아트팩토리,,N,,,0,부산,동구,,
+부산광역시 부산진구 서면문화로 10 8층,null,,전시,,,,,,0,BCP00206,리 갤러리,,N,,,0,부산,부산진구,,
+부산광역시 남구 우암로362번길 17 지하1층,null,,전시,,,,,,0,BCP00207,장고개1987 지하갤러리,,N,,,0,부산,남구,,http://instagram.com/janggogae1987
+부산광역시 수영구 광안동 수영로521번길 63,http://busandabom.net,,전시,공공,,,,,0,BCP00208,부산전통예술관,,N,,,0,부산,수영구,,https://www.btac.co.kr/
+부산광역시 동구 망양로590번길 3 1층,http://busandabom.net,,전시,,,,,,0,BCP00209,스페이스 매트리스,,N,,,0,부산,동구,,
+부산광역시 영도구 하나길 788 2층,http://busandabom.net,,전시,,,,,,0,BCP00210,오늘의 양식,,N,,,0,부산,영도구,,https://www.instagram.com/yum.yum.books
+부산광역시 기장군 정관읍 정관중앙로 122,http://busandabom.net,,전시,공공,,,2015,,0,BCP00211,정관박물관,https://museum.busan.go.kr/jeonggwan/jgreantinfo,Y,,,0,부산,기장군,,https://museum.busan.go.kr/jeonggwan/index
+부산광역시 수영구 망미번영로 25-2,http://busandabom.net,,전시,,,,,,0,BCP00212,장애 예술인 창작 공간 온그루,,N,,,0,부산,수영구,,https://www.instagram.com/ongru_busan/
+부산광역시 사하구 다송로 59,http://busandabom.net/images/place/20211102020333761.jpg,,종합,,,,,,0,BCP00213,두송생활문화센터,,N,,,0,부산,사하구,,https://blog.naver.com/doosong59
+부산광역시 남구 용소로13번길 36-1,null,,전시,,,,,,0,BCP00214,대연동 문화골목,,N,,,0,부산,남구,,
+부산광역시 금정구 개좌로 162 예술지구_p,http://busandabom.net/images/place/20211102014759328.jpg,,종합,,,,2013,,0,FC002553,예술지구_p,,N,,,0,부산,금정구,,http://artdp.org/
+부산광역시 서구 구덕로 225,null,,전시,,,,,,0,BCP00215,동아대학교 석당박물관,,N,,,0,부산,서구,,http://museum.donga.ac.kr/sites/museum/index.do
+부산광역시 해운대구 청사포로58번길 100 1층,null,,전시,,,,,,0,BCP00216,북청화첩,,N,,,0,부산,해운대구,,
+부산광역시 해운대구 APEC로 55,http://busandabom.net/images/place/20211029015011910.jpg,공공(기타),종합,공공,,,2012,,0,FC002557,벡스코 제1전시장,,N,,,0,부산,해운대구,,http://www.bexco.co.kr/exhall1/Main.do
+부산광역시 동래구 충렬대로236번길 28,http://busandabom.net/images/place/20211102014327301.jpg,,종합,,,,2021,,0,BCP00217,허그라운드,,N,,,0,부산,동래구,,
+부산광역시 동구 초량상로 117-8,null,,전시,,,,,,0,BCP00218,양옥집,,N,,,0,부산,동구,,
+부산광역시 남구 분포로 145 W스퀘어 1층 1015호,null,,전시,,,,,,0,BCP00219,갤러리휴,,N,,,0,부산,남구,,http://www.instagram.com/gallery_hue_official
+부산광역시 부산진구 전포대로 209번길26,http://busandabom.net/images/place/20211112033147946.jpg,,종합,,,,,,0,BCP00220,놀이마루,https://home.pen.go.kr/nrmr/cm/cntnts/cntntsView.do?mi=11503&cntntsId=1699,Y,,,0,부산,부산진구,,https://home.pen.go.kr/nrmr/main.do
+부산광역시 금정구 금샘로 401 3층,null,,전시,,,,,,0,BCP00221,김진서의 문화살롱,,N,,,0,부산,금정구,,http://instagram.com/jinseo_salon
+부산광역시 사하구 감내1로 163번길 34-2 2층,http://busandabom.net/images/place/20211118105341832.jpg,,종합,공공,,,,,0,BCP00222,감천문화마을,,N,,,0,부산,사하구,,
+부산광역시 금정구 동부곡로5번길 101 지하1층,null,,전시,,,,,,0,BCP00223,제이무브먼트 갤러리,,N,,,0,부산,금정구,,
+부산광역시 동래구 충렬대로 181번길 112,null,,전시,,,,,,0,BCP00224,브루커피 동래,,N,,,0,부산,동래구,,https://www.instagram.com/vrewcoffee_busan/
+부산광역시 동래구 우장춘로 195-46,http://busandabom.net,,종합,공공,,,2019,,1,FC002560,부산민속예술관,,N,,,0,부산,동래구,,
+부산광역시 수영구 망미번영로63번길 61-4,http://busandabom.net,,전시,,,,,,0,BCP00225,아트랩,,N,,,0,부산,수영구,,https://artlabkorea.modoo.at/
+부산광역시 동구 초량상로157번길 19,http://busandabom.net,,전시,,,,,,0,BCP00226,온뜰,,N,,,0,부산,동구,,https://blog.naver.com/on_dduel
+부산광역시 북구 산성로12번길 21 우신상가 지하1층,null,,종합,,,,,,0,FC002564,무사이,,N,,,0,부산,북구,,https://mousai0042.modoo.at/
+부산광역시 부산진구 시민공원로 73,http://busandabom.net,,종합,공공,,,,,0,BCP00227,부산시민공원,http://www.citizenpark.or.kr/02_par/par01.asp,Y,,,0,부산,부산진구,,http://www.citizenpark.or.kr/
+부산광역시 남구 분포로 101,null,,전시,,,,2021,,0,BCP00228,해성아트센터,,N,,,0,부산,남구,,https://hsartbay.com/
+부산광역시 연제구 중앙대로 999,null,,전시,공공,,,,,0,BCP00229,부산경찰청,,N,,,0,부산,연제구,,http://www.bspolice.go.kr/
+부산광역시 금정구 부산대학로 38,null,,전시,,,,,,0,BCP00230,카페 아가미,,N,,,0,부산,금정구,,https://blog.naver.com/roroco
+부산광역시 수영구 수영로513번길 18,null,,종합,,,,,,0,BCP00231,공간 나.라,,N,,,0,부산,수영구,,https://www.instagram.com/spacena.ra/
+부산광역시 동래구 온천천로471번가길 12-1 1층,null,,전시,,,,,,0,BCP00232,퍼사운즈,,N,,,0,부산,동래구,,https://www.instagram.com/persounds/
+부산광역시 수영구 망미동 475-1,null,,전시,,,,,,0,BCP00233,현대모터스튜디오 부산,,N,,,0,부산,수영구,,https://motorstudio.hyundai.com/busan/ln/main.do?strgCd=04
+부산광역시 중구 복병산길 20,http://busandabom.net,,전시,공공,,,2021,,0,BCP00234,부산광역시 중구문화원,,N,,,0,부산,중구,,
+부산광역시 중구 대청로 67-1,http://busandabom.net,,종합,,,,1950,,0,FC002574,보수동책방골목,,N,,,0,부산,중구,,http://www.bosubook.com/
+부산광역시 남구 홍곡로320번길 100,null,,전시,공공,,,,,0,BCP00235,국립일제강제동원역사관,,N,,,0,부산,남구,,
+부산광역시 기장군 장안읍 임랑해안길 1 박태준기념관,null,,전시,,,,,,0,BCP00237,박태준기념관,,N,,,0,부산,기장군,,
+부산광역시 부산진구 범일로 181,http://busandabom.net,,종합,,,,,,0,BCP00236,사립학교교직원연금공단,,N,,,0,부산,부산진구,,
+부산광역시 북구 구포만세길 113,http://busandabom.net,,종합,,,,,,0,BCP00238,북구문화예술플랫폼,https://ad6.modoo.at/?link=44yy3n3o,Y,,,0,부산,북구,,https://ad6.modoo.at/?link=d2cbw2ut
+부산광역시 해운대구 좌동로14번길 54,http://busandabom.net,,전시,,,,,,0,BCP00239,gbd,,N,,,0,부산,해운대구,,https://blog.naver.com/gbdhaeundae
+"부산광역시 사상구 강변대로532번길 94 1, 2층",null,,전시,,,,,,0,BCP00240,라벨스하이디 엄궁갤러리점,,N,,,0,부산,사상구,,https://www.instagram.com/heidi._.gallery/
+부산광역시 금정구 부산대학로63번길 2,null,,종합,,,,,,0,BCP00241,효원문화회관,,N,,,0,부산,금정구,,
+부산광역시 해운대구 해운대로91번길 21-5 지하1층 아티컬,http://busandabom.net,,전시,,,,,,0,BCP00242,ARTHICUL,,N,,,0,부산,해운대구,,https://www.instagram.com/arthicul
+부산광역시 강서구 명지국제6로 168,http://busandabom.net,,전시,,,,2022,,0,BCP00243,스타필드 시티 명지,,N,,,0,부산,강서구,,https://www.starfield.co.kr/myeongji/main.do
+부산광역시 해운대구 해운대해변로 292 7층,http://busandabom.net,,전시,,,,2021,,0,BCP00244,M컨템포러리,,N,,,0,부산,해운대구,,https://www.instagram.com/m.contemporary_busan
+"부산광역시 중구 중앙대로 77, 2층",null,,전시,,,,,,0,BCP00245,소소갤러리,,N,,,0,부산,중구,,
+부산광역시 해운대구 중동 산42-66번지,null,,전시,,,,,,0,BCP00246,바다소리 갤러리,,N,,,0,부산,해운대구,,
+부산광역시 중구 흑교로 56,http://busandabom.net,,전시,,,,,,0,BCP00247,갤러리H,,N,,,0,부산,중구,,
+부산광역시 수영구 광안해변로 245-1,http://busandabom.net,,전시,,,,,,0,BCP00248,오렌지바다,,N,,,0,부산,수영구,,http://www.instagram.com/orangebada_busan
+부산광역시 기장군 기장읍 차성서로101번길 12-8,null,,전시,,,,,,0,BCP00249,그릿커피,,N,,,0,부산,기장군,,
+부산광역시 해운대구 송정구덕포길 100,null,,전시,,,,,,0,BCP00250,젬스톤 송정점,,N,,,0,부산,영도구,,http://www.gemstone2017.com
+부산광역시 남구 분포로 101,null,,전시,,,,,,0,BCP00252,해성아트베이,,N,,,0,부산,남구,,http://hsartbay.com/
+부산광역시 영도구 봉래나루로 138,null,,전시,,,,,,0,BCP00253,블루포트2021,,N,,,0,부산,영도구,,
+부산광역시 사하구 윤공단로 12 2층,http://busandabom.net,,종합,,,,,,0,FC002584,다대포예술기지,,N,,,0,부산,사하구,,https://www.instagram.com/ddp.artbase.official/
+"부산광역시 해운대구 달맞이길117번가길 107-24 1, 2층",null,,전시,,,,,,0,BCP00254,더소가 카페 달맞이점,,N,,,0,부산,해운대구,,https://www.instagram.com/thesoga.tealife/
+부산광역시 사하구 제석로 42,null,,전시,,,,,,0,BCP00255,브라운박스커피,,N,,,0,부산,사하구,,https://www.instagram.com/brownbox_coffee
+부산광역시 해운대구 달맞이길 30 엘시티포디움동 3층,null,,전시,,,,,,0,BCP00256,서정아트 부산,,N,,,0,부산,해운대구,,https://seojung-art.com/
+부산광역시 동구 고관로 13번길 32,null,,전시,,,,2022,,0,BCP00257,갤러리 림해,,N,,,0,부산,동구,,
+부산광역시 해운대구 엘시티 더몰 포비움동 3059호,http://busandabom.net,,전시,,,,,,0,BCP00258,오션갤러리,,N,,,0,부산,해운대구,,https://www.oceangallery.kr/
+부산광역시 기장군 기장읍 당사로1길 30,null,,전시,,,,,,0,BCP00259,착한갤러리,,N,,,0,부산,기장군,,
+부산광역시 해운대구 달맞이길 117번가길 120-35,null,,전시,,,,,,0,BCP00260,갤러리 휘,,N,,,0,부산,해운대구,,
+부산광역시 해운대구 센텀중앙로 170,null,,종합,공공,,,,,0,FC002587,해운대구 문화복합센터,http://hudcc.haeundae.go.kr/kor/sub03/01.index.php,Y,,,0,부산,해운대구,,http://hudcc.haeundae.go.kr/kor/
+부산광역시 영도구 해양로195번길 180 피아크 2층,null,,종합,,,,,,0,FC002594,포르쉐나우,,N,,,0,부산,영도구,,https://porschenow.kr/
+부산광역시 수영구 수영로 663,null,,전시,,,,2017,,0,BCP00261,딥슬립커피,,N,,,0,부산,수영구,,https://www.instagram.com/deepsleepcoffee2017
+부산광역시 해운대구 달맞이길 30 LCT 랜드마크타워동 100층,null,,전시,,,,,,0,BCP00262,갤러리 더 스카이,,N,,,0,부산,해운대구,,https://gallerythesky.com/
+부산광역시 북구 낙동대로1694번나길 2 2층,http://busandabom.net,,전시,,,,2022,,0,BCP00263,프린체 갤러리,,N,,,0,부산,북구,,https://www.instagram.com/printze_spanish/
+부산광역시 수영구 광남로 52 1층,null,,전시,,,,,,0,BCP00264,언더커피,,N,,,0,부산,수영구,,https://www.instagram.com/under_coffee_espresso/
+부산광역시 동구 충장대로 255,http://busandabom.net,,종합,공공,,,2022,,0,FC002604,문화플랫폼 시민마당,,N,,,0,부산,동구,,http://www.bsdonggu.go.kr/tour/index.donggu?menuCd=DOM_000000308001001000
+부산광역시 수영구 망미번영로63번길 16 1층,null,,전시,,,,,,0,BCP00265,비온후,,N,,,0,부산,수영구,,https://blog.naver.com/beonwhobook
+부산광역시 수영구 수영동 467-17 지하1층,null,,전시,,,,,,0,BCP00266,플래그엠,,N,,,0,부산,수영구,,
+부산광역시 부산진구 월드컵대로 462,http://busandabom.net,,종합,공공,,,,,0,FC002610,부산광역시립 시민도서관,,N,,,0,부산,부산진구,,https://home.pen.go.kr/siminlib/main.do
+부산광역시 동구 중앙대로 210,null,,종합,공공,,,2019,,0,FC002613,부산유라시아플랫폼,,N,,,0,부산,동구,,http://www.beplatform.or.kr/beplatform/
+부산광역시 중구 책방골목길16 흰색건물 안쪽건물 2층,http://busandabom.net,,전시,,,,,,0,BCP00267,북테온 갤러리,https://blog.naver.com/booktaeon/222701728978,Y,,,0,부산,중구,,https://blog.naver.com/booktaeon/
+부산광역시 수영구 광안해변로 179 1층,null,,전시,,,,,,0,BCP00268,까사부사노 광안점,,N,,,0,부산,수영구,,https://www.instagram.com/casabusano
+부산광역시 해운대구 구남로 17-1 1층,null,,전시,,,,,,0,BCP00269,까사부사노 해운대점,,N,,,0,부산,해운대구,,https://www.instagram.com/casabusano
+부산광역시 사상구 백양대로 567,null,,전시,,,,,,0,BCP00270,갤러리GL,,N,,,0,부산,사상구,,
+부산광역시 남구 진남로127번길 86 상가동 지하,null,,전시,,,,,,0,BCP00271,project space RELEASE,,N,,,0,부산,남구,,https://www.instagram.com/release_projectspace/
+부산광역시 해운대구 해운대로 621 해운대역(폐역),null,,종합,,,,,,0,FC002621,해운대 아틀리에 칙칙폭폭,,N,,,0,부산,해운대구,,
+부산광역시 수영구 구락로141번길 63,null,,종합,,,,,,0,FC002623,Kiswire Center,,N,,,0,부산,수영구,,www.kiswiremuseum.org/
+부산광역시 해운대구 달맞이길 30,null,,종합,,,,,,0,BCP00272,시그니엘 부산,,N,,,0,부산,해운대구,,https://www.lottehotel.com/busan-signiel/ko.html
+부산광역시 기장군 정관읍 정관중앙로 138,null,,종합,공공,,,,,0,FC002625,정관도서관,,N,,,0,부산,기장군,,http://jglib.gijang.go.kr/
+부산광역시 부산진구 전포동,null,,종합,,,,,,0,FC002628,송상현광장,http://www.songsanghyeon.com/song/Contents.do?mCode=MN0012,Y,,,0,부산,부산진구,,http://www.songsanghyeon.com/song/Main.do
+부산광역시 기장군 일광면 못골길 6,null,,전시,,,,,,0,BCP00273,문동240,,N,,,0,부산,기장군,,https://www.instagram.com/moondong240/
+부산광역시 해운대구 청사포로 73-3 1F,null,,전시,,,,,,0,BCP00274,갤러리청사포,,N,,,0,부산,해운대구,,
+부산광역시 사상구 낙동대로1258번길 36,null,,전시,,,,,,0,BCP00275,사상생활사박물관,https://www.sasang.go.kr/index.sasang?menuCd=DOM_000000805003003000,Y,,,0,부산,사상구,,https://www.sasang.go.kr/lmuseum/index.sasang
+부산광역시 연제구 쌍미천로84번길 6,null,,전시,,,,,,0,BCP00276,월월월 앳더 모먼츠,https://wolwolwol.modoo.at/?link=5smjqoy1,Y,,,0,부산,연제구,,https://wolwolwol.modoo.at
+부산광역시 강서구 낙동남로682번길 262,null,,전시,,,,,,0,BCP00277,포레스트3002,,N,,,0,부산,강서구,,
+부산광역시 남구 신선로 428,null,,종합,,,,,,0,FC002637,동명대학교 동명스타디움,,N,,,0,부산,남구,,
+부산광역시 중구 구덕로48번길 4 2층,null,,전시,,,,,,0,BCP00278,mM Artgallery,,N,,,0,부산,중구,,
+부산광역시 부산진구 동성로 35 1층,null,,전시,,,,,,0,BCP00279,벤처 : 템플 오브 템포,,N,,,0,부산,부산진구,,https://www.instagram.com/vntr_templeoftempo
+부산광역시 수영구 광안해변로 245-1,null,,전시,,,,,,0,BCP00280,오랜지바다,,N,,,0,부산,수영구,,https://orangebadabusan.modoo.at
+부산광역시 중구 보수대로 110 1층,http://busandabom.net,,종합,,,,,,0,BCP00281,구박갤러리 사진미술관,,N,,,0,부산,중구,,
+부산광역시 수영구 망미번영로 86-2,null,,전시,,,,,,0,FC002640,비콘그라운드 플레이그라운드,https://www.b-con.or.kr/02_res/res01_4.asp,Y,,,0,부산,수영구,,http://www.b-con.or.kr
+부산광역시 기장군 기장읍 당사로 3길 33,null,,전시,,,,,,0,BCP00282,PH갤러리,,N,,,0,부산,기장군,,
+부산광역시 해운대구 좌동로14번길 54,null,,전시,,,,,,0,BCP00283,middleman,,N,,,0,부산,해운대구,,
+부산광역시 금정구 금강로335번길 10-1,null,,종합,,,,,,0,FC002643,재미난복수,,N,,,0,부산,금정구,,
+부산광역시 해운대구 APEC로 30,null,,종합,,,,,,0,FC002647,벡스코 제2전시장,,N,,,0,부산,해운대구,,http://www.bexco.co.kr/exhall2/Main.do
+부산광역시 중구 용두산길 37-55,null,,종합,,,,,,0,FC002659,용두산공원,,N,,,0,부산,중구,,https://www.bisco.or.kr/yongdusanpark/
+부산광역시 금정구 금사로 130,null,,종합,,,,,,0,FC002664,캠퍼스디 부산,,N,,,0,부산,금정구,,https://www.instagram.com/campusd_busan/
+부산광역시 금정구 수림로49번길 42 1층,null,,전시,,,,,,0,BCP00284,히컵커피,,N,,,0,부산,금정구,,http://instagram.com/hiccupcoffee
+부산광역시 수영구 민락수변로17번길 56,null,,종합,,,,2022,,0,FC002665,밀락더마켓,,N,,,0,부산,수영구,,https://www.instagram.com/millac_the_market_official
+부산광역시 연제구 중앙대로 1079 장천빌딩 2층,null,,전시,,,,,,0,BCP00285,화승그룹,,N,,,0,부산,연제구,,
+부산광역시 금정구 오륜대로 243 2층,null,,전시,,,,,,0,BCP00286,"륜 갤러리 (구, 김민정 갤러리)",,N,,,0,부산,기장군,,
+부산광역시 사상구 강변대로532번길 94 2층,null,,전시,,,,,,0,BCP00287,523갤러리,,N,,,0,부산,사상구,,
+부산광역시 해운대구 좌동순환로433번길 38-15 2층,null,,전시,,,,,,0,BCP00288,어컴퍼니 (accompany),,N,,,0,부산,해운대구,,http://www.ac-company.co.kr
+부산광역시 해운대구 해운대해변로 140 해운대홈플러스 지하1층,http://busandabom.net,,전시,,,,,,0,BCP00289,프린트에이드,,N,,,0,부산,해운대구,,
+부산광역시 기장군 일광읍 일광로 188,null,,종합,,,,,,0,FC002668,부산 일광 특설무대,,N,,,0,부산,기장군,,
+부산광역시 동구 망양로 978,null,,종합,,,,,,0,FC002670,부산패션비즈센터,,N,,,0,부산,동구,,http://www.fabiz.kr
+부산광역시 해운대구 달맞이길 30,null,,전시,,,,,,0,BCP00290,LCT,,N,,,0,부산,해운대구,,
+부산광역시 서구 해돋이로 163,null,,전시,,,,,,0,BCP00291,아트스페이스 미리네163,,N,,,0,부산,서구,,
+부산광역시 연제구 월드컵대로 344,http://busandabom.net,,전시,공공,,,,,0,FC002844,부산아시아드주경기장,,N,,,0,부산,연제구,,http://www.busan.go.kr/health/complexmain
+부산광역시 동구 충장대로 206,http://busandabom.net,,종합,,,,,,0,FC002677,부산항 국제여객터미널,,N,,,0,부산,동구,,http://www.busanpa.com/bpt/Contents.do?mCode=MN0006
+부산광역시 부산진구 가야대로548번길 109,null,,종합,,,,,,0,FC002678,감고개공원,,N,,,0,부산,부산진구,,
+부산광역시 중구 신창동4가 56-4,null,,전시,,,,,,0,BCP00292,국제지하도가상가 미술의거리,,N,,,0,부산,중구,,
+"부산광역시 수영구 광남로94번길 6 1, 2층",null,,전시,,,,,,0,BCP00293,도시파빌리온,,N,,,0,부산,수영구,,https://www.instagram.com/dosi_pavilion
+부산광역시 해운대구 해운대해변로298번길 24 1층 21호,null,,전시,,,,,,0,BCP00294,루트갤러리,,N,,,0,부산,해운대구,,https://blog.naver.com/rtgall
+부산광역시 남구 고동골로28번길 7,null,,전시,,,,,,0,BCP00295,문현아트센터,,N,,,0,부산,남구,,
+부산광역시 해운대구 해운대로177번길 10-6,null,,전시,,,,,,0,BCP00296,갤러리177,,N,,,0,부산,해운대구,,
+부산광역시 강서구 명지오션시티10로 95,null,,종합,,,,,,0,FC002687,명지동 근린공원,,N,,,0,부산,강서구,,
+부산광역시 해운대구 중동1로37번길 10,null,,전시,,,,,,0,BCP00297,랄프깁슨사진미술관,,N,,,0,부산,해운대구,,http://www.gibsongoeunmuseum.com/
+부산광역시 수영구 수미로63번길 7,null,,전시,,,,,,0,BCP00298,갤러리메이,,N,,,0,부산,수영구,,https://www.instagram.com/gallerymei/
+부산광역시 동구 홍곡로 75,null,,전시,,,,,,0,BCP00299,문화공감수정,,N,,,0,부산,동구,,
+부산광역시 사하구 홍티로 76,null,,전시,,,,,,0,BCP00300,홍티끄티,,N,,,0,부산,사하구,,
+부산광역시 수영구 민락동 176-33,null,,종합,,,,,,0,FC002695,광안해변공원,,N,,,0,부산,수영구,,
+부산광역시 부산진구 동평로131번길 94,null,,전시,,,,,,0,BCP00301,신선마을 공유센터,,N,,,0,부산,부산진구,,
+부산광역시 금정구 금샘로 538,http://busandabom.net,,전시,,,,,,0,BCP00302,솔트갤러리,https://www.instagram.com/saltgallery_official/,Y,,,0,부산,금정구,,https://www.instagram.com/saltgallery_official/
+부산광역시 남구 신선로 428,null,,전시,,,,,,0,BCP00303,동명대학교 갤러리,,N,,,0,부산,남구,,
+부산광역시 중구 대청로138번길 3 1층,http://busandabom.net,,전시,,,,,,0,BCP00304,갤러리 플레이리스트,https://www.instagram.com/galleryplaylist_alternative/,Y,,,0,부산,중구,,https://www.instagram.com/galleryplaylist/
+부산 동래구 충렬대로 219 1층,http://busandabom.net,,전시,,,,,,0,BCP00305,아트스페이스 링크,,N,,,0,부산,동래구,,https://www.instagram.com/artspacelink
+부산광역시 기장군 기장읍 기장해안로 268-32,null,,종합,,,,,,0,FC002704,살롱 드 이터널저니,,N,,,0,부산,기장군,,https://ananti.kr/ko/cove/CV0502
+부산광역시 해운대구 마린시티1로 127 아라트리움,null,,전시,,,,,,0,BCP00306,갤러리아리랑,,N,,,0,부산,해운대구,,https://www.instagram.com/arirangallery_official/?utm_medium=copy_link
+부산광역시 사하구 윤공단로75번길 19 1층,null,,전시,,,,,,0,BCP00307,스페이스 위버멘쉬,,N,,,0,부산,사하구,,http://www.instagram.com/official_ubermensch
+부산광역시 서구 구덕로 120,null,,종합,,,,,,0,FC002708,서구청 다목적홀,,N,,,0,부산,서구,,
+부산광역시 남구 분포로 145 스퀘어동 1143호,http://busandabom.net,,전시,,,,,,0,BCP00308,갤러리어썸,,N,,,0,부산,남구,,https://www.instagram.com/gallery_awesome_
+"부산광역시 사하구 감내2로 170, 2층",null,,전시,,,,,,0,BCP00309,우주의바다,,N,,,0,부산,사하구,,https://www.instagram.com/dalightu
+"부산광역시 수영구 수영로 677 수영역 2,4번 출구 지하상가 13호",null,,전시,,,,,,0,BCP00310,문화매개공간 쌈,,N,,,0,부산,수영구,,https://www.facebook.com/artssam
+부산광역시 수영구 광남로 14,null,,전시,,,,,,0,BCP00311,씨에스비라운지,,N,,,0,부산,수영구,,
+부산광역시 해운대구 좌동순환로 23,null,,전시,,,,,,0,BCP00312,산목&휘 갤러리,,N,,,0,부산,해운대구,,https://www.instagram.com/sanmok_hwi_gallery
+부산광역시 중구 광복로85번길 5-5 1층,http://busandabom.net,,전시,,,,,,0,BCP00313,힐갤러리,,N,,,0,부산,중구,,
+부산광역시 강서구 영강길17번가길 42 3층,null,,전시,,,,,,0,BCP00314,갤러리생각하는정원,,N,,,0,부산,강서구,,
+"부산광역시 동구 중앙대로214번길 7-8, 3층",http://busandabom.net,,전시,,,,,,0,BCP00315,아스티갤러리,,N,,,0,부산,동구,,http://astihotel.therealweb.co.kr/gallery
+부산광역시 해운대구 좌동순환로 473 로데오아울렛 B동 2층,http://busandabom.net,,전시,,,,,,0,BCP00316,프로젝트 허먼,,N,,,0,부산,해운대구,,https://www.instagram.com/galleryhermon/
+부산광역시 사상구 광장로 7 르네시떼,null,,전시,,,,,,0,BCP00317,르네시떼,,N,,,0,부산,사상구,,
+부산광역시 금정구 청룡로 42 더유엘 아파트 상가 101~102호,null,,전시,,,,,,0,BCP00318,브릭필드,,N,,,0,부산,금정구,,https://www.instagram.com/cafe_brickfield/
+부산광역시 중구 대청로 104,null,,종합,,,,,,0,FC002718,부산근현대역사관,,N,,,0,부산,중구,,https://www.busan.go.kr/mmch
+부산광역시 부산진구 서면로 39,null,,전시,,,,2019,,0,BCP00319,아트컨티뉴 부산CGV 아트라운지점,,N,,,0,부산,부산진구,,https://www.artcontinue.com/
+부산 영도구 와치로 51번길 2,null,,전시,,,,2016,,0,BCP00320,신기산업,,N,,,0,부산,영도구,,http://sinki.co.kr/
+부산 해운대구 동백로 67,null,,전시,,,,,,0,BCP00321,웨스틴 조선 부산,,N,,,0,부산,해운대구,,https://www.josunhotel.com/hotel/westinBusan.do
+부산 기장군 기장읍 당사로1길 30 1층,null,,전시,,,,,,0,BCP00322,갤러리김손,,N,,,0,부산,기장군,,https://www.instagram.com/gallerykimson/?igshid=ZDdkNTZiNTM%3D
+부산광역시 해운대구 해운대해변로 292 4층,http://busandabom.net/images/place/20230412014817087.jpg,,전시,,,,,,0,BCP00323,오케이앤피 부산,,N,,,0,부산,해운대구,,https://oknp.kr/space/galleries/
+부산 영도구 웃서발로51번길 21-4,null,,전시,,,,,,0,BCP00324,홍매실해피하우스,,N,,,0,부산,영도구,,
+부산 해운대구 달맞이길 65번길 60 2층,null,,전시,,,,,,0,BCP00325,해운대k갤러리,,N,,,0,부산,해운대구,,https://blog.naver.com/kgalleryk
+부산 기장군 일광읍 해빛5로 21-3 3층 304호,null,,전시,,,,,,0,BCP00326,갤러리 해빛,,N,,,0,부산,기장군,,https://www.instagram.com/gallery_haebit/
+부산 영도구 해양로247번길 35 2층,null,,전시,,,,,,0,BCP00327,스타트플러스 부산,,N,,,0,부산,영도구,,http://yooyeon.art/
+부산 해운대구 해운대해변로298번길 5,null,,전시,,,,,,0,BCP00328,조현갤러리,,N,,,0,부산,해운대구,,http://www.johyungallery.com/
+부산광역시 해운대구 좌동순환로8번길 67,null,,전시,,,,,,0,BCP00329,연오재 부산,,N,,,0,부산,해운대구,,https://www.instagram.com/yeonoje/
+부산광역시 사하구 감내1로 197번길 26,null,,전시,,,,,,0,BCP00330,치우림,,N,,,0,부산,사하구,,https://meetflow197.wixsite.com/chiulim
+부산광역시 해운대구 센텀남대로 59 롯대백화점 센텀시티점 2층,null,,전시,,,,,,0,BCP00331,아트피앤비,,N,,,0,부산,해운대구,,https://blog.naver.com/artpnb
+부산 해운대구 센텀중앙로 145 상가2동,null,,전시,,,,,,0,BCP00332,갤러리호박 Gallery HO BAAK,,N,,,0,부산,해운대구,,
+부산 기장군 기장읍 동부산관광7로 31,null,,종합,,,,,,0,FC002722,오페라바움,,N,,,0,부산,기장군,,
+부산 강서구 낙동남로682번길 262 카페 포레스트3002 B1,http://busandabom.net,,종합,,,,2018,,0,FC002724,오션컬처팩토리,,N,,,0,부산,강서구,,https://www.instagram.com/oceanculturefactory/
+부산 사상구 강변대로532번길 94 3층 공간523,http://busandabom.net,,종합,,,,,,0,FC003904,공간523,,N,,,0,부산,사상구,,https://blog.naver.com/gonggan_523
+부산 금정구 수림로85번길 64 1층 카페0101,null,,종합,,,,,,0,FC002730,카페0101,,N,,,0,부산,금정구,,
+부산광역시 영도구 영선대로 76-2,null,,종합,,,,,,0,FC002734,영도콘서트하우스,,N,,,0,부산,영도구,,
+부산 해운대구 우동3로11번길 3 2층,http://busandabom.net/images/place/20250826034400424.jpg,,종합,,,,2023,,1,FC004684,비바아첼,,N,,,60,부산,해운대구,,https://www.instagram.com/vivaacell_chamber_hall/
+부산광역시 기장군 기장읍 당사로1길 11,null,,전시,,,,,,0,BCP00333,갤러리 순,,N,,,0,부산,기장군,,http://www.gallerysoon.co.kr/index.php
+부산 수영구 광남로 67-4,null,,전시,,,,,,0,BCP00334,소비지,,N,,,0,부산,수영구,,https://www.instagram.com/sobusy_gallery/
+"부산 해운대구 달맞이길 193 1층, 2층",null,,전시,,,,,,0,BCP00335,아시안아트웍스 부산,,N,,,0,부산,해운대구,,https://asianartworks.net/index.php
+부산 해운대구 달맞이길 30,null,,전시,,,,,,0,BCP00336,엑스 더 스카이,,N,,,0,부산,해운대구,,http://www.busanxthesky.com/xthesky/xthesky.html
+부산 남구 용소로 7 5층 KVART 갤러리,null,,전시,,,,,,0,BCP00337,케이브이아트,,N,,,0,부산,남구,,https://blog.naver.com/kvart79
+부산광역시 기장군 기장읍 기장해안로 267-7,null,,전시,,,,,,0,BCP00338,빌라쥬 드 아난티,,N,,,0,부산,기장군,,https://ananti.kr/ko/village
+부산 해운대구 대천로42번길 8 2층,null,,전시,,,,,,0,BCP00339,커피153,,N,,,0,부산,해운대구,,
+부산광역시 수영구 황령산로 22번길 8,null,,전시,,,,2023,,0,BCP00340,비트리갤러리,,N,,,0,부산,수영구,,https://ko.b-treegallery.com/
+부산 중구 구덕로 5 14F,null,,전시,,,,,,0,BCP00341,Gallery SAP,,N,,,0,부산,중구,,https://www.instagram.com/gallerysap_official
+"부산 수영구 좌수영로125번길 14-3 1층, 2층",null,,전시,,,,,,0,BCP00342,유니랩스 갤러리,,N,,,0,부산,수영구,,https://www.unilapse.com/
+부산 해운대구 달맞이길 30 엑스더스카이 1F/100F,null,,전시,,,,,,0,BCP00343,스텔라갤러리,,N,,,0,부산,해운대구,,https://www.instagram.com/stellargallery_busan
+부산 금정구 장전온천천로 93,null,,전시,,,,,,0,BCP00344,부산커피,,N,,,0,부산,금정구,,
+"부산광역시 해운대구 달맞이길 30, 엘시티더몰 3층",null,,전시,,,,,,0,BCP00345,ATELIER 3061,,N,,,0,부산,해운대구,,
+"부산광역시 기장군 일광읍 박영준길 8, 3층",http://busandabom.net,,전시,,,,2023,,0,BCP00346,갤러리 미듬,,N,,,0,부산,기장군,,https://blog.naver.com/gallery_midm
+부산 해운대구 우동1로20번길 57,null,,종합,,,,,,0,BCP00347,프라다바코 아몬드,,N,,,0,부산,해운대구,,https://www.instagram.com/ho_ki_park/
+부산 수영구 광안해변로 100,null,,전시,,,,,,0,BCP00348,QNA 공간수영,,N,,,0,부산,수영구,,
+부산 해운대구 재송2로 17 남성선파크타운 1동 상가,null,,전시,,,,,,0,BCP00349,쿤스트캄머,,N,,,0,부산,해운대구,,
+부산 영도구 대교로46번길 46,null,,종합,,,,,,0,FC002747,끄티 봉래,,N,,,0,부산,영도구,,https://www.instagram.com/ggti_official/
+부산 연제구 교대로 24 한새뮤지엄 1층,null,,전시,,,,,,0,BCP00350,부산교육대학교 한새갤러리,,N,,,0,부산,연제구,,
+부산 기장군 기장읍 기장해안로 268-32,http://busandabom.net,,전시,,,,,,0,BCP00351,아난티 힐튼 부산,,N,,,0,부산,기장군,,https://ananti.kr/ko/busan
+부산 중구 대청로141번길 18-1,null,,전시,,,,,,0,BCP00352,18-1갤러리,,N,,,0,부산,중구,,
+부산 중구 동광길 42 4층 406호,null,,전시,,,,,,0,BCP00353,"안녕,예술가",,N,,,0,부산,중구,,https://www.instagram.com/open_helloartist
+부산 금정구 기찰로 94,null,,전시,공공,,,2021,,0,BCP00354,금샘도서관,,N,,,0,부산,금정구,,https://www.geumjeong.go.kr/gslib/index.geumj
+부산 수영구 수미로50번길 45,null,,전시,공공,,,2023,,0,BCP00355,무인화랑,,N,,,0,부산,수영구,,
+부산 해운대구 좌동순환로 420,null,,전시,,,,,,0,BCP00356,에임빌라,,N,,,0,부산,해운대구,,http://aimvilla.com/
+부산 동구 증산동로 17,null,,전시,,,,,,0,BCP00357,제이작업실,,N,,,0,부산,동구,,https://www.instagram.com/j2artspace/
+부산 해운대구 해운대로483번가길 39 1층 로터스갤러리,null,,전시,,,,,,0,BCP00358,로터스,,N,,,0,부산,해운대구,,https://blog.naver.com/lotus_1
+부산 해운대구 센텀남대로 35,null,,전시,,,,,,0,BCP00359,MPX GALLERY BUSAN,,N,,,0,부산,해운대구,,https://www.instagram.com/mpx_gallery/
+부산 동구 범일로 125 현대백화점부산점,null,,전시,,,,,,0,BCP00360,현대백화점 부산점,,N,,,0,부산,동구,,https://www.ehyundai.com/newPortal/DP/DP000000_V.do?branchCd=B00124000
+부산 북구 학사로 140 2층 202호,null,,종합,,,,,,0,BCP00361,공간 화,,N,,,0,부산,북구,,https://blog.naver.com/space_hwa
+부산 수영구 광남로 42 국보빌딩 로비층,null,,종합,,,,,,0,BCP00362,갤러리케이 아트노믹스 부산센터,,N,,,0,부산,수영구,,https://www.artnomics.co.kr/
+부산 해운대구 송정광어골로 85-1,null,,전시,,,,,,0,BCP00363,리나갤러리 부산,,N,,,0,부산,해운대구,,https://www.linagallery.com/
+부산 남구 분포로 61 A동 2층 201호,null,,전시,,,,,,0,BCP00364,갤러리 앱스트랙트,,N,,,0,부산,남구,,https://www.instagram.com/galleryabstract.art
+부산 해운대구 해운대해변로 292 4층 2에이호,null,,전시,,,,,,0,BCP00365,스페이스 토핑,,N,,,0,부산,해운대구,,https://www.instagram.com/space.toping/
+부산 중구 용두산길 37-30,null,,전시,공공,,,,,0,BCP00366,부산타워,,N,,,0,부산,중구,,https://www.instagram.com/busantower_official/
+부산 금정구 금정로 79,http://busandabom.net/images/place/20250225035138459.jpg,전시장,전시,,,,,,0,BCP00367,스페이스 포포,,N,,,0,부산,금정구,,http://spacefofo.kr/wp/
+"부산시 해운대구 달맞이길65번길 154, 2층",http://busandabom.net,,전시,,,,,,0,BCP00368,RAC(알앤씨),,N,,,0,부산,해운대구,,
+부산광역시 부산진구 시민공원로 73 (범전동) 시민사랑채(미로전시실),http://busandabom.net,,전시,공공,,,,,0,BCP00369,부산시민공원 미로전시실,https://www.citizenpark.or.kr/02_par/par02_1_1.asp,Y,,,0,부산,부산진구,,
+부산광역시 부산진구 가야대로 772,null,,전시,,,,,,0,BCP00370,롯데백화점 2층청년두드림센터,,N,,,0,부산,부산진구,,
+부산광역시 동구 중앙대로 380,null,,종합,,,,,,0,BCP00371,문화플랫폼,,N,,,0,부산,동구,,
+"부산광역시 수영구 광남로 102 (광안동, 에이스 로얄 팰리스)",http://busandabom.net,,종합,,,,,,0,FC003956,어댑터씨어터,,N,,,0,부산,수영구,,
+수영구 수영로 554번가길 8,http://busandabom.net,광안리 카페,종합,,,,,,0,FC002754,카페 대니얼스,,N,,,0,부산,수영구,,
+KR 부산광역시 동구 충장대로 160 협성마리나G7 B동 1층,http://busandabom.net,,종합,,,,,,0,FC002755,북두칠성도서관,,N,,,0,부산,동구,,
+부산광역시 남구 용소로 45,http://busandabom.net,,종합,,,,,,0,FC002756,국립부경대학교 대학극장,,N,,,0,부산,남구,,
+부산 기장군 장안읍 임랑해안길 1 박태준기념관,http://busandabom.net/images/place/20240613011404121.jpg,,전시,,,,2021년,,0,BCP00372,박태준기념관,,N,,,0,부산,기장군,,https://www.gijang.go.kr/ptjmemorial
+부산광역시 기장군 일광읍 기장해안로 1299-4 1층,null,,종합,,,,,,0,FC002757,복합문화공간 더락,,N,,,0,부산,기장군,,
+부산시 기장군 기장읍 동부산 관광7로 31 헬로시티,null,,종합,,,,,,0,FC002758,헬로시티,,N,,,0,부산,기장군,,
+부산광역시 영도구 하나길 807 지하1층,null,,종합,,,,,,0,FC002759,아트센트,,N,,,0,부산,영도구,,
+부산광역시 동구 수정동 수정공원로 72 1층,null,,종합,,,,,,0,FC002760,스페이스 수정,,Y,,,0,부산,동구,,https://naver.me/xvtUujGQ
+"금정구 체육공원로 17(골든악기사 옆), B1",null,,종합,,,,,,0,FC002761,금정아트홀,,N,,,0,부산,금정구,,
+부산광역시 사하구 하단동 200,null,,종합,,,,,,0,FC002762,원불교 부산역사기념관,,N,,,0,부산,사하구,,
+부산광역시 동구 범일동 211-2,null,,종합,,,,,,0,FC002763,POPO STUDIO,,N,,,0,부산,동구,,
+명지국제8로 270 8층,null,,종합,,,,,,0,FC002764,명지국제8로 270,,N,,,0,부산,강서구,,
+부산광역시 해운대구 해운대해변로298번길 5,null,,종합,,,,,,0,BCP00373,조현화랑 해운대,,N,,,0,부산,해운대구,,
+수영구 광안해변로 446 경동센텀메르빌 상가 104동 105호,null,,종합,,,,,,0,FC002765,Cafe 아프리카,,N,,,0,부산,수영구,,
+부산광역시 영도구 청학남로 47번길 20,null,,종합,,,,,,0,FC002766,아포지테라스,,N,,,0,부산,영도구,,https://www.apogeeterrace.com/aboutus
+부산광역시 부산진구 백양대로136번길 41 진성빌딩 B1,null,,종합,,,,,,0,FC002767,마루아트홀,,N,,,0,부산,부산진구,,
+부산광역시 동구 이순신대로 164 (초량동),http://busandabom.net,,종합,,,,,,0,FC002768,북항친수공원,,N,,,0,부산,동구,,www.bisco.or.kr/northportwaterfrontpark/
+부산광역시 금정구 체육공원로399번길 324,null,,종합,,,,,,0,BCP00374,창작공간 두구,,N,,,0,부산,금정구,,
+부산광역시 남구 수영로 324,null,,종합,,,,,,0,BCP00375,경성대 부경대 역사,,N,,,0,부산,남구,,
+"부산광역시 부산진구 부전동 512-3 갤러리라함 1, 2층",null,,종합,,,,,,0,BCP00376,갤러리라함,,N,,,0,부산,부산진구,,
+부산광역시 영도구 해양로247번길 29 아르떼뮤지엄 부산,null,,종합,,,,,,0,BCP00377,아르떼뮤지엄,,N,,,0,부산,영도구,,https://kr.artemuseum.com/BUSAN
+,null,민간(대학로 외),종합,,,,,,0,BCP00378,하이클래식아트홀,,N,,,0,부산,연제구,,www.instagram.com/hiqlassic_art_hall/
+"부산시 해운대구 센텀중앙로 97 (센텀스카이비즈), B동 506호",null,,종합,,,,,,0,BCP00379,아트플래닝,,N,,,0,부산,해운대구,,http://art-planning.co.kr/index.php
+부산 북구 구만덕로59번길 42-10,null,"카페,갤러리",종합,,,,,,0,BCP00380,M543 Cafe. Gallery,,N,,,0,부산,북구,,
+부산광역시 기장군 일광면 동백리 286-2,null,카페,종합,,,,,,0,FC002769,헤이든,,N,,,0,부산,기장군,,
+부산 북구 기찰로 3 유니다로얄 빌딩 B1,null,,종합,,,,,,0,BCP00381,갤러리 유피,,N,,,0,부산,북구,,
+부산 수영구 수영로554번가길 22 1-2층,null,,종합,,,,,,0,BCP00382,복합문화공간 헬멧,,N,,,0,부산,수영구,,
+부산광역시 부산진구 당감서로94번길 8 (부암동) 백양문화예술회관,http://busandabom.net,,종합,공공,,,,,0,FC004044,백양문화예술회관 공연장,,N,,,0,부산,부산진구,,
+,null,,종합,,,,,,0,BCP00383,부산시민공원 예술촌갤러리2,,N,,,0,부산,부산진구,,
+부산광역시 부산진구 범전동 부산시민공원 다솜갤러리,null,,종합,,,,,,0,BCP00384,부산시민공원 다솜갤러리,,N,,,0,부산,부산진구,,
+부산광역시 부산진구 서전로46번길 10-7 (전포동),http://busandabom.net,,종합,,,,,,0,FC004042,유기체 (4F),,N,,,0,부산,부산진구,,
+부산광역시 수영구 광안해변로 229 켄트호텔,null,,종합,,,,,,0,FC002772,켄트호텔,,N,,,0,부산,수영구,,
+"부산광역시 해운대구 달맞이길 30 (중동, 엘시티)",http://busandabom.net,,종합,,,,,,0,FC004034,클럽디 오아시스,,N,,,0,부산,해운대구,,
+부산광역시 금정구 금정도서관로 33,null,,종합,,,,,,0,BCP00385,금정도서관,,N,,,0,부산,금정구,,
+재송동 535 KR 부산광역시 해운대구 부산 해운대구 재반로27번길 36-13 구 갤러리하이,null,,종합,,,,,,0,BCP00386,스페이스 하이,,N,,,0,부산,해운대구,,
+부산광역시 동구 초량로 79-6 1층,http://busandabom.net/images/place/20250520052407941.jpg,,종합,,,,,,0,BCP00387,낭만시간연구소,,N,,,0,부산,동구,,
+부산광역시 부산진구 마철로 65,null,,종합,,,,,,0,BCP00388,당감2동 중앙체육공원,,N,,,0,부산,부산진구,,
+부산광역시 해운대구 동백로 116,null,,종합,,,,,,0,FC002774,누리마루 APEC 하우스,,N,,,0,부산,해운대구,,
+산광역시 남구 용소로28번길 16,null,,종합,,,,,,0,FC002775,연습실 '소감',,N,,,0,부산,남구,,
+부산광역시 수영구 광안동 199-7,http://busandabom.net/images/place/20260106043701399.jpg,도심형 문화복합시설,종합,,,,2024,,0,BCP00389,포디움다이브,,N,,,1000,부산,수영구,,https://www.instagram.com/podiumdive
+부산시 해운대구 해운대해변로302 대림맨션 305호,null,,종합,,,,,,0,BCP00390,갤러리 ERD 부산,,N,,,0,부산,해운대구,,http://galerieerd.com/info/#contact-erd
+부산 부산진구 전포대로224번길 17 스페이스 별일,null,,종합,,,,,,0,BCP00391,스페이스 별일,,N,,,0,부산,부산진구,,
+"부산시 수영구 황령산로7번길 60 (남천동 59-6), 1~2층",http://busandabom.net/images/place/20241004055048521.jpg,,전시,,,,,,0,BCP00392,도모헌,,N,,,0,부산,수영구,,https://archivist.kr/media?m=pt&c=s&i=1727666901
+부산 수영구 망미번영로52번길 105 2층,null,,종합,,,,,,0,BCP00393,어라이즈 아트스페이스,,N,,,0,부산,수영구,,
+부산광역시 남구 대연동707,null,,종합,,,,,,0,BCP00394,평화공원,,N,,,0,부산,남구,,
+부산 금정구 장전온천천로101번길 10 1층,null,,종합,,,,,,0,BCP00395,파인드 아워 유니버스,,N,,,0,부산,금정구,,
+부산광역시 해운대구 해운대로 621 해운대플랫폼,null,,종합,,,,,,0,BCP00396,해운대플랫폼,,N,,,0,부산,해운대구,,
+부산광역시 동구 구청로 8,null,,종합,,,,,,0,FC002776,동구국민체육문예센터,,N,,,0,부산,동구,,
+부산 북구 학사로 135,null,,종합,,,,,,0,BCP00397,새물갤러리,,N,,,0,부산,북구,,
+부산 부산진구 새싹로 10,http://busandabom.net,,종합,,,,,,0,BCP00398,복합예술공간 별채,,N,,,0,부산,부산진구,,
+부산광역시 영도구 대교로46번길 46 8층,null,,종합,,,,,,0,FC002777,사우어영도,,N,,,0,부산,영도구,,
+부산광역시 수영구 광남로 189-1,http://busandabom.net,,종합,,,,,,0,FC004167,유어타입 본점,,N,,,0,부산,수영구,,
+부산 부산진구 중앙대로666번길 50,null,,전시,,,,,,0,BCP00399,동천문화홀,,N,,,0,부산,부산진구,,
+부산 금정구 장전온천천로 93,null,,종합,,,,,,0,BCP00400,부산 커피 & 지누갤러리,,N,,,0,부산,금정구,,
+부산 남구 황령대로319번가길 193,http://busandabom.net,,종합,,,,,,0,FC002779,듀스포레,,N,,,0,부산,남구,,
+부산진구 서면 동문굿모닝힐 갤러리 인터페이스,null,,종합,,,,,,0,BCP00401,갤러리 인터페이스,,N,,,0,부산,부산진구,,galleryinterface.modoo.at
+부산 해운대구 센텀동로 25 1층 132호,null,,전시,,,,,,0,BCP00402,코코앤켈리,,N,,,0,부산,해운대구,,
+부산 부산진구 중앙대로666번길 50 더샵센트럴스타아파트 B1층,null,,종합,,,,,,0,BCP00403,더샵센트럴스타아파트,,N,,,0,부산,부산진구,,
+부산광역시 수영구 광남로 14 (남천동) 301호,http://busandabom.net,,종합,,,,,,0,FC004253,하우스오브베르 공연장,,N,,,0,부산,수영구,,
+부산광역시 사상구 학감대로 242 (감전동) 사상구청 지하1층,null,,종합,,,,,,0,FC002780,사상구청,,N,,,0,부산,사상구,,
+부산광역시 수영구 망미번영로52번길 27,null,,종합,,,,,,0,FC002781,예술공유공간 푸른달,,N,,,0,부산,수영구,,
+부산 해운대구 달맞이길 239-16 2층,http://busandabom.net,,전시,,,,,,0,BCP00404,아트솔루션,,N,,,0,부산,해운대구,,
+부산 해운대구 송정구덕포길 37,null,,종합,,,,,,0,BCP00405,송정마리나,,N,,,0,부산,해운대구,,
+부산 해운대구 달맞이길117번가길 219 ECKE,null,,전시,,,,,,0,BCP00406,에케,,N,,,0,부산,해운대구,,
+부산광역시 해운대구 마린시티2로 2 (우동),null,,종합,,,,,,0,FC002783,케이콘서트홀,,N,,,0,부산,해운대구,,
+주소 부산 해운대구 재반로27번길 36-13,null,,종합,,,,,,0,BCP00407,갤러리 하이,,N,,,0,부산,해운대구,,
+부산광역시 동래구 충렬대로181번길 114-6,http://busandabom.net,,종합,,,,,,0,FC004045,피아체레스튜디오,,N,,,0,부산,동래구,,
+부산광역시 부산진구 동평로 250 (연지동),http://busandabom.net,,종합,,,,,,0,FC004296,부산콘서트홀,,N,,,0,부산,부산진구,,
+부산광역시 해운대구 센텀중앙로 97 (재송동),http://busandabom.net,,종합,,,,,,0,FC004307,센텀아트홀,,N,,,0,부산,해운대구,,
+"부산 해운대구 달맞이길65번길 154, 2층",null,,전시,,,,,,0,BCP00408,메종드카린,,N,,,0,부산,해운대구,,
+부산광역시 부산진구 서전로58번길 16 (전포동),http://busandabom.net,,종합,,,,,,0,FC004332,필슈파스 (4F),,N,,,0,부산,부산진구,,
+부산 부산진구 가야대로 772 롯데백화점 부산본점 에비뉴엘 2F 갤러리티,null,,전시,,,,,,0,BCP00409,갤러리티,,N,,,0,부산,부산진구,,
+부산 동구 고관로13번나길 22 1층,null,,종합,,,,,,0,BCP00410,오초량,,N,,,0,부산,동구,,
+부산 동구 중앙대로 206,http://busandabom.net,,종합,,,,,,0,FC002789,도시철도 1호선 부산역,,N,,,0,부산,동구,,
+부산 수영구 수영성로 43,null,,종합,,,,,,0,FC002790,수영사적공원 야외놀이마당,,N,,,0,부산,수영구,,
+부산시 수영구 광안해변로 27-32,http://busandabom.net,,종합,,,,,,0,FC002791,재즈프레소 레코드바,,N,,,0,부산,수영구,,
+부산시 수영구 광안해변로 108번길 54 태광빌라 2층,http://busandabom.net,,종합,,,,,,0,FC002792,광안리남매,,N,,,0,부산,수영구,,
+"부산시 서구 자갈치로 1, 2층",http://busandabom.net,,종합,,,,,,0,FC002793,게네랄파우제,,N,,,0,부산,서구,,
+부산시 기장군 정관읍 병산로 303-1,http://busandabom.net,,종합,,,,,,0,FC002794,유정1995,,N,,,0,부산,기장군,,
+"부산시 금정구 금강로 279-1, 3층",http://busandabom.net,,종합,,,,,,0,FC002795,음악공간 길,,N,,,0,부산,금정구,,
+부산시 북구 만덕대로 28번길 48 2층,null,,종합,,,,,,0,FC002796,하프 데이즈,,N,,,0,부산,북구,,
+부산시 금정구 부곡로 141번길 1 5층,null,,종합,,,,,,0,FC002797,BFGE 음악홀,,N,,,0,부산,금정구,,
+"부산시 기장군 일광읍 일광로 617,1층",null,,종합,,,,,,0,FC002798,박물관카페알라딘,,N,,,0,부산,기장군,,
+부산 기장군 정관읍 정관3로 51 정관롯데캐슬2차 201동,null,,종합,,,,,,0,FC002799,뮤지카오스,,N,,,0,부산,기장군,,
+부산시 기장해안로 1299-4 1층,null,,종합,,,,,,0,FC002800,더 락,,N,,,0,부산,기장군,,
+부산시 해운대구 세실로 102 3층,null,,종합,,,,,,0,FC002801,나무의자,,N,,,0,부산,해운대구,,
+부산 해운대구 중동 1774-5 로데오아울렛 B동 2층,http://busandabom.net,,종합,,,,,,0,FC002802,로데오아울렛,,N,,,0,부산,해운대구,,
+부산 사하구 낙동대로 82-7,null,,종합,,,,,,0,FC002803,부산갤러리,,N,,,0,부산,사하구,,
+부산 동구 범일로 125,null,,종합,,,,,,0,FC002804,커넥트현대 부산점,,N,,,0,부산,동구,,
+부산 수영구 남천동로 74-12,null,,종합,,,,,,0,FC002805,에브리싱글 골프앤라이프,,N,,,0,부산,수영구,,
+부산 강서구 명지국제1로 141,http://busandabom.net/images/place/20251021040306718.jpg,,종합,공공,,,2026,,2,FC004469,낙동아트센터,,N,,,1279,부산,강서구,,https://blog.naver.com/nakdong_artcenter
+"부산시 강서구 체육공원로6번길 50,5층",null,,종합,,,,,,0,FC002807,레오앤 갤러리,,N,,,0,부산,강서구,,
+부산 수영구 민락동 110-19,null,,종합,,,,,,0,FC002808,민락수변공원,,N,,,0,부산,수영구,,
+부산 중구 백산길 11,null,,종합,,,,,,0,FC002809,백산기념관,,N,,,0,부산,중구,,
+부산 해운대구 수영강변대로 140,null,,종합,,,,,,0,FC002810,부산문화콘텐츠콤플렉스,,N,,,0,부산,해운대구,,
+"부산 영도구 태종로 727 (동삼동, 국립한국해양대학교)",null,,종합,,,,,,0,FC002811,국립한국해양대학교,,N,,,0,부산,영도구,,
+부산 영도구 봉래나루로 214 1층,null,,종합,,,,,,0,FC002812,스페이스 원지,,N,,,0,부산,영도구,,
+부산 사상구 학장동 753-11,null,,종합,,,,,,0,FC002813,일산수지,,N,,,0,부산,사상구,,
+부산 부산진구 중앙대로 883,null,,종합,,,,,,0,FC002814,마스터피스,,N,,,0,부산,부산진구,,
+부산 해운대구 센텀중앙로 105,null,,종합,,,,,,0,FC002815,부산극동방송,,N,,,0,부산,해운대구,,
+부산 영도구 상리로 63-16,null,,종합,공공,,,,,0,FC002816,상리종합사회복지관,,N,,,0,부산,영도구,,
+부산 동구 망양로 897 지하2층,http://busandabom.net,,종합,,,,,,0,FC004607,제페토(GEPPETTO),,N,,,0,부산,동구,,
+부산광역시 금정구 오륜대로 57,null,,종합,,,,,,0,FC004654,부산가톨릭대학교,,N,,,0,부산,금정구,,
+부산 동래구 명륜로112번길 107 2층,null,,종합,,,,,,0,FC004655,동래한켠,,N,,,0,부산,동래구,,
+부산 해운대구 좌동순환로433번길 30,null,,종합,,,,,,0,FC004656,어바웃모제이갤러리,,N,,,0,부산,해운대구,,
+부산 부산진구 시민공원로 73,null,,종합,,,,,,0,FC004657,부산시민공원 숲속북카페,,N,,,0,부산,부산진구,,
+부산시 금정구 금정로 187,null,,종합,,,,,,0,FC004685,블레싱룸,,N,,,0,부산,금정구,,
+"부산 수영구 연수로 285-1 1층, 지하",null,,종합,,,,,,0,FC004731,카페 포토이(Cafe Potoi),,N,,,0,부산,수영구,,
+부산 서구 보동길 294-19,null,,종합,,,,,,0,FC004686,닥밭골 한지체험관,,N,,,0,부산,서구,,
+"부산광역시 해운대구 구남로11번길 30 (우동, 해운대역 푸르지오 더원)",null,,종합,,,,,,0,FC004736,더원하우스콘서트홀,,N,,,0,부산,해운대구,,
+부산 금정구 체육공원로 595,http://busandabom.net,,종합,,,,,,0,FC004737,붐빌 space bv,,N,,,0,부산,금정구,,
+부산광역시 수영구 광안로22번길 60 2층,null,,종합,,,,,,0,FC004738,스페이스167,,N,,,0,부산,수영구,,
+"부산광역시 영도구 번영길 8, 3층",http://busandabom.net/images/place/20260206034159237.jpg,,종합,,,,,,0,FC004739,청년희망플랫폼 다:이룸,,N,,,0,부산,영도구,,https://www.instagram.com/youngdo_youngman4661
+부산광역시 수영구 황령산로 42,null,,종합,,,,,,0,FC004740,부산중앙교회,,N,,,0,부산,수영구,,
+부산 북구 효열로203번길 34,null,,종합,,,,,,0,FC004741,금곡도서관,,N,,,0,부산,북구,,https://www.bsbukgu.go.kr/bglib/index.bsbukgu
+부산 북구 의성로47번길 45-2,null,,종합,,,,,,0,FC004742,덕천도서관,,N,,,0,부산,북구,,https://www.bsbukgu.go.kr/dclib/index.bsbukgu
+부산 강서구 대저로 269 2층,http://busandabom.net/images/place/20260224112456718.jpg,공공(교육체험영화),종합,공공,,,2025,,1,FC004743,서부산영상미디어센터,https://wbusan.dureraum.org/space/list,Y,,,0,부산,강서구,,https://wbusan.dureraum.org/
+부산 동구 망양로580번길 2,null,,종합,,,,,,0,FC004744,유치환의우체통,,N,,,0,부산,동구,,
+부산 금정구 장전온천천로 48,null,,종합,,,,,,0,FC004745,부산대역 문화나눔터(부산대역1번출구),,N,,,0,부산,금정구,,
+부산시 남구 고동골로28번길 7,null,,종합,,,,,,0,FC004746,갤러리아트톡,,N,,,0,부산,남구,,
+부산 강서구 신호산단2로 21 3층 305호,http://busandabom.net/images/place/20260414045331724.jpg,공공(갤러리),종합,,,,2026,,0,FC004747,강서구 공공갤러리,,N,,,0,부산,강서구,,https://www.bsgangseo.go.kr/
+부산 해운대구 센텀중앙로 55,null,,종합,,,,,,0,FC004320,동서대학교 민석 소극장,,N,,,0,부산,해운대구,,
+부산 영도구 해양로301번길 14,null,,종합,,,,,,0,FC004748,부산복합문화공간 새모,,N,,,0,부산,영도구,,
+부산 수영구 광남로 77-1 2층,null,,종합,,,,,,0,FC004749,컴팩트프리덤,,N,,,0,부산,수영구,,
+부산 해운대구 달맞이길 30 포디움동 1001호,http://busandabom.net/images/place/20260616025353946.jpg,,전시,,,,1992,,3,FC004750,지그재그 아트센터,,N,,,500,부산,해운대구,,https://zigzagartcenter.com/
+부산 중구 광복중앙로 13 부산은행 2층,null,,종합,,,,,,0,FC004843,마스커피랩 남포점,,N,,,0,부산,중구,,
+"부산광역시 부산진구 중앙대로 658 (부전동) 교보생명빌딩 1층, 지하 1층",null,,종합,,,,,,0,FC004387,교보문고 부산점,,N,,,0,부산,부산진구,,
+사하구 낙동대로 528 2층,http://busandabom.net,,전시,,,,,,0,FC004844,나인일 갤러리,,N,,,0,부산,사하구,,
+부산 중구 동광길 42,null,,종합,,,,,,0,FC004845,부산 중구 동광길 특별전시장,,N,,,0,부산,중구,,
+부산광역시 해운대구 좌동순환로418 2층,null,,전시,,,,,,0,FC004846,프로젝트 어컴퍼니,,N,,,0,부산,해운대구,,
+부산 해운대구 해운대해변로 292,null,,종합,,,,,,0,FC004847,그랜드조선 부산,,N,,,0,부산,해운대구,,
+부산 부산진구 시민공원로 73,http://busandabom.net,,전시,공공,,,,,0,FC004848,부산시민공원역사관,,N,,,0,부산,부산진구,,
+부산 금정구 체육공원로399번길 324,null,,종합,,,,,,0,FC004849,스포원파크,,N,,,0,부산,금정구,,https://www.spo1.or.kr/main/main.do
+"부산광역시 부산진구 부전동 가야대로 772  롯데백화점 부산본점 8F, 롯데면세점",null,,전시,,,,,,0,FC004850,갤러리 온아트하랑,,N,,,0,부산,부산진구,,
+부산광역시 기장군 기장읍 동부산관광1로 60,null,,종합,,,,,,0,FC004922,라우어 콘서트홀,,N,,,0,부산,기장군,,
+부산 연제구 연수로208번길 16,http://busandabom.net,공공(도서관),종합,공공,,,2020,,0,FC004852,연제만화도서관,,N,,,0,부산,연제구,,yeonje.go.kr/manhwalib
+"부산광역시 남구 수영로 267번길 61 (대연동, 남구도서관)",http://busandabom.net,공공(도서관),종합,공공,,,,,0,FC004853,남구도서관,,N,,,0,부산,남구,,https://bsnamgu.go.kr/library/
+부산광역시 북구 은행나무로 26(만덕2동 843번지),http://busandabom.net,,종합,공공,,,,,0,FC004854,만덕도서관,,N,,,0,부산,북구,,https://www.bsbukgu.go.kr/mdlib/index.bsbukgu
+부산 동구 영초윗길 22-1,http://busandabom.net,,전시,,,,,,0,FC004855,명란브랜드연구소,,N,,,0,부산,동구,,
+부산광역시 사하구 다대낙조2길 9(다대동),http://busandabom.net,,종합,공공,,,,,0,FC004856,다대도서관,,N,,,0,부산,사하구,,
+부산 중구 중구로 120,http://busandabom.net,공공(갤러리),전시,공공,,,,,0,FC004857,NICE 중구 갤러리,,N,,,0,부산,중구,,
+부산 해운대구 좌동순환로 458 헷세드가구 4층,http://busandabom.net,,전시,,,,,,0,FC004858,해운대 바다 갤러리,,N,,,0,부산,해운대구,,
+"부산 동구 증산로 16번길 55, B1 [출처] 지은미 작가 초대展 2026.6.20~7.19|작성자 simsgallery1655b1",http://busandabom.net,,전시,,,,,,0,FC004859,심스갤러리,,N,,,0,부산,동구,,
+부산 북구 금곡대로616번길 139 1-2층,http://busandabom.net,,전시,,,,,,0,FC004860,스페이스119 (SPACE 119),,N,,,0,부산,북구,,
+부산 동구 초량중로21번길 5-2,http://busandabom.net,민간(카페),종합,,,,,,0,FC004861,오포르투,,N,,,0,부산,동구,,
+주소 부산 해운대구 좌동순환로8번길 49 2층,http://busandabom.net,민간(갤러리),전시,,,,,,0,FC004863,갤러리 재희,,N,,,0,부산,해운대구,,
+부산 남구 문현금융로 30,http://busandabom.net,,전시,,,,,,0,FC004862,BNK 부산은행본점 로비,,N,,,0,부산,남구,,https://www.busanbank.co.kr/
+부산 해운대구 좌동로 21,http://busandabom.net,,전시,,,,,,0,FC004865,갤러리 궁,,N,,,0,부산,해운대구,,
+부산 부산진구 서전로10번길 36 지하1층,null,,종합,,,,,,0,FC004866,아웃풋,,N,,,0,부산,부산진구,,
+부산 수영구 수영로554번가길 22 1-2층,null,,종합,,,,,,0,FC004867,카페 헬멧,,N,,,0,부산,수영구,,
+부산 해운대구 중동1로19번길 15,null,,전시,,,,,,0,FC004868,오갤러리,,N,,,0,부산,해운대구,,
+부산 동구 초량동 1202,null,,종합,공공,,,,,0,FC004869,부산역광장,,N,,,0,부산,동구,,
+부산 동래구 명륜로112번길 61,null,,종합,공공,,,,,0,FC004870,동래부동헌,,N,,,0,부산,동래구,,
+부산 금정구 금샘로 24 금성빌딩 6층,null,,전시,,,,,,0,FC004871,스페이스 이신,,N,,,0,부산,금정구,,
+부산 연제구 연제로 2,null,,종합,공공,,,,,0,FC004872,연제구청,,N,,,0,부산,연제구,,
+부산 중구 대교로 135 1층,null,,종합,,,,,,0,FC004873,노티스,,N,,,0,부산,중구,,
+부산 해운대구 우동1로38번길 12 2층 202호,http://busandabom.net,민간(서점),종합,,,,,,0,FC004875,미지의 세계,,N,,,0,부산,해운대구,,
+부산 기장군 기장읍 기장해안로 268-32,http://busandabom.net,,종합,,,,,,0,FC004876,아난티 앳 부산 코브,,N,,,0,부산,기장군,,
+부산 부산진구 성지로 90 2층,null,,종합,,,,,,0,FC004877,초읍동새마을금고 본점 우리동네MG갤러리,,N,,,0,부산,부산진구,,
+부산 중구 중구로 71 2층,null,민간(카페),종합,,,,,,0,FC004878,가톨릭센터 공간101.1,,N,,,0,부산,중구,,
+부산 서구 해돋이로335번길 4,null,,종합,,,,,,0,FC004879,녹천탕,,N,,,0,부산,서구,,
+부산 기장군 정관읍 모전로 11,null,공공(기타),종합,공공,,,,,0,FC005056,정관에듀파크,,N,,,626,부산,기장군,,
+부산 중구 대청로126번길 26-1 1층,null,기타(비공연장),종합,,,,,,0,FC005072,매일이 다르다,,N,,,0,부산,중구,,
+부산 연제구 중앙대로 1001 1층,null,,종합,공공,,,,,0,FC004880,부산광역시청,,N,,,0,부산,연제구,,https://www.busan.go.kr/index
+부산 해운대구 해운대로570번길 23 8층,http://busandabom.net,민간(갤러리),전시,,,,,,0,FC004881,허먼갤러리,,N,,,0,부산,해운대구,,https://www.galleryhermon.com/
+부산 부산진구 서면로 15-6,null,민간(갤러리),전시,,,,,,0,FC004882,백년ABU갤러리,,N,,,0,부산,부산진구,,https://www.instagram.com/abulifegallery/
+부산 강서구 대저로277번길 9,null,민간(기타),종합,,,,,,0,FC004884,사덕시장,,N,,,0,부산,강서구,,
+부산 금정구 범어사로 296,null,민간(박물관),종합,,,,,,0,FC004885,범어사 성보박물관,,N,,,0,부산,금정구,,https://www.beomeomuseum.org/
+부산광역시 사상구 광장로 108-1,null,공공(갤러리),전시,공공,,,,,0,FC004886,사상아트갤러리,https://www.sasang.go.kr/board/view.sasang?boardId=BBS_0000001&menuCd=DOM_000000104008001000&dataSid=568750,Y,,,0,부산,사상구,,
+부산광역시 남구 용소로 45 (대연동),null,공공(기타),종합,공공,,,,,1,FC005114,국립부경대학교 대연캠퍼스,,N,,,0,부산,남구,,https://www.pknu.ac.kr/main
+부산 중구 대청로53번길 8,null,민간(갤러리),전시,,,,,,0,FC004887,프랙티스 유기력,,N,,,0,부산,중구,,https://www.instagram.com/practice.ygr
+부산 동구 자성로 99 (범일동),http://busandabom.net,공공(기타),종합,공공,,,,,0,FC004888,부산진성 서문,,N,,,0,부산,동구,,https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaCpno=2332100190000&pageNo=1_1_1_0
+부산 중구 중앙동7가 80,null,공공(기타),종합,공공,,,,,0,FC004890,유라리광장,,N,,,0,부산,중구,,
+부산 강서구 명지동 3392,null,공공(기타),종합,공공,,,,,0,FC004891,울림공원,128.927089209407,N,,,0,부산,강서구,,
+부산 남구 용소로14번길 8 1층,null,민간(기타),종합,,,,,,0,FC004892,유엔남구대학로자율상권조합 용소랑,,N,,,0,부산,남구,,
+부산광역시 수영구 망미번영로52번길 5 (수영동) 지하 1층,null,기타(비공연장),종합,,,,,,1,FC005145,전시공간 영영,,N,,,0,부산,수영구,,https://www.instagram.com/space.youngyoung/
+부산광역시 동래구 중앙대로 1276 (사직동),null,기타(비공연장),종합,,,,,,1,FC005191,부전교회,,N,,,0,부산,동래구,,https://www.bujeon.org/
+부산광역시 남구 문현금융로 40,null,기타(비공연장),종합,,,,,,0,FC004893,BIFC(부산국제금융센터),,N,,,0,부산,남구,,http://www.ifcbusan.co.kr/
+부산 수영구 민락수변로 243,null,기타(비공연장),종합,,,,,,0,FC004894,프레임타워,,N,,,0,부산,수영구,,
+부산 기장군 기장읍 당사로1길 28,null,기타(비공연장),종합,,,,,,0,FC004895,물푸레,,N,,,0,부산,기장군,,
+부산 부산진구 중앙대로666번길 50 더샵센트럴스타 B1,null,기타(비공연장),종합,,,,,,0,FC004896,덕스(DUEX) 부산,,N,,,0,부산,부산진구,,https://www.duex.co.kr/
+,,,,,,,,,,,,,,00,NORMAL_CODE,,,,,
+,,,,,,1000,,2,,,,,,,,,,,621,
