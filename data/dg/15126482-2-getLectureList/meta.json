@@ -39,7 +39,6 @@
     "resultMsg",
     "sigunguNm",
     "targetNm",
-    "teacherNm",
     "totalApplyUserCnt",
     "totalCnt",
     "untactYn",
@@ -87,7 +86,8 @@
   ],
   "버린칸": [
     "contactInfo",
-    "organTelNo"
+    "organTelNo",
+    "teacherNm"
   ],
   "저장방식": "공공시설 목록(전화·좌표·개인 칸 제외)+시군구 개수",
   "비고": "",

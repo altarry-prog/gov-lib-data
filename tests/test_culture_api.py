@@ -108,6 +108,16 @@ class T(unittest.TestCase):
             self.assertEqual(json.load(open(chk))["결과"], m)
 
 
+class DropPersonNames2(unittest.TestCase):
+    def test_representative_teacher_and_coord_value(self):
+        # 2026-12-07 점검: 대표자(RPRSNTV_NM)·기관장·강사·직원 이름과 nttCn 칸의 좌표가 공개 저장소에 남음
+        import culture_api as ca
+        r = ca.clean_row({"BSSH_NM": "가상사", "RPRSNTV_NM": "홍길동", "REPRSNTV_NM": "홍", "rprsntvNm": "홍", "reprsntcoach": "홍", "ins_head_officer": "홍",
+                          "ins_officer": "홍", "teacherNm": "홍", "staffnm": "홍", "nttCn1": "홍", "nttCn": "128.566268477565,35.22235", "nttCn6": "127.044707894",
+                          "nttCn2": "서울특별시", "ratio": "35.12345"})
+        self.assertEqual(r, {"BSSH_NM": "가상사", "nttCn": "", "nttCn6": "", "nttCn2": "서울특별시", "ratio": "35.12345"})
+
+
 if __name__ == "__main__":
     unittest.main()
 
