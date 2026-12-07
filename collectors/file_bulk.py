@@ -165,6 +165,26 @@ def offload(d, pk, raw_dir, today, log=print):
     return True
 
 
+KEPT = "다시 받기 실패: "
+
+
+def keep_success(out, st):
+    """다시 받기만 실패했고 앞서 받은 같은 판(수정일)이 폴더에 있으면 '성공'으로 둔다(2026-12-08: 원본 다시 받기 실패가 받은 자료 수를 깎았음).
+    비고에 남겨 RETRY_DAYS 뒤 다시 한다."""
+    if st.get("상태") != "실패":
+        return False
+    try:
+        with open(os.path.join(out, st["pk"], "meta.json"), encoding="utf-8") as f:
+            m = json.load(f)
+    except (OSError, ValueError):
+        return False
+    if not str(m.get("상태", "")).startswith("성공") or m.get("기준일") != st.get("수정일"):
+        return False
+    st.update({"상태": m["상태"], "건수": m.get("건수", ""), "지문": m.get("지문", ""), "이용허락범위": st.get("이용허락범위") or m.get("이용조건", ""),
+               "비고": KEPT + str(st.get("비고") or "")})
+    return True
+
+
 ITEM_SECONDS = int(os.environ.get("FILE_BULK_ITEM_SECONDS", "600"))
 
 
@@ -222,7 +242,7 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
         except ValueError:
             return True
     fresh = [c for c in cand if state.get(c["pk"], {}).get("수정일") != c["수정일"] or leaked(c["pk"])]
-    again = [c for c in cand if c not in fresh and state.get(c["pk"], {}).get("상태") == "실패" and retry_due(state[c["pk"]])]
+    again = [c for c in cand if c not in fresh and (state.get(c["pk"], {}).get("상태") == "실패" or str(state.get(c["pk"], {}).get("비고") or "").startswith(KEPT)) and retry_due(state[c["pk"]])]
     day, refetch = load_refetch(refetch_path)
     by_pk = {c["pk"]: c for c in cand}
     redo = [by_pk[pk] for pk in refetch if pk in by_pk and by_pk[pk] not in fresh and by_pk[pk] not in again
@@ -289,6 +309,9 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
         done += 1
         log(f"{st['상태']:<8} {st['건수']!s:>6}  {c['기관'][:14]} | {c['목록명'][:40]}")
         time.sleep(delay)
+    kept = sum(keep_success(out, r) for r in state.values())
+    if kept:
+        log(f"다시 받기는 실패했지만 앞서 받은 같은 판이 있어 성공으로 둔 자료 {kept}개")
     fields = ["pk", "목록명", "기관", "분야", "분류체계", "확장자", "수정일", "내려받기수", "이용허락범위", "상태", "건수", "지문", "비고", "수집일", "원천"]
     save_csv(sp, sorted(state.values(), key=lambda r: r["pk"]), fields)
     ok = [r for r in state.values() if r["상태"].startswith("성공")]

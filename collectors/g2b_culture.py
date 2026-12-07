@@ -7,13 +7,14 @@
 - 개찰결과  15129397  https://apis.data.go.kr/1230000/as/ScsbidInfoService/getOpengResultListInfoServcPPSSrch
 - 계약      15129427  https://apis.data.go.kr/1230000/ao/CntrctInfoService/getCntrctInfoListServcPPSSrch
 검색: 문화 낱말(도서관·박물관·문화시설 …)로 한 달씩 찾고, 이름에 계획·연구·조사·타당성·용역·설계·컨설팅이 든 것만 남긴다.
-저장: data/g2b_culture/<종류>.csv(공고번호 기준 중복 없음), meta.json, _state.json. 담당자·전화·이메일·대표자 칸은 저장하지 않는다.
+저장: data/g2b_culture/<종류>.csv(최근 두 해)와 <종류>-<연도>.csv(그 전 해마다, 공고번호 기준 중복 없음), meta.json, _state.json. 담당자·전화·이메일·대표자 칸은 저장하지 않는다.
 하루 호출 한도는 종류마다 따로(LIMITS: bid·result·contract 운영계정 10만, prespec 개발계정 1천, 2026-12-07). 남으면 다음 실행이 이어 받는다.
 사용: python3 collectors/g2b_culture.py run [--since 2016-01] [--calls 900] [--minutes 50]
 """
 import argparse
 import csv
 import datetime as dt
+import glob
 import json
 import os
 import re
@@ -41,7 +42,7 @@ TERMS = ["도서관", "박물관", "미술관", "문화시설", "문화예술회
          "체육시설", "관광", "국가유산", "문화재", "독서", "기록관", "문화원", "문화예술"]
 KEEP = re.compile(r"계획|연구|조사|타당성|용역|설계|컨설팅|진단|평가|전략|로드맵|마스터플랜|검증|검토|자문|감리")   # 검증·검토 용역(남의 용역을 검토하는 일)도 본다
 PHONE = re.compile(r"(?<![0-9-])(?:0(?:2|[3-6][1-5]|1[016789]|70)[-.)]\s?[0-9]{3,4}[-.][0-9]{4})(?![0-9])")   # 부서 이름 칸에 전화가 섞임(12-07 점검)
-DROP = re.compile(r"(?i)ofcl|tel|fax|mail|rprsnt|ceo|psnnm|chrgr|dmstcNm$|addr|adrs|exctv")   # exctvNm: 집행관 이름(2026-12-04)
+DROP = re.compile(r"(?i)ofcl|tel|fax|mail|rprsnt|ceo|psnnm|chrgr|dmstcNm$|addr|adrs|exctv|crdtr")   # exctvNm: 집행관 이름(2026-12-04), crdtrNm: 채권자 칸에 사람 이름이 섞임(2026-12-08)
 LICENSE = "공공데이터포털 조달청 나라장터 API(이용허락범위 제한 없음). 담당자·연락처·대표자 칸 제외"
 
 
@@ -143,6 +144,32 @@ def split(a, b):
     return [(a, mid.strftime("%Y%m%d") + "2359"), ((mid + dt.timedelta(days=1)).strftime("%Y%m%d") + "0000", b)]
 
 
+# 2026-12-08: contract.csv 하나가 105MB 가 되어 GitHub 이 push 를 거절(파일 하나 100MB), 그 뒤 실행이 받은 것을 모두 잃었다
+# → <종류>.csv 는 최근 두 해(와 연도를 모르는 줄)만, 그 전 해는 <종류>-<연도>.csv 로 나눈다.
+YEAR_FIELD = {"bid": "bidNtceDt", "prespec": "rgstDt", "result": "opengDt", "contract": "cntrctCnclsDate"}
+
+
+def kind_files(out, k):
+    return sorted(glob.glob(os.path.join(out, f"{k}-[0-9][0-9][0-9][0-9].csv"))) + [p for p in [os.path.join(out, f"{k}.csv")] if os.path.exists(p)]
+
+
+def write_kind(out, k, rows, today):
+    fields = sorted({f for r in rows.values() for f in r}, key=lambda f: (not f.startswith("_"), f))
+    parts = {f"{k}.csv": []}
+    for r in sorted(rows.values(), key=lambda r: r["_id"]):
+        m = re.match(r"(?:19|20)\d\d", str(r.get(YEAR_FIELD.get(k, ""), "") or ""))
+        old = m and int(m.group(0)) < today.year - 1
+        parts.setdefault(f"{k}-{m.group(0)}.csv" if old else f"{k}.csv", []).append(r)
+    for name, part in parts.items():
+        with open(os.path.join(out, name), "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=fields)
+            w.writeheader()
+            w.writerows(part)
+    for p in kind_files(out, k):          # 줄이 다른 해로 옮겨 가 비게 된 옛 파일
+        if os.path.basename(p) not in parts:
+            os.remove(p)
+
+
 def run(since=(2016, 1), calls=None, minutes=50, get=http_get, out=OUT, today=None, log=print, wait=0.3, parallel=False, limits=None, skip=()):
     today = today or dt.date.today()
     key = os.environ.get(KEY, "").strip()
@@ -167,9 +194,8 @@ def run(since=(2016, 1), calls=None, minutes=50, get=http_get, out=OUT, today=No
     todo.sort(key=lambda x: (f"{x[0]}|{x[1]}|{x[2]}" in state["실패"], x[2] not in recent, -int(x[2].replace("-", ""))))
     data = {}
     for k in KINDS:
-        p = os.path.join(out, f"{k}.csv")
         data[k] = {}
-        if os.path.exists(p):
+        for p in kind_files(out, k):
             with open(p, encoding="utf-8-sig") as f:
                 for r in csv.DictReader(f):
                     data[k][r["_id"]] = clean(r)   # 지난 줄도 다시 걸러 저장(칸 규칙이 바뀌어도 남지 않게)
@@ -262,11 +288,7 @@ def run(since=(2016, 1), calls=None, minutes=50, get=http_get, out=OUT, today=No
     for k, rows in data.items():
         if not rows:
             continue
-        fields = sorted({f for r in rows.values() for f in r}, key=lambda f: (not f.startswith("_"), f))
-        with open(os.path.join(out, f"{k}.csv"), "w", encoding="utf-8-sig", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=fields)
-            w.writeheader()
-            w.writerows(sorted(rows.values(), key=lambda r: r["_id"]))
+        write_kind(out, k, rows, today)
     kleft = {k: sum(1 for m in allm for t in TERMS if f"{k}|{t}|{m}" not in state["끝난"]) for k in KINDS}
     left = sum(kleft.values())
     meta = {"자료": "나라장터 문화 분야 용역(입찰공고·사전규격·개찰결과·계약) — 계획·연구·조사·타당성·설계 용역만",
