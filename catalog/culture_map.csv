@@ -19,6 +19,7 @@
 데이터셋,gov-lib-data/data/gg,gg,,1
 데이터셋,gov-lib-data/data/heritage,국가유산청 국가유산 목록,D1,1
 데이터셋,gov-lib-data/data/heritage-events,국가유산청 국가유산 활용 행사,D1,7
+데이터셋,gov-lib-data/data/indicators,근거 숫자 표(시군구 × 지표),,8
 데이터셋,gov-lib-data/data/indie-bookstores,전국 독립서점,C1,1
 데이터셋,gov-lib-data/data/intl,intl,,9
 데이터셋,gov-lib-data/data/isbn,국립중앙도서관 ISBN 신간 월별 통계(주제·형태·독자대상·가격별 권수),B1 C1,8

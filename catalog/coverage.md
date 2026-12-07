@@ -18,6 +18,6 @@
 | 재정·정책 | 46 | 44 | 37 | culture-files, gov-lib-data |
 | 대상 인구·지역 기초 | 32 | 32 | 31 | culture-files, gov-lib-data |
 | 콘텐츠·산업 | 290 | 284 | 274 | culture-files, gov-lib-data |
-| (미분류) | 2425 | 2412 | 2173 | culture-files, culture-standard, gov-lib-data |
+| (미분류) | 2426 | 2412 | 2174 | culture-files, culture-standard, gov-lib-data |
 
 ※ culture-research(비공개, 보고서 원문)는 공개 색인에 넣지 않습니다. 정책연구 목록은 gov-lib-data data/research.
