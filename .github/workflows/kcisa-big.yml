@@ -53,6 +53,11 @@ jobs:
           KCISA_KEY: ${{ secrets.KCISA_KEY }}
           ID: ${{ matrix.id }}
         run: python3 -u collectors/kcisa.py --big "$ID"
+      - name: 이용조건 애매한 자료는 비공개로 옮기기(culture-research Release from-public, H27)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}", ID: "${{ matrix.id }}" }
+        run: bash collectors/move_private.sh "data/kcisa-$ID"
       - name: 반영
         if: ${{ !cancelled() }}
         env: { ID: "${{ matrix.id }}" }
