@@ -16,6 +16,11 @@ ENV = "_KCISA_TRY"
 BUDGET = 100 * 60   # 한 번 실행에 쓰는 시간(초). 넘으면 남은 API는 다음 실행에서
 
 
+# 키 묶음 + API 하나짜리 키(이름 붙은 Secrets)도 모두 후보로 본다(2026-12-07: 새로들어온책 키가 묶음에 없어 '맞는 키 없음').
+KEY_ENVS = ("KCISA_KEYS", "KCISA_KEYS2", "KCISA_KEYS3", "KCISA_KEYS4", "KCISA_KEYS5", "KCISA_KEYS6", "KCISA_NEWBOOK_KEY", "KCISA_PRESS_KEY",
+            "KCISA_POLICY_KR_KEY", "KCISA_POLICY_INTL_KEY", "KCISA_NLCY_RECO_KEY", "KCISA_BOOKSTORE_KEY", "KCISA_USEDBOOK_KEY", "KCISA_KEY")
+
+
 def parse_keys(text):
     """키 묶음을 읽는다. 한 줄에 하나("이름=키" 처럼 적어도 됨)도 되고, 서비스키 메일 본문을 통째로 붙여도 된다
     (2026-11-30 사용자 결정: 메일을 그대로 붙여 넣음). 주소(URL)는 먼저 지우고, 숫자와 글자가 섞인 20자 넘는
@@ -100,7 +105,7 @@ def big_targets(check=None):
 
 def run_big(aid, log=print, get=None, root=ROOT):
     """API 하나를 끝까지 받는다(쪽 수 = 전체 건수 ÷ 한 쪽, 최대 2,000쪽). 결과는 data/_check/kcisa_big/<id>.json."""
-    keys = parse_keys("\n".join(os.environ.get(n, "") for n in ("KCISA_KEYS", "KCISA_KEYS2", "KCISA_KEYS3", "KCISA_KEYS4", "KCISA_KEYS5")))
+    keys = parse_keys("\n".join(os.environ.get(n, "") for n in KEY_ENVS))
     a = next((x for x in json.load(open(CAT, encoding="utf-8"))["apis"] if x["id"] == aid), None)
     out = os.path.join(root, "data", "_check", "kcisa_big", f"{aid}.json")
     os.makedirs(os.path.dirname(out), exist_ok=True)
@@ -189,7 +194,7 @@ def match(apis, keys, get=quick_get, log=print, workers=3):
 
 
 def run(only=None, log=print):
-    keys = parse_keys("\n".join(os.environ.get(n, "") for n in ("KCISA_KEYS", "KCISA_KEYS2", "KCISA_KEYS3", "KCISA_KEYS4", "KCISA_KEYS5")))
+    keys = parse_keys("\n".join(os.environ.get(n, "") for n in KEY_ENVS))
     apis = json.load(open(CAT, encoding="utf-8"))["apis"]
     if only:
         apis = [a for a in apis if a["id"] in set(only.split(","))]
