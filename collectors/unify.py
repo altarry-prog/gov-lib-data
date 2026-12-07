@@ -138,6 +138,8 @@ def gather(sources, codes, today):
                           "수집일": got, "기준일": basis, "이용조건": lic or "미확인", "상태": status, "건수": n, "시군구 자료": "있음" if has_bs else "없음"})
             if not has_bs or name == "population":
                 continue
+            if re.search(r"제\s*[34]\s*유형|변경\s*금지", str(lic or "")):   # 2026-12-07 H27: 변경금지 자료는 합친 표(2차 저작물)에 넣지 않는다
+                continue
             for r in csv.DictReader(open(bs, encoding="utf-8-sig")):
                 sido = norm_sido(r.get("시도"))
                 sgg = norm_sgg(sido, r.get("시군구"))
