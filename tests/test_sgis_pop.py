@@ -38,6 +38,15 @@ class T(unittest.TestCase):
                     self.assertNotIn("SECRET9", body)
                     self.assertNotIn("TOK123", body)
 
+    def test_backfill_names_when_latest_year_missing(self):
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "emd_2023.csv"), "w", encoding="utf-8-sig", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=["연도", "시도코드", "시도", "행정구역코드", "행정구역명", "인구", "가구", "평균가구원수"]); w.writeheader()
+                w.writerow({"연도": 2023, "시도코드": "31", "시도": "경기도", "행정구역코드": "31050510", "행정구역명": "상동", "인구": "1"})
+            S.run(out=d, key="SK", secret="SECRET9", get=fake(), years=[2023, 2024], log=lambda *a: None, wait=0)
+            rows = list(csv.DictReader(open(os.path.join(d, "emd_2023.csv"), encoding="utf-8-sig")))
+            self.assertEqual(rows[0]["시군구"], "부천시")
+
     def test_no_key(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(S.run(out=d, key="", secret="", log=lambda *a: None)["상태"], "키 없음")

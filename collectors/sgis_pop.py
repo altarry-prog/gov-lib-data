@@ -107,12 +107,24 @@ def run(out=OUT, key=None, secret=None, get=http_get, years=None, today=None, lo
                 w.writerows(rows)
             counts[str(y)] = len(rows)
     names = {}
+    have = sorted(y for y in years if os.path.exists(os.path.join(out, f"emd_{y}.csv")))
+    if have:   # 2026-12-07: 최근 연도가 원천에 아직 없으면(예 2025) 새 파일이 안 생겨 이름을 못 얻음 → 있는 가장 최근 연도로 시군구 이름만 따로 받는다
+        top = list(csv.DictReader(open(os.path.join(out, f"emd_{have[-1]}.csv"), encoding="utf-8-sig")))
+        if top and not (top[0].get("시군구") or ""):
+            try:
+                sd = call(get, "stats/searchpopulation.json", wait=wait, hide=(tok,), accessToken=tok, year=have[-1], low_search=1)
+                for s_ in sd.get("result") or []:
+                    sg = call(get, "stats/searchpopulation.json", wait=wait, hide=(tok,), accessToken=tok, year=have[-1], adm_cd=s_.get("adm_cd"), low_search=1)
+                    names.update({str(r.get("adm_cd")): r.get("adm_nm", "") for r in sg.get("result") or [] if len(str(r.get("adm_cd", ""))) == 5})
+                    time.sleep(0.2 if wait else 0)
+            except Exception as e:  # noqa: BLE001
+                skipped.append(f"시군구 이름: {str(e)[:80]}")
     for y in sorted(years, reverse=True):   # 가장 최근 연도 파일의 시군구 이름으로, 이름 칸이 없는 지난 연도 파일을 채운다(코드가 같은 곳만)
         p = os.path.join(out, f"emd_{y}.csv")
         if not os.path.exists(p):
             continue
         rs = list(csv.DictReader(open(p, encoding="utf-8-sig")))
-        if rs and rs[0].get("시군구") is not None:
+        if rs and rs[0].get("시군구"):
             names = names or {r["시군구코드"]: r["시군구"] for r in rs if r.get("시군구")}
         elif rs and names:
             for r in rs:
