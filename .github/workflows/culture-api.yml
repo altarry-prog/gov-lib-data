@@ -30,6 +30,7 @@ jobs:
           KCISA_USEDBOOK_KEY: ${{ secrets.KCISA_USEDBOOK_KEY }}
           KCISA_PRESS_KEY: ${{ secrets.KCISA_PRESS_KEY }}
           ONLY: ${{ github.event.inputs.only }}
+          MOVE_TOKEN: ${{ secrets.DATA_REPOS_TOKEN }}
         # 작업마다 따로 돌리고(작업당 40분 한도) 끝날 때마다 반영한다. 한 작업이 오래 걸려도 앞의 결과는 남는다
         run: |
           git config user.name "gov-lib-data bot"
@@ -38,7 +39,8 @@ jobs:
           [ -n "$ids" ] || ids=$(python3 collectors/culture_api.py list | cut -d' ' -f1)
           for id in $ids; do
             timeout 40m python3 collectors/culture_api.py run --only "$id" || echo "$id 시간 초과 또는 오류"
-            git add data
+            GH_TOKEN="$MOVE_TOKEN" bash collectors/move_private.sh || true   # 이용조건 애매한 자료는 비공개로(H27)
+            git add -A data
             git diff --cached --quiet && continue
             git commit -q -m "culture-api: $(date +%F) $id"
             git pull --rebase --autostash -q || true

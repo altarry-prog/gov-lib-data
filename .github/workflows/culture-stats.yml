@@ -16,6 +16,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
+      - name: 비공개로 옮긴 앞선 자료 되돌리기(H27, 이어받기·계산용)
+        continue-on-error: true
+        env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}" }
+        run: bash collectors/move_private.sh restore data/libsta data/libsta_small data/libsta_disabled
       - name: 시험
         run: python3 -m unittest discover -s tests
       - name: KOPIS 공연 통계
@@ -26,6 +30,11 @@ jobs:
           python3 -u collectors/libsta_all.py --minutes 80 || echo "::warning::libsta 실패"
           python3 -u collectors/libsta_all.py --kind small --minutes 40 || echo "::warning::libsta 작은도서관 실패"
           python3 -u collectors/libsta_all.py --kind disabled --minutes 10 || echo "::warning::libsta 장애인도서관 실패"
+      - name: 이용조건 애매한 자료는 비공개로 옮기기(culture-research Release from-public, H27)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}" }
+        run: bash collectors/move_private.sh
       - name: 반영
         run: |
           git config user.name "gov-lib-data bot"

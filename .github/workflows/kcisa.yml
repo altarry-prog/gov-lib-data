@@ -37,6 +37,11 @@ jobs:
           KCISA_KEY: ${{ secrets.KCISA_KEY }}
           ONLY: ${{ github.event.inputs.only }}
         run: python3 collectors/kcisa.py ${ONLY:+--only "$ONLY"}
+      - name: 이용조건 애매한 자료는 비공개로 옮기기(culture-research Release from-public, H27)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}" }
+        run: bash collectors/move_private.sh
       - name: 반영
         run: |
           git config user.name "gov-lib-data bot"
