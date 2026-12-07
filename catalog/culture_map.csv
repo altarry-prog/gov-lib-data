@@ -13,6 +13,7 @@
 데이터셋,gov-lib-data/data/chongram-museum,문화기반시설총람 박물관,B3 B7,1
 데이터셋,gov-lib-data/data/chongram-natlib,문화기반시설총람 국립도서관,B1 B7,1
 데이터셋,gov-lib-data/data/council_minutes,"지방의회 회의록·안건 중 문화 안건(안건명·회의일·위원회, 영역 꼬리표)",,3
+데이터셋,gov-lib-data/data/facility_link,공공도서관 시설 ID 잇기(국가도서관통계 결과표 기준),B1,1 8
 데이터셋,gov-lib-data/data/facility_space,문화기반시설 건립·공간 지표(연면적·부지·직원·이용자),B7,1 2 4 5 8
 데이터셋,gov-lib-data/data/g2b_culture,나라장터 문화 분야 용역(입찰공고·사전규격·개찰결과·계약) — 계획·연구·조사·타당성·설계 용역만,,3 4
 데이터셋,gov-lib-data/data/gg,gg,,1
@@ -405,6 +406,7 @@
 데이터셋,culture-standard/data/competition,전국대회정보표준데이터,,1
 데이터셋,culture-standard/data/facility-open,전국공공시설개방정보표준데이터,,1
 데이터셋,culture-standard/data/festival,전국문화축제표준데이터,H1,7
+데이터셋,culture-standard/data/heat-shelter,전국무더위쉼터표준데이터,,1
 데이터셋,culture-standard/data/heritage-local,전국향토문화유적표준데이터,D1,1
 데이터셋,culture-standard/data/lbrry,전국도서관표준데이터,B1,1
 데이터셋,culture-standard/data/lifelong-facility,전국평생교육시설정보표준데이터,H3,1 7
