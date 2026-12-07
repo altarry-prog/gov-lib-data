@@ -25,6 +25,33 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 CAT = os.path.join(ROOT, "catalog", "dg_apis.json")
 SPECS = os.path.join(ROOT, "catalog", "specs")
 OUT = os.path.join(ROOT, "data", "dg")
+LICENSES = os.path.join(ROOT, "catalog", "license_portal.json")   # 2026-12-07 H27: collectors/license_check.py 가 포털 화면에서 읽은 이용허락범위
+NO_DERIV = re.compile(r"제\s*[34]\s*유형|변경\s*금지")
+
+
+def load_licenses(path=LICENSES):
+    try:
+        return json.load(open(path, encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def apply_license(folder, lic):
+    """meta.json 이용조건을 포털 값으로 적고, 3·4유형(변경금지)이면 공개 목록·시군구 집계를 지운다. 지웠으면 True."""
+    mp = os.path.join(folder, "meta.json")
+    if not lic or lic.startswith("읽기 실패") or not os.path.exists(mp):
+        return False
+    meta = json.load(open(mp, encoding="utf-8"))
+    meta["이용조건"] = f"공공데이터포털 이용허락범위: {lic}"
+    gone = []
+    if NO_DERIV.search(lic):
+        gone = [x for x in ("list.csv", "by_sigungu.csv", "latest.csv.gz") if os.path.exists(os.path.join(folder, x))]
+        for x in gone:
+            os.remove(os.path.join(folder, x))
+        meta.update({"정리본": "공개 안 함", "정리본 안 둔 이유": "이용조건이 변경금지(공공누리 3·4유형)라 목록·시군구 집계를 공개하지 않음. 원천에서 직접 받아 쓴다"})
+    with open(mp, "w", encoding="utf-8") as f:
+        json.dump(meta, f, ensure_ascii=False, indent=2)
+    return bool(gone)
 KEY = "DATA_GO_KR_KEY"
 REFRESH_DAYS = 30
 
@@ -215,7 +242,7 @@ def fresh(rec, today):
         return False
 
 
-def run(only=None, minutes=90, max_pages=50, out=OUT, specs=SPECS, cat=CAT, get=ca.http_get, log=print, today=None, shard=None):
+def run(only=None, minutes=90, max_pages=50, out=OUT, specs=SPECS, cat=CAT, get=ca.http_get, log=print, today=None, shard=None, licenses=None):
     """shard=(i, n): 목록의 i번째 몫(순번 % n == i)만 맡는다. 결과 폴더는 API 마다 달라 서로 부딪히지 않는다."""
     today = today or dt.date.today()
     all_items = load_catalog(cat)
@@ -238,6 +265,13 @@ def run(only=None, minutes=90, max_pages=50, out=OUT, specs=SPECS, cat=CAT, get=
         if shard:   # 요약은 merge 가 전체를 보고 쓴다
             return {"남음": stopped, "조각": f"{shard[0]}/{shard[1]}", "맡은 API": len(items)}
         return summarize(state, all_items if not only else items, out, today, stopped=stopped)
+    lic = load_licenses(licenses) if licenses is not None else load_licenses()
+    purged = 0
+    for name in sorted(os.listdir(out)) if os.path.isdir(out) else []:
+        if os.path.isdir(os.path.join(out, name)) and name.split("-")[0] in lic:
+            purged += apply_license(os.path.join(out, name), lic[name.split("-")[0]])
+    if purged:
+        log(f"이용조건(변경금지) 때문에 공개 목록을 뺀 기능 {purged}개")
     t0, done = time.time(), 0
     for item in items:
         pk = str(item["pk"])
@@ -272,6 +306,7 @@ def run(only=None, minutes=90, max_pages=50, out=OUT, specs=SPECS, cat=CAT, get=
                 res = ca.run_job(job, get=get, log=log)
             if res.get("상태") in ("성공", "일부") and res.get("rows"):
                 ca.save(job, res, root=out, today=today.isoformat())
+                apply_license(os.path.join(out, job["id"]), lic.get(pk, ""))
             state[job["id"]] = {"상태": res.get("상태"), "건수": len(res.get("rows", []) or []), "수집일": today.isoformat(),
                                 "이름": job["name"], "비고": str(res.get("비고", ""))[:200]}
             if res.get("상태") == "실패":
