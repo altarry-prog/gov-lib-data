@@ -29,3 +29,16 @@ class T(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TCamel(unittest.TestCase):
+    def test_camel_case_tags(self):
+        import nl_saseo as N
+        xml = ("<channel><totalCount>1</totalCount><list><item><recomNo>77</recomNo><drCode>6</drCode><drCodeName>자연과학</drCodeName>"
+               "<recomtitle>책 제목</recomtitle><recomauthor>저자이름</recomauthor><recompublisher>출판사A</recompublisher>"
+               "<recomcontens>내용</recomcontens><publishYear>2020</publishYear><recomYear>2021</recomYear><recomMonth>3</recomMonth>"
+               "<recomisbn>9780000000001</recomisbn><controlNo>CNTS-1</controlNo></item></list></channel>").encode()
+        rows, total = N.parse(xml)
+        r = rows[0]
+        self.assertEqual((r["서명"], r["출판사"], r["추천연도"], r["ISBN"], r["추천번호"]), ("책 제목", "출판사A", "2021", "9780000000001", "77"))
+        self.assertNotIn("저자이름", str(rows)); self.assertNotIn("내용", str(rows))
