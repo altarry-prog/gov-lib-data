@@ -33,3 +33,23 @@ class T(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TYear(unittest.TestCase):
+    def test_alias_and_missing_column(self):
+        """해마다 칸 이름이 달라도 별칭으로 읽고, 별칭도 없는 칸은 0 이 아니라 '계산 안 됨'(H28 요청)."""
+        with tempfile.TemporaryDirectory() as d:
+            t = os.path.join(d, "data", "libsta_ref", "tables"); os.makedirs(t)
+            cols = ["도서관명", "지역", "시군구", "국내서_합계", "국외서_합계", "결산액_합계"]
+            buf = io.StringIO(); w = csv.writer(buf); w.writerow(cols); w.writerow(["가", "경기", "부천시", "1000", "0", "50"])
+            with gzip.open(os.path.join(t, "2024_원자료_분석용.csv.gz"), "wt", encoding="utf-8-sig") as f:
+                f.write(buf.getvalue())
+            os.makedirs(os.path.join(d, "data", "population"))
+            with open(os.path.join(d, "data", "population", "by_sigungu.csv"), "w", encoding="utf-8-sig", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=["시도", "시군구", "총인구"]); w.writeheader(); w.writerow({"시도": "경기도", "시군구": "부천시", "총인구": "1000"})
+            os.makedirs(os.path.join(d, "catalog")); shutil.copy(I.DEF, os.path.join(d, "catalog", "indicators.json"))
+            I.run(root=d, defs=os.path.join(d, "catalog", "indicators.json"), today="2026-12-07", log=lambda *a: None, year="2024", latest=False)
+            rows = {r["지표id"]: r for r in csv.DictReader(open(os.path.join(d, "data", "indicators", "by_sigungu_2024.csv"), encoding="utf-8-sig"))}
+            self.assertEqual(rows["budget_pc"]["값"], "50.0")          # '2025년도 결산액_합계' → 2024 '결산액_합계'
+            self.assertEqual(rows["loans_pc"]["상태"], "계산 안 됨")    # 대출 칸 없음 → 0 이 아님
+            self.assertFalse(os.path.exists(os.path.join(d, "data", "indicators", "by_sigungu.csv")))
