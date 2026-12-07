@@ -16,6 +16,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
+      - name: 비공개로 옮긴 앞선 자료 되돌리기(H27, 이어받기·계산용)
+        continue-on-error: true
+        env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}" }
+        run: bash collectors/move_private.sh restore data/mcst
       - name: 시험
         run: python3 -m unittest discover -s tests
       - name: 내려받기
@@ -38,6 +42,11 @@ jobs:
             gh release upload "$tag" "$f" -R "$R" --clobber || { sleep 10; gh release upload "$tag" "$f" -R "$R" --clobber; } || { bad=$((bad+1)); echo "::warning::올리기 실패 $f"; }
           done
           echo "올리기 실패 $bad 건"
+      - name: 이용조건 애매한 자료는 비공개로 옮기기(culture-research Release from-public, H27)
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}" }
+        run: bash collectors/move_private.sh
       - name: 목록 반영
         if: ${{ !cancelled() }}
         run: |

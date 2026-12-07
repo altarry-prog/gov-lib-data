@@ -1,10 +1,22 @@
 #!/usr/bin/env bash
 # 이용조건이 애매한 자료 → 비공개 culture-research Release 'from-public'(폴더마다 tar.gz, 덮어쓰기). 올리기 성공한 폴더만 공개 쪽에서 뺀다.
 # 한 폴더 실패로 멈추지 않는다(그 폴더는 공개 쪽에 남고 다음 실행에 다시). GH_TOKEN=DATA_REPOS_TOKEN 이 필요하다.
+# restore <폴더…> : 옮겨 둔 폴더를 Release 에서 받아 되돌린다(이어받기·계산에 앞선 자료가 필요한 워크플로가 처음에 부름).
 set -u
 REPO=altarry-prog/culture-research
 TAG=from-public
 if [ -z "${GH_TOKEN:-}" ]; then echo "::warning::GH_TOKEN 없음 — 옮기지 않음"; exit 0; fi
+if [ "${1:-}" = "restore" ]; then
+  shift; mkdir -p /tmp/pr; n=0
+  for d in "$@"; do
+    name=$(echo "$d" | tr '/' '_').tar.gz
+    grep -q '비공개로 옮김' "$d/meta.json" 2>/dev/null || continue   # 아직 안 옮긴 폴더는 그대로
+    for i in 1 2 3; do gh release download "$TAG" -R "$REPO" -p "$name" -D /tmp/pr --clobber >/dev/null 2>&1 && break; sleep $((i*10)); done
+    [ -f "/tmp/pr/$name" ] && tar xzf "/tmp/pr/$name" && n=$((n+1)) || echo "::warning::$d 되돌리기 실패"
+    rm -f "/tmp/pr/$name"
+  done
+  echo "비공개에서 되돌림 $n"; exit 0
+fi
 gh release view "$TAG" -R "$REPO" >/dev/null 2>&1 || gh release create "$TAG" -R "$REPO" --title "공개 저장소에서 옮긴 자료" --notes "gov-lib-data 에서 이용조건이 애매해 비공개로 옮긴 자료(폴더마다 tar.gz). catalog/private_move.json 참고." >/dev/null || { echo "::warning::Release 만들기 실패"; exit 0; }
 mkdir -p /tmp/pm
 n=0; f=0

@@ -1,6 +1,7 @@
 {
  "설명": "이용조건이 애매한 자료는 공개 저장소에서 빼고 비공개 culture-research Release 'from-public' 에 옮긴다(2026-12-07 사용자 결정: 애매하면 비공개, 나중에 모두 비공개 예정). 공개 쪽에는 meta.json 만 남는다.",
  "옮길 판정": ["협의 필요"],
- "더 옮길 자료": ["data/mcst-press", "data/indie-bookstores", "data/used-bookstores", "data/kopis-venues", "data/seoul-libraries"],
- "나중에": "data/libsta·libsta_ref·lofin·mcst 는 근거 숫자 표·시설 ID 잇기의 입력이라, 그쪽이 비공개 저장소에서 읽도록 바꾼 뒤 옮긴다"
+ "더 옮길 자료": ["data/mcst-press", "data/indie-bookstores", "data/used-bookstores", "data/kopis-venues", "data/seoul-libraries",
+  "data/libsta", "data/libsta_small", "data/libsta_disabled", "data/libsta_ref", "data/lofin", "data/mcst", "data/library_facility", "data/facility_link"],
+ "되돌리기": "libsta·libsta_ref·lofin·mcst·library_facility·facility_link 는 이어받기·계산 입력이라, 쓰는 워크플로가 처음에 move_private.sh restore 로 되돌린 뒤 끝에 다시 옮긴다(culture-stats·libsta-ref·lofin·mcst-stat·mcst-reports·unify). 시군구 집계(data/indicators)는 공개로 둔다"
 }
