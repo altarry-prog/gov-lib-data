@@ -135,3 +135,51 @@ class ErrorEnvelopeTest(unittest.TestCase):
             self.assertIn("bid|도서관|2026-11", st["끝난"])
             self.assertEqual(st["실패"], {})
             self.assertGreaterEqual(len(calls), 3)
+
+
+class TQuota(unittest.TestCase):
+    def setUp(self):
+        os.environ["DATA_GO_KR_KEY"] = "SECRETK"
+        old = G.time.sleep
+        G.time.sleep = lambda *a: None
+        self.addCleanup(setattr, G.time, "sleep", old)
+
+    def test_per_kind_limits_and_429_requeued(self):
+        n = {"bid": 0, "prespec": 0}
+        def get(u):
+            if "BidPublicInfoService02" in u:
+                n["bid"] += 1
+            if "HrcspSsstndrdInfoService" in u:
+                n["prespec"] += 1
+                raise OSError("HTTP Error 429: Too Many Requests")   # 개발계정 한도
+            if "CntrctInfoService" in u:
+                raise RuntimeError("끊김 SECRETK")
+            return resp([])
+        with tempfile.TemporaryDirectory() as d:
+            st = {"판": 2, "끝난": {}, "실패": {"bid|도서관|2025-01": {"날짜": "2026-12-06", "오류": "HTTP Error 429: Too Many Requests"},
+                                            "result|도서관|2025-01": {"날짜": "2026-12-06", "오류": "07 입력범위값"}}}
+            json.dump(st, open(os.path.join(d, "_state.json"), "w", encoding="utf-8"))
+            m = G.run(since=(2026, 1), get=get, out=d, today=dt.date(2026, 1, 20), log=lambda *a: None, wait=0,
+                      limits={"bid": 5, "prespec": 3}, parallel=True)
+            s = json.load(open(os.path.join(d, "_state.json"), encoding="utf-8"))
+            self.assertNotIn("bid|도서관|2025-01", s["실패"])        # 429 실패는 지워 다시 받음
+            self.assertIn("result|도서관|2025-01", s["실패"])         # 다른 실패는 그대로
+            self.assertLessEqual(n["bid"], 5)
+            self.assertLessEqual(n["prespec"], 3)
+            self.assertEqual(m["종류별"]["bid"]["한도"], 5)
+            self.assertTrue(any(k.startswith("contract|") for k in s["실패"]))   # 망 오류는 그 묶음만 실패로 적고 계속
+            self.assertNotIn("SECRETK", json.dumps(m, ensure_ascii=False))
+            self.assertGreater(m["운영계정 남은 묶음"], 0)
+
+    def test_check_key_status(self):
+        def get(u):
+            if "HrcspSsstndrdInfoService" in u:
+                return "<OpenAPI_ServiceResponse><cmmMsgHeader><returnReasonCode>30</returnReasonCode><returnAuthMsg>SERVICE_KEY_IS_NOT_REGISTERED_ERROR</returnAuthMsg></cmmMsgHeader></OpenAPI_ServiceResponse>"
+            if "CntrctInfoService" in u:
+                raise OSError("HTTP Error 429: Too Many Requests")
+            return resp([{"bidNtceNm": "도서관 연구 용역", "cntrctNm": "x"}], 1)
+        with tempfile.TemporaryDirectory() as d:
+            r = G.check(get=get, today=dt.date(2026, 12, 7), out=os.path.join(d, "c.json"))
+            self.assertEqual(r["bid"]["키"], "됨")
+            self.assertEqual(r["prespec"]["키"], "안 됨")
+            self.assertEqual(r["contract"]["키"], "한도(429)")
