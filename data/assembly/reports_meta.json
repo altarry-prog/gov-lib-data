@@ -5,7 +5,7 @@
   "https://open.assembly.go.kr/portal/openapi/AUDITREPORTRESULT",
   "https://open.assembly.go.kr/portal/openapi/nfvmtaqoaldzhobsw"
  ],
- "수집일": "2026-12-06",
+ "수집일": "2026-12-07",
  "이용조건": "열린국회정보 오픈API(출처: 국회사무처 열린국회정보 표시)",
  "뺀 칸": "의원 이름(ASBLM_NM)",
  "국정감사 결과보고서": {
