@@ -64,6 +64,9 @@ jobs:
       - name: 보고서 받은 수 저장
         if: ${{ !cancelled() }}
         run: |
+          # 12-07: '목록 반영' 단계를 건너뛰면 이름이 없어 커밋이 실패(exit 128)하고 이어 달리기가 끊겼다
+          git config user.name "gov-lib-data bot"
+          git config user.email "actions@users.noreply.github.com"
           git add data/research/reports_progress.json data/research/prism_report_skip.json 2>/dev/null || true
           git diff --cached --quiet || { git commit -m "research: 보고서 원문 받은 수"; for i in 1 2 3 4 5; do git pull --rebase --autostash -q && git push -q && break; sleep $((i*10)); done; }
       - name: 남았으면 바로 다음 실행(쉬지 않기, 성공했을 때만)
