@@ -37,3 +37,26 @@ class T(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TResume(unittest.TestCase):
+    def test_stop_on_429_then_resume(self):
+        import urllib.error
+        state = {"limit": True}
+        def get(u, timeout=60):
+            q = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(u).query))
+            if "getDisConvFaclList" in u:
+                if q["siDoNm"] == "경기도":
+                    if state["limit"]:
+                        raise OSError("HTTP Error 429: Too Many Requests")
+                    return LIST
+                return "<facInfoList></facInfoList>"
+            return EVAL
+        with tempfile.TemporaryDirectory() as d:
+            m = A.run(out=d, key="K7", get=get, today=dt.date(2026, 12, 7), log=lambda *a: None, wait=0)
+            self.assertTrue(m["호출 한도에 걸림"]); self.assertNotIn("경기도", m["다 받은 시도"]); self.assertNotIn("강원특별자치도", m["다 받은 시도"])
+            state["limit"] = False
+            calls = []
+            m = A.run(out=d, key="K7", get=lambda u, timeout=60: (calls.append(u), get(u))[1], today=dt.date(2026, 12, 8), log=lambda *a: None, wait=0)
+            self.assertFalse(any("%EC%84%9C%EC%9A%B8" in u for u in calls))   # 서울은 다시 안 부름
+            self.assertEqual(m["상태"], "성공"); self.assertEqual(m["도서관"], 1)

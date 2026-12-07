@@ -103,8 +103,22 @@ def run(out=OUT, key=None, get=http_get, minutes=40, today=None, log=print, wait
         json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         return meta
     t0, libs, fails, probe = time.time(), {}, [], ""
+    lp, mp = os.path.join(out, "library.csv"), os.path.join(out, "meta.json")
+    if os.path.exists(lp):   # 이어받기(2026-12-07: 하루 호출 한도 429 로 시도 14곳이 빠짐)
+        libs = {r["시설ID"]: r for r in csv.DictReader(open(lp, encoding="utf-8-sig"))}
+    old_meta = json.load(open(mp, encoding="utf-8")) if os.path.exists(mp) else {}
+    done = set(old_meta.get("다 받은 시도") or []) if old_meta.get("수집일", "")[:7] == today.isoformat()[:7] else set()
+    if not done:
+        libs = {k: v for k, v in libs.items() if v.get("기구표")}   # 새 달이면 목록을 다시 받되, 받아 둔 기구표는 쓴다
+        keep_eval = {k: v.get("기구표") for k, v in libs.items()}
+        libs = {}
+    else:
+        keep_eval = {}
+    limited = False
     for sido in SIDOS:
-        page = 1
+        if sido in done or limited:
+            continue
+        page, ok = 1, True
         while page <= 400:
             if time.time() - t0 > minutes * 60:
                 fails.append("시간 다 됨")
@@ -113,6 +127,7 @@ def run(out=OUT, key=None, get=http_get, minutes=40, today=None, log=print, wait
                 txt = call(get, key, "getDisConvFaclList", siDoNm=sido, pageNo=page, numOfRows=500, wait=wait)
             except Exception as e:  # noqa: BLE001
                 fails.append(f"{sido} {page}쪽: {e}")
+                ok, limited = False, "429" in str(e)
                 break
             try:
                 rows = items_of(txt)
@@ -124,13 +139,17 @@ def run(out=OUT, key=None, get=http_get, minutes=40, today=None, log=print, wait
             for r in rows:
                 nm = r.get("faclNm", "")
                 if LIB.search(nm) and r.get("wfcltId"):
-                    libs[r["wfcltId"]] = {"시설ID": r["wfcltId"], "시설명": nm, "시설유형": r.get("faclTyCd", "") or r.get("faclTyNm", ""), "시도": sido,
-                                          "시군구": sgg_of(r.get("lcMnad", "") or r.get("addr", ""), sido)}
+                    libs[r["wfcltId"]] = {"기구표": keep_eval.get(r["wfcltId"], ""), **{"시설ID": r["wfcltId"], "시설명": nm, "시설유형": r.get("faclTyCd", "") or r.get("faclTyNm", ""), "시도": sido,
+                                          "시군구": sgg_of(r.get("lcMnad", "") or r.get("addr", ""), sido)}}
             if len(rows) < 500:
                 break
             page += 1
-            time.sleep(0.3 if wait else 0)
+        if ok and not (fails and fails[-1] == "시간 다 됨"):
+            done.add(sido)
+            time.sleep(1 if wait else 0)
     for lid, row in list(libs.items()):
+        if row.get("기구표") or limited:
+            continue
         if time.time() - t0 > minutes * 60:
             fails.append("시간 다 됨(기구표)")
             break
@@ -139,7 +158,9 @@ def run(out=OUT, key=None, get=http_get, minutes=40, today=None, log=print, wait
             row["기구표"] = ", ".join(x.get("evalInfo", "") for x in its if x.get("evalInfo"))
         except Exception as e:  # noqa: BLE001
             fails.append(f"기구표 {lid}: {e}")
-        time.sleep(0.2 if wait else 0)
+            if "429" in str(e):
+                limited = True
+        time.sleep(1 if wait else 0)
     rows = sorted(libs.values(), key=lambda r: (r["시도"], r["시군구"], r["시설명"]))
     with open(os.path.join(out, "library.csv"), "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=["시설ID", "시설명", "시설유형", "시도", "시군구", "기구표"], extrasaction="ignore")
@@ -158,7 +179,8 @@ def run(out=OUT, key=None, get=http_get, minutes=40, today=None, log=print, wait
         for (sd, sg), a in sorted(agg.items()):
             for k, v in a.items():
                 w.writerow([sd, sg, k if k == "도서관 수" else f"{k} 갖춘 도서관 수", v, today.isoformat()])
-    meta.update({"도서관": len(rows), "실패": fails[:30], "상태": ("목록 기능 확인 필요" if not rows and probe else ("일부" if fails else "성공"))})
+    meta.update({"도서관": len(rows), "실패": fails[:30], "다 받은 시도": [x for x in SIDOS if x in done],
+                 "기구표 받은 곳": sum(1 for r in rows if r.get("기구표")), "호출 한도에 걸림": bool(limited), "상태": ("목록 기능 확인 필요" if not rows and probe else ("일부" if (fails or len(done) < len(SIDOS)) else "성공"))})
     if probe:
         meta["목록 응답 앞부분"] = probe
     json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
