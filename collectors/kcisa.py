@@ -100,7 +100,7 @@ def big_targets(check=None):
 
 def run_big(aid, log=print, get=None, root=ROOT):
     """API 하나를 끝까지 받는다(쪽 수 = 전체 건수 ÷ 한 쪽, 최대 2,000쪽). 결과는 data/_check/kcisa_big/<id>.json."""
-    keys = parse_keys("\n".join(os.environ.get(n, "") for n in ("KCISA_KEYS", "KCISA_KEYS2", "KCISA_KEYS3", "KCISA_KEYS4")))
+    keys = parse_keys("\n".join(os.environ.get(n, "") for n in ("KCISA_KEYS", "KCISA_KEYS2", "KCISA_KEYS3", "KCISA_KEYS4", "KCISA_KEYS5")))
     a = next((x for x in json.load(open(CAT, encoding="utf-8"))["apis"] if x["id"] == aid), None)
     out = os.path.join(root, "data", "_check", "kcisa_big", f"{aid}.json")
     os.makedirs(os.path.dirname(out), exist_ok=True)
@@ -189,7 +189,7 @@ def match(apis, keys, get=quick_get, log=print, workers=3):
 
 
 def run(only=None, log=print):
-    keys = parse_keys("\n".join(os.environ.get(n, "") for n in ("KCISA_KEYS", "KCISA_KEYS2", "KCISA_KEYS3", "KCISA_KEYS4")))
+    keys = parse_keys("\n".join(os.environ.get(n, "") for n in ("KCISA_KEYS", "KCISA_KEYS2", "KCISA_KEYS3", "KCISA_KEYS4", "KCISA_KEYS5")))
     apis = json.load(open(CAT, encoding="utf-8"))["apis"]
     if only:
         apis = [a for a in apis if a["id"] in set(only.split(","))]
