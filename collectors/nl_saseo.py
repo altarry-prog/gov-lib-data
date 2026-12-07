@@ -23,6 +23,18 @@ OUT = os.path.join(ROOT, "data", "nl_saseo")
 KEEP = {"recom_no": "추천번호", "recom_code": "분류번호", "drCodeName": "분류", "decode": "분류", "recom_title": "서명", "recom_publisher": "출판사",
         "recom_callno": "청구기호", "publish_year": "발행연도", "recom_year": "추천연도", "recom_month": "추천월", "recome_isbn": "ISBN", "recom_isbn": "ISBN",
         "control_no": "제어번호"}
+# 실제 응답은 recomNo·drCode·recomtitle·recompublisher·recomcallno·publishYear·recomYear·recomMonth·recomisbn·controlNo 처럼
+# 대소문자·밑줄이 섞여 온다(2026-12-07 첫 실행에서 분류만 들어옴). 소문자·밑줄 없앤 이름으로 맞춘다.
+NORM = {"recomno": "추천번호", "drcode": "분류번호", "recomcode": "분류번호", "drcodename": "분류", "decode": "분류", "recomtitle": "서명",
+        "recompublisher": "출판사", "recomcallno": "청구기호", "publishyear": "발행연도", "recomyear": "추천연도", "recommonth": "추천월",
+        "recomisbn": "ISBN", "recomeisbn": "ISBN", "isbn": "ISBN", "controlno": "제어번호"}
+SKIP = {"recomauthor", "author", "recomcontens", "recomcontents", "mokchfilepath", "recomfilepath", "recommokchfilepath"}   # 저자·목차·내용·그림
+
+
+def norm(k):
+    return k.replace("_", "").lower()
+
+
 COLS = ["추천번호", "분류번호", "분류", "서명", "출판사", "청구기호", "발행연도", "추천연도", "추천월", "ISBN", "제어번호"]
 
 
@@ -53,8 +65,10 @@ def parse(body):
     for it in items:
         r = {}
         for k, v in it.items():
-            if k in KEEP and v not in (None, ""):
-                r[KEEP[k]] = str(v).strip()
+            n = norm(k)
+            col = NORM.get(n) if n not in SKIP else None
+            if col and v not in (None, ""):
+                r[col] = str(v).strip()
         if r:
             rows.append(r)
     return rows, total
@@ -91,6 +105,7 @@ def run(out=OUT, key=None, get=http_get, first=2015, today=None, log=print, wait
         return {"상태": "키 없음"}
     lp = os.path.join(out, "list.csv")
     old = list(csv.DictReader(open(lp, encoding="utf-8-sig"))) if os.path.exists(lp) else []
+    old = [r for r in old if r.get("서명")]   # 서명 없는 줄(첫 실행의 칸 이름 어긋남)은 버리고 그 해를 다시 받는다
     have = {r.get("추천연도") for r in old}
     keep_old = [r for r in old if r.get("추천연도") != str(today.year)]
     got, fails, done = [], [], []
