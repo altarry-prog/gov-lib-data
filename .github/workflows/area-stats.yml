@@ -14,7 +14,7 @@ concurrency: { group: "${{ github.workflow }}", cancel-in-progress: false }
 jobs:
   area:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 170
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -40,12 +40,23 @@ jobs:
         continue-on-error: true
         env: { DATA_GO_KR_KEY: "${{ secrets.DATA_GO_KR_KEY }}" }
         run: python3 -u collectors/access_facility.py --minutes 40
+      - name: 공공도서관 건축물대장(준공연도·연면적, data/building)
+        if: ${{ github.event.inputs.only_school != 'yes' }}
+        timeout-minutes: 45
+        continue-on-error: true
+        env:
+          DATA_GO_KR_KEY: "${{ secrets.DATA_GO_KR_KEY }}"
+          SGIS_KEY: "${{ secrets.SGIS_KEY }}"
+          SGIS_SECRET: "${{ secrets.SGIS_SECRET }}"
+        run: |
+          git clone -q --depth 1 https://github.com/altarry-prog/culture-standard.git ../culture-standard || true
+          python3 -u collectors/building_register.py --standard ../culture-standard --minutes 40
       - name: 반영
         if: ${{ !cancelled() }}
         run: |
           git config user.name "gov-lib-data bot"
           git config user.email "actions@users.noreply.github.com"
-          git add -A data/schoollib data/sgis data/access_facility
+          git add -A data/schoollib data/sgis data/access_facility data/building
           git diff --cached --quiet || { git commit -qm "area-stats: $(date +%F) 학교도서관·읍면동 인구"; for i in 1 2 3 4 5; do git pull --rebase --autostash -q && git push -q && break; sleep $((i*10)); done; }
       - name: 학교도서관 남았으면 다음 실행(받은 묶음이 늘었을 때만)
         env: { GH_TOKEN: "${{ github.token }}" }

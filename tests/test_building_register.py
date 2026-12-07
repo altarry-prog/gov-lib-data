@@ -1,0 +1,60 @@
+import csv, json, os, sys, tempfile, unittest, datetime as dt
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "collectors"))
+import building_register as B
+
+T = [{"연결id": "L1", "시도": "경기", "시군구": "부천시", "이름": "상동도서관", "주소": "경기도 부천시 길주로 1"},
+     {"연결id": "L2", "시도": "경기", "시군구": "부천시", "이름": "끊김도서관", "주소": "경기도 부천시 어딘가 2"},
+     {"연결id": "L3", "시도": "경기", "시군구": "부천시", "이름": "주소없는도서관", "주소": ""}]
+GEO = {"result": {"resultdata": [{"leg_cd": "4119210500", "jibun_main_no": "534", "jibun_sub_no": "0", "x": "123.4", "y": "567.8"}]}}
+BLD = {"response": {"body": {"items": {"item": [
+    {"bldNm": "주차동", "totArea": "9000", "useAprDay": "20000101", "mainPurpsCdNm": "자동차관련시설"},
+    {"bldNm": "상동도서관", "totArea": "4500.5", "useAprDay": "20070315", "mainPurpsCdNm": "교육연구시설"}]}}}}
+
+
+def get(u, timeout=60):
+    if "authentication" in u:
+        return json.dumps({"result": {"accessToken": "TOK9"}})
+    if "geocode" in u:
+        if "%EC%96%B4%EB%94%98%EA%B0%80" in u:   # '어딘가'
+            raise OSError("끊김")
+        return json.dumps(GEO)
+    assert "sigunguCd=41192" in u and "bjdongCd=10500" in u and "bun=0534" in u and "ji=0000" in u
+    return json.dumps(BLD)
+
+
+class T_(unittest.TestCase):
+    def test_pick_and_resume(self):
+        with tempfile.TemporaryDirectory() as d:
+            m = B.run(out=d, key="K1", skey="S1", ssecret="S2", get=get, today=dt.date(2026, 12, 7), log=lambda *a: None, wait=0, targets=T)
+            rows = list(csv.DictReader(open(os.path.join(d, "library_building.csv"), encoding="utf-8-sig")))
+            self.assertEqual(len(rows), 1)
+            r = rows[0]
+            self.assertEqual((r["사용승인연도"], r["경과연수"], r["연면적㎡"], r["건물 고른 방법"]), ("2007", "19", "4500.5", "건물 이름"))
+            body = open(os.path.join(d, "library_building.csv"), encoding="utf-8-sig").read()
+            self.assertNotIn("길주로", body); self.assertNotIn("567.8", body)
+            self.assertEqual(m["상태"], "일부"); self.assertEqual(m["주소 없음"], 1)
+            s = json.dumps(m, ensure_ascii=False)
+            for k in ("K1", "S1", "S2", "TOK9"):
+                self.assertNotIn(k, s)
+            calls = []
+            B.run(out=d, key="K1", skey="S1", ssecret="S2", get=lambda u, timeout=60: (calls.append(u), get(u))[1],
+                  today=dt.date(2026, 12, 7), log=lambda *a: None, wait=0, targets=T)
+            self.assertFalse(any("sigunguCd" in u for u in calls))   # L1 은 다시 안 부름
+
+    def test_probe_when_no_legal_code(self):
+        def g2(u, timeout=60):
+            if "authentication" in u:
+                return json.dumps({"result": {"accessToken": "TOK9"}})
+            return json.dumps({"result": {"resultdata": [{"adm_cd": "31050", "x": "1", "y": "2"}]}})
+        with tempfile.TemporaryDirectory() as d:
+            m = B.run(out=d, key="K1", skey="S1", ssecret="S2", get=g2, today=dt.date(2026, 12, 7), log=lambda *a: None, wait=0, targets=T[:1])
+            self.assertEqual(m["상태"], "주소 변환 확인 필요")
+            self.assertIn("adm_cd", m["주소 변환 응답 칸"])
+
+    def test_no_key(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(B.run(out=d, key="", skey="", ssecret="", targets=T, log=lambda *a: None)["상태"], "키 없음")
+
+
+if __name__ == "__main__":
+    unittest.main()
