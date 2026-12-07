@@ -15,6 +15,8 @@ def fake(boom=None):
             raise OSError("끊김")
         if "adm_cd" not in q:
             return json.dumps({"errCd": 0, "result": [{"adm_cd": "31", "adm_nm": "경기도"}, {"adm_cd": "11", "adm_nm": "서울특별시"}]}).encode()
+        if q.get("low_search") == "1":
+            return json.dumps({"errCd": 0, "result": [{"adm_cd": "31050", "adm_nm": "부천시"}]}).encode()
         if path.endswith("household.json"):
             return json.dumps({"errCd": 0, "result": [{"adm_cd": "31050510", "household_cnt": "9000", "avg_family_member_cnt": "2.3"}]}).encode()
         return json.dumps({"errCd": 0, "result": [{"adm_cd": "31050510", "adm_nm": "상동", "population": "20000"}]}).encode()
@@ -28,6 +30,7 @@ class T(unittest.TestCase):
             rows = list(csv.DictReader(open(os.path.join(d, "emd_2023.csv"), encoding="utf-8-sig")))
             self.assertEqual(rows[0]["행정구역명"], "상동")
             self.assertEqual(rows[0]["가구"], "9000")
+            self.assertEqual(rows[0]["시군구"], "부천시")
             self.assertEqual(m["상태"], "일부")             # 서울 끊김은 건너뛰고 계속
             for root, _, fs in os.walk(d):
                 for f in fs:
