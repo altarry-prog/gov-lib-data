@@ -33,8 +33,9 @@ class T(unittest.TestCase):
 
     def test_names_inside_corp_fields_and_executor_are_blanked(self):
         r = G.clean({"corpList": "[1^주계약업체^단독^(주)가^홍길동^대한민국^^(주)가^^123][2^공동수급^분담^나^김철수^대한민국^^나^^456]",
-                     "opengCorpInfo": "가^123^홍길동^4550^0|나^456^김철수^1^2", "exctvNm": "권집행", "bidNtceNm": "도서관 연구 용역"})
+                     "opengCorpInfo": "가^123^홍길동^4550^0|나^456^김철수^1^2", "exctvNm": "권집행", "crdtrNm": "홍길동", "bidNtceNm": "도서관 연구 용역"})
         self.assertNotIn("exctvNm", r)
+        self.assertNotIn("crdtrNm", r)
         self.assertNotIn("홍길동", r["corpList"] + r["opengCorpInfo"])
         self.assertNotIn("김철수", r["corpList"] + r["opengCorpInfo"])
         self.assertIn("(주)가", r["corpList"])
