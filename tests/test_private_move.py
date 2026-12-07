@@ -1,4 +1,4 @@
-import json, os, shutil, sys, tempfile, unittest, datetime as dt
+import json, os, shutil, subprocess, sys, tempfile, unittest, datetime as dt
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "collectors"))
 import private_move as P
 
@@ -50,6 +50,53 @@ class T(unittest.TestCase):
             m = json.load(open(os.path.join(r, "data/kosis/meta.json"), encoding="utf-8"))
             self.assertIn("용량", m["비공개로 옮김"]["까닭"])
             self.assertNotIn("data/kosis", P.targets(r, big=True))   # 색인만 남으면 다시 안 잡힘
+
+
+class TShell(unittest.TestCase):
+    """12-08: 앞서 옮긴 묶음을 남은 일부로 덮어쓰지 않는다(가짜 gh 로 move_private.sh 를 돌림)."""
+    GH = """#!/usr/bin/env bash
+a="$*"
+case "$2" in
+ view) [ -n "$FAIL_VIEW" ] && [[ "$a" == *assets* ]] && exit 1; [[ "$a" == *assets* ]] && ls "$STORE"; exit 0;;
+ download) [ -n "$FAIL_DOWN" ] && exit 1; while [ $# -gt 0 ]; do [ "$1" = -p ] && p=$2; [ "$1" = -D ] && D=$2; shift; done; cp "$STORE/$p" "$D/";;
+ upload) cp "$4" "$STORE/";;
+esac
+"""
+
+    def go(self, **env):
+        r = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, r)
+        shutil.copytree(os.path.join(ROOT, "collectors"), os.path.join(r, "collectors"))
+        os.makedirs(os.path.join(r, "catalog"))
+        for f in ("license_rules.json", "private_move.json"):
+            shutil.copy(os.path.join(ROOT, "catalog", f), os.path.join(r, "catalog", f))
+        store, b = os.path.join(r, "store"), os.path.join(r, "bin")
+        os.makedirs(store), os.makedirs(b)
+        for n, t in (("gh", self.GH), ("sleep", "#!/bin/sh\n")):
+            open(os.path.join(b, n), "w").write(t)
+            os.chmod(os.path.join(b, n), 0o755)
+        mk(r, "old/data/mcst", "문화셈터", files=("tables.csv",))
+        os.remove(os.path.join(r, "old/data/mcst/meta.json"))
+        subprocess.run(["tar", "czf", os.path.join(store, "data_mcst.tar.gz"), "-C", os.path.join(r, "old"), "data/mcst"], check=True)
+        mk(r, "data/mcst", "문화셈터", files=("report_files.meta.json",))
+        mk(r, "data/mcst/mdss", "문화셈터", files=("x.csv",))
+        subprocess.run(["bash", "collectors/move_private.sh"], cwd=r, check=True, capture_output=True,
+                       env={**os.environ, "PATH": b + ":" + os.environ["PATH"], "STORE": store, "GH_TOKEN": "t", **env})
+        names = subprocess.run(["tar", "tzf", os.path.join(store, "data_mcst.tar.gz")], capture_output=True, text=True).stdout.split()
+        return r, [n for n in names if not n.endswith("/")]
+
+    def test_merges_with_earlier_archive(self):
+        r, names = self.go()
+        for n in ("data/mcst/tables.csv", "data/mcst/mdss/x.csv", "data/mcst/mdss/meta.json"):
+            self.assertIn(n, names)
+        self.assertNotIn("data/mcst/meta.json", names)
+        self.assertEqual(sorted(os.listdir(os.path.join(r, "data/mcst"))), ["meta.json", "report_files.meta.json"])
+
+    def test_network_error_leaves_everything(self):
+        for env in ({"FAIL_DOWN": "1"}, {"FAIL_VIEW": "1"}):
+            r, names = self.go(**env)
+            self.assertEqual(names, ["data/mcst/tables.csv"])
+            self.assertTrue(os.path.exists(os.path.join(r, "data/mcst/mdss/x.csv")))
 
 
 if __name__ == "__main__":

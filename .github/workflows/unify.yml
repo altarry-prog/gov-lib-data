@@ -19,6 +19,14 @@ jobs:
         continue-on-error: true
         env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}" }
         run: bash collectors/move_private.sh restore data/libsta data/libsta_ref data/lofin data/mcst data/library_facility data/facility_link
+      - name: 12-08 덮어써져 빠진 파일을 깃 기록에서 채우기(비공개 묶음이 다시 온전해지면 지워도 됨)
+        continue-on-error: true
+        run: |
+          git fetch -q --depth 1 origin 1694d1d660335bdf4dd607b5ec186c04a5db3c5c
+          for f in data/mcst/tables.csv data/mcst/reports.csv data/mcst/report_files.csv data/libsta/by_sigungu.csv data/libsta_ref/index.csv data/libsta_ref/national.csv data/libsta_ref/library_budget_by_sigungu_2025.csv; do
+            [ -e "$f" ] && continue
+            mkdir -p "$(dirname "$f")"; git show "1694d1d660335bdf4dd607b5ec186c04a5db3c5c:$f" > "$f" && echo "채움: $f" || rm -f "$f"
+          done
       - name: 시험
         run: python3 -m unittest discover -s tests
       - name: 공개 저장소 받기

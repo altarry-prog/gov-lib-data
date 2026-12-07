@@ -48,8 +48,10 @@ jobs:
           DATA_GO_KR_KEY: "${{ secrets.DATA_GO_KR_KEY }}"
           SGIS_KEY: "${{ secrets.SGIS_KEY }}"
           SGIS_SECRET: "${{ secrets.SGIS_SECRET }}"
+          MOVE_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}"
         run: |
           git clone -q --depth 1 https://github.com/altarry-prog/culture-standard.git ../culture-standard || true
+          GH_TOKEN="$MOVE_TOKEN" bash collectors/move_private.sh restore data/facility_link || true   # 12-08: 도서관 연결표가 비공개로 옮겨짐(H27). 반영 단계는 이 폴더를 올리지 않는다
           python3 -u collectors/building_register.py --standard ../culture-standard --minutes 40
       - name: 반영
         if: ${{ !cancelled() }}

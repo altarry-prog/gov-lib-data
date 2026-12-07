@@ -394,6 +394,17 @@ def save(job, res, root=ROOT, today=None):
             with open(mp, "w", encoding="utf-8") as f:
                 json.dump(old, f, ensure_ascii=False, indent=2)
             return old | {"상태": f"{res.get('상태')}(앞선 정리본 유지)"}
+    if rows and res.get("상태") == "일부" and os.path.exists(mp):
+        # 2026-12-08: 원천이 중간에 끊겨 200/2,844건만 받은 것이 앞서 다 받은 공연장 집계를 덮었다 → 앞선 것이 '성공'이고 더 많으면 그대로 둔다
+        try:
+            old = json.load(open(mp, encoding="utf-8"))
+        except (OSError, ValueError):
+            old = {}
+        if old.get("상태") == "성공" and int(old.get("받은건수") or 0) > len(rows):
+            old["마지막 실패"] = {"날짜": today, "상태": "일부", "비고": str(res.get("비고", ""))[:200]}
+            with open(mp, "w", encoding="utf-8") as f:
+                json.dump(old, f, ensure_ascii=False, indent=2)
+            return old | {"상태": "일부(앞선 정리본 유지)"}
     if job["kind"] == "business":
         def active(r):
             code = str(r.get("SALS_STTS_CD", r.get("DTL_SALS_STTS_CD", ""))).strip()

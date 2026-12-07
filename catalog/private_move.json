@@ -5,6 +5,6 @@
   "data/libsta", "data/libsta_small", "data/libsta_disabled", "data/libsta_ref", "data/lofin", "data/mcst", "data/library_facility", "data/facility_link"],
  "되돌리기": "libsta·libsta_ref·lofin·mcst·library_facility·facility_link 는 이어받기·계산 입력이라, 쓰는 워크플로가 처음에 move_private.sh restore 로 되돌린 뒤 끝에 다시 옮긴다(culture-stats·libsta-ref·lofin·mcst-stat·mcst-reports·unify). 시군구 집계(data/indicators)는 공개로 둔다",
  "용량으로 옮길 자료": ["data/kosis"],
- "남길 파일": {"data/kosis": ["tables.csv"]},
+ "남길 파일": {"data/kosis": ["tables.csv"], "data/mcst": ["report_files.meta.json"]},
  "용량 규칙": "공개 데이터 저장소는 앞으로도 쌓이므로 본문에는 meta.json·색인·시군구 집계만 둔다. 표마다·원본 파일은 비공개 culture-research Release 로(2026-12-07 사용자 결정). 과거 기록은 다시 쓰지 않는다. '용량으로 옮길 자료'는 그 자료를 받는 워크플로가 move_private.sh <폴더> 로 이름을 줄 때만 옮긴다."
 }
