@@ -1,12 +1,12 @@
-﻿culGrpName,culHomeUrl,culName,gpsX,gpsY,resultCode,resultMsg,seq
-,,,,,00,정상입니다.,
-박물관,https://www.nyj.go.kr/museum/index.do,남양주시립박물관,127.244374878,37.5463855123,,,3380
-박물관,http://jeju.museum.go.kr/,국립제주박물관,126.548880801416,33.51361569056725,,,181
-박물관,http://www.museum.go.kr,국립중앙박물관,126.98023689950804,37.52406305836529,,,984
-박물관,https://oldmaps.khu.ac.kr/,경희대학교 선승관,127.0811888728517,37.23979979863429,,,4839
-박물관,https://cjkcm.org/,한국공예관 문화제조창,127.49236515023594,36.65607495164935,,,1511
-박물관,http://museum.kookmin.ac.kr/,국민대학교 국제관,126.99845688052815,37.61033280164319,,,262
-박물관,http://cheongju.museum.go.kr/,국립청주박물관,127.5119657837681,36.64979257808044,,,185
-박물관,https://buyeo.museum.go.kr/index.do,국립부여박물관,126.91910503507899,36.27642510908042,,,178
-박물관,http://gongju.museum.go.kr/,국립공주박물관,127.11209320817734,36.46557056789943,,,172
-박물관,http://www.lighting-museum.com/,조명박물관,126.967530634184,37.8360952402573,,,6224
+﻿culGrpName,culHomeUrl,culName,resultCode,resultMsg,seq
+,,,00,정상입니다.,
+박물관,https://www.nyj.go.kr/museum/index.do,남양주시립박물관,,,3380
+박물관,http://jeju.museum.go.kr/,국립제주박물관,,,181
+박물관,http://www.museum.go.kr,국립중앙박물관,,,984
+박물관,https://oldmaps.khu.ac.kr/,경희대학교 선승관,,,4839
+박물관,https://cjkcm.org/,한국공예관 문화제조창,,,1511
+박물관,http://museum.kookmin.ac.kr/,국민대학교 국제관,,,262
+박물관,http://cheongju.museum.go.kr/,국립청주박물관,,,185
+박물관,https://buyeo.museum.go.kr/index.do,국립부여박물관,,,178
+박물관,http://gongju.museum.go.kr/,국립공주박물관,,,172
+박물관,http://www.lighting-museum.com/,조명박물관,,,6224

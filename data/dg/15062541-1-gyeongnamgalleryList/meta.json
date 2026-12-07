@@ -10,7 +10,6 @@
   "원천": "https://www.data.go.kr/data/15062541/openapi.do",
   "호출주소": "https://apis.data.go.kr/6480000/gyeongnamgallery/gyeongnamgalleryList",
   "남긴칸": [
-    "delegatee",
     "entid",
     "homepage",
     "items",
