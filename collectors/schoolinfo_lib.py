@@ -161,9 +161,19 @@ def run(out=OUT, key=None, get=http_get, today=None, log=print, wait=3, sgg=None
         old = json.load(open(os.path.join(out, "meta.json"), encoding="utf-8"))
     except (OSError, ValueError):
         pass
+    # 2026-12-07: 앞선 실행이 남긴 파일인데 '줄 수'에 빠진 묶음(2024 초등·중학교 6개)은 파일에서 세어 채운다 — 현황판이 39/45로 멈춰 보였음
+    disk = {}
+    for y in range(today.year - 2, today.year + 1):
+        for kn in KINDS.values():
+            for dn in DEPTHS.values():
+                p = os.path.join(out, str(y), f"{kn}_{dn}.csv")
+                gk = f"{y} {kn} {dn}"
+                if gk not in counts and gk not in (old.get("줄 수") or {}) and os.path.exists(p):
+                    with open(p, encoding="utf-8-sig") as f:
+                        disk[gk] = max(0, sum(1 for _ in f) - 1)
     meta = {"원천": "학교알리미 OpenAPI 학교도서관 현황(apiType 58)", "원천주소": "https://www.schoolinfo.go.kr/ng/go/pnnggo_a01_l0.do",
             "호출": BASE, "수집일": today.isoformat(), "이용조건": LICENSE, "분류": DEPTHS, "학교급": KINDS,
-            "줄 수": {**old.get("줄 수", {}), **counts}, "받은 날": {**old.get("받은 날", {}), **stamp}, "건너뜀": skipped[:40], "빈 응답 예": first_reply,
+            "줄 수": {**disk, **old.get("줄 수", {}), **counts}, "받은 날": {**old.get("받은 날", {}), **stamp}, "건너뜀": skipped[:40], "빈 응답 예": first_reply,
             "주의": "최근 3년만 제공. 학교 이름은 기관이라 남기고 사람 이름·연락처 칸은 버림",
             "시간 다 됨": out_of_time,
             "상태": "일부" if skipped else ("완료" if counts else "자료 없음")}
