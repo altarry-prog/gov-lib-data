@@ -209,3 +209,22 @@ class TRefetch(unittest.TestCase):
             self.assertTrue(os.path.exists(os.path.join(d, "raw2", "1001.csv")))
             s = FB.run(out, os.path.join(d, "raw3"), "K", get=get, post=post, rows=LIST[:1], today="2026-12-08", log=lambda *a: None, delay=0, refetch_path=lp)
             self.assertEqual(s["이번에 본 것"], 0)      # 한 번 다시 받았으면 끝
+
+    def test_failed_refetch_keeps_earlier_success(self):
+        # 2026-12-08: 원본 다시 받기가 망 오류로 실패해도 끝까지 가고, 앞서 받은 자료는 '받은 자료'에 남는다. 7일 뒤 다시.
+        def broken(url, timeout=0):
+            if "FILE_1001" in url:
+                raise OSError("timed out")
+            return get(url)
+        with tempfile.TemporaryDirectory() as d:
+            out, lp = os.path.join(d, "data"), os.path.join(d, "refetch.txt")
+            go = lambda g, day: FB.run(out, os.path.join(d, "raw" + day), "K", get=g, post=post, rows=LIST, today=day, log=lambda *a: None, delay=0, refetch_path=lp)
+            go(get, "2026-12-01")
+            open(lp, "w", encoding="utf-8").write("# 2026-12-07 원본 없음\n1001\n1004\n")
+            s = go(broken, "2026-12-07")
+            self.assertEqual((s["이번에 본 것"], s["받은 자료"], s["실패"]), (2, 2, 0))
+            st = FB.load_state(os.path.join(out, "_state.csv"))["1001"]
+            self.assertTrue(st["상태"].startswith("성공") and st["비고"].startswith(FB.KEPT))
+            self.assertEqual(go(get, "2026-12-08")["이번에 본 것"], 0)
+            self.assertEqual(go(get, "2026-12-14")["이번에 본 것"], 1)
+            self.assertEqual(FB.load_state(os.path.join(out, "_state.csv"))["1001"]["비고"], "")

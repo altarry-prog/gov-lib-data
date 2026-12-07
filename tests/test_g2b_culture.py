@@ -183,3 +183,27 @@ class TQuota(unittest.TestCase):
             self.assertEqual(r["bid"]["키"], "됨")
             self.assertEqual(r["prespec"]["키"], "안 됨")
             self.assertEqual(r["contract"]["키"], "한도(429)")
+
+
+class TYearFiles(unittest.TestCase):
+    def test_old_years_go_to_own_files_and_come_back(self):
+        # 2026-12-08: contract.csv 하나가 100MB 를 넘어 push 가 거절됨 → 최근 두 해만 <종류>.csv, 그 전은 해마다. 망 오류가 나도 앞선 줄은 남는다
+        os.environ["DATA_GO_KR_KEY"] = "K"
+        old = G.time.sleep
+        G.time.sleep = lambda *a: None
+        self.addCleanup(setattr, G.time, "sleep", old)
+        def broken(u):
+            raise OSError("timed out")
+        with tempfile.TemporaryDirectory() as d:
+            src = [("A", "2016-03-01"), ("B", "2025-03-01"), ("C", "2026-01-02"), ("D", ""), ("E", "2024-12-31")]
+            with open(os.path.join(d, "contract.csv"), "w", encoding="utf-8-sig", newline="") as f:
+                w = csv.writer(f)
+                w.writerow(["_id", "cntrctCnclsDate", "cntrctNm"])
+                w.writerows([i, y, "도서관 용역"] for i, y in src)
+            ids = lambda n: [r["_id"] for r in csv.DictReader(open(os.path.join(d, n), encoding="utf-8-sig"))]
+            for _ in range(2):   # 두 번째는 나눈 파일에서 다시 읽음
+                m = G.run(since=(2026, 1), get=broken, out=d, today=dt.date(2026, 1, 20), log=lambda *a: None, wait=0)
+                self.assertEqual(m["건수"]["contract"], 5)
+                self.assertEqual((ids("contract.csv"), ids("contract-2016.csv"), ids("contract-2024.csv")), (["B", "C", "D"], ["A"], ["E"]))
+            m = G.run(since=(2026, 12), get=broken, out=d, today=dt.date(2027, 1, 5), log=lambda *a: None, wait=0)
+            self.assertEqual((ids("contract.csv"), ids("contract-2025.csv"), m["건수"]["contract"]), (["C", "D"], ["B"], 5))
