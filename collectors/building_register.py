@@ -61,9 +61,16 @@ def fetch(get, u, secrets, tries=3, wait=3):
 
 def first(d, names):
     for n in names:
-        if str(d.get(n, "")).strip():
-            return str(d[n]).strip()
+        v = d.get(n)
+        if v is not None and str(v).strip() and str(v).strip().lower() not in ("none", "null"):
+            return str(v).strip()
     return ""
+
+
+def jibun_from_text(addr):
+    """지번 주소 글자에서 본번·부번(끝의 '123-4' 또는 '산 12')."""
+    m = re.search(r"(산\s*)?(\d+)(?:-(\d+))?\s*$", (addr or "").strip())
+    return (m.group(2), m.group(3) or "0", bool(m.group(1))) if m else None
 
 
 def jibun_of(rd):
@@ -153,7 +160,7 @@ def run(out=OUT, root=ROOT, standard=None, key=None, skey=None, ssecret=None, ge
     have = {r["연결id"]: r for r in csv.DictReader(open(path, encoding="utf-8-sig"))} if os.path.exists(path) else {}
     targets = targets if targets is not None else load_targets(root, standard)
     t0, fails, probe, no_addr, no_bld = time.time(), [], "", 0, 0
-    shapes, samples = {}, []
+    shapes, samples, probe2 = {}, [], ""
     tok = ""
     try:
         d = json.loads(fetch(get, SGIS + "auth/authentication.json?" + urllib.parse.urlencode({"consumer_key": skey, "consumer_secret": ssecret}), secrets, wait=wait))
@@ -178,12 +185,25 @@ def run(out=OUT, root=ROOT, standard=None, key=None, skey=None, ssecret=None, ge
             g = json.loads(fetch(get, SGIS + "addr/geocode.json?" + urllib.parse.urlencode({"accessToken": tok, "address": t["주소"]}), secrets + [tok], wait=wait))
             rds = (g.get("result") or {}).get("resultdata") or []
             jb = jibun_of(rds[0]) if rds else None
+            if not jb and rds and len(re.sub(r"\D", "", first(rds[0], LEG))) >= 10 and first(rds[0], ("x",)) and first(rds[0], ("y",)):
+                # 2026-12-07: 도로명주소로 찾으면 jibun_main_no 가 비어(null) 온다 → 좌표로 지번 주소를 다시 묻는다(좌표는 메모리에서만)
+                rg = json.loads(fetch(get, SGIS + "addr/rgeocode.json?" + urllib.parse.urlencode({"accessToken": tok, "x_coor": rds[0]["x"], "y_coor": rds[0]["y"], "addr_type": "21"}),
+                                      secrets + [tok], wait=wait))
+                rr = (rg.get("result") or [{}])
+                rr = rr[0] if isinstance(rr, list) and rr else (rr if isinstance(rr, dict) else {})
+                jt = jibun_from_text(first(rr, ("full_addr", "jibun_addr", "addr")))
+                if jt and not jt[2]:
+                    leg = re.sub(r"\D", "", first(rds[0], LEG))
+                    jb = (leg[:5], leg[5:10], jt[0].zfill(4)[-4:], jt[1].zfill(4)[-4:])
+                    shapes["좌표로 지번 찾음"] = shapes.get("좌표로 지번 찾음", 0) + 1
+                elif not probe2:
+                    probe2 = "역지오코딩 칸: " + ", ".join(sorted(rr.keys())) if rr else "역지오코딩 빈 응답: " + hide(json.dumps({k: v for k, v in rg.items() if k != "result"}, ensure_ascii=False), secrets + [tok])[:120]
             if not jb:
                 if rds and not probe:
                     probe = ", ".join(sorted(rds[0].keys()))
                 if rds:   # 왜 못 바꿨는지 모양만 남긴다(지역 코드 길이·지번 유무, 좌표·주소는 안 남김)
                     r0 = rds[0]
-                    why = f"leg_cd {len(re.sub(r'[^0-9]', '', str(r0.get('leg_cd', ''))))}자리, 본번 {'있음' if str(r0.get('jibun_main_no', '')).strip() else '없음'}"
+                    why = f"leg_cd {len(re.sub(r'[^0-9]', '', str(r0.get('leg_cd', ''))))}자리, 본번 {'있음' if first(r0, MAIN) else '없음'}"
                     shapes[why] = shapes.get(why, 0) + 1
                     if len(samples) < 3:
                         samples.append({k: str(r0.get(k, "")) for k in ("sido_cd", "sgg_cd", "adm_cd", "leg_cd", "ri_cd", "addr_type")})
@@ -226,6 +246,8 @@ def run(out=OUT, root=ROOT, standard=None, key=None, skey=None, ssecret=None, ge
                  "주의": "도로명주소→지번으로 찾은 것이라 한 대지에 여러 동이면 '건물 고른 방법'을 본다. 복합건물·임차 도서관은 건물 전체 연면적일 수 있다."})
     if probe:
         meta["주소 변환 응답 칸"] = probe
+    if probe2:
+        meta["역지오코딩 확인"] = probe2
     if shapes:
         meta["못 바꾼 모양"] = shapes
         meta["못 바꾼 예(지역 코드만)"] = samples
