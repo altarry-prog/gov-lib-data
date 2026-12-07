@@ -243,8 +243,10 @@ def build(get_text=http_text, today=None):
     if m:
         d = m.get("통계표자료") or {}
         rows.append(item("mcst-stat", int(d.get("누적") or 0), int(m.get("통계표") or 0), "표", f"문체부 통계표 · 실패 {d.get('실패', 0)} · 조사 원자료(MDSS) {(m.get('MDSS') or {}).get('조사연도', '')}개 조사·연도"))
-        if d.get("남음") == 0 and int(d.get("누적") or 0) < int(m.get("통계표") or 0):   # 2026-12-03: 수집기가 남은 표 없다고 하면 멈춤 이유를 적는다
-            rows[-1]["멈춤"] = f"남은 표 없음 — 못 받은 {int(m.get('통계표') or 0) - int(d.get('누적') or 0)}표는 원천 오류(실패 {d.get('실패', 0)})·빈 표"
+        if d.get("남음") == 0 and int(d.get("누적") or 0) < int(m.get("통계표") or 0):   # 2026-12-07 사용자: 남은 표가 없으면 '완료'로 본다
+            gap = int(m.get("통계표") or 0) - int(d.get("누적") or 0)
+            rows[-1].update({"진행률": 100.0, "전체": int(d.get("누적") or 0),
+                             "비고": rows[-1]["비고"] + f" · 완료(받을 수 있는 표 다 받음, 못 받은 {gap}표는 원천 오류·빈 표)"})
 
     m = jload("data/mcst/report_files.meta.json")
     if m:
