@@ -1,0 +1,18 @@
+{
+ "자료": "공공도서관 건축물대장(표제부) 준공연도·연면적",
+ "원천": "https://www.data.go.kr/data/15134735/openapi.do",
+ "주소 변환": "SGIS 주소 좌표 변환(좌표는 저장 안 함)",
+ "수집일": "2026-12-07",
+ "이용조건": "공공데이터포털 이용허락범위 제한 없음(출처: 국토교통부 건축HUB)",
+ "뺀 칸": "주소·좌표·대지위치",
+ "대상": 1328,
+ "붙임": 0,
+ "주소 없음": 223,
+ "건물 못 찾음": 1104,
+ "실패": [
+  "L2060147016: HTTP Error 503: Service Unavailable"
+ ],
+ "상태": "주소 변환 확인 필요",
+ "주의": "도로명주소→지번으로 찾은 것이라 한 대지에 여러 동이면 '건물 고른 방법'을 본다. 복합건물·임차 도서관은 건물 전체 연면적일 수 있다.",
+ "주소 변환 응답 칸": "addr_type, adm_cd, adm_nm, bd_main_nm, bd_sub_nm, jibun_main_no, jibun_sub_no, leg_cd, leg_nm, ri_cd, ri_nm, road_cd, road_nm, road_nm_main_no, road_nm_sub_no, sgg_cd, sgg_nm, sido_cd, sido_nm, x, y"
+}
