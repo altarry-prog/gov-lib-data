@@ -79,3 +79,23 @@ class TEmpty(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             m = B.run(out=d, key="K1", skey="S1", ssecret="S2", get=g2, today=dt.date(2026, 12, 7), log=lambda *a: None, wait=0, targets=T[:1])
             self.assertTrue(any("NOT_REGISTERED" in k for k in m["못 바꾼 모양"]))
+
+
+class TRgeo(unittest.TestCase):
+    def test_null_jibun_uses_rgeocode(self):
+        self.assertEqual(B.jibun_from_text("강원특별자치도 원주시 무실동 123-4"), ("123", "4", False))
+        self.assertEqual(B.first({"a": None, "b": "None", "c": "7"}, ("a", "b", "c")), "7")
+        geo = {"result": {"resultdata": [{"leg_cd": "4119210500", "jibun_main_no": None, "x": "950000.1", "y": "1950000.2"}]}}
+        def g(u, timeout=60):
+            if "authentication" in u:
+                return json.dumps({"result": {"accessToken": "TOK9"}})
+            if "rgeocode" in u:
+                return json.dumps({"result": [{"full_addr": "경기도 부천시 상동 534"}]})
+            if "geocode" in u:
+                return json.dumps(geo)
+            assert "bun=0534" in u and "ji=0000" in u
+            return json.dumps(BLD)
+        with tempfile.TemporaryDirectory() as d:
+            m = B.run(out=d, key="K1", skey="S1", ssecret="S2", get=g, today=dt.date(2026, 12, 8), log=lambda *a: None, wait=0, targets=T[:1])
+            self.assertEqual(m["붙임"], 1)
+            self.assertNotIn("950000", json.dumps(m)); self.assertNotIn("950000", open(os.path.join(d, "library_building.csv"), encoding="utf-8-sig").read())
