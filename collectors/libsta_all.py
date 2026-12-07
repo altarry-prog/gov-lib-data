@@ -45,10 +45,17 @@ def rows_of(d):
     return d if isinstance(d, list) else []
 
 
-def stat(year, region, city, get=get_json, size=100):
+# 2026-12-07 H25: 공공 말고 작은도서관(003)·장애인도서관(004)도 같은 API 로(코드는 부천·경기로 확인: 003 '구분: 작은', 004 '구분: 시각')
+KINDS = {"public": ("LIBTYPE000002001", "공공도서관", "libsta"), "small": ("LIBTYPE000002003", "작은도서관", "libsta_small"),
+         "disabled": ("LIBTYPE000002004", "장애인도서관", "libsta_disabled")}
+# 작은도서관은 아파트·개인 공간에 있는 사립이 많아 주소·우편번호도 뺀다(개인을 가리키는 위치 금지). 시군구만 남김
+EXTRA_DROP = {"small": ("주소", "ZIP", "우편번호")}
+
+
+def stat(year, region, city, get=get_json, size=100, gubun="LIBTYPE000002001"):
     out = []
     for page in range(1, 30):
-        rows = rows_of(get("stat", {"year": year, "libGubun": "LIBTYPE000002001", "region": region, "city": city, "page": page, "size": size}))
+        rows = rows_of(get("stat", {"year": year, "libGubun": gubun, "region": region, "city": city, "page": page, "size": size}))
         out += [r for r in rows if isinstance(r, dict)]
         if len(rows) < size:
             break
@@ -77,8 +84,14 @@ def places(root=ROOT):
     return seen
 
 
-def run(years, out=OUT, root=ROOT, get=get_json, minutes=80, today=None, log=print):
+def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=print, kind="public"):
     today = today or dt.date.today()
+    gubun, label, folder = KINDS[kind]
+    out = out or os.path.join(root, "data", folder)
+    drop = EXTRA_DROP.get(kind, ())
+
+    def clean(r):
+        return {k: v for k, v in ca.clean_row(r).items() if k not in drop}
     t0, done, fails, empty = time.time(), 0, [], 0
     pl = places(root)
     totals = {}
@@ -90,14 +103,14 @@ def run(years, out=OUT, root=ROOT, get=get_json, minutes=80, today=None, log=pri
             if time.time() - t0 > minutes * 60:
                 break
             try:
-                rows = stat(y, s, g, get=get)
+                rows = stat(y, s, g, get=get, gubun=gubun)
             except Exception as e:  # noqa: BLE001
                 fails.append(f"{y} {s} {g}: {str(e)[:60]}")
                 continue
             if not rows:
                 empty += 1
                 continue
-            rows = [ca.clean_row(r) for r in rows]
+            rows = [clean(r) for r in rows]
             cols = []
             for r in rows:
                 cols += [k for k in r if k not in cols]
@@ -112,7 +125,7 @@ def run(years, out=OUT, root=ROOT, get=get_json, minutes=80, today=None, log=pri
             break
         for s in sorted({a for a, _ in pl}):
             try:
-                allrows = stat(y, s, "", get=get)
+                allrows = stat(y, s, "", get=get, gubun=gubun)
             except Exception as e:  # noqa: BLE001
                 fails.append(f"{y} {s} (시도 전체): {str(e)[:60]}")
                 continue
@@ -121,8 +134,9 @@ def run(years, out=OUT, root=ROOT, get=get_json, minutes=80, today=None, log=pri
             if os.path.isdir(d):
                 for fn in os.listdir(d):
                     if fn.startswith(s + "-") and not fn.endswith(OTHER + ".csv"):
-                        have_codes |= {r.get("libCode") for r in csv.DictReader(open(os.path.join(d, fn), encoding="utf-8-sig"))}
-            rest = [ca.clean_row(r) for r in allrows if r.get("libCode") not in have_codes]
+                        have_codes |= {r.get("libCode") or r.get("도서관일련번호") for r in csv.DictReader(open(os.path.join(d, fn), encoding="utf-8-sig"))}
+            key = "libCode" if kind == "public" else "도서관일련번호"
+            rest = [clean(r) for r in allrows if r.get(key) not in have_codes]
             op = os.path.join(d, f"{s}-{OTHER}.csv")
             if rest:
                 cols = []
@@ -144,18 +158,19 @@ def run(years, out=OUT, root=ROOT, get=get_json, minutes=80, today=None, log=pri
         for fn in sorted(os.listdir(d)):
             s, g = fn[:-4].split("-", 1)
             n = sum(1 for _ in csv.DictReader(open(os.path.join(d, fn), encoding="utf-8-sig")))
-            agg.append({"연도": y, "시도": s, "시군구": g, "항목": "공공도서관 수(국가도서관통계)", "값": n, "기준일": f"{y}년 실적"})
+            agg.append({"연도": y, "시도": s, "시군구": g, "항목": f"{label} 수(국가도서관통계)", "값": n, "기준일": f"{y}년 실적"})
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, "by_sigungu.csv"), "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=["연도", "시도", "시군구", "항목", "값", "기준일"]); w.writeheader(); w.writerows(agg)
     total = len(years) * len(pl)
     have = sum(1 for a in agg)
-    meta = {"자료": "국가도서관통계 공공도서관 통계(도서관별, 전국 시군구, 여러 해)", "원천": "https://www.libsta.go.kr", "호출": BASE + "stat",
+    meta = {"자료": f"국가도서관통계 {label} 통계(도서관별, 전국 시군구, 여러 해)", "도서관 구분 코드": gubun, "원천": "https://www.libsta.go.kr", "호출": BASE + "stat",
             "수집일": today.isoformat(), "기준일": f"{min(years)}~{max(years)}년 실적", "이용조건": "국가도서관통계시스템 공개 통계(출처 표시: 국립중앙도서관 국가도서관통계시스템)",
             "받은 (연도,시군구)": have, "전체 (연도,시군구)": total, "이번에 받음": done, "자료 없음": empty, "실패": fails[:50],
             "상태": "성공" if have + empty >= total and not fails else "일부(이어서 받음)", "뺀 칸": "사람 이름·전화 등(culture_api.DROP)",
             "연도별 받은 관 수(시도 전체 기준)": {y: {"합계": sum(v.values()), **v} for y, v in sorted(totals.items())},
-            "공표 관 수(대조용)": PUBLISHED,
+            "공표 관 수(대조용)": PUBLISHED if kind == "public" else {},
+            "뺀 칸(더)": list(drop),
             "참고": f"시군구를 알 수 없는 도서관은 <시도>-{OTHER}.csv 에 있음"}
     with open(os.path.join(out, "meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=1)
@@ -164,6 +179,7 @@ def run(years, out=OUT, root=ROOT, get=get_json, minutes=80, today=None, log=pri
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(); ap.add_argument("--years", default=""); ap.add_argument("--minutes", type=int, default=80); a = ap.parse_args()
+    ap = argparse.ArgumentParser(); ap.add_argument("--years", default=""); ap.add_argument("--minutes", type=int, default=80)
+    ap.add_argument("--kind", default="public", choices=list(KINDS)); a = ap.parse_args()
     ys = [int(x) for x in a.years.split(",")] if a.years else list(range(2022, dt.date.today().year))
-    run(ys, minutes=a.minutes)
+    run(ys, minutes=a.minutes, kind=a.kind)
