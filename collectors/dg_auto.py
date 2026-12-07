@@ -146,7 +146,7 @@ def job_for(item, op, i, setup, max_pages):
             "keyparam": setup["keyparam"], "max_pages": max_pages, "grow": True, "src": f"https://www.data.go.kr/data/{pk}/openapi.do"}
 
 
-YEARP = re.compile(r"(?i)yy|yyyy|year|searchyear|baseyear|stdryear|crtryr|crtr_yr|bsyy")
+YEARP = re.compile(r"(?i)yy|yyyy|year|searchyear|baseyear|stdryear|crtryr|crtr_yr|bsyy|bsnsyear|bsns_year")
 YEAR_BACK = 10
 
 
@@ -291,6 +291,10 @@ def run(only=None, minutes=90, max_pages=50, out=OUT, specs=SPECS, cat=CAT, get=
         state.pop(pk, None)   # 예전에 "명세 없음/호출 주소 없음"으로 남긴 줄은 기능별 줄로 바뀌었으니 지운다(요약 숫자가 부풀지 않게)
         for i, op in enumerate(ops):
             setup, need = plan(op)
+            fixed = {k: str(v) for k, v in (item.get("고정 변수") or {}).items()}   # 사람이 catalog 에 정한 값(예: 소관 문화체육관광부)
+            if fixed:
+                setup = dict(setup, params=dict(setup["params"], **fixed))
+                need = [n for n in need if n not in fixed]
             job = job_for(item, op, i, setup, max_pages)
             if fresh(state.get(job["id"]), today):
                 continue

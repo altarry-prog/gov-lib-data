@@ -179,3 +179,12 @@ class TLicense(unittest.TestCase):
             self.assertTrue(_o.path.exists(_o.path.join(d, "15000001-1-y", "list.csv")))
             m = _j.load(open(_o.path.join(d, "15000001-1-y", "meta.json"), encoding="utf-8"))
             self.assertIn("제한 없음", m["이용조건"])
+
+
+class TFixed(unittest.TestCase):
+    def test_fixed_param_and_bsnsyear(self):
+        import dg_auto as D
+        self.assertTrue(D.YEARP.fullmatch("bsnsyear"))
+        op = {"url": "https://x/y/T_OPD", "name": "T", "req": [{"이름": "bsnsyear", "구분": "필수"}, {"이름": "jrsd_nm", "구분": "필수"}]}
+        setup, need = D.plan(op)
+        self.assertEqual(sorted(need), ["bsnsyear", "jrsd_nm"])
