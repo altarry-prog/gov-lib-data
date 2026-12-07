@@ -277,6 +277,26 @@
    "repo": "altarry-prog/culture-standard",
    "src": "https://www.data.go.kr/data/15139210/standard.do",
    "추가": "2026-11-30 대상 인구·여건(학교·학원·놀이시설)"
+  },
+  {
+   "pk": "15096280",
+   "slug": "bus-stop",
+   "name": "전국버스정류소표준데이터",
+   "tn": "",
+   "kind": "context",
+   "repo": "altarry-prog/culture-standard",
+   "src": "https://www.data.go.kr/data/15096280/standard.do",
+   "note": "2026-12-07 H25 보강 3·4(접근성·문화 사막 지도, 기후 쉼터 도서관)"
+  },
+  {
+   "pk": "15013199",
+   "slug": "heat-shelter",
+   "name": "전국무더위쉼터표준데이터",
+   "tn": "",
+   "kind": "context",
+   "repo": "altarry-prog/culture-standard",
+   "src": "https://www.data.go.kr/data/15013199/standard.do",
+   "note": "2026-12-07 H25 보강 3·4(접근성·문화 사막 지도, 기후 쉼터 도서관)"
   }
  ]
 }
