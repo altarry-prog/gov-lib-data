@@ -18,7 +18,37 @@ import urllib.request
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 PORTAL = re.compile(r"data\.go\.kr/data/(\d{6,9})/(openapi|fileData)\.do")
 LD = re.compile(r'"license"\s*:\s*\{\s*"name"\s*:\s*"([^"]+)"')
-FIELDS = ["저장소", "자료id", "자료", "원천", "포털 번호", "이용조건", "유형", "공개 정리본", "조치"]
+FIELDS = ["저장소", "자료id", "자료", "원천", "포털 번호", "이용조건", "유형", "공개 정리본", "조치", "판단 근거", "출처 표시 문구"]
+FREE = ("제한 없음", "0", "1", "2", "출처 표시", "보호 안 됨", "목록만", "파생")
+
+
+def load_rules(path=None):
+    path = path or os.path.join(ROOT, "catalog", "license_rules.json")
+    try:
+        return [dict(r, _re=re.compile(r["자료id"])) for r in json.load(open(path, encoding="utf-8")).get("규칙", [])]
+    except (OSError, ValueError, KeyError):
+        return []
+
+
+def by_rule(rel, rules):
+    for r in rules:
+        if r["_re"].search(rel):
+            return r
+    return None
+
+
+def credit(kind, name, src, org="", src_lic=""):
+    """공공누리 1·2유형 등 출처 표시 문구(공공누리 표준 문구를 따름)."""
+    if kind not in ("1", "2", "0", "제한 없음", "출처 표시"):
+        return ""
+    if not org:
+        m = re.search(r"출처[:：]?\s*([^,)·(]+)", src_lic) if src_lic else None
+        org = m.group(1).strip() if m else (name.split("_")[0] if "_" in name else "원천 기관")
+    what = f"'{name}'" if name else "자료"
+    if kind in ("1", "2"):
+        tail = " (상업적 이용 금지)" if kind == "2" else ""
+        return f"이 자료는 {org}에서 공공누리 제{kind}유형으로 개방한 {what}을(를) 이용하였으며, {src or '원천 누리집'}에서 무료로 내려받을 수 있습니다.{tail}"
+    return f"출처: {org}, {what} ({src or '원천 누리집'})"
 
 
 def kind_of(lic):
@@ -35,6 +65,10 @@ def kind_of(lic):
 
 
 def action(kind, public):
+    if kind == "협의 필요" and public:
+        return "원천과 협의하거나 공개 정리본 빼기(사용자 결정)"
+    if kind in ("출처 표시", "파생"):
+        return "출처 표시 문구"
     if kind in ("3", "4", "확인 필요") and public:
         return "공개 정리본·집계 빼기" if kind != "확인 필요" else "이용조건 확인 뒤 판단"
     if kind in ("1", "2"):
@@ -80,6 +114,7 @@ def run(sources, out_dir=None, get=http_text, minutes=40, delay=0.5, log=print, 
     except (OSError, ValueError):
         cache = {}
     t0, rows, asked = time.time(), [], 0
+    rules = load_rules(os.path.join(out_dir, "license_rules.json") if os.path.exists(os.path.join(out_dir, "license_rules.json")) else None)
     for repo, base in sources:
         for repo_, rel, m, public in metas(repo, base):
             text = json.dumps(m, ensure_ascii=False)
@@ -95,7 +130,14 @@ def run(sources, out_dir=None, get=http_text, minutes=40, delay=0.5, log=print, 
                 if cache.get(pk) and not cache[pk].startswith("읽기 실패"):
                     lic = cache[pk]
             k = kind_of(lic)
-            rows.append({"저장소": repo_, "자료id": rel, "자료": str(m.get("자료") or m.get("name") or "")[:80], "원천": str(m.get("원천") or "")[:160],
+            why = ""
+            if k == "확인 필요":
+                r = by_rule(rel, rules)
+                if r:
+                    k, why = r["판정"], (r["근거"] + (f" ({r['근거 주소']})" if r.get("근거 주소") else ""))
+            name = str(m.get("자료") or m.get("name") or "")[:80]
+            rows.append({"판단 근거": why, "출처 표시 문구": credit(k, name, str(m.get("원천") or "")[:160], src_lic=str(lic)),
+                         "저장소": repo_, "자료id": rel, "자료": str(m.get("자료") or m.get("name") or "")[:80], "원천": str(m.get("원천") or "")[:160],
                          "포털 번호": pk, "이용조건": re.sub(r"\s+", " ", str(lic))[:120], "유형": k, "공개 정리본": "있음" if public else "없음",
                          "조치": action(k, public)})
     os.makedirs(out_dir, exist_ok=True)
@@ -109,16 +151,18 @@ def run(sources, out_dir=None, get=http_text, minutes=40, delay=0.5, log=print, 
         summary.setdefault(r["저장소"], {}).setdefault(r["유형"], [0, 0])
         summary[r["저장소"]][r["유형"]][0] += 1
         summary[r["저장소"]][r["유형"]][1] += r["공개 정리본"] == "있음"
-    order = ["제한 없음", "0", "1", "2", "3", "4", "확인 필요"]
+    order = ["제한 없음", "0", "1", "2", "출처 표시", "보호 안 됨", "목록만", "파생", "3", "4", "협의 필요", "확인 필요"]
     lines = ["# 이용조건(공공누리 유형) 점검표", "", f"만든 날: {time.strftime('%Y-%m-%d')} · 자료 {len(rows)}개 · 이번에 포털에서 읽은 것 {asked}개 · 자세히 license_check.csv", "",
              "| 저장소 | 유형 | 자료 수 | 그중 공개 정리본·집계 있음 |", "|---|---|---|---|"]
     for repo in summary:
         for k in sorted(summary[repo], key=lambda x: order.index(x) if x in order else 99):
             n, pub = summary[repo][k]
-            lines.append(f"| {repo} | {k if k in ('제한 없음', '확인 필요') else '공공누리 ' + k + '유형'} | {n} | {pub} |")
+            lines.append(f"| {repo} | {'공공누리 ' + k + '유형' if k in ('0', '1', '2', '3', '4') else k} | {n} | {pub} |")
     lines += ["", "- 3·4유형(변경금지): 정리본·시군구 집계를 공개하지 않는다. 원본은 받은 그대로 Release 에만.",
               "- 확인 필요: 원천 누리집 약관을 읽어 meta.json 이용조건에 유형을 적을 때까지 새 정리본을 늘리지 않는다.",
-              "- 1·2유형: 공공누리 표준 출처 문구를 붙인다."]
+              "- 1·2유형: 공공누리 표준 출처 문구를 붙인다(license_check.csv '출처 표시 문구' 칸).",
+              "- 출처 표시·보호 안 됨·목록만·파생: catalog/license_rules.json 판단표로 정한 것(근거는 '판단 근거' 칸).",
+              "- 협의 필요: 문화공공데이터광장 자료. 공공누리 표시가 없어 원천과 협의하거나 공개 정리본을 뺄지 사용자가 정한다."]
     open(os.path.join(out_dir, "license_check.md"), "w", encoding="utf-8").write("\n".join(lines) + "\n")
     log(f"이용조건 점검: 자료 {len(rows)} · 포털에서 읽음 {asked}")
     return rows
