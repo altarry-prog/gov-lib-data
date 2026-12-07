@@ -137,6 +137,7 @@ def run(out=OUT, root=ROOT, standard=None, key=None, skey=None, ssecret=None, ge
     have = {r["연결id"]: r for r in csv.DictReader(open(path, encoding="utf-8-sig"))} if os.path.exists(path) else {}
     targets = targets if targets is not None else load_targets(root, standard)
     t0, fails, probe, no_addr, no_bld = time.time(), [], "", 0, 0
+    shapes, samples = {}, []
     tok = ""
     try:
         d = json.loads(fetch(get, SGIS + "auth/authentication.json?" + urllib.parse.urlencode({"consumer_key": skey, "consumer_secret": ssecret}), secrets, wait=wait))
@@ -154,6 +155,9 @@ def run(out=OUT, root=ROOT, standard=None, key=None, skey=None, ssecret=None, ge
         if time.time() - t0 > minutes * 60:
             fails.append("시간 다 됨")
             break
+        if no_bld >= 30 and len(have) == 0:   # 하나도 못 붙이면 30건에서 멈춘다(원인 고친 뒤 다시, 호출 아끼기)
+            fails.append("30건 연달아 못 붙여 멈춤")
+            break
         try:
             g = json.loads(fetch(get, SGIS + "addr/geocode.json?" + urllib.parse.urlencode({"accessToken": tok, "address": t["주소"]}), secrets + [tok], wait=wait))
             rds = (g.get("result") or {}).get("resultdata") or []
@@ -161,6 +165,14 @@ def run(out=OUT, root=ROOT, standard=None, key=None, skey=None, ssecret=None, ge
             if not jb:
                 if rds and not probe:
                     probe = ", ".join(sorted(rds[0].keys()))
+                if rds:   # 왜 못 바꿨는지 모양만 남긴다(지역 코드 길이·지번 유무, 좌표·주소는 안 남김)
+                    r0 = rds[0]
+                    why = f"leg_cd {len(re.sub(r'[^0-9]', '', str(r0.get('leg_cd', ''))))}자리, 본번 {'있음' if str(r0.get('jibun_main_no', '')).strip() else '없음'}"
+                    shapes[why] = shapes.get(why, 0) + 1
+                    if len(samples) < 3:
+                        samples.append({k: str(r0.get(k, "")) for k in ("sido_cd", "sgg_cd", "adm_cd", "leg_cd", "ri_cd", "addr_type")})
+                else:
+                    shapes["결과 없음"] = shapes.get("결과 없음", 0) + 1
                 no_bld += 1
                 continue
             sg, bj, bun, ji = jb
@@ -188,6 +200,9 @@ def run(out=OUT, root=ROOT, standard=None, key=None, skey=None, ssecret=None, ge
                  "주의": "도로명주소→지번으로 찾은 것이라 한 대지에 여러 동이면 '건물 고른 방법'을 본다. 복합건물·임차 도서관은 건물 전체 연면적일 수 있다."})
     if probe:
         meta["주소 변환 응답 칸"] = probe
+    if shapes:
+        meta["못 바꾼 모양"] = shapes
+        meta["못 바꾼 예(지역 코드만)"] = samples
     json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     log(f"건축물대장: 대상 {len(targets)}, 붙임 {len(rows)}, 실패 {len(fails)}, 상태 {state}")
     return meta
