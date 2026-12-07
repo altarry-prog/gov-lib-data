@@ -135,3 +135,58 @@ class TBucheonFirst(unittest.TestCase):
                 {"목록명": "경기도 부천시_도서관 현황", "목록유형": "FILE", "기관명": "경기도 부천시", "다운로드_활용신청건수": "1",
                  "목록 URL": "https://www.data.go.kr/data/2003/fileData.do"}]
         self.assertEqual([x["pk"] for x in FB.pick(rows)], ["2003", "2002", "2001"])
+
+
+class TLicense(unittest.TestCase):
+    """H27: 공공누리 3·4유형(변경금지)·미확인은 정리본·시군구 집계를 공개하지 않고 원본만 Release 로."""
+    def test_type4_keeps_raw_only(self):
+        def get4(url, timeout=0):
+            if url.endswith("fileData.do"):
+                pk = url.split("/data/")[1].split("/")[0]
+                return (f"<table><tr><th>이용허락범위</th><td>공공저작물 : 출처표시, 상업적 이용금지, 변경금지 (제 4유형)</td></tr></table>"
+                        f"<button onclick=\"fileDetailObj.fn_fileDataDown('{pk}', 'uddi:x', '','1', '1')\">").encode()
+            return get(url, timeout)
+        with tempfile.TemporaryDirectory() as d:
+            out, raw = os.path.join(d, "data"), os.path.join(d, "raw")
+            FB.run(out, raw, "K", get=get4, post=post, rows=LIST[:1], today="2026-12-07", log=lambda *a: None, delay=0)
+            self.assertFalse(os.path.exists(os.path.join(out, "1001", "latest.csv.gz")))
+            self.assertFalse(os.path.exists(os.path.join(out, "1001", "by_sigungu.csv")))
+            self.assertTrue(os.path.exists(os.path.join(raw, "1001.csv")))
+            m = json.load(open(os.path.join(out, "1001", "meta.json"), encoding="utf-8"))
+            self.assertEqual(m["정리본"], "공개 안 함")
+            self.assertIn("4유형", m["이용조건"])
+
+    def test_purge_existing_and_keep_free(self):
+        with tempfile.TemporaryDirectory() as d:
+            for pk, lic in (("7001", "공공저작물 : 출처표시, 변경금지 (제 3유형)"), ("7002", "공공저작물 : 자유이용 (제 0유형)"), ("7003", "제한 없음")):
+                os.makedirs(os.path.join(d, pk))
+                json.dump({"이용조건": lic, "남긴 칸": ["a"]}, open(os.path.join(d, pk, "meta.json"), "w", encoding="utf-8"))
+                for f in ("latest.csv.gz", "by_sigungu.csv"):
+                    open(os.path.join(d, pk, f), "w").write("x")
+            self.assertTrue(FB.purge_derivatives(os.path.join(d, "7001")))
+            self.assertFalse(FB.purge_derivatives(os.path.join(d, "7002")))
+            self.assertFalse(FB.purge_derivatives(os.path.join(d, "7003")))
+            self.assertFalse(os.path.exists(os.path.join(d, "7001", "latest.csv.gz")))
+            self.assertTrue(os.path.exists(os.path.join(d, "7002", "latest.csv.gz")))
+            m = json.load(open(os.path.join(d, "7001", "meta.json"), encoding="utf-8"))
+            self.assertEqual(m["정리본"], "공개 안 함")
+            self.assertNotIn("남긴 칸", m)
+
+    def test_unknown_license(self):
+        self.assertTrue(FB.no_derivative(""))
+        self.assertTrue(FB.no_derivative("미확인"))
+        self.assertFalse(FB.no_derivative("공공저작물 : 출처표시, 상업적 이용금지 (제 2유형)"))
+
+
+class TRefetch(unittest.TestCase):
+    def test_refetch_list_redownloads_once(self):
+        with tempfile.TemporaryDirectory() as d:
+            out, raw = os.path.join(d, "data"), os.path.join(d, "raw")
+            FB.run(out, raw, "K", get=get, post=post, rows=LIST[:1], today="2026-12-01", log=lambda *a: None, delay=0)
+            lp = os.path.join(d, "refetch.txt")
+            open(lp, "w", encoding="utf-8").write("# 2026-12-07 원본 없음\n1001\n")
+            s = FB.run(out, os.path.join(d, "raw2"), "K", get=get, post=post, rows=LIST[:1], today="2026-12-07", log=lambda *a: None, delay=0, refetch_path=lp)
+            self.assertEqual(s["이번에 본 것"], 1)
+            self.assertTrue(os.path.exists(os.path.join(d, "raw2", "1001.csv")))
+            s = FB.run(out, os.path.join(d, "raw3"), "K", get=get, post=post, rows=LIST[:1], today="2026-12-08", log=lambda *a: None, delay=0, refetch_path=lp)
+            self.assertEqual(s["이번에 본 것"], 0)      # 한 번 다시 받았으면 끝

@@ -102,6 +102,50 @@ RETRY_DAYS = 7
 BIG = int(os.environ.get("FILE_BULK_BIG_MB", "20")) * 1024 * 1024   # 이보다 큰 정리본은 본문에 두지 않고 Release 로만(2026-11-30 사용자 결정)
 
 
+# 2026-12-07 H27: 공공누리 3·4유형(변경금지)·이용조건 미확인 자료는 정리본(칸 빼기·형식 바꾸기)과 시군구 집계를 공개 저장소에 두지 않는다.
+# 원천에서 받은 원본은 바꾸지 않은 그대로 Release 에만 둔다. 0유형(자유이용)·1·2유형·'제한 없음'은 지금처럼.
+NO_DERIV = re.compile(r"제\s*[34]\s*유형|변경\s*금지")
+NO_DERIV_NOTE = "이용조건이 변경금지(공공누리 3·4유형)이거나 확인되지 않아 정리본·시군구 집계를 공개하지 않음. 원본은 받은 그대로 Release 에만 둠"
+
+
+REFETCH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "catalog", "file_refetch.txt")
+
+
+def load_refetch(path=REFETCH):
+    """다시 받을 목록: 첫 줄 '# 날짜 …', 다음 줄부터 목록 번호. 그 날짜보다 먼저 받은 자료만 다시 받는다(원본이 Release 에 없는 것 등)."""
+    try:
+        lines = [x.strip() for x in open(path, encoding="utf-8") if x.strip()]
+    except OSError:
+        return "", []
+    day = re.search(r"\d{4}-\d{2}-\d{2}", lines[0]).group(0) if lines and lines[0].startswith("#") else ""
+    return day, [x for x in lines if not x.startswith("#")]
+
+
+def no_derivative(lic):
+    lic = (lic or "").strip()
+    return not lic or lic == "미확인" or bool(NO_DERIV.search(lic))
+
+
+def purge_derivatives(d):
+    """이미 공개된 정리본이 이용조건상 안 되는 자료면 latest.csv.gz·by_sigungu.csv 를 지우고 meta.json 에 이유를 적는다."""
+    mp = os.path.join(d, "meta.json")
+    if not os.path.exists(mp):
+        return False
+    meta = json.load(open(mp, encoding="utf-8"))
+    if not no_derivative(meta.get("이용조건")):
+        return False
+    gone = [x for x in ("latest.csv.gz", "by_sigungu.csv") if os.path.exists(os.path.join(d, x))]
+    for x in gone:
+        os.remove(os.path.join(d, x))
+    if gone or meta.get("정리본") != "공개 안 함":
+        meta.update({"정리본": "공개 안 함", "정리본 안 둔 이유": NO_DERIV_NOTE})
+        for k in ("남긴 칸", "뺀 칸", "정리본 크기", "정리본 sha256"):
+            meta.pop(k, None)
+        with open(mp, "w", encoding="utf-8") as f:
+            json.dump(meta, f, ensure_ascii=False, indent=1)
+    return bool(gone)
+
+
 def offload(d, pk, raw_dir, today, log=print):
     """정리본(latest.csv.gz)이 BIG 보다 크면 raw 로 옮겨(워크플로가 Release 에 올림) 본문에서 빼고 meta.json 에 위치를 적는다."""
     lp = os.path.join(d, "latest.csv.gz")
@@ -120,7 +164,7 @@ def offload(d, pk, raw_dir, today, log=print):
     return True
 
 
-def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=200, minutes=60, today=None, log=print, delay=1.0):
+def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=200, minutes=60, today=None, log=print, delay=1.0, refetch_path=REFETCH):
     today = today or datetime.date.today().isoformat()
     if rows is None:
         rows, _, _ = ac.fetch_rows(key, log=lambda *a: None)
@@ -132,6 +176,9 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
     moved = sum(offload(os.path.join(out, x), x, raw_dir, today, log) for x in sorted(os.listdir(out)) if os.path.isdir(os.path.join(out, x)))
     if moved:
         log(f"이미 본문에 있던 큰 정리본 {moved}개를 Release 로 옮김")
+    purged = sum(purge_derivatives(os.path.join(out, x)) for x in sorted(os.listdir(out)) if os.path.isdir(os.path.join(out, x)))
+    if purged:
+        log(f"이용조건(변경금지·미확인) 때문에 공개 정리본을 뺀 자료 {purged}개")
     def leaked(pk):   # 예전 판에서 남긴 칸 중 지금 기준으로 빼야 할 칸(사람 이름 등)이 있으면 다시 받는다
         mp = os.path.join(out, pk, "meta.json")
         if not os.path.exists(mp):
@@ -145,8 +192,12 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
             return True
     fresh = [c for c in cand if state.get(c["pk"], {}).get("수정일") != c["수정일"] or leaked(c["pk"])]
     again = [c for c in cand if c not in fresh and state.get(c["pk"], {}).get("상태") == "실패" and retry_due(state[c["pk"]])]
-    todo = fresh + again   # 새로 받을 것 먼저, 실패 다시 하기는 맨 끝
-    log(f"문화 파일데이터 {len(cand)} — 이번에 볼 것 {len(todo)} (이미 같은 판 {len(cand) - len(todo)})")
+    day, refetch = load_refetch(refetch_path)
+    by_pk = {c["pk"]: c for c in cand}
+    redo = [by_pk[pk] for pk in refetch if pk in by_pk and by_pk[pk] not in fresh and by_pk[pk] not in again
+            and state.get(pk, {}).get("수집일", "") < day]   # 2026-12-07: 원본이 Release 에 없는 자료 다시 받기(3·4유형 먼저)
+    todo = fresh + redo + again   # 새로 받을 것 먼저, 원본 다시 받기, 실패 다시 하기는 맨 끝
+    log(f"문화 파일데이터 {len(cand)} — 이번에 볼 것 {len(todo)} (원본 다시 받기 {len(redo)}, 이미 같은 판 {len(cand) - len(todo)})")
     t0, done = time.time(), 0
     for c in todo[:max_n]:
         if time.time() - t0 > minutes * 60:
@@ -173,7 +224,9 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
                 meta = {"자료": c["목록명"], "제공기관": c["기관"], "원천 목록 번호": c["pk"], "원천": c["원천"], "받은 주소": how.split("&dataNm=")[0],
                         "수집일": today, "기준일": c["수정일"], "이용조건": st["이용허락범위"] or "미확인", "분야": c["분야"], "원본": f"Release 첨부 {c['pk']}.{ext}",
                         "크기": len(b), "지문": fp}
-                if kind in ("csv", "xlsx") and c["확장자"] in ("csv", "xlsx", ""):
+                if no_derivative(meta["이용조건"]):
+                    meta.update({"상태": "성공(원본만)", "정리본": "공개 안 함", "정리본 안 둔 이유": NO_DERIV_NOTE})
+                elif kind in ("csv", "xlsx") and c["확장자"] in ("csv", "xlsx", ""):
                     cols, data = table_rows(b, kind)
                     clean = [ca.clean_row(r) for r in data]
                     keep = [x for x in cols if any(x in r for r in clean[:50])] if clean else []
