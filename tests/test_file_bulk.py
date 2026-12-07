@@ -176,3 +176,17 @@ class TLicense(unittest.TestCase):
         self.assertTrue(FB.no_derivative(""))
         self.assertTrue(FB.no_derivative("미확인"))
         self.assertFalse(FB.no_derivative("공공저작물 : 출처표시, 상업적 이용금지 (제 2유형)"))
+
+
+class TRefetch(unittest.TestCase):
+    def test_refetch_list_redownloads_once(self):
+        with tempfile.TemporaryDirectory() as d:
+            out, raw = os.path.join(d, "data"), os.path.join(d, "raw")
+            FB.run(out, raw, "K", get=get, post=post, rows=LIST[:1], today="2026-12-01", log=lambda *a: None, delay=0)
+            lp = os.path.join(d, "refetch.txt")
+            open(lp, "w", encoding="utf-8").write("# 2026-12-07 원본 없음\n1001\n")
+            s = FB.run(out, os.path.join(d, "raw2"), "K", get=get, post=post, rows=LIST[:1], today="2026-12-07", log=lambda *a: None, delay=0, refetch_path=lp)
+            self.assertEqual(s["이번에 본 것"], 1)
+            self.assertTrue(os.path.exists(os.path.join(d, "raw2", "1001.csv")))
+            s = FB.run(out, os.path.join(d, "raw3"), "K", get=get, post=post, rows=LIST[:1], today="2026-12-08", log=lambda *a: None, delay=0, refetch_path=lp)
+            self.assertEqual(s["이번에 본 것"], 0)      # 한 번 다시 받았으면 끝

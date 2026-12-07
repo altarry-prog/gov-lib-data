@@ -108,6 +108,19 @@ NO_DERIV = re.compile(r"제\s*[34]\s*유형|변경\s*금지")
 NO_DERIV_NOTE = "이용조건이 변경금지(공공누리 3·4유형)이거나 확인되지 않아 정리본·시군구 집계를 공개하지 않음. 원본은 받은 그대로 Release 에만 둠"
 
 
+REFETCH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "catalog", "file_refetch.txt")
+
+
+def load_refetch(path=REFETCH):
+    """다시 받을 목록: 첫 줄 '# 날짜 …', 다음 줄부터 목록 번호. 그 날짜보다 먼저 받은 자료만 다시 받는다(원본이 Release 에 없는 것 등)."""
+    try:
+        lines = [x.strip() for x in open(path, encoding="utf-8") if x.strip()]
+    except OSError:
+        return "", []
+    day = re.search(r"\d{4}-\d{2}-\d{2}", lines[0]).group(0) if lines and lines[0].startswith("#") else ""
+    return day, [x for x in lines if not x.startswith("#")]
+
+
 def no_derivative(lic):
     lic = (lic or "").strip()
     return not lic or lic == "미확인" or bool(NO_DERIV.search(lic))
@@ -151,7 +164,7 @@ def offload(d, pk, raw_dir, today, log=print):
     return True
 
 
-def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=200, minutes=60, today=None, log=print, delay=1.0):
+def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=200, minutes=60, today=None, log=print, delay=1.0, refetch_path=REFETCH):
     today = today or datetime.date.today().isoformat()
     if rows is None:
         rows, _, _ = ac.fetch_rows(key, log=lambda *a: None)
@@ -179,8 +192,12 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
             return True
     fresh = [c for c in cand if state.get(c["pk"], {}).get("수정일") != c["수정일"] or leaked(c["pk"])]
     again = [c for c in cand if c not in fresh and state.get(c["pk"], {}).get("상태") == "실패" and retry_due(state[c["pk"]])]
-    todo = fresh + again   # 새로 받을 것 먼저, 실패 다시 하기는 맨 끝
-    log(f"문화 파일데이터 {len(cand)} — 이번에 볼 것 {len(todo)} (이미 같은 판 {len(cand) - len(todo)})")
+    day, refetch = load_refetch(refetch_path)
+    by_pk = {c["pk"]: c for c in cand}
+    redo = [by_pk[pk] for pk in refetch if pk in by_pk and by_pk[pk] not in fresh and by_pk[pk] not in again
+            and state.get(pk, {}).get("수집일", "") < day]   # 2026-12-07: 원본이 Release 에 없는 자료 다시 받기(3·4유형 먼저)
+    todo = fresh + redo + again   # 새로 받을 것 먼저, 원본 다시 받기, 실패 다시 하기는 맨 끝
+    log(f"문화 파일데이터 {len(cand)} — 이번에 볼 것 {len(todo)} (원본 다시 받기 {len(redo)}, 이미 같은 판 {len(cand) - len(todo)})")
     t0, done = time.time(), 0
     for c in todo[:max_n]:
         if time.time() - t0 > minutes * 60:
