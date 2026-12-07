@@ -162,3 +162,20 @@ class TestDgAutoYearsAndEnvelope(unittest.TestCase):
         import culture_api as ca
         r2 = ca.run_job(dict(job, params={"YY": "2020"}), get=get, log=lambda *a: None)
         self.assertEqual(r2["rows"], [])
+
+
+class TLicense(unittest.TestCase):
+    def test_type4_folder_purged_and_license_written(self):
+        import tempfile, json as _j, os as _o
+        import dg_auto as D
+        with tempfile.TemporaryDirectory() as d:
+            for name, lic in (("15094303-1-x", "공공저작물 : 출처표시, 상업적 이용금지, 변경금지 (제 4유형)"), ("15000001-1-y", "이용허락범위 제한 없음")):
+                _o.makedirs(_o.path.join(d, name))
+                _j.dump({"자료": name}, open(_o.path.join(d, name, "meta.json"), "w", encoding="utf-8"))
+                open(_o.path.join(d, name, "list.csv"), "w").write("a\n")
+            self.assertTrue(D.apply_license(_o.path.join(d, "15094303-1-x"), "공공저작물 : 출처표시, 상업적 이용금지, 변경금지 (제 4유형)"))
+            self.assertFalse(D.apply_license(_o.path.join(d, "15000001-1-y"), "이용허락범위 제한 없음"))
+            self.assertFalse(_o.path.exists(_o.path.join(d, "15094303-1-x", "list.csv")))
+            self.assertTrue(_o.path.exists(_o.path.join(d, "15000001-1-y", "list.csv")))
+            m = _j.load(open(_o.path.join(d, "15000001-1-y", "meta.json"), encoding="utf-8"))
+            self.assertIn("제한 없음", m["이용조건"])
