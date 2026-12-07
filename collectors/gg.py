@@ -96,6 +96,12 @@ def run(only=None, get=ca.http_get, out=OUT, cat=CAT, log=print, today=None, bud
         res = fetch(it["res"], key, get=get, log=log, deadline=deadline, clock=clock)
         job = {"id": it["res"], "name": it["이름"], "kind": "facility", "key": "GG_KEY",
                "src": f"https://data.gg.go.kr/portal/data/service/selectServicePage.do?infId={it['inf']}", "license": LICENSE}
+        old = summary.get(it["res"]) or {}
+        if res["상태"] != "성공" and int(old.get("건수") or 0) > len(res["rows"]):
+            # 2026-12-07: 시간 초과로 600줄만 받은 출판사가 앞서 다 받은 29,262줄을 덮어썼다 → 끊긴 결과가 더 적으면 앞선 정리본을 지킨다
+            summary[it["res"]] = {**old, "비고": f"이번엔 {len(res['rows'])}줄에서 끊겨 앞선 정리본 유지({today}): {res['비고']}"[:250]}
+            log(f"{it['res']} {it['이름']}: {res['상태']} {len(res['rows'])}줄 → 앞선 {old['건수']}줄 유지")
+            continue
         if res["rows"]:
             ca.save(job, {**res, "rows": [ca.clean_row(r) for r in res["rows"]]}, root=out, today=today)
         summary[it["res"]] = {"이름": it["이름"], "상태": res["상태"], "건수": len(res["rows"]), "전체": res["total"], "비고": res["비고"]}
