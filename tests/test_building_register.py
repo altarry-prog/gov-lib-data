@@ -58,3 +58,24 @@ class T_(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TEmpty(unittest.TestCase):
+    def test_old_sido_retry_and_reason(self):
+        geo = {"result": {"resultdata": [{"leg_cd": "5115012100", "jibun_main_no": "10", "jibun_sub_no": ""}]}}
+        def g(u, timeout=60):
+            if "authentication" in u:
+                return json.dumps({"result": {"accessToken": "TOK9"}})
+            if "geocode" in u:
+                return json.dumps(geo)
+            if "sigunguCd=42150" in u:
+                return json.dumps(BLD)
+            return json.dumps({"response": {"header": {"resultCode": "00", "resultMsg": "NORMAL SERVICE."}, "body": {"items": ""}}})
+        with tempfile.TemporaryDirectory() as d:
+            m = B.run(out=d, key="K1", skey="S1", ssecret="S2", get=g, today=dt.date(2026, 12, 7), log=lambda *a: None, wait=0, targets=T[:1])
+            self.assertEqual(m["붙임"], 1); self.assertEqual(m["못 바꾼 모양"]["예전 시도 코드로 찾음"], 1)
+        def g2(u, timeout=60):
+            return g(u) if ("authentication" in u or "geocode" in u) else "<OpenAPI_ServiceResponse><cmmMsgHeader><returnReasonCode>30</returnReasonCode><returnAuthMsg>SERVICE_KEY_IS_NOT_REGISTERED_ERROR</returnAuthMsg></cmmMsgHeader></OpenAPI_ServiceResponse>"
+        with tempfile.TemporaryDirectory() as d:
+            m = B.run(out=d, key="K1", skey="S1", ssecret="S2", get=g2, today=dt.date(2026, 12, 7), log=lambda *a: None, wait=0, targets=T[:1])
+            self.assertTrue(any("NOT_REGISTERED" in k for k in m["못 바꾼 모양"]))

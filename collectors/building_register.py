@@ -76,8 +76,24 @@ def jibun_of(rd):
     return leg[:5], leg[5:10], bun.zfill(4)[-4:], ji.zfill(4)[-4:]
 
 
+OLD_SIDO = {"51": "42", "52": "45"}   # 강원·전북 특별자치도 새 코드 → 예전 코드(건축물대장이 예전 코드로 남았을 수 있음, 미확인)
+
+
+def bld_head(text):
+    """응답 머리의 결과 코드·문구(오류 원인 찾기). 키·값은 안 담긴다."""
+    try:
+        h = (json.loads(text).get("response") or {}).get("header") or {}
+        return f"{h.get('resultCode', '')} {h.get('resultMsg', '')}".strip()
+    except ValueError:
+        m = re.search(r"<(?:resultCode|returnReasonCode)>([^<]*)<.*?<(?:resultMsg|returnAuthMsg)>([^<]*)<", text, re.S)
+        return f"{m.group(1)} {m.group(2)}" if m else "JSON 아님: " + re.sub(r"\s+", " ", text)[:60]
+
+
 def bld_items(text):
-    d = json.loads(text)
+    try:
+        d = json.loads(text)
+    except ValueError:
+        return []
     body = ((d.get("response") or {}).get("body") or {})
     it = (body.get("items") or {})
     it = it.get("item", []) if isinstance(it, dict) else []
@@ -176,10 +192,20 @@ def run(out=OUT, root=ROOT, standard=None, key=None, skey=None, ssecret=None, ge
                 no_bld += 1
                 continue
             sg, bj, bun, ji = jb
-            items = bld_items(fetch(get, BLD + "?" + urllib.parse.urlencode({"serviceKey": key, "sigunguCd": sg, "bjdongCd": bj, "platGbCd": "0", "bun": bun,
-                                                                            "ji": ji, "numOfRows": 100, "pageNo": 1, "_type": "json"}), secrets, wait=wait))
+            def ask(code):
+                return fetch(get, BLD + "?" + urllib.parse.urlencode({"serviceKey": key, "sigunguCd": code, "bjdongCd": bj, "platGbCd": "0", "bun": bun,
+                                                                      "ji": ji, "numOfRows": 100, "pageNo": 1, "_type": "json"}), secrets, wait=wait)
+            txt = ask(sg)
+            items = bld_items(txt)
+            if not items and sg[:2] in OLD_SIDO:
+                txt2 = ask(OLD_SIDO[sg[:2]] + sg[2:])
+                if bld_items(txt2):
+                    txt, items = txt2, bld_items(txt2)
+                    shapes["예전 시도 코드로 찾음"] = shapes.get("예전 시도 코드로 찾음", 0) + 1
             b, how = pick(items, t["이름"])
             if not b:
+                why = "건축물대장 빈 응답: " + hide(bld_head(txt), secrets)[:80]
+                shapes[why] = shapes.get(why, 0) + 1
                 no_bld += 1
                 continue
             y = (b.get("useAprDay") or "")[:4]
