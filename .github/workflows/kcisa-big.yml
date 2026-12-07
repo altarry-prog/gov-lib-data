@@ -40,7 +40,8 @@ jobs:
           KCISA_KEYS: ${{ secrets.KCISA_KEYS }}
           KCISA_KEYS2: ${{ secrets.KCISA_KEYS2 }}
           KCISA_KEYS3: ${{ secrets.KCISA_KEYS3 }}
-          KCISA_KEYS4: ${{ secrets.KCISA_KEYS4 }}  # 2026-12-03 신청 20종(박물관 소장품·세종도서관 정책정보 등)
+          KCISA_KEYS4: ${{ secrets.KCISA_KEYS4 }}
+          KCISA_KEYS5: ${{ secrets.KCISA_KEYS5 }}  # 2026-12-07 다시 신청 17종(KEYS4 덮어쓰기로 빠진 2종 포함)
           ID: ${{ matrix.id }}
         run: python3 -u collectors/kcisa.py --big "$ID"
       - name: 반영
