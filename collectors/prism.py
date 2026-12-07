@@ -183,6 +183,7 @@ def mask(t):
 
 SKIP = "prism_report_skip.json"   # 받을 수 없는 원문(401·404·파일 아님·95MB 넘음) → 며칠 동안 다시 시도하지 않음
 SKIP_DAYS = 30
+MAX_MB = 1900   # 2026-12-07: 원문은 저장소가 아니라 Release 첨부(파일 하나 2GiB 한도)로 올리므로 95MB 제한을 풂(136건이 여기 걸렸음)
 GONE = (401, 403, 404, 410)       # 서버가 '이 파일은 줄 수 없다'고 답함 = 프리즘이 죽은 것이 아님
 
 
@@ -192,11 +193,12 @@ def load_skip(root, today):
     p = os.path.join(root, OUT, SKIP)
     skip = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {}
     t = datetime.date.fromisoformat(today)
-    live = {k: v for k, v in skip.items() if (t - datetime.date.fromisoformat(v.get("날짜", today))).days < SKIP_DAYS}
+    # 2026-12-07: 판 2 부터 원본(PDF 바꾸기 없이)도 시도하고 95MB 넘는 것도 받음 → 그 전에 적힌 것(판 없음)은 한 번 다시 시도
+    live = {k: v for k, v in skip.items() if v.get("판") == 2 and (t - datetime.date.fromisoformat(v.get("날짜", today))).days < SKIP_DAYS}
     return p, skip, live
 
 
-def run_reports(root=".", out="reports", have=None, max_n=600, post=post, today=None, log=print, delay=1.0, minutes=None, clock=time.time):
+def run_reports(root=".", out="reports", have=None, max_n=600, post=post, today=None, log=print, delay=1.0, minutes=None, clock=time.time, max_gb=8):
     today = today or datetime.date.today().isoformat()
     files = list(csv.DictReader(open(os.path.join(root, OUT, "prism_files.csv"), encoding="utf-8-sig")))
     tasks = {r["과제번호"]: r for r in csv.DictReader(open(os.path.join(root, OUT, "prism.csv"), encoding="utf-8-sig"))}
@@ -217,19 +219,47 @@ def run_reports(root=".", out="reports", have=None, max_n=600, post=post, today=
     log(f"받을 보고서 {len(todo)} (이미 {len(done)}, 받을 수 없어 건너뜀 {len(live)}, 전체 {len(files)})")
 
     def gone(key, why):
-        skip[key] = {"날짜": today, "까닭": why}
+        skip[key] = {"날짜": today, "까닭": why, "판": 2}
         log(f"건너뜀 {key}: {why} — {SKIP_DAYS}일 뒤 다시")
 
     for f in todo:
+        if sum(int(r["크기"]) for r in idx) > max_gb * 1024 ** 3:   # 러너 디스크(약 14GB)를 넘지 않게 한 실행에 8GB까지
+            log(f"이번 실행 {max_gb}GB 다 씀 — 나머지는 다음 실행에서")
+            break
         if minutes and clock() - t0 > minutes * 60:
             log(f"시간 {minutes}분 다 씀 — 나머지는 다음 실행에서")
             break
         key = f"{f['과제번호']}_{f['fileSn']}"
         ext = os.path.splitext(f["파일명"])[1].lower() or ".pdf"
         name = re.sub(r"[^0-9A-Za-z_\-]", "_", key) + ext
+        def dl(pdf):
+            return post(ASMT + "/v1/progress/download-file", {"asmtId": f["과제번호"], "fileTypeCd": f["fileTypeCd"], "fileSn": f["fileSn"],
+                                                              "fileWkky": f["fileWkky"], "pdfTrsfYn": pdf}, raw=True, timeout=900)
+
+        def not_file(x):
+            return len(x) < 200 or x[:200].lstrip().lower().startswith((b"<!doctype", b"<html", b"{"))
+
         try:
-            b = post(ASMT + "/v1/progress/download-file", {"asmtId": f["과제번호"], "fileTypeCd": f["fileTypeCd"], "fileSn": f["fileSn"],
-                                                          "fileWkky": f["fileWkky"], "pdfTrsfYn": f["pdfTrsfYn"]}, raw=True, timeout=300)
+            try:
+                b = dl(f["pdfTrsfYn"])
+                bad = not_file(b)
+            except Exception as e:  # noqa: BLE001
+                if getattr(e, "code", None) not in GONE:
+                    raise
+                b, bad = None, e
+            # 2026-12-07: 401 210건 중 209건이 'PDF로 바꿔 받기(pdfTrsfYn=Y)'였고 대부분 hwp·zip·egg·pptx — 바꿀 수 없는 파일.
+            # PDF 바꾸기에서 막히면 원본 그대로(N) 한 번 더 받는다.
+            if bad and f["pdfTrsfYn"] == "Y":
+                try:
+                    b2 = dl("N")
+                    if not not_file(b2):
+                        b, bad = b2, False
+                        name = os.path.splitext(name)[0] + (os.path.splitext(f["파일명"])[1].lower() or ".bin")
+                except Exception as e2:  # noqa: BLE001
+                    if getattr(e2, "code", None) not in GONE:
+                        raise
+            if isinstance(bad, Exception):
+                raise bad
         except Exception as e:  # noqa: BLE001
             code = getattr(e, "code", None)
             if code in GONE:   # 이 파일만 못 줌(서버는 답함) → 기록하고 다음 파일. 연달아 실패로 세지 않는다
@@ -243,11 +273,11 @@ def run_reports(root=".", out="reports", have=None, max_n=600, post=post, today=
                 break
             continue
         run = 0
-        if len(b) < 200 or b[:200].lstrip().lower().startswith((b"<!doctype", b"<html", b"{")):
+        if bad:
             gone(key, "파일 아님")
             continue
-        if len(b) > 95 * 1024 * 1024:
-            gone(key, "95MB 넘음")
+        if len(b) > MAX_MB * 1024 * 1024:
+            gone(key, f"{MAX_MB}MB 넘음")
             continue
         p = os.path.join(out, "files", name)
         with open(p, "wb") as fh:
@@ -262,6 +292,7 @@ def run_reports(root=".", out="reports", have=None, max_n=600, post=post, today=
                     "분야": t.get("분야", ""), "원문 파일": name, "원래 이름": f["파일명"], "크기": len(b), "sha256": hashlib.sha256(b).hexdigest(),
                     "본문 텍스트": "있음" if txt.strip() else "없음(PDF 아님 또는 글자 없음)", "수집일": today, "원천": t.get("원천", ""),
                     "이용조건": "프리즘 공개 보고서(과제별 공공누리 조건 확인 필요). 비공개 보관"})
+        skip.pop(key, None)   # 예전에 못 받았던 것을 이번에 받음
         log(f"받음 {key} {len(b)//1024}KB")
         time.sleep(delay)
     R.write(os.path.join(out, "new_index.csv"), idx, ["파일키", "과제번호", "발주기관", "과제명", "연구종료", "분야", "원문 파일", "원래 이름", "크기", "sha256",

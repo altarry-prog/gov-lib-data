@@ -148,6 +148,31 @@ class TRetry(unittest.TestCase):
             idx = P.run_reports(d, out=os.path.join(d, "o"), post=fake, log=lambda *a: None, delay=0, minutes=3, clock=clock)
             self.assertLess(len(idx), 10)
 
+    def test_reports_retry_original_and_old_skips(self):
+        """12-07: PDF 바꾸기(Y)에서 401·파일 아님이면 원본(N)으로 다시 받고, 판 없는 옛 기록은 한 번 다시 시도한다."""
+        import prism as P
+        import urllib.error
+        seen = []
+        def post(url, data, raw=False, timeout=0):
+            if raw:
+                seen.append((data["fileSn"], data["pdfTrsfYn"]))
+                if data["pdfTrsfYn"] == "Y":
+                    raise urllib.error.HTTPError(url, 401, "Unauthorized", {}, None)
+                return b"PK\x03\x04" + b"z" * 300
+            return fake(url, data, raw, timeout)
+        with tempfile.TemporaryDirectory() as d:
+            P.run_list(d, post=fake, today="2026-12-07", queries=["도서관"], log=lambda *a: None, delay=0)
+            fp = os.path.join(d, P.OUT, "prism_files.csv")
+            rows = list(csv.DictReader(open(fp, encoding="utf-8-sig")))
+            P.R.write(fp, [dict(rows[0], fileSn=str(i), pdfTrsfYn="Y", 파일명=f"r{i}.zip") for i in range(3)])
+            with open(os.path.join(d, P.OUT, P.SKIP), "w", encoding="utf-8") as fh:
+                json.dump({"1-1_0": {"날짜": "2026-12-06", "까닭": "HTTP 401"}}, fh)   # 옛 기록(판 없음)
+            idx = P.run_reports(d, out=os.path.join(d, "o"), post=post, today="2026-12-07", log=lambda *a: None, delay=0)
+            self.assertEqual(len(idx), 3)
+            self.assertTrue(all(r["원문 파일"].endswith(".zip") for r in idx))
+            self.assertIn(("0", "N"), seen)
+            self.assertEqual(json.load(open(os.path.join(d, P.OUT, P.SKIP), encoding="utf-8")), {})   # 받았으니 기록에서 지움
+
 
 if __name__ == "__main__":
     unittest.main()
