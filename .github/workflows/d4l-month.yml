@@ -1,0 +1,58 @@
+name: d4l-month
+# 정보나루 월별 장서/대출 CSV(전국 공공도서관) → 비공개 lib-collection Release(YYYY-MM). 이 저장소에는 아무것도 커밋하지 않는다. 손으로만.
+# 원천이 느려 시도를 하나씩 차례로 받는다. 다시 돌리면 못 받은 도서관만 이어 받는다.
+on:
+  workflow_dispatch:
+    inputs:
+      region: { description: "시도 (경기, 서울 … 또는 전국)", required: true, default: "경기" }
+      month: { description: "달 YYYY-MM (비우면 지난달)", required: false, default: "" }
+permissions:
+  contents: read
+concurrency: { group: "${{ github.workflow }}", cancel-in-progress: false }
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      regions: ${{ steps.p.outputs.regions }}
+      month: ${{ steps.p.outputs.month }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: 시험
+        run: python3 -m unittest discover -s tests -p "test_d4l_month.py"
+      - id: p
+        env: { R: "${{ inputs.region }}", M: "${{ inputs.month }}" }
+        run: |
+          python3 - >> "$GITHUB_OUTPUT" <<'PY'
+          import os, sys, re, json, datetime as dt
+          sys.path.insert(0, "collectors")
+          from d4l_month import REGIONS
+          r, m = os.environ["R"].strip(), os.environ["M"].strip()
+          m = m or (dt.datetime.now(dt.timezone(dt.timedelta(hours=9))).replace(day=1) - dt.timedelta(days=1)).strftime("%Y-%m")
+          codes = list(REGIONS) if r == "전국" else [c for c, n in REGIONS.items() if n == r]
+          if not codes or not re.fullmatch(r"20\d{2}-(0[1-9]|1[0-2])", m):
+              sys.exit("시도 이름이나 달이 틀림")
+          print("regions=" + json.dumps(codes)); print("month=" + m)
+          PY
+  collect:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        region: ${{ fromJSON(needs.plan.outputs.regions) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: 받아서 비공개 Release 로
+        env:
+          GH_TOKEN: ${{ secrets.DATA_REPOS_TOKEN }}
+          REGION: ${{ matrix.region }}
+          MONTH: ${{ needs.plan.outputs.month }}
+          WORK: ${{ runner.temp }}/d4l
+        run: mkdir -p "$WORK" && bash collectors/d4l_month.sh
