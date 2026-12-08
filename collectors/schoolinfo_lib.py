@@ -176,7 +176,7 @@ def run(out=OUT, key=None, get=http_get, today=None, log=print, wait=3, sgg=None
             "줄 수": {**disk, **old.get("줄 수", {}), **counts}, "받은 날": {**old.get("받은 날", {}), **stamp}, "건너뜀": skipped[:40], "빈 응답 예": first_reply,
             "주의": "최근 3년만 제공. 학교 이름은 기관이라 남기고 사람 이름·연락처 칸은 버림",
             "시간 다 됨": out_of_time,
-            "상태": "일부" if skipped else ("완료" if counts else "자료 없음")}
+            "상태": "일부" if skipped else ("완료" if counts or disk or old.get("줄 수") else "자료 없음")}
     json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     log(f"학교도서관: {len(counts)}묶음, 건너뜀 {len(skipped)}")
     return meta

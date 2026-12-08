@@ -42,6 +42,7 @@ TERMS = ["도서관", "박물관", "미술관", "문화시설", "문화예술회
          "체육시설", "관광", "국가유산", "문화재", "독서", "기록관", "문화원", "문화예술"]
 KEEP = re.compile(r"계획|연구|조사|타당성|용역|설계|컨설팅|진단|평가|전략|로드맵|마스터플랜|검증|검토|자문|감리")   # 검증·검토 용역(남의 용역을 검토하는 일)도 본다
 PHONE = re.compile(r"(?<![0-9-])(?:0(?:2|[3-6][1-5]|1[016789]|70)[-.)]\s?[0-9]{3,4}[-.][0-9]{4})(?![0-9])")   # 부서 이름 칸에 전화가 섞임(12-07 점검)
+EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")   # 개찰 장소 칸에 담당자 전자우편이 섞임(2026-12-08 점검)
 DROP = re.compile(r"(?i)ofcl|tel|fax|mail|rprsnt|ceo|psnnm|chrgr|dmstcNm$|addr|adrs|exctv|crdtr")   # exctvNm: 집행관 이름(2026-12-04), crdtrNm: 채권자 칸에 사람 이름이 섞임(2026-12-08)
 LICENSE = "공공데이터포털 조달청 나라장터 API(이용허락범위 제한 없음). 담당자·연락처·대표자 칸 제외"
 
@@ -112,7 +113,7 @@ def blank_field(text, sep, idx):
 
 
 def clean(row):
-    out = {k: PHONE.sub("[전화 지움]", "" if v is None else str(v)) for k, v in row.items() if not DROP.search(k)}
+    out = {k: EMAIL.sub("[메일 지움]", PHONE.sub("[전화 지움]", "" if v is None else str(v))) for k, v in row.items() if not DROP.search(k)}
     for k, (sep, idx) in NESTED.items():
         if out.get(k):
             out[k] = blank_field(out[k], sep, idx)
