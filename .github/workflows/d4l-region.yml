@@ -1,0 +1,48 @@
+name: d4l-region
+
+# 전국 시군구 × 연령대 인기대출 상위 100권 + 시군구 독서량(H31, 독서 수요 진단). collectors/d4l_region.py, 키 DATA4LIB_KEY.
+# 하루 호출 예산 2,500(남은 조합은 다음 날). 결과는 비공개 culture-research Release from-public 으로.
+
+on:
+  schedule:
+    - cron: "41 17 * * *"   # 매일 02:41(한국 시간). 그달 조합을 다 받으면 다음 달까지 호출 없이 끝남
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: 비공개로 옮긴 앞선 결과 되돌리기(이어받기)
+        continue-on-error: true
+        env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}" }
+        run: bash collectors/move_private.sh restore data/d4l_region
+      - name: 수집
+        timeout-minutes: 70
+        env: { DATA4LIB_KEY: "${{ secrets.DATA4LIB_KEY }}" }
+        run: python3 -u collectors/d4l_region.py --calls 2500
+      - name: 비공개로 옮기기
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}" }
+        run: bash collectors/move_private.sh data/d4l_region
+      - name: 반영
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A data/d4l_region
+          grep -q '비공개로 옮김' data/d4l_region/meta.json || git reset -q -- data/d4l_region/loan_top.csv data/d4l_region/read_qt.csv
+          git diff --cached --quiet && { echo "바뀐 것 없음"; exit 0; }
+          git commit -q -m "d4l-region: 시군구 연령대 인기대출·독서량"
+          for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep $((i*15)); done
