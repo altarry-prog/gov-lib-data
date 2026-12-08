@@ -1,45 +1,63 @@
 name: d4l-kdc
 
 # 전국 공공도서관 주제(KDC)·독자대상별 장서·대출 집계(H31, 장서진단 전국 비교 기준). collectors/d4l_kdc.py
-# 정보나루 공개 월별 파일을 도서관마다 가장 최근 달 하나씩 받아 집계만 남긴다(원본 저장 안 함).
-# 결과는 비공개 culture-research Release from-public 으로 옮긴다(시작할 때 되돌려 이어받기). 남은 관이 있으면 이어 달리기.
+# 정보나루에서 다시 받지 않는다: d4l-month 가 비공개 lib-collection Release(<달>)에 받아 둔 시도 묶음을 하나씩 내려받아 집계만 남긴다.
+# 결과는 비공개 culture-research Release from-public 으로 옮긴다(시작할 때 되돌려 이어받기). 매월 20일 + 손으로.
 
 on:
   schedule:
-    - cron: "17 16 15 * *"   # 매월 16일 01:17(한국 시간) — 새 달 파일을 다시 받음
+    - cron: "17 16 19 * *"   # 매월 20일 01:17(한국 시간)
   workflow_dispatch:
+    inputs:
+      month: { description: "달 YYYY-MM (비우면 lib-collection 의 가장 최근 달)", required: false, default: "" }
 
 permissions:
   contents: write
-  actions: write
 
 concurrency:
   group: ${{ github.workflow }}
   cancel-in-progress: false
 
 jobs:
-  collect:
+  aggregate:
     runs-on: ubuntu-latest
-    timeout-minutes: 175
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ secrets.DATA_REPOS_TOKEN }}
+      SRC: altarry-prog/lib-collection
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: 비공개로 옮긴 앞선 집계 되돌리기(이어받기)
         continue-on-error: true
-        env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}" }
         run: bash collectors/move_private.sh restore data/d4l_kdc
-      - name: 수집
-        timeout-minutes: 155
-        run: python3 -u collectors/d4l_kdc.py --minutes 140 --workers 4
+      - name: 시도 묶음마다 받아 집계(한 묶음 실패는 건너뜀)
+        timeout-minutes: 100
+        env: { M: "${{ inputs.month }}" }
+        run: |
+          MONTH="$M"
+          [ -n "$MONTH" ] || MONTH=$(gh release list -R "$SRC" --limit 30 --json tagName --jq '[.[].tagName|select(test("^[0-9]{4}-[0-9]{2}$"))]|sort|last')
+          [ -n "$MONTH" ] || { echo "::warning::lib-collection 에 달 릴리스가 없음"; exit 0; }
+          echo "달 $MONTH"
+          for L in $(gh release view "$MONTH" -R "$SRC" --json assets --jq '.assets[].name|select(endswith("_list.csv"))'); do
+            STEM="${L%_list.csv}"; W="$RUNNER_TEMP/w"; rm -rf "$W"; mkdir -p "$W"
+            gh release download "$MONTH" -R "$SRC" -p "$L" -D "$W" --clobber || { echo "::warning::$L 못 받음"; continue; }
+            for T in $(gh release view "$MONTH" -R "$SRC" --json assets --jq ".assets[].name|select(startswith(\"${STEM}_\") and endswith(\".tar\"))"); do
+              ok=0; for i in 1 2 3; do gh release download "$MONTH" -R "$SRC" -p "$T" -D "$W" --clobber && tar xf "$W/$T" -C "$W" && { ok=1; break; }; sleep $((i*10)); done
+              rm -f "$W/$T"; [ $ok = 1 ] || echo "::warning::$T 못 받음(건너뜀)"
+            done
+            python3 -u collectors/d4l_kdc.py --src "$W" || echo "::warning::$STEM 집계 오류"
+            rm -rf "$W"
+          done
       - name: 비공개로 옮기기
         if: ${{ !cancelled() }}
         continue-on-error: true
-        env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}" }
         run: bash collectors/move_private.sh data/d4l_kdc
       - name: 반영
         if: ${{ !cancelled() }}
         run: |
+          [ -d data/d4l_kdc ] || exit 0
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A data/d4l_kdc
@@ -48,10 +66,3 @@ jobs:
           git diff --cached --quiet && { echo "바뀐 것 없음"; exit 0; }
           git commit -q -m "d4l-kdc: 전국 공공도서관 주제별 장서·대출 집계"
           for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep $((i*15)); done
-      - name: 남았으면 다음 실행
-        if: ${{ success() }}
-        env: { GH_TOKEN: "${{ github.token }}" }
-        run: |
-          LEFT=$(python3 -c "import json;print(json.load(open('data/d4l_kdc/meta.json')).get('남은 도서관',0))" 2>/dev/null || echo 0)
-          DONE=$(git log -1 --format=%s | grep -c "d4l-kdc" || true)
-          if [ "${LEFT:-0}" -gt 0 ] && [ "$DONE" -gt 0 ]; then echo "남은 $LEFT → 다음 실행"; gh workflow run d4l-kdc.yml --ref main -R "${{ github.repository }}"; else echo "이어 달리기 안 함(남은 $LEFT)"; fi

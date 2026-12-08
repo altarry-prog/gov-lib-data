@@ -8,21 +8,6 @@ CSV = (D.HEAD + ",\n"
        "3,책3,저자,출판,2012,9780000000003,,4,,500,1,0,2016-01-01,\n").encode("utf-8-sig")
 
 
-class FakeSite:
-    regions = {"31": "경기"}
-    def __init__(self, fail=()):
-        self.fail, self.calls = set(fail), []
-    def libs(self, region):
-        return {"가도서관": "1", "나도서관": "2", "다도서관": "3"}
-    def latest(self, lc):
-        if lc in self.fail:
-            raise OSError("끊김")
-        return ("2026-11", f"/f{lc}")
-    def get(self, path, data=None):
-        self.calls.append(path)
-        return CSV
-
-
 class T(unittest.TestCase):
     def test_aggregate(self):
         a = D.aggregate(CSV, "2026-11")
@@ -30,18 +15,21 @@ class T(unittest.TestCase):
         self.assertEqual(a[("사회과학", "일반")], [1, 2, 0, 2, 2, 0])   # 2010 발행 → 노후, 무대출 2권
         self.assertEqual(a[("기술과학", "청소년")][3], 1)
 
-    def test_run_resume_and_fail(self):
-        with tempfile.TemporaryDirectory() as d:
-            m = D.run(out=d, site=FakeSite(fail={"2"}), today=dt.date(2026, 12, 8), log=lambda *a: None, workers=1)
-            self.assertEqual((m["받은 도서관"], m["실패"]), (2, 1))   # 한 관 실패해도 끝까지
-            site = FakeSite()
-            m = D.run(out=d, site=site, today=dt.date(2026, 12, 8), log=lambda *a: None, workers=1)
-            self.assertEqual(m["받은 도서관"], 3)
-            self.assertEqual(site.calls, ["/f2"])                      # 이미 받은 관은 다시 안 받음
+    def test_run_from_folder(self):
+        import gzip
+        with tempfile.TemporaryDirectory() as src, tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(src, "2026-11_31_list.csv"), "w", encoding="utf-8-sig") as f:
+                f.write("시도,내부번호,도서관,달,상태,크기,sha256,원천,수집일\n경기,1,가도서관,2026-11,받음,1,,u,2026-12-01\n경기,2,나도서관,2026-11,받음,1,,u,2026-12-01\n경기,3,다도서관,2026-11,오류,0,,u,2026-12-01\n")
+            open(os.path.join(src, "1.csv.gz"), "wb").write(gzip.compress(CSV))
+            open(os.path.join(src, "2.csv.gz"), "wb").write(gzip.compress(b"broken"))   # 한 관 깨져도 끝까지
+            m = D.run(src, out=d, today=dt.date(2026, 12, 8), log=lambda *a: None)
+            self.assertEqual((m["집계한 도서관"], m["실패"]), (1, 1))
             rows = list(csv.DictReader(open(os.path.join(d, "by_lib.csv"), encoding="utf-8-sig")))
-            self.assertEqual(len(rows), 3)
             self.assertEqual(rows[0]["권수"], "4")
             self.assertNotIn("책1", open(os.path.join(d, "by_lib_kdc.csv"), encoding="utf-8-sig").read())   # 원본(서명) 안 남김
+            open(os.path.join(src, "2.csv.gz"), "wb").write(gzip.compress(CSV))
+            m = D.run(src, out=d, today=dt.date(2026, 12, 8), log=lambda *a: None)
+            self.assertEqual((m["집계한 도서관"], m["실패"]), (2, 0))
 
 
 if __name__ == "__main__":
