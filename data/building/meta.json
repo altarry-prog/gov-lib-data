@@ -6,23 +6,30 @@
  "이용조건": "공공데이터포털 이용허락범위 제한 없음(출처: 국토교통부 건축HUB)",
  "뺀 칸": "주소·좌표·대지위치",
  "대상": 1328,
- "붙임": 572,
- "주소 없음": 181,
- "건물 못 찾음": 229,
+ "붙임": 651,
+ "주소 없음": 196,
+ "건물 못 찾음": 316,
  "실패": [
+  "L2060123007: HTTP Error 503: Service Unavailable",
+  "L2060123017: HTTP Error 503: Service Unavailable",
+  "L2050123008: <urlopen error _ssl.c:994: The handshake operation timed out>",
+  "L2060146001: HTTP Error 503: Service Unavailable",
+  "L2060146043: HTTP Error 503: Service Unavailable",
+  "L2060146006: HTTP Error 503: Service Unavailable",
+  "L2060145025: HTTP Error 503: Service Unavailable",
   "시간 다 됨"
  ],
  "상태": "일부",
  "주의": "도로명주소→지번으로 찾은 것이라 한 대지에 여러 동이면 '건물 고른 방법'을 본다. 복합건물·임차 도서관은 건물 전체 연면적일 수 있다.",
  "주소 변환 응답 칸": "addr_type, adm_cd, adm_nm, bd_main_nm, bd_sub_nm, jibun_main_no, jibun_sub_no, leg_cd, leg_nm, ri_cd, ri_nm, road_cd, road_nm, road_nm_main_no, road_nm_sub_no, sgg_cd, sgg_nm, sido_cd, sido_nm, x, y",
- "역지오코딩 확인": "역지오코딩 빈 응답: {\"errCd\": -100, \"errMsg\": \"검색결과가 존재하지 않습니다.\", \"id\": \"API_0703\", \"trId\": \"wsv8_API_0703_1796691596914\"}",
+ "역지오코딩 확인": "역지오코딩 빈 응답: {\"errCd\": -100, \"errMsg\": \"검색결과가 존재하지 않습니다.\", \"id\": \"API_0703\", \"trId\": \"eiDh_API_0703_1796694321867\"}",
  "못 바꾼 모양": {
-  "좌표로 지번 찾음": 768,
-  "건축물대장 빈 응답: 00 NORMAL SERVICE": 192,
-  "leg_cd 10자리, 본번 없음": 28,
-  "결과 없음": 3,
-  "건축물대장 빈 응답: JSON 아님: ": 5,
-  "leg_cd 0자리, 본번 없음": 1
+  "좌표로 지번 찾음": 364,
+  "건축물대장 빈 응답: 00 NORMAL SERVICE": 278,
+  "leg_cd 10자리, 본번 없음": 31,
+  "결과 없음": 5,
+  "leg_cd 0자리, 본번 없음": 1,
+  "건축물대장 빈 응답: JSON 아님: ": 1
  },
  "못 바꾼 예(지역 코드만)": [
   {
