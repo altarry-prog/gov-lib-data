@@ -25,11 +25,15 @@ jobs:
       - name: KOPIS 공연 통계
         env: { KOPIS_KEY: "${{ secrets.KOPIS_KEY }}" }
         run: python3 -u collectors/kopis_stats.py || echo "::warning::KOPIS 실패"
-      - name: 국가도서관통계(이어받기, 80분)
+      - name: 국가도서관통계(이어받기, 두 시간쯤)
         run: |
-          python3 -u collectors/libsta_all.py --minutes 80 || echo "::warning::libsta 실패"
-          python3 -u collectors/libsta_all.py --kind small --minutes 40 || echo "::warning::libsta 작은도서관 실패"
-          python3 -u collectors/libsta_all.py --kind disabled --minutes 10 || echo "::warning::libsta 장애인도서관 실패"
+          # 2026-12-09: 공공은 다 받았는데도 6시간마다 최근 해를 80분씩 다시 받느라 작은·장애인도서관이 밀렸다
+          #   → 공공이 '성공'이고 받은 지 7일이 안 됐으면 건너뛰고, 그 시간을 작은(80분)·장애인(40분)에 쓴다.
+          SKIP=$(python3 -c "import json,datetime as d;m=json.load(open('data/libsta/meta.json'));print(1 if m['상태']=='성공' and (d.date.today()-d.date.fromisoformat(m['수집일'])).days<7 else 0)" 2>/dev/null || echo 0)
+          if [ "$SKIP" = 1 ]; then echo "공공은 7일 안에 다 받음 → 작은·장애인만"; SM=80; DM=40
+          else SM=40; DM=10; python3 -u collectors/libsta_all.py --minutes 80 || echo "::warning::libsta 실패"; fi
+          python3 -u collectors/libsta_all.py --kind small --minutes $SM || echo "::warning::libsta 작은도서관 실패"
+          python3 -u collectors/libsta_all.py --kind disabled --minutes $DM || echo "::warning::libsta 장애인도서관 실패"
       - name: 이용조건 애매한 자료는 비공개로 옮기기(culture-research Release from-public, H27)
         if: ${{ !cancelled() }}
         continue-on-error: true
