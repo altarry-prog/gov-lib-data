@@ -18,7 +18,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "docs", "progress.json")
 RAW = "https://raw.githubusercontent.com/altarry-prog/{repo}/main/{path}"
-GONE_STANDARD = {"cinema", "sports-facility", "school-basic", "playground", "kindergarten", "academy"}   # 2026-12-03 포털 파일 받기 0건·404 확인(브라우저)
+GONE_STANDARD = {"cinema", "sports-facility", "school-basic", "playground", "kindergarten", "academy", "bus-stop"}   # bus-stop: 12-08 파일 없음(오픈API만)   # 2026-12-03 포털 파일 받기 0건·404 확인(브라우저)
 FILE_BULK_TOTAL = 9100   # 공공데이터포털 문화 분야 파일데이터 후보 수(대략, file_bulk.pick 기준)
 
 
