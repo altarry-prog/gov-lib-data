@@ -1,7 +1,11 @@
 ﻿AGE,BILL_ID,BILL_NO,BILL_NAME,COMMITTEE,COMMITTEE_ID,PROPOSE_DT,PROC_RESULT,PROC_DT,CMT_PROC_DT,CMT_PRESENT_DT,LAW_PROC_DT,DETAIL_LINK,판정
-22,PRC_CD096F90E02A4BCF8B5FDBA16F5FA4,2223600,스포츠클럽법 일부개정법률안,,,2026-12-04,,,,,,http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_CD096F90E02A4BCF8B5FDBA16F5FA4&ageFrom=22&ageTo=22,이름
-22,PRC_E1C8B1110970430FA2AC76469B906E,2223582,전시문화산업 육성 및 진흥에 관한 법률안,,,2026-12-04,,,,,,http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_E1C8B1110970430FA2AC76469B906E&ageFrom=22&ageTo=22,이름
-22,PRC_1F35FA08569C462387B2A16536D06A,2223580,박물관 및 미술관 진흥법 일부개정법률안,,,2026-12-04,,,,,,http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_1F35FA08569C462387B2A16536D06A&ageFrom=22&ageTo=22,이름
+22,PRC_76AF60B093A6420485ED0BECAE485B,2223641,전통문화산업 진흥법 일부개정법률안,,,2026-12-07,,,,,,http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_76AF60B093A6420485ED0BECAE485B&ageFrom=22&ageTo=22,이름
+22,PRC_D9E4BB45B48043A087B2CFC6B1FE94,2223635,지방문화원진흥법 일부개정법률안,,,2026-12-07,,,,,,http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_D9E4BB45B48043A087B2CFC6B1FE94&ageFrom=22&ageTo=22,이름
+22,PRC_5212A646B54C4A089EBB88E5C59988,2223631,체육시설의 설치·이용에 관한 법률 일부개정법률안,,,2026-12-07,,,,,,http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_5212A646B54C4A089EBB88E5C59988&ageFrom=22&ageTo=22,이름
+22,PRC_CD096F90E02A4BCF8B5FDBA16F5FA4,2223600,스포츠클럽법 일부개정법률안,문화체육관광위원회,9700513,2026-12-04,,,,,,http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_CD096F90E02A4BCF8B5FDBA16F5FA4&ageFrom=22&ageTo=22,문체위
+22,PRC_E1C8B1110970430FA2AC76469B906E,2223582,전시문화산업 육성 및 진흥에 관한 법률안,문화체육관광위원회,9700513,2026-12-04,,,,,,http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_E1C8B1110970430FA2AC76469B906E&ageFrom=22&ageTo=22,문체위
+22,PRC_1F35FA08569C462387B2A16536D06A,2223580,박물관 및 미술관 진흥법 일부개정법률안,문화체육관광위원회,9700513,2026-12-04,,,,,,http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_1F35FA08569C462387B2A16536D06A&ageFrom=22&ageTo=22,문체위
+22,PRC_19571F74FB624A16A83BC3882469F7,2223578,매장유산 보호 및 조사에 관한 법률 일부개정법률안,문화체육관광위원회,9700513,2026-12-04,,,,,,http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_19571F74FB624A16A83BC3882469F7&ageFrom=22&ageTo=22,문체위
 22,PRC_D80301630E264917AE15C1BE0BE2F2,2223523,도서관법 일부개정법률안,문화체육관광위원회,9700513,2026-12-03,,,,,,http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_D80301630E264917AE15C1BE0BE2F2&ageFrom=22&ageTo=22,문체위
 22,PRC_E2N6L0K6J1R0Q0P9O3I1H0G0O7N6L2,2223450,관광진흥법 일부개정법률안,문화체육관광위원회,9700513,2026-12-01,,,,,,http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_E2N6L0K6J1R0Q0P9O3I1H0G0O7N6L2&ageFrom=22&ageTo=22,문체위
 22,PRC_64581DD5767442CC99B1C24919D8FE,2223404,관광진흥법 일부개정법률안,문화체육관광위원회,9700513,2026-11-30,,,,,,http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_64581DD5767442CC99B1C24919D8FE&ageFrom=22&ageTo=22,문체위
@@ -451,7 +455,7 @@
 22,PRC_I2Q5P0O8M2V1U1C6B4A8Z1V7T6S8T9,2212923,영화 및 비디오물의 진흥에 관한 법률 일부개정법률안,문화체육관광위원회,9700513,2025-09-11,대안반영폐기,2026-10-01,2026-09-16,2025-11-17,,http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_I2Q5P0O8M2V1U1C6B4A8Z1V7T6S8T9&ageFrom=22&ageTo=22,문체위
 22,PRC_D2B5A0Z8A2I1G1F6E4B9A0Z4A6I7H2,2212922,음악산업진흥에 관한 법률 일부개정법률안,문화체육관광위원회,9700513,2025-09-11,대안반영폐기,2026-10-01,2026-09-16,2025-11-17,,http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_D2B5A0Z8A2I1G1F6E4B9A0Z4A6I7H2&ageFrom=22&ageTo=22,문체위
 22,PRC_R2N5O0N8L2K1S1R6Q4Q9R4Z3Y0X8V8,2212901,국어기본법 일부개정법률안,문화체육관광위원회,9700513,2025-09-11,대안반영폐기,2026-03-31,2025-12-19,2025-11-17,,http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_R2N5O0N8L2K1S1R6Q4Q9R4Z3Y0X8V8&ageFrom=22&ageTo=22,문체위
-22,PRC_Q2O5X0V8U2V1T1B7A2Z3A3Y2G9F5G2,2212880,자살예방 및 생명존중문화 조성을 위한 법률 일부개정법률안,보건복지위원회,9700341,2025-09-10,,,,2025-11-12,,http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_Q2O5X0V8U2V1T1B7A2Z3A3Y2G9F5G2&ageFrom=22&ageTo=22,이름
+22,PRC_Q2O5X0V8U2V1T1B7A2Z3A3Y2G9F5G2,2212880,자살예방 및 생명존중문화 조성을 위한 법률 일부개정법률안,보건복지위원회,9700341,2025-09-10,,,2026-12-07,2025-11-12,,http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_Q2O5X0V8U2V1T1B7A2Z3A3Y2G9F5G2&ageFrom=22&ageTo=22,이름
 22,PRC_X2V5V0E6C2C5A1B7A1A2I3J8H6F9G2,2212871,문화유산의 보존 및 활용에 관한 법률 일부개정법률안,문화체육관광위원회,9700513,2025-09-10,,,,2025-11-17,,http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_X2V5V0E6C2C5A1B7A1A2I3J8H6F9G2&ageFrom=22&ageTo=22,문체위
 22,PRC_P2O5P0M8K2I0H1P1Q4R2Q2O0X1V1U3,2212867,국민체육진흥법 일부개정법률안,문화체육관광위원회,9700513,2025-09-10,,,,2025-11-17,,http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_P2O5P0M8K2I0H1P1Q4R2Q2O0X1V1U3&ageFrom=22&ageTo=22,문체위
 22,PRC_C2B5Y0G9H0F5M1L4K3H2D2D8L1K5T8,2212847,콘텐츠산업 진흥법 일부개정법률안,문화체육관광위원회,9700513,2025-09-10,,,,2025-11-17,,http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_C2B5Y0G9H0F5M1L4K3H2D2D8L1K5T8&ageFrom=22&ageTo=22,문체위
