@@ -39,7 +39,7 @@ jobs:
           [ -n "$ids" ] || ids=$(python3 collectors/culture_api.py list | cut -d' ' -f1)
           for id in $ids; do
             timeout 40m python3 collectors/culture_api.py run --only "$id" || echo "$id 시간 초과 또는 오류"
-            GH_TOKEN="$MOVE_TOKEN" bash collectors/move_private.sh || true   # 이용조건 애매한 자료는 비공개로(H27)
+            GH_TOKEN="$MOVE_TOKEN" bash collectors/move_private.sh "data/$id" || true   # 그 작업 폴더만 비공개로(12-08: 폴더 없이 불러 71개를 다 올리다 1시간에 취소됨)
             git add -A data
             git diff --cached --quiet && continue
             git commit -q -m "culture-api: $(date +%F) $id"
