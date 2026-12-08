@@ -49,12 +49,17 @@
  "비공개로 옮김": {
   "곳": "culture-research(비공개) Release from-public",
   "파일": "data_mcst.tar.gz",
-  "날짜": "2026-12-07",
+  "날짜": "2026-12-08",
   "뺀 파일": [
    "mdss/ (3개)",
-   "tables/ (9399개)"
+   "report_files.csv",
+   "reports.csv",
+   "tables/ (9399개)",
+   "tables.csv"
   ],
-  "남긴 파일": [],
+  "남긴 파일": [
+   "report_files.meta.json"
+  ],
   "까닭": "이용조건이 애매해 공개 저장소에 두지 않음(2026-12-07 사용자 결정)"
  }
 }

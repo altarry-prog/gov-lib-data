@@ -405,6 +405,7 @@
 데이터셋,gov-lib-data/dg/15151365-4-areaIntlDivList,한국관광공사_지역별 관광 다양성 · 지역별 국제적 다양성 정보 목록 조회,E1,1 9
 데이터셋,gov-lib-data/dg/15151868-2-areaTarSjrnDsList,한국관광공사_지역별 관광 수요 강도 · 지역별 관광 체류 강도 정보 목록 조회,E1,1 2
 데이터셋,gov-lib-data/dg/15151868-3-areaTarExpDsList,한국관광공사_지역별 관광 수요 강도 · 지역별 관광 소비 강도 정보 목록 조회,E1,1 2
+데이터셋,gov-lib-data/dg/15156853-3-T-OPD-ASBS-UNITY,기획예산처_국고보조금 공모사업 상세 · 국고보조사업구조정보,H4,1 6 7
 데이터셋,gov-lib-data/dg/15158832-12-getTourismBsnesCoList,한국문화관광연구원_관광실태조사서비스_GW · 관광사업체수조회,B1 E1,2 3 5 7
 데이터셋,gov-lib-data/dg/15158833-2-getTourismBsnesTrendIndexList,한국문화관광연구원_관광산업통계서비스_GW · 관광사업체경기동향지수조회,E1,3 7 8
 데이터셋,culture-standard/data/camping,전국야영(캠핑)장표준데이터,E1,1
