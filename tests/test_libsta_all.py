@@ -22,6 +22,42 @@ class TKinds(unittest.TestCase):
             self.assertEqual(row["연간대출도서수"], "10")
             self.assertIn("작은도서관", m["자료"])
 
+    def test_remembers_empty_and_failed(self):
+        """빈 곳은 다시 묻지 않고, 망 오류가 이어져도 다음 해로 넘어가 끝까지 간다"""
+        import tempfile, datetime as _d
+        import libsta_all as L
+        calls = []
+
+        def get(name, params):
+            if params["city"]:
+                calls.append((params["year"], params["city"]))
+            if params["year"] == 2022 and params["city"]:
+                return {"result": {"list": []}}
+            if params["year"] == 2023:
+                raise OSError("HTTP Error 400")
+            return {"result": {"list": [{"도서관일련번호": params["city"] or "x"}]}} if params["page"] == 1 else {"result": {"list": []}}
+        slept, L.time.sleep = L.time.sleep, lambda *a: None
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                kw = dict(root=d, get=get, log=lambda *a: None, kind="small")
+                m = L.run([2022, 2023, 2024], today=_d.date(2026, 12, 8), **kw)
+                n = len(L.places(d))
+                self.assertEqual(sum(1 for y, _ in calls if y == 2022), n)
+                self.assertEqual(sum(1 for y, _ in calls if y == 2023), 12)
+                self.assertEqual(sum(1 for y, _ in calls if y == 2024), n)
+                self.assertIn("일부", m["상태"])
+                first = {c for y, c in calls if y == 2023}
+                calls.clear()
+                m = L.run([2022, 2023, 2024], today=_d.date(2026, 12, 9), **kw)
+                self.assertEqual({y for y, _ in calls}, {2023})
+                self.assertEqual(m["자료 없음"], n)
+                self.assertNotEqual({c for _, c in calls}, first)   # 안 해 본 곳부터
+                calls.clear()
+                L.run([2022], today=_d.date(2027, 1, 20), **kw)
+                self.assertEqual(len(calls), n)   # 30일 지나면 다시
+        finally:
+            L.time.sleep = slept
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -95,30 +95,64 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
     t0, done, fails, empty = time.time(), 0, [], 0
     pl = places(root)
     totals = {}
+    # 2026-12-08: 빈 곳·실패한 곳을 기억하지 않아 매번 맨 앞(장애인 2022, 작은도서관 2023 광주)부터 다시 하다 시간이 끝났다
+    #   → _tried.json 에 남긴다. 빈 곳은 30일 뒤에만 다시, 실패한 곳은 안 해 본 곳 다음에. 한 해가 12번 이어서 실패하면 다음 해로.
+    tp = os.path.join(out, "_tried.json")
+    try:
+        with open(tp, encoding="utf-8") as f:
+            tried = json.load(f)
+    except (OSError, ValueError):
+        tried = {}
+
+    def fresh_empty(t):
+        return t and t[0] == "빈 곳" and (today - dt.date.fromisoformat(t[1])).days < 30
+    todo, order = [], {}
     for y in years:
         for s, g in pl:
+            k = f"{y} {s} {g}"
             p = os.path.join(out, str(y), f"{s}-{g}.csv")
             if os.path.exists(p) and y < today.year - 1:
                 continue
-            if time.time() - t0 > minutes * 60:
-                break
-            try:
-                rows = stat(y, s, g, get=get, gubun=gubun)
-            except Exception as e:  # noqa: BLE001
-                fails.append(f"{y} {s} {g}: {str(e)[:60]}")
-                continue
-            if not rows:
+            if fresh_empty(tried.get(k)):
                 empty += 1
                 continue
-            rows = [clean(r) for r in rows]
-            cols = []
-            for r in rows:
-                cols += [k for k in r if k not in cols]
-            os.makedirs(os.path.dirname(p), exist_ok=True)
-            with open(p, "w", encoding="utf-8-sig", newline="") as f:
-                w = csv.DictWriter(f, fieldnames=cols); w.writeheader(); w.writerows(rows)
-            done += 1
-            time.sleep(0.4)
+            order[k] = tried[k][1] if (tried.get(k) or [""])[0] == "실패" else ""
+            todo.append((y, s, g, k, p))
+    todo.sort(key=lambda t: order[t[3]])   # 안 해 본 곳 → 오래전에 실패한 곳(같으면 원래 순서)
+    streak, blocked = {}, {}
+    for y, s, g, k, p in todo:
+        if time.time() - t0 > minutes * 60:
+            break
+        if streak.get(y, 0) >= 12:
+            blocked[y] = blocked.get(y, 0) + 1
+            continue
+        try:
+            rows = stat(y, s, g, get=get, gubun=gubun)
+        except Exception as e:  # noqa: BLE001
+            fails.append(f"{k}: {str(e)[:60]}")
+            tried[k] = ["실패", today.isoformat()]
+            streak[y] = streak.get(y, 0) + 1
+            continue
+        streak[y] = 0
+        if not rows:
+            empty += 1
+            tried[k] = ["빈 곳", today.isoformat()]
+            continue
+        tried.pop(k, None)
+        rows = [clean(r) for r in rows]
+        cols = []
+        for r in rows:
+            cols += [k for k in r if k not in cols]
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+        with open(p, "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=cols); w.writeheader(); w.writerows(rows)
+        done += 1
+        time.sleep(0.4)
+    for y, n in blocked.items():
+        fails.append(f"{y}: 이어서 실패해 이번에 {n}곳 건너뜀")
+    os.makedirs(out, exist_ok=True)
+    with open(tp, "w", encoding="utf-8") as f:
+        json.dump(tried, f, ensure_ascii=False, indent=0, sort_keys=True)
     # 시도 전체로 받아 시군구 파일에 없는 도서관을 따로 남긴다(합계가 빠지지 않게)
     for y in years:
         if time.time() - t0 > minutes * 60:

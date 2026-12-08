@@ -82,6 +82,13 @@ class T(unittest.TestCase):
         self.assertEqual(G.items_of(json.dumps({"response": {"header": {"resultCode": "30", "resultMsg": "SERVICE KEY IS NOT REGISTERED"}}}))[0], None)
 
 
+class TEmail(unittest.TestCase):
+    def test_email_removed(self):
+        import g2b_culture as G
+        self.assertEqual(G.clean({"opengPlce": "회의실 a.b1@example.com 제출", "bidNtceNm": "도서관 용역"}),
+                         {"opengPlce": "회의실 [메일 지움] 제출", "bidNtceNm": "도서관 용역"})
+
+
 if __name__ == "__main__":
     unittest.main()
 
