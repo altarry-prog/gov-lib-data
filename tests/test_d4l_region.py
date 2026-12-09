@@ -32,6 +32,17 @@ class T(unittest.TestCase):
             m = R.run(out=d, key="KEYX", calls=100, get=get, area_map=AREAS, today=dt.date(2026, 12, 8), log=lambda *a: None, wait=0, minutes=0)
             self.assertEqual((m["이번 호출"], m["상태"]), (0, "일부"))   # 시간이 다 되면 받은 데까지 저장하고 끝
 
+    def test_ip_limit_stops(self):
+        n = [0]
+        def g(u, timeout=60):
+            n[0] += 1
+            if n[0] > 3:
+                return json.dumps({"response": {"error": "1일 500건 이상 요청 시 IP 등록이 필요합니다."}})
+            return get(u)
+        with tempfile.TemporaryDirectory() as d:
+            m = R.run(out=d, key="KEYX", calls=100, get=g, area_map=AREAS, today=dt.date(2026, 12, 8), log=lambda *a: None, wait=0)
+            self.assertEqual((m["이번 호출"], m["받은 조합"], m["실패"]), (4, 3, 0))   # 한도에 걸리면 그날은 멈추고 실패로 안 침
+
     def test_no_key(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(R.run(out=d, key="", area_map=AREAS, log=lambda *a: None)["상태"], "키 없음")
