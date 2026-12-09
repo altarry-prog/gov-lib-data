@@ -43,6 +43,7 @@ jobs:
           KCISA_KEYS4: ${{ secrets.KCISA_KEYS4 }}
           KCISA_KEYS5: ${{ secrets.KCISA_KEYS5 }}  # 2026-12-07 다시 신청 17종(KEYS4 덮어쓰기로 빠진 2종 포함)
           KCISA_KEYS6: ${{ secrets.KCISA_KEYS6 }}  # 2026-12-07 새로들어온책 등 빠진 키 덧붙이기
+          KCISA_KEYS7: ${{ secrets.KCISA_KEYS7 }}  # 2026-12-09 다시 신청 18종(403 나던 API)
           KCISA_NEWBOOK_KEY: ${{ secrets.KCISA_NEWBOOK_KEY }}
           KCISA_PRESS_KEY: ${{ secrets.KCISA_PRESS_KEY }}
           KCISA_POLICY_KR_KEY: ${{ secrets.KCISA_POLICY_KR_KEY }}
