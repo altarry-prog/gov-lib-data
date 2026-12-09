@@ -1,11 +1,11 @@
 {
  "원천": "문화셈터 통계보고서",
  "원천주소": "https://stat.mcst.go.kr/portal/main",
- "수집일": "2026-12-02",
+ "수집일": "2026-12-09",
  "이용조건": "문화체육관광부 문화셈터 공개 통계보고서(출처 표시). 원문은 비공개 culture-research Release 에 보관",
  "보고서": 347,
  "받음(누적)": 347,
- "이번에": 72,
+ "이번에": 1,
  "남음": 0,
  "건너뜀": [],
  "보관": "비공개 altarry-prog/culture-research Release mcst-reports(-N)",
