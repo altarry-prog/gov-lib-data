@@ -30,7 +30,7 @@ jobs:
       - name: 수집
         timeout-minutes: 70
         env: { DATA4LIB_KEY: "${{ secrets.DATA4LIB_KEY }}" }
-        run: python3 -u collectors/d4l_region.py --calls 2500
+        run: python3 -u collectors/d4l_region.py --calls 2500 --minutes 55
       - name: 비공개로 옮기기
         if: ${{ !cancelled() }}
         continue-on-error: true
