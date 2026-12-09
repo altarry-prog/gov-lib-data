@@ -1,0 +1,47 @@
+name: collection-policy
+
+# 장서개발정책·지침·자료 수집 및 관리 규정 모으기(장서평가 도구 참고용). collectors/collection_policy.py
+# 자치법규 장서 조문(공개) + 원문 문서(비공개 culture-research Release from-public). 매월 + 손으로. catalog/collection_policy.json 에 문서를 더하면 다음 실행에 받음.
+
+on:
+  schedule:
+    - cron: "23 18 1 * *"   # 매월 2일 03:23(한국 시간)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: 글자 추출 도구
+        run: sudo apt-get install -y -qq poppler-utils >/dev/null
+      - name: 수집
+        timeout-minutes: 45
+        env: { GITHUB_TOKEN: "${{ github.token }}" }
+        run: python3 -u collectors/collection_policy.py
+      - name: 원문은 비공개로 옮기기
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}" }
+        run: bash collectors/move_private.sh data/collection_policy_docs
+      - name: 반영
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A data/collection_policy
+          # 원문 폴더는 비공개로 옮겨졌을 때(meta 만 남았을 때)만 올린다
+          grep -q '비공개로 옮김' data/collection_policy_docs/meta.json 2>/dev/null && git add -A data/collection_policy_docs
+          git diff --cached --quiet && { echo "바뀐 것 없음"; exit 0; }
+          git commit -q -m "collection-policy: 장서개발정책·지침·조문"
+          for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep $((i*15)); done
