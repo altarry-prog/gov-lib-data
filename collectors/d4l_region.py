@@ -29,7 +29,7 @@ AGES = {"0": "영유아(0~5)", "6": "유아(6~7)", "8": "초등(8~13)", "14": "�
 TOP_F = ["기준월", "시도", "시군구", "연령대", "순위", "ISBN", "서명", "출판사", "발행년", "KDC", "대출건수"]
 
 
-def http_get(u, timeout=60):
+def http_get(u, timeout=30):
     with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "gov-lib-data"}), timeout=timeout) as r:
         return r.read().decode("utf-8", "replace")
 
@@ -71,7 +71,7 @@ def docs(text):
     return [x.get("doc", x) for x in (r.get("docs") or [])]
 
 
-def run(out=OUT, key=None, calls=2500, get=http_get, area_map=None, today=None, log=print, wait=0.15):
+def run(out=OUT, key=None, calls=2500, get=http_get, area_map=None, today=None, log=print, wait=0.15, minutes=55):
     key = key or os.environ.get("DATA4LIB_KEY", "")
     today = today or dt.date.today()
     first = today.replace(day=1)
@@ -101,12 +101,28 @@ def run(out=OUT, key=None, calls=2500, get=http_get, area_map=None, today=None, 
             jobs.append(("read", rc, rn, sc, sn, ""))
             jobs += [("loan", rc, rn, sc, sn, a) for a in AGES]
     done, used = set(st["받음"]), 0
+    t0 = time.time()
+
+    def save():
+        st["받음"] = sorted(done)
+        with open(tp, "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=TOP_F)
+            w.writeheader()
+            w.writerows(top)
+        with open(rp, "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=["기준월", "시도", "시군구", "칸", "값"])
+            w.writeheader()
+            w.writerows(rq)
+        json.dump(st, open(sp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
     for kind, rc, rn, sc, sn, age in sorted(jobs, key=lambda j: f"{j[1]}{j[3]}{j[5]}{j[0]}" in st["실패"]):
         jid = f"{kind}|{sc}|{age}"
         if jid in done:
             continue
-        if used >= calls:
+        if used >= calls or time.time() - t0 > minutes * 60:   # 12-09: 70분 단계 한도에 걸려 받은 것을 다 잃음 → 시간 예산
             break
+        if used and used % 200 == 0:
+            save()
         try:
             if kind == "loan":
                 q = {"authKey": key, "startDt": start, "endDt": end, "region": rc, "dtl_region": sc, "age": age, "pageNo": 1, "pageSize": 100, "format": "json"}
@@ -134,16 +150,7 @@ def run(out=OUT, key=None, calls=2500, get=http_get, area_map=None, today=None, 
         except Exception as e:  # noqa: BLE001  한 조합 실패는 건너뛴다
             st["실패"][jid] = hide(str(e), key)[:120]
         time.sleep(wait)
-    st["받음"] = sorted(done)
-    with open(tp, "w", encoding="utf-8-sig", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=TOP_F)
-        w.writeheader()
-        w.writerows(top)
-    with open(rp, "w", encoding="utf-8-sig", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=["기준월", "시도", "시군구", "칸", "값"])
-        w.writeheader()
-        w.writerows(rq)
-    json.dump(st, open(sp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    save()
     left = len([j for j in jobs if f"{j[0]}|{j[3]}|{j[5]}" not in done])
     meta.update({"조합": len(jobs), "받은 조합": len(done), "남은 조합": left, "실패": len(st["실패"]), "이번 호출": used,
                  "실패 예": list(st["실패"].items())[:5], "상태": "성공" if left == 0 else "일부"})
@@ -155,4 +162,6 @@ def run(out=OUT, key=None, calls=2500, get=http_get, area_map=None, today=None, 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--calls", type=int, default=2500)
-    run(calls=ap.parse_args().calls)
+    ap.add_argument("--minutes", type=int, default=55)
+    a = ap.parse_args()
+    run(calls=a.calls, minutes=a.minutes)

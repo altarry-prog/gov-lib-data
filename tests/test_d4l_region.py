@@ -27,6 +27,11 @@ class T(unittest.TestCase):
             rq = list(csv.DictReader(open(os.path.join(d, "read_qt.csv"), encoding="utf-8-sig")))
             self.assertTrue(any(r["칸"] == "readRate" for r in rq))
 
+    def test_time_budget(self):
+        with tempfile.TemporaryDirectory() as d:
+            m = R.run(out=d, key="KEYX", calls=100, get=get, area_map=AREAS, today=dt.date(2026, 12, 8), log=lambda *a: None, wait=0, minutes=0)
+            self.assertEqual((m["이번 호출"], m["상태"]), (0, "일부"))   # 시간이 다 되면 받은 데까지 저장하고 끝
+
     def test_no_key(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(R.run(out=d, key="", area_map=AREAS, log=lambda *a: None)["상태"], "키 없음")
