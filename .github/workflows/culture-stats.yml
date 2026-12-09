@@ -13,7 +13,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 175
     steps:
+      # 2026-12-10: 예약 실행이 앞 실행을 기다리는 동안 앞 실행이 main 에 올리면, 예약 때 찍힌 옛 커밋을 받아 반영 때 충돌했다(12-09 13:53, 2시간 결과 잃음)
+      #   → 작업이 시작될 때의 main 을 받는다
       - uses: actions/checkout@v4
+        with: { ref: main }
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: 비공개로 옮긴 앞선 자료 되돌리기(H27, 이어받기·계산용)
@@ -44,7 +47,15 @@ jobs:
           git config user.name "gov-lib-data bot"
           git config user.email "actions@users.noreply.github.com"
           git add data/kopis data/libsta data/libsta_small data/libsta_disabled 2>/dev/null || git add data/kopis data/libsta
-          git diff --cached --quiet || { git commit -qm "culture-stats: $(date +%F) KOPIS·국가도서관통계"; for i in 1 2 3 4 5; do git pull --rebase --autostash -q && git push -q && break; sleep $((i*10)); done; }
+          # 2026-12-10: 충돌이 나면 rebase 가 멈춘 채로 다섯 번 헛돌고 단계는 '성공'으로 끝났다 → 충돌이면 되돌리고 실패로 알린다
+          git diff --cached --quiet && exit 0
+          git commit -qm "culture-stats: $(date +%F) KOPIS·국가도서관통계"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase --autostash -q; then git push -q && exit 0
+            else git rebase --abort 2>/dev/null; echo "::error::반영 충돌(다른 실행이 같은 파일을 먼저 올림) — 이번 결과는 못 올림"; exit 1; fi
+            sleep $((i*10))
+          done
+          echo "::error::반영 실패(push 5번 안 됨)"; exit 1
       - name: 남았으면 바로 다음 실행(쉬지 않기, 성공했을 때만)
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
