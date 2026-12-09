@@ -5,7 +5,7 @@
   "https://kosis.kr/openapi/statisticsSearch.do",
   "https://kosis.kr/openapi/Param/statisticsParameterData.do"
  ],
- "수집일": "2026-12-08",
+ "수집일": "2026-12-09",
  "기준일": "표마다 최근 10개 시점(셀이 많으면 3·1개)",
  "이용조건": "KOSIS 공유서비스 이용약관(출처: 통계청 KOSIS, 작성기관 표시)",
  "상태": "성공",
@@ -17,7 +17,7 @@
  "비공개로 옮김": {
   "곳": "culture-research(비공개) Release from-public",
   "파일": "data_kosis.tar.gz",
-  "날짜": "2026-12-08",
+  "날짜": "2026-12-09",
   "뺀 파일": [
    "tables/ (8079개)"
   ],
