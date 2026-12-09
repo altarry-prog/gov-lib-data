@@ -15,6 +15,8 @@
 데이터셋,gov-lib-data/data/chongram-museum,문화기반시설총람 박물관,B3 B7,1
 데이터셋,gov-lib-data/data/chongram-natlib,문화기반시설총람 국립도서관,B1 B7,1
 데이터셋,gov-lib-data/data/council_minutes,"지방의회 회의록·안건 중 문화 안건(안건명·회의일·위원회, 영역 꼬리표)",,3
+데이터셋,gov-lib-data/data/d4l_kdc,전국 공공도서관 주제(KDC)·독자대상별 장서·대출 집계,B1,2
+데이터셋,gov-lib-data/data/d4l_region,"전국 시군구 × 연령대 인기대출 상위 100권, 시군구 독서량",B1,2
 데이터셋,gov-lib-data/data/facility_link,공공도서관 시설 ID 잇기(국가도서관통계 결과표 기준),B1,1 8
 데이터셋,gov-lib-data/data/facility_space,문화기반시설 건립·공간 지표(연면적·부지·직원·이용자),B7,1 2 4 5 8
 데이터셋,gov-lib-data/data/g2b_culture,나라장터 문화 분야 용역(입찰공고·사전규격·개찰결과·계약) — 계획·연구·조사·타당성·설계 용역만,,3 4
