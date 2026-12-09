@@ -60,11 +60,17 @@ def from_texts(text_dir, rows, seen):
                              "본문": body, "시행일자": fm.get("시행일자", ""), "원천주소": O.law_url(fm, name)})
 
 
-def from_mirror(rows, seen, get=O.http_get, log=print, limit_regions=None):
-    """미러를 훑어 이름에 장서·자료관리 말이 든 법규(종류 무관)를 더한다. 새로 찾은 법규 목록을 돌려준다."""
+def from_mirror(rows, seen, get=O.http_get, log=print, limit_regions=None, minutes=25, clock=time.monotonic):
+    """미러를 훑어 이름에 장서·자료관리 말이 든 법규(종류 무관)를 더한다. 새로 찾은 법규 목록을 돌려준다.
+    훑기는 minutes 분까지만 한다(시간 한도에 걸려 받은 것을 다 잃지 않게). 다 못 훑으면 남은 지역 수를 기록한다."""
     found, kinds = [], set()
+    end = clock() + minutes * 60
     regions = [t for t in O.tree(O.BRANCH, get) if t[1] == "tree" and not t[0].startswith(".")]
-    for rname, _, rsha in regions[:limit_regions] if limit_regions else regions:
+    todo = regions[:limit_regions] if limit_regions else regions
+    for n, (rname, _, rsha) in enumerate(todo):
+        if clock() > end:
+            log(f"  시간 예산 {minutes}분 다 됨: 지역 {len(todo) - n}곳 남김(다음 실행에)")
+            break
         try:
             for bname, btype, bsha in O.tree(rsha, get):
                 if btype != "tree":
@@ -79,6 +85,9 @@ def from_mirror(rows, seen, get=O.http_get, log=print, limit_regions=None):
         except Exception as e:  # noqa: BLE001
             log(f"  {rname} 건너뜀: {str(e)[:80]}")
     for rname, bname, kname, lname, lsha in found:
+        if clock() > end + 300:
+            log("  시간 예산 넘음: 남은 법규 본문은 다음 실행에")
+            break
         try:
             files = [t for t in O.tree(lsha, get) if t[1] == "blob" and t[0].endswith(".md")]
             if not files:
