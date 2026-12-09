@@ -18,7 +18,8 @@
   "data/library_facility",
   "data/facility_link",
   "data/d4l_region",
-  "data/d4l_kdc"
+  "data/d4l_kdc",
+  "data/collection_policy_docs"
  ],
  "되돌리기": "libsta·libsta_ref·lofin·mcst·library_facility·facility_link 는 이어받기·계산 입력이라, 쓰는 워크플로가 처음에 move_private.sh restore 로 되돌린 뒤 끝에 다시 옮긴다(culture-stats·libsta-ref·lofin·mcst-stat·mcst-reports·unify). 시군구 집계(data/indicators)는 공개로 둔다",
  "용량으로 옮길 자료": [
