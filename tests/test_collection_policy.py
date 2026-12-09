@@ -52,6 +52,21 @@ class T(unittest.TestCase):
             self.assertNotIn("hello", open(os.path.join(out, "index.csv"), encoding="utf-8-sig").read())   # 공개 목록엔 원문 없음
             self.assertTrue(idx[1]["상태"].startswith("실패"))
 
+    def test_mirror_budget(self):
+        t = [0.0]
+        def clock():
+            t[0] += 100                                              # 부를 때마다 100초 흐름
+            return t[0]
+        old = C.O.tree
+        C.O.tree = lambda sha, get: [("가도", "tree", "r1"), ("나도", "tree", "r2"), ("다도", "tree", "r3")] if sha == C.O.BRANCH else []
+        logs = []
+        try:
+            found, kinds = C.from_mirror([], set(), get=None, log=logs.append, minutes=3, clock=clock)
+        finally:
+            C.O.tree = old
+        self.assertEqual(found, [])
+        self.assertTrue(any("시간 예산" in x for x in logs))          # 다 못 훑어도 멈추지 않고 돌려준다
+
 
 if __name__ == "__main__":
     unittest.main()
