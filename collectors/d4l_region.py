@@ -8,7 +8,7 @@
 - loan_top.csv : 기준월·시도·시군구·연령대·순위·ISBN·서명·출판사·발행년·KDC·대출건수(저자는 남기지 않음)
 - read_qt.csv  : 기준월·시도·시군구·칸·값
 - meta.json, _state.json(이어받기: 받은 조합)
-하루 호출 예산(--calls, 기본 2,500)을 넘지 않는다. 한 조합 실패는 건너뛰고 기록, 남은 조합은 다음 실행에.
+하루 호출 예산(--calls, 기본 400 — 정보나루는 키당 하루 500건을 넘으면 IP 등록이 필요하고, 같은 키를 다른 수집도 씀)을 넘지 않는다. 한 조합 실패는 건너뛰고 기록, 남은 조합은 다음 실행에.
 """
 import argparse
 import csv
@@ -71,7 +71,7 @@ def docs(text):
     return [x.get("doc", x) for x in (r.get("docs") or [])]
 
 
-def run(out=OUT, key=None, calls=2500, get=http_get, area_map=None, today=None, log=print, wait=0.15, minutes=55):
+def run(out=OUT, key=None, calls=400, get=http_get, area_map=None, today=None, log=print, wait=0.15, minutes=55):
     key = key or os.environ.get("DATA4LIB_KEY", "")
     today = today or dt.date.today()
     first = today.replace(day=1)
@@ -89,6 +89,7 @@ def run(out=OUT, key=None, calls=2500, get=http_get, area_map=None, today=None, 
     st = json.load(open(sp, encoding="utf-8")) if os.path.exists(sp) else {}
     if st.get("기준월") != month:
         st = {"기준월": month, "받음": [], "실패": {}}
+    st["실패"] = {k: v for k, v in st["실패"].items() if "IP 등록" not in v}   # 한도 탓 실패는 실패로 치지 않는다
     tp, rp = os.path.join(out, "loan_top.csv"), os.path.join(out, "read_qt.csv")
     top = [r for r in csv.DictReader(open(tp, encoding="utf-8-sig"))] if os.path.exists(tp) else []
     top = [r for r in top if r["기준월"] == month]
@@ -148,6 +149,9 @@ def run(out=OUT, key=None, calls=2500, get=http_get, area_map=None, today=None, 
             done.add(jid)
             st["실패"].pop(jid, None)
         except Exception as e:  # noqa: BLE001  한 조합 실패는 건너뛴다
+            if "IP 등록" in str(e):   # 12-09: 키 하루 500건 넘으면 IP 등록 필요(Actions 는 IP가 바뀜) → 그날은 멈추고 다음 날 이어서
+                log("  하루 500건 한도(IP 등록 필요)에 걸림 — 오늘은 여기까지")
+                break
             st["실패"][jid] = hide(str(e), key)[:120]
         time.sleep(wait)
     save()
@@ -161,7 +165,7 @@ def run(out=OUT, key=None, calls=2500, get=http_get, area_map=None, today=None, 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--calls", type=int, default=2500)
+    ap.add_argument("--calls", type=int, default=400)
     ap.add_argument("--minutes", type=int, default=55)
     a = ap.parse_args()
     run(calls=a.calls, minutes=a.minutes)
