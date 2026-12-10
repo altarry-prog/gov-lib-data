@@ -99,6 +99,9 @@ JOBS = [
                                         ("used-bookstores", "전국 중고서점", "KCISA_USEDBOOK_KEY", 547, "API_CNV_045", "business"),
                                         ("mcst-press", "문체부 및 소속기관 보도자료", "KCISA_PRESS_KEY", 549, "API_CNV_046", "facility")]],
 ]
+for _j in JOBS:
+    if _j["id"] == "mcst-press":
+        _j["skip_pages"] = True   # 2026-12-11: 6쪽 시간 초과 세 번 연속 — 끊긴 쪽만 건너뛴다
 
 
 def http_get(url, timeout=60):
@@ -275,6 +278,7 @@ def run_job(job, get=http_get, max_pages=None, log=print):
         for yr in years:
             rows, fields, note, total, partial, first_len = [], set(), "", None, False, None
             reached_end, prev_sig, page_cap = False, None, cap
+            skipped, bad_run = [], 0
             page = 0
             while page < page_cap:
                 if job.get("deadline") and time.time() > job["deadline"] and rows:
@@ -293,9 +297,17 @@ def run_job(job, get=http_get, max_pages=None, log=print):
                 try:
                     text = get(full)
                 except Exception as e:  # noqa: BLE001
+                    if job.get("skip_pages") and rows and bad_run < 2:
+                        # 2026-12-11: 한 쪽만 늘 시간 초과로 끊기는 원천(mcst-press 6쪽, 세 번 연속) — 그 쪽만 건너뛰고 계속,
+                        # 세 쪽 연달아 끊기면 멈춘다
+                        bad_run += 1
+                        skipped.append(page)
+                        partial = True
+                        continue
                     note = f"{page}쪽에서 끊김: " + redact(str(e), key)[:180]
                     partial = bool(rows)
                     break
+                bad_run = 0
                 is_xml = job.get("xml") or text.lstrip().startswith("<")
                 try:
                     items = xml_items(text) if is_xml else find_items(json.loads(text))
@@ -341,6 +353,8 @@ def run_job(job, get=http_get, max_pages=None, log=print):
                 # 페이지 한도까지 다 돌았는데 끝에 닿지 못함
                 note = f"페이지 한도 {page_cap}쪽 도달"
                 partial = True
+            if skipped:
+                note = (note + " / " if note else "") + "건너뛴 쪽 " + ",".join(map(str, skipped[:20]))
             if rows and total is not None and len(rows) < total and not partial:
                 note = (note + " / " if note else "") + "전체 건수보다 적음"
                 partial = True
