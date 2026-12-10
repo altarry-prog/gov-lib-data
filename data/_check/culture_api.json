@@ -1,5 +1,5 @@
 {
-  "수집일": "2026-12-09",
+  "수집일": "2026-12-10",
   "결과": {
     "chongram-lib": "성공 1271건 1271/1271건 / pblshYr=2024",
     "chongram-natlib": "성공 4건 4/4건 / pblshYr=2024",
@@ -19,7 +19,7 @@
     "license-performance-hall": "성공 1870건 2844/2844건",
     "license-tour-performance": "성공 15건 29/29건",
     "nl-libraries": "성공 14054건 14054/14054건",
-    "sports-facilities": "성공 36005건 45282/45282건",
+    "sports-facilities": "성공 36024건 45307/45307건",
     "arte-groups": "실패 0건 https://apis.data.go.kr/B551463/arteApiService/getGroupInfo:",
     "reading-rooms": "성공 235건 235/235건",
     "tour-culture-venues": "성공 2815건 2815/2815건",
