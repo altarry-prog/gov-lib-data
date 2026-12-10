@@ -29,7 +29,7 @@
     "kopis-venues": "성공 4317건 ",
     "indie-bookstores": "성공 327건 327/327건",
     "used-bookstores": "성공 417건 417/417건",
-    "license-karaoke": "일부(앞선 정리본 유지) 26275건 64443/64443건",
+    "license-karaoke": "실패(앞선 정리본 유지) 26275건 64443/64443건",
     "mcst-press": "일부 500건 6쪽에서 끊김: The read operation timed out / 500/141040건"
   }
 }
