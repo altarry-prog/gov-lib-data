@@ -2,7 +2,7 @@
  "자료": "KOBIS 지역별 주간 박스오피스(상위 10편, 2020~)",
  "원천": "https://www.kobis.or.kr/kobisopenapi/",
  "호출": "https://www.kobis.or.kr/kobisopenapi/webservice/rest/boxoffice/searchWeeklyBoxOfficeList.json",
- "수집일": "2026-12-10",
+ "수집일": "2026-12-11",
  "기준일": "2026-12-06 끝나는 주까지(최근 2주는 다시 받음)",
  "이용조건": "KOBIS 오픈API 이용약관(출처: 영화진흥위원회 영화관입장권통합전산망 표시)",
  "상태": "성공",
