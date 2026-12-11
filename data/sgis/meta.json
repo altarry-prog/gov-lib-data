@@ -5,7 +5,7 @@
   "https://sgisapi.mods.go.kr/OpenAPI3/stats/searchpopulation.json",
   "https://sgisapi.mods.go.kr/OpenAPI3/stats/household.json"
  ],
- "수집일": "2026-12-10",
+ "수집일": "2026-12-11",
  "이용조건": "SGIS 통계지리정보서비스 OpenAPI(출처: 국가데이터처 SGIS). 출처표시 후 이용",
  "단위": "읍면동",
  "연도별 줄": {
