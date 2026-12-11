@@ -1,6 +1,6 @@
 # 이용조건(공공누리 유형) 점검표
 
-만든 날: 2026-12-10 · 자료 6844개 · 이번에 포털에서 읽은 것 5개 · 자세히 license_check.csv
+만든 날: 2026-12-11 · 자료 6850개 · 이번에 포털에서 읽은 것 0개 · 자세히 license_check.csv
 
 | 저장소 | 유형 | 자료 수 | 그중 공개 정리본·집계 있음 |
 |---|---|---|---|
@@ -15,9 +15,9 @@
 | gov-lib-data | 협의 필요 | 58 | 0 |
 | gov-lib-data | 확인 필요 | 15 | 2 |
 | culture-standard | 공공누리 1유형 | 24 | 24 |
-| culture-files | 제한 없음 | 5664 | 5141 |
+| culture-files | 제한 없음 | 5669 | 5145 |
 | culture-files | 공공누리 0유형 | 13 | 9 |
-| culture-files | 공공누리 1유형 | 447 | 223 |
+| culture-files | 공공누리 1유형 | 448 | 224 |
 | culture-files | 공공누리 2유형 | 15 | 6 |
 | culture-files | 공공누리 3유형 | 30 | 0 |
 | culture-files | 공공누리 4유형 | 166 | 0 |
