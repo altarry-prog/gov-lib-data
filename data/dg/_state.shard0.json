@@ -1,0 +1,788 @@
+{
+ "15037581-1-childPilbkInfo": {
+  "상태": "조건 필요",
+  "수집일": "2026-12-11",
+  "이름": "산림청 국립수목원_어린이생물도감서비스 · 어린이생물도감 상세정보 조회",
+  "필요한 변수": [
+   "reqChildLvbngPilbkNo"
+  ]
+ },
+ "15037581-2-childPilbkSearch": {
+  "건수": 4190,
+  "비고": "",
+  "상태": "성공",
+  "수집일": "2026-12-01",
+  "이름": "산림청 국립수목원_어린이생물도감서비스 · 어린이생물도감 목록 검색"
+ },
+ "15037581-3-childPilbkInfo": {
+  "상태": "조건 필요",
+  "수집일": "2026-12-11",
+  "이름": "산림청 국립수목원_어린이생물도감서비스 · 어린이생물도감 상세정보 조회",
+  "필요한 변수": [
+   "reqChildLvbngPilbkNo"
+  ]
+ },
+ "15056572-1-getVisitorStatInfo2": {
+  "건수": 29,
+  "비고": "",
+  "상태": "성공",
+  "수집일": "2026-11-30",
+  "이름": "부산광역시_관광실태조사 통계정보 서비스 · getVisitorStatInfo2"
+ },
+ "15057207": {
+  "명세 상태": "일부",
+  "상태": "호출 주소 없음",
+  "수집일": "2026-12-11",
+  "이름": "경상남도 의령군_보호수"
+ },
+ "15059674-1-list-do": {
+  "건수": 0,
+  "비고": "https://apis.data.go.kr/1371577/bbsCareersRecruitment/list.do: 빈 응답: <response><header><resultCode>001</resultCode><resultMsg>API 호출할 때 필요한 변수의 조건을 충족하지 못하여 목록을 불러올 수 없습니다.</resultMsg></header><body><",
+  "상태": "실패",
+  "수집일": "2026-12-11",
+  "원인": "빈 응답",
+  "이름": "문화체육관광부 국립한글박물관_채용정보 조회 API 서비스 · list.do"
+ },
+ "15062469-1-gyeongnamstadiumlist": {
+  "건수": 0,
+  "비고": "https://bigdata.gyeongnam.go.kr/opendata/services/gyeongnamstadiumsituation/gyeongnamstadiumlist: 빈 응답: <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?> <result>     <resultCode>99</resultCode>",
+  "상태": "실패",
+  "수집일": "2026-12-09",
+  "원인": "빈 응답",
+  "이름": "경상남도_경기장 · 경상남도 경기장 현황"
+ },
+ "15062469-2-gyeongnamstadiumlist": {
+  "건수": 33,
+  "비고": "",
+  "상태": "성공",
+  "수집일": "2026-12-01",
+  "이름": "경상남도_경기장 · 경상남도 경기장 현황"
+ },
+ "15062535-1-gyeongnamfolkculturalassetlist": {
+  "건수": 24,
+  "비고": "",
+  "상태": "성공",
+  "수집일": "2026-11-30",
+  "이름": "경상남도_문화재 현황 · gyeongnamfolkculturalassetlist"
+ },
+ "15062924-1-gyeongnamticketsellcustomertypedb": {
+  "건수": 0,
+  "비고": "https://bigdata.gyeongnam.go.kr/opendata/services/gyeongnamticketsellcustomerdivision/gyeongnamticketsellcustomertypedb: 빈 응답: <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?> <result>     <res",
+  "상태": "실패",
+  "수집일": "2026-12-09",
+  "원인": "빈 응답",
+  "이름": "경상남도_티켓판매 고객구분 내역 · 경상남도 티켓판매 고객구분 내역DB"
+ },
+ "15062924-2-gyeongnamticketsellcustomertypedb": {
+  "건수": 1065,
+  "비고": "",
+  "상태": "성공",
+  "수집일": "2026-12-01",
+  "이름": "경상남도_티켓판매 고객구분 내역 · 경상남도 티켓판매 고객구분 내역DB"
+ },
+ "15063500-1-getFestivalKr": {
+  "건수": 0,
+  "비고": "https://apis.data.go.kr/6260000/FestivalService/getFestivalKr: 빈 응답: {   \"OpenAPI_ServiceResponse\": {     \"cmmMsgHeader\": {       \"errMsg\": \"HTTP_ERROR\",       \"returnAuthMsg\": \"HTTP 에러\",       \"retur",
+  "상태": "실패",
+  "수집일": "2026-12-11",
+  "원인": "원천 서버 오류",
+  "이름": "부산광역시_부산축제정보 서비스 · getFestivalKr"
+ },
+ "15063737-1-getBusanCultureExhibit": {
+  "건수": 4613,
+  "비고": "",
+  "상태": "성공",
+  "수집일": "2026-11-30",
+  "이름": "부산광역시_전시 목록 서비스 · getBusanCultureExhibit"
+ },
+ "15063745-1-getBusanCultureOpera": {
+  "건수": 219,
+  "비고": "",
+  "상태": "성공",
+  "수집일": "2026-12-02",
+  "이름": "부산광역시_오페라 목록 서비스 · getBusanCultureOpera"
+ },
+ "15063761-1-getBusanCultureTheme": {
+  "건수": 15829,
+  "비고": "",
+  "상태": "성공",
+  "수집일": "2026-11-30",
+  "이름": "부산광역시_공연전시 테마 목록 서비스 · getBusanCultureTheme"
+ },
+ "15063850-1-getBusanCultureOperaDetail": {
+  "건수": 219,
+  "비고": "",
+  "상태": "성공",
+  "수집일": "2026-12-02",
+  "이름": "부산광역시_오페라 상세 서비스 · getBusanCultureOperaDetail"
+ },
+ "15063856-1-getBusanCultureClassicDetail": {
+  "건수": 4401,
+  "비고": "",
+  "상태": "성공",
+  "수집일": "2026-12-02",
+  "이름": "부산광역시_클래식 상세 서비스 · getBusanCultureClassicDetail"
+ },
+ "15074498-1-getFinancialEducationContentsInfo": {
+  "건수": 325,
+  "비고": "",
+  "상태": "성공",
+  "수집일": "2026-12-01",
+  "이름": "서민금융진흥원_서민금융교육컨텐츠정보서비스 · getFinancialEducationContentsInfo"
+ },
+ "15077178-1-getlbrryList1": {
+  "건수": 0,
+  "비고": "https://apis.data.go.kr/4840000/lbrry1/getlbrryList1: 빈 응답: {   \"OpenAPI_ServiceResponse\": {     \"cmmMsgHeader\": {       \"errMsg\": \"HTTP_ERROR\",       \"returnAuthMsg\": \"HTTP 에러\",       \"returnReasonCo",
+  "상태": "실패",
+  "수집일": "2026-12-11",
+  "원인": "원천 서버 오류",
+  "이름": "전라남도 광양시_도서관 · getlbrryList1"
+ },
+ "15078114-1-getBookList": {
+  "건수": 0,
+  "비고": "https://apis.data.go.kr/1383000/eyis/bookListService/getBookList: 빈 응답: <?xml version='1.0' encoding='UTF-8'?> <response>   <header>     <resultCode>10</resultCode>     <resultMsg>INVALID_REQUEST_PARA",
+  "상태": "실패",
+  "수집일": "2026-12-09",
+  "원인": "요청 변수",
+  "이름": "여성가족부_여성사전시관 도서 정보 서비스 · getBookList"
+ },
+ "15078118-1-getPersonResearchList": {
+  "건수": 0,
+  "비고": "https://apis.data.go.kr/1383000/eyis/personResearchService/eyis/getPersonResearchList: 빈 응답: <?xml version='1.0' encoding='UTF-8'?> <response>   <header>     <resultCode>10</resultCode>     <resultMsg",
+  "상태": "실패",
+  "수집일": "2026-12-09",
+  "원인": "요청 변수",
+  "이름": "여성가족부_여성사전시관 인물연구 정보 서비스 · getPersonResearchList"
+ },
+ "15078220-1-getOralDataList": {
+  "건수": 0,
+  "비고": "https://apis.data.go.kr/1383000/eyis/oralDataService/getOralDataList: 빈 응답: <?xml version='1.0' encoding='UTF-8'?> <response>   <header>     <resultCode>10</resultCode>     <resultMsg>INVALID_REQUEST_",
+  "상태": "실패",
+  "수집일": "2026-12-09",
+  "원인": "요청 변수",
+  "이름": "여성가족부_여성사전시관 구술자료 정보 서비스 · getOralDataList"
+ },
+ "15085426-1-getLibrarylnfo": {
+  "건수": 2,
+  "비고": "쪽 넘김이 안 되는 원천(같은 쪽 반복) — 한 쪽만 남김",
+  "상태": "성공",
+  "수집일": "2026-12-09",
+  "이름": "충청북도 괴산군_도서관 · getLibrarylnfo"
+ },
+ "15094314-1-recordFdList": {
+  "건수": 140,
+  "비고": "",
+  "상태": "성공",
+  "수집일": "2026-11-30",
+  "이름": "국가유산청 국립무형유산원_무형유산 기록화 정보 목록 조회 서비스 · recordFdList"
+ },
+ "15094317-1-researchFdList": {
+  "건수": 320,
+  "비고": "",
+  "상태": "성공",
+  "수집일": "2026-11-30",
+  "이름": "국가유산청 국립무형유산원_무형유산 학술보고서 정보 목록 조회 서비스 · researchFdList"
+ },
+ "15094321-1-exhibitFdList": {
+  "건수": 30,
+  "비고": "",
+  "상태": "성공",
+  "수집일": "2026-11-30",
+  "이름": "국가유산청 국립무형유산원_무형유산 전시 정보 목록 조회 서비스 · exhibitFdList"
+ },
+ "15094331-1-tdcFdList": {
+  "건수": 178,
+  "비고": "",
+  "상태": "성공",
+  "수집일": "2026-11-30",
+  "이름": "국가유산청 국립무형유산원_전수교육관 정보 목록 조회 서비스 · tdcFdList"
+ },
+ "15094334": {
+  "명세 상태": "실패",
+  "상태": "호출 주소 없음",
+  "수집일": "2026-12-11",
+  "이름": "국가유산청 국립무형유산원_공예품 정보 목록 조회 서비스"
+ },
+ "15094818-1-getVariousFestivalsInfo": {
+  "건수": 17,
+  "비고": "쪽 넘김이 안 되는 원천(같은 쪽 반복) — 한 쪽만 남김",
+  "상태": "성공",
+  "수집일": "2026-12-01",
+  "이름": "충청남도 보령시_각종축제사진 · getVariousFestivalsInfo"
+ },
+ "15094819-1-getVariousContestInfo": {
+  "건수": 19,
+  "비고": "쪽 넘김이 안 되는 원천(같은 쪽 반복) — 한 쪽만 남김",
+  "상태": "성공",
+  "수집일": "2026-12-02",
+  "이름": "충청남도 보령시_각종대회사진 · getVariousContestInfo"
+ },
+ "15095590-1-getUljuCulturalHeritageInfo": {
+  "건수": 117,
+  "비고": "",
+  "상태": "성공",
+  "수집일": "2026-11-30",
+  "이름": "울산광역시 울주군_방사능 방재정보 문화재 조회 서비스 · getUljuCulturalHeritageInfo"
+ },
+ "15095970-1-B-D-00038": {
+  "상태": "조건 필요",
+  "수집일": "2026-12-11",
+  "이름": "대구광역시 북구_공공조형물 현황 · 대구광역시_북구청_공공조형물 현황 데이터 조회",
+  "필요한 변수": [
+   "currentPage",
+   "perPage"
+  ]
+ },
+ "15095970-2-getPblcSclptrSts-v2": {
+  "건수": 0,
+  "비고": "https://apis.data.go.kr/3450000/pblcSclptrStsService_new/getPblcSclptrSts_v2: 빈 응답: {   \"header\" : {     \"resultCode\" : \"10\",     \"resultMsg\" : \"INVALID_REQUEST_PARAMETER_ERROR\"   },   \"body\" : null }",
+  "상태": "실패",
+  "수집일": "2026-12-11",
+  "원인": "요청 변수",
+  "이름": "대구광역시 북구_공공조형물 현황 · 대구광역시_북구청_공공조형물 현황 데이터 조회"
+ },
+ "15096055-1-getrelgnFcltySttus": {
+  "건수": 20,
+  "비고": "쪽 넘김이 안 되는 원천(같은 쪽 반복) — 한 쪽만 남김",
+  "상태": "성공",
+  "수집일": "2026-12-02",
+  "이름": "충청남도 계룡시_종교시설 현황 API · getrelgnFcltySttus"
+ },
+ "15096115-1-getDataNdxExmnnRepart": {
+  "건수": 234,
+  "비고": "",
+  "상태": "성공",
+  "수집일": "2026-11-30",
+  "이름": "전라남도 곡성군_문화재 데이터 조회 서비스 · getDataNdxExmnnRepart"
+ },
+ "15096122-1-getDataGokseongHist": {
+  "건수": 96,
+  "비고": "",
+  "상태": "성공",
+  "수집일": "2026-12-02",
+  "이름": "전라남도 곡성군_곡성군사 데이터 조회 서비스 · getDataGokseongHist"
+ },
+ "15097224-1-getLibnewbk": {
+  "건수": 221990,
+  "비고": "221990/221990건",
+  "상태": "성공",
+  "수집일": "2026-12-01",
+  "이름": "경기도 용인시_도서관 신간도서 정보 조회 서비스 · getLibnewbk"
+ },
+ "15098378-1-sj-00000360": {
+  "건수": 3,
+  "비고": "3/3건",
+  "상태": "성공",
+  "수집일": "2026-11-30",
+  "이름": "세종특별자치시_세종특별자치시 문화축제 조회 서비스 · sj_00000360"
+ },
+ "15098414-1-sj-00000560": {
+  "건수": 2,
+  "비고": "2/2건",
+  "상태": "성공",
+  "수집일": "2026-12-02",
+  "이름": "세종특별자치시_세종특별자치시 소재보물현황 조회 서비스 · sj_00000560"
+ },
+ "15098446-1-sj-00000690": {
+  "건수": 20,
+  "비고": "20/20건",
+  "상태": "성공",
+  "수집일": "2026-11-30",
+  "이름": "세종특별자치시_세종특별자치시 유형문화재 · sj_00000690"
+ },
+ "15099683-1-sportinginfo": {
+  "건수": 0,
+  "비고": "https://alldam.chungnam.go.kr/opendata/services/getSporting/sportinginfo: 1쪽에서 끊김: HTTP Error 404: 404",
+  "상태": "실패",
+  "수집일": "2026-12-11",
+  "원인": "요청 변수",
+  "이름": "충청남도_야외(실외)운동기구 현황 · 야외(실외)운동기구 현황 정보 조회"
+ },
+ "15099683-2-sportinginfo": {
+  "건수": 0,
+  "비고": "https://apis.data.go.kr/6440000/getSporting/sportinginfo: 빈 응답: {   \"OpenAPI_ServiceResponse\": {     \"cmmMsgHeader\": {       \"errMsg\": \"HTTP_ERROR\",       \"returnAuthMsg\": \"HTTP 에러\",       \"returnReas",
+  "상태": "실패",
+  "수집일": "2026-12-11",
+  "원인": "원천 서버 오류",
+  "이름": "충청남도_야외(실외)운동기구 현황 · 야외(실외)운동기구 현황 정보 조회"
+ },
+ "15101972-1-locgoRegnVisitrDDList": {
+  "상태": "조건 필요",
+  "수집일": "2026-12-11",
+  "이름": "한국관광공사_빅데이터_지역별 방문자수_GW · 기초 지자체 지역방문자수 집계 데이터 정보 조회",
+  "필요한 변수": [
+   "MobileOS",
+   "MobileApp",
+   "startYmd",
+   "endYmd"
+  ]
+ },
+ "15101972-2-metcoRegnVisitrDDList": {
+  "건수": 50,
+  "비고": "페이지 한도 50쪽 도달",
+  "상태": "일부",
+  "수집일": "2026-12-11",
+  "이름": "한국관광공사_빅데이터_지역별 방문자수_GW · 광역 지자체 지역방문자수 집계 데이터 정보 조회"
+ },
+ "15101972-3-locgoRegnVisitrDDList": {
+  "상태": "조건 필요",
+  "수집일": "2026-12-11",
+  "이름": "한국관광공사_빅데이터_지역별 방문자수_GW · 기초 지자체 지역방문자수 집계 데이터 정보 조회",
+  "필요한 변수": [
+   "MobileOS",
+   "MobileApp",
+   "startYmd",
+   "endYmd"
+  ]
+ },
+ "15102968-1-getJnArtmuseumNewsList": {
+  "건수": 0,
+  "비고": "https://data.jeonnam.go.kr/rest/jnArtmuseumNews/getJnArtmuseumNewsList: 1쪽에서 끊김: HTTP Error 503: Service Unavailable",
+  "상태": "실패",
+  "수집일": "2026-12-11",
+  "원인": "원천 서버 오류",
+  "이름": "전라남도_도립미술관 이모저모 정보 · 이모저모정보서비스 목록"
+ },
+ "15102968-2-getJnArtmuseumNewsList": {
+  "건수": 0,
+  "비고": "https://apis.data.go.kr/6460000/jnArtmuseumNews/getJnArtmuseumNewsList: 빈 응답: {   \"OpenAPI_ServiceResponse\": {     \"cmmMsgHeader\": {       \"errMsg\": \"HTTP_ERROR\",       \"returnAuthMsg\": \"HTTP 에러\",    ",
+  "상태": "실패",
+  "수집일": "2026-12-11",
+  "원인": "원천 서버 오류",
+  "이름": "전라남도_도립미술관 이모저모 정보 · 이모저모정보서비스 목록"
+ },
+ "15107901-1-getCjOrgLegendInfo": {
+  "상태": "조건 필요",
+  "수집일": "2026-12-11",
+  "이름": "충청북도 충주시_충주의 유래 · 충청북도 충주시 전설 데이터",
+  "필요한 변수": [
+   "pageIndex",
+   "firstIndex"
+  ]
+ },
+ "15107901-2-getCjOrgFamilyInfo": {
+  "건수": 11,
+  "비고": "쪽 넘김이 안 되는 원천(같은 쪽 반복) — 한 쪽만 남김",
+  "상태": "성공",
+  "수집일": "2026-12-02",
+  "이름": "충청북도 충주시_충주의 유래 · 충청북도 충주시 성씨 데이터"
+ },
+ "15107901-3-getCjOrgLegendInfo": {
+  "건수": 11,
+  "비고": "쪽 넘김이 안 되는 원천(같은 쪽 반복) — 한 쪽만 남김",
+  "상태": "성공",
+  "수집일": "2026-12-02",
+  "이름": "충청북도 충주시_충주의 유래 · 충청북도 충주시 전설 데이터"
+ },
+ "15107921-1-getWomanPopupList": {
+  "건수": 0,
+  "비고": "http://data.mogef.go.kr/service/eyis/getWomanPopupList: 1쪽에서 끊김: HTTP Error 403: Forbidden",
+  "상태": "실패",
+  "수집일": "2026-12-11",
+  "원인": "권한·신청",
+  "이름": "여성가족부_여성사전시관 팝업관리 정보 서비스 · 여성사전시관 팝업관리 정보 조회"
+ },
+ "15107921-2-getWomanPopupList": {
+  "건수": 174,
+  "비고": "174/174건",
+  "상태": "성공",
+  "수집일": "2026-12-03",
+  "이름": "여성가족부_여성사전시관 팝업관리 정보 서비스 · 여성사전시관 팝업관리 정보 조회"
+ },
+ "15107922-1-getWomanBbsList": {
+  "건수": 0,
+  "비고": "http://data.mogef.go.kr/service/eyis/getWomanBbsList: 1쪽에서 끊김: HTTP Error 403: Forbidden",
+  "상태": "실패",
+  "수집일": "2026-12-11",
+  "원인": "권한·신청",
+  "이름": "여성가족부_여성사전시관 게시판 정보 서비스 · 여성사전시관 게시판 정보 조회"
+ },
+ "15107922-2-getWomanBbsList": {
+  "건수": 20134,
+  "비고": "20134/20134건",
+  "상태": "성공",
+  "수집일": "2026-12-03",
+  "이름": "여성가족부_여성사전시관 게시판 정보 서비스 · 여성사전시관 게시판 정보 조회"
+ },
+ "15108489-1-getHadongTeaMuseum360": {
+  "상태": "조건 필요",
+  "수집일": "2026-12-11",
+  "이름": "경상남도 하동군_야생차박물관_360 VR 이미지 메타데이터 · 야생차박물관 360 VR 이미지 메타데이터",
+  "필요한 변수": [
+   "format"
+  ]
+ },
+ "15108489-2-getHadongTeaMuseum360": {
+  "건수": 1,
+  "비고": "쪽 넘김이 안 되는 원천(같은 쪽 반복) — 한 쪽만 남김",
+  "상태": "성공",
+  "수집일": "2026-12-01",
+  "이름": "경상남도 하동군_야생차박물관_360 VR 이미지 메타데이터 · 야생차박물관 360 VR 이미지 메타데이터"
+ },
+ "15108491-1-getHadongTeaMuseumAir": {
+  "상태": "조건 필요",
+  "수집일": "2026-12-11",
+  "이름": "경상남도 하동군_야생차박물관_항공촬영 이미지 메타데이터 · 야생차박물관 항공촬영 이미지 메타데이터",
+  "필요한 변수": [
+   "format"
+  ]
+ },
+ "15108491-2-getHadongTeaMuseumAir": {
+  "건수": 1,
+  "비고": "쪽 넘김이 안 되는 원천(같은 쪽 반복) — 한 쪽만 남김",
+  "상태": "성공",
+  "수집일": "2026-12-01",
+  "이름": "경상남도 하동군_야생차박물관_항공촬영 이미지 메타데이터 · 야생차박물관 항공촬영 이미지 메타데이터"
+ },
+ "15108793": {
+  "명세 상태": "일부",
+  "상태": "호출 주소 없음",
+  "수집일": "2026-12-11",
+  "이름": "한국산업인력공단_과정평가형일학습병행 HRDNET연계 편성기준 시설기준"
+ },
+ "15110530-1-getVideoView-do": {
+  "상태": "조건 필요",
+  "수집일": "2026-12-11",
+  "이름": "문화재청 국립해양문화재연구소_수중 발굴 및 조사 연구 영상 정보 · 해양문화유산 수중 발굴 및 조사연〮구 영상 정보",
+  "필요한 변수": [
+   "smvideoNm"
+  ]
+ },
+ "15110530-2-getVideoView": {
+  "건수": 183,
+  "비고": "",
+  "상태": "성공",
+  "수집일": "2026-11-30",
+  "이름": "문화재청 국립해양문화재연구소_수중 발굴 및 조사 연구 영상 정보 · 해양문화유산 수중 발굴 및 조사연〮구 영상 정보"
+ },
+ "15112075": {
+  "명세 상태": "실패",
+  "상태": "호출 주소 없음",
+  "수집일": "2026-12-11",
+  "이름": "경상남도 의령군_보호수 서비스"
+ },
+ "15112146-1-getEventList": {
+  "건수": 0,
+  "비고": "http://api2.chuncheon.go.kr/cctr/getEventList: 1쪽에서 끊김: HTTP Error 406: ",
+  "상태": "실패",
+  "수집일": "2026-12-11",
+  "원인": "요청 변수",
+  "이름": "강원도 춘천시_관내_공연행사_데이터_조회_서비스 · 춘천시청 관내 공연행사 데이터"
+ },
+ "15112146-2-getEventList": {
+  "건수": 400,
+  "비고": "400/400건",
+  "상태": "성공",
+  "수집일": "2026-11-30",
+  "이름": "강원도 춘천시_관내_공연행사_데이터_조회_서비스 · 춘천시청 관내 공연행사 데이터"
+ },
+ "15113941-1-getBrJukjLibInfo": {
+  "상태": "조건 필요",
+  "수집일": "2026-12-11",
+  "이름": "충청남도 보령시_죽정도서관희망도서구입목록조회서비스 · 충청남도 보령시 죽정도서관희망도서구입목록 조회",
+  "필요한 변수": [
+   "pageIndex",
+   "firstIndex"
+  ]
+ },
+ "15113941-2-getBrJukjLibInfo": {
+  "건수": 2,
+  "비고": "쪽 넘김이 안 되는 원천(같은 쪽 반복) — 한 쪽만 남김",
+  "상태": "성공",
+  "수집일": "2026-12-01",
+  "이름": "충청남도 보령시_죽정도서관희망도서구입목록조회서비스 · 충청남도 보령시 죽정도서관희망도서구입목록 조회"
+ },
+ "15117589-1-list-xml": {
+  "상태": "조건 필요",
+  "수집일": "2026-12-11",
+  "이름": "대전도시공사_오월드 입장객현황 · 오월드 입장객현황",
+  "필요한 변수": [
+   "svcId",
+   "para1",
+   "para2"
+  ]
+ },
+ "15117589-2-getOworldEntryCnt": {
+  "건수": 0,
+  "비고": "https://apis.data.go.kr/B552519/oworldEntryCnt/getOworldEntryCnt: 빈 응답: <?xml version=\"1.0\" encoding=\"EUC-KR\"?>\r <response>\r \t<header>\r \t\t<resultCode>F</resultCode>\r \t\t    <resultMsg>serviceKey�� Ű���",
+  "상태": "실패",
+  "수집일": "2026-12-09",
+  "원인": "빈 응답",
+  "이름": "대전도시공사_오월드 입장객현황 · 오월드 입장객현황"
+ },
+ "15119674-1-oamsFile17-do": {
+  "건수": 0,
+  "비고": "https://opendata.ewp.co.kr/api/callApi/oamsFile17.do: 1쪽에서 끊김: <urlopen error timed out>",
+  "상태": "실패",
+  "수집일": "2026-12-11",
+  "원인": "원천 서버 오류",
+  "이름": "한국동서발전(주)_본사 시설물 사용 신청 현황 정보 · 본사 시설물 사용 신청 현황 정보"
+ },
+ "15119674-2-oamsFile17": {
+  "건수": 359,
+  "비고": "",
+  "상태": "성공",
+  "수집일": "2026-12-02",
+  "이름": "한국동서발전(주)_본사 시설물 사용 신청 현황 정보 · 본사 시설물 사용 신청 현황 정보"
+ },
+ "15124610-1-openAPIView": {
+  "건수": 0,
+  "비고": "http://27.101.18.174/export/openapi/EXPORT_2025050815464942596130/openAPIView: 빈 응답: {\"response\":{\"header\":{\"resultCode\":\"20\",\"resultMsg\":\"SERVICE_ACCESS_DENIED_ERROR\"}}}",
+  "상태": "실패",
+  "수집일": "2026-12-11",
+  "원인": "권한·신청",
+  "이름": "경상북도 상주시_담배 소매인 · 담배 소매인 조회"
+ },
+ "15124610-2-openAPIView": {
+  "건수": 457,
+  "비고": "457/457건",
+  "상태": "성공",
+  "수집일": "2026-12-02",
+  "이름": "경상북도 상주시_담배 소매인 · 담배 소매인 조회"
+ },
+ "15127680-1-pfm": {
+  "건수": 0,
+  "비고": "http://api.kmrb.or.kr/kmrb/v1/api/pfm: 1쪽에서 끊김: <urlopen error timed out>",
+  "상태": "실패",
+  "수집일": "2026-12-11",
+  "원인": "원천 서버 오류",
+  "이름": "영상물등급위원회_외국인 국내 공연추천 정보 조회 서비스 · 외국인 국내 공연추천 조회 서비스"
+ },
+ "15127680-2-pfm-search": {
+  "건수": 50050,
+  "비고": "페이지 한도 50쪽 도달",
+  "상태": "일부",
+  "수집일": "2026-12-11",
+  "이름": "영상물등급위원회_외국인 국내 공연추천 정보 조회 서비스 · 외국인 국내 공연추천 조회 서비스"
+ },
+ "15128559-1-areaBasedList1": {
+  "상태": "조건 필요",
+  "수집일": "2026-12-11",
+  "이름": "한국관광공사_기초지자체 중심 관광지 정보 · 지역기반 중심 관광지 정보 목록 조회",
+  "필요한 변수": [
+   "MobileOS",
+   "MobileApp",
+   "baseYm",
+   "areaCd",
+   "signguCd"
+  ]
+ },
+ "15128559-2-areaBasedList1": {
+  "상태": "조건 필요",
+  "수집일": "2026-12-11",
+  "이름": "한국관광공사_기초지자체 중심 관광지 정보 · 지역기반 중심 관광지 정보 목록 조회",
+  "필요한 변수": [
+   "MobileOS",
+   "MobileApp",
+   "baseYm",
+   "areaCd",
+   "signguCd"
+  ]
+ },
+ "15133276-1-getLibBookList": {
+  "건수": 0,
+  "비고": "https://www.bigdatahub.go.kr/rfcapi/rest/libbook/getLibBookList: 1쪽에서 끊김: <urlopen error [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1011",
+  "상태": "실패",
+  "수집일": "2026-12-11",
+  "원인": "기타",
+  "이름": "전북특별자치도_도청도서관 도서정보 서비스 · 도청도서관 도서정보 목록"
+ },
+ "15133276-2-getLibBookList": {
+  "건수": 50050,
+  "비고": "페이지 한도 50쪽 도달",
+  "상태": "일부",
+  "수집일": "2026-12-11",
+  "이름": "전북특별자치도_도청도서관 도서정보 서비스 · 도청도서관 도서정보 목록"
+ },
+ "15139018-1-congestion": {
+  "상태": "조건 필요",
+  "수집일": "2026-12-11",
+  "이름": "문화체육관광부 국립현대미술관_국립현대미술관 전시실 혼잡도 정보 · 전시실밀집도",
+  "필요한 변수": [
+   "spaceCode"
+  ]
+ },
+ "15139018-2-congestion": {
+  "상태": "조건 필요",
+  "수집일": "2026-12-11",
+  "이름": "문화체육관광부 국립현대미술관_국립현대미술관 전시실 혼잡도 정보 · 전시실밀집도",
+  "필요한 변수": [
+   "spaceCode"
+  ]
+ },
+ "15142114-1-getPubInfo": {
+  "건수": 349,
+  "비고": "349/349건",
+  "상태": "성공",
+  "수집일": "2026-12-01",
+  "이름": "부산광역시_부산시립미술관_출판물정보 · 출판물정보 조회"
+ },
+ "15142114-2-getPubInfo": {
+  "건수": 352,
+  "비고": "",
+  "상태": "성공",
+  "수집일": "2026-12-01",
+  "이름": "부산광역시_부산시립미술관_출판물정보 · 출판물정보 조회"
+ },
+ "15142128-1-getInstrDlivrPsblty": {
+  "건수": 858,
+  "비고": "858/858건",
+  "상태": "성공",
+  "수집일": "2026-12-01",
+  "이름": "부산광역시_강서구 평생학습센터 배달강좌정보 · 강사 배달가능강좌 정보 조회"
+ },
+ "15142128-2-getInstrDlivrPsblty": {
+  "건수": 861,
+  "비고": "",
+  "상태": "성공",
+  "수집일": "2026-12-01",
+  "이름": "부산광역시_강서구 평생학습센터 배달강좌정보 · 강사 배달가능강좌 정보 조회"
+ },
+ "15143086-1-getHp2019Book": {
+  "건수": 892,
+  "비고": "892/892건",
+  "상태": "성공",
+  "수집일": "2026-12-02",
+  "이름": "부산광역시_부산진구 홈페이지시스템 도서 현황 · 부산진구 홈페이지시스템(2019) 도서 현황 조회"
+ },
+ "15143086-2-getHp2019Book": {
+  "건수": 895,
+  "비고": "",
+  "상태": "성공",
+  "수집일": "2026-12-02",
+  "이름": "부산광역시_부산진구 홈페이지시스템 도서 현황 · 부산진구 홈페이지시스템(2019) 도서 현황 조회"
+ },
+ "15143189-1-getpsgudInfo": {
+  "건수": 2991,
+  "비고": "2991/2991건",
+  "상태": "성공",
+  "수집일": "2026-12-01",
+  "이름": "부산광역시_부산시립미술관 소장품정보 · 부산시립미술관 소장품정보 조회"
+ },
+ "15143189-2-getpsgudInfo": {
+  "건수": 2994,
+  "비고": "",
+  "상태": "성공",
+  "수집일": "2026-12-01",
+  "이름": "부산광역시_부산시립미술관 소장품정보 · 부산시립미술관 소장품정보 조회"
+ },
+ "15158832-1-getTourismBsnesCoList": {
+  "건수": 0,
+  "비고": "연도별 모두 빈 응답 ",
+  "상태": "실패",
+  "수집일": "2026-12-09",
+  "원인": "빈 응답",
+  "이름": "한국문화관광연구원_관광실태조사서비스_GW · 관광사업체수조회"
+ },
+ "15158832-10-getTourismBsnesEnfsnCoList": {
+  "건수": 0,
+  "비고": "https://apis.data.go.kr/B551940/TourismAccdtService/getTourismBsnesEnfsnCoList: 빈 응답: <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><header><resultCode>0000</resultCode><resultMsg>O",
+  "상태": "실패",
+  "수집일": "2026-12-09",
+  "원인": "빈 응답",
+  "이름": "한국문화관광연구원_관광실태조사서비스_GW · 관광사업체종사자수조회"
+ },
+ "15158832-11-getTourismBsnesSalamtList": {
+  "건수": 0,
+  "비고": "https://apis.data.go.kr/B551940/TourismAccdtService/getTourismBsnesSalamtList: 빈 응답: <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><header><resultCode>0000</resultCode><resultMsg>OK",
+  "상태": "실패",
+  "수집일": "2026-12-09",
+  "원인": "빈 응답",
+  "이름": "한국문화관광연구원_관광실태조사서비스_GW · 관광사업체매출액조회"
+ },
+ "15158832-12-getTourismBsnesCoList": {
+  "건수": 8,
+  "비고": "YY 2016~2026 중 1개 연도",
+  "상태": "성공",
+  "수집일": "2026-12-03",
+  "이름": "한국문화관광연구원_관광실태조사서비스_GW · 관광사업체수조회"
+ },
+ "15158832-2-getTourismTotqyList": {
+  "건수": 0,
+  "비고": "https://apis.data.go.kr/B551940/TourismAccdtService/getTourismTotqyList: 빈 응답: <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><header><resultCode>0000</resultCode><resultMsg>OK</resu",
+  "상태": "실패",
+  "수집일": "2026-12-09",
+  "원인": "빈 응답",
+  "이름": "한국문화관광연구원_관광실태조사서비스_GW · 국민여행총량조회"
+ },
+ "15158832-3-getTourismExprncrtList": {
+  "건수": 0,
+  "비고": "https://apis.data.go.kr/B551940/TourismAccdtService/getTourismExprncrtList: 빈 응답: <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><header><resultCode>0000</resultCode><resultMsg>OK</r",
+  "상태": "실패",
+  "수집일": "2026-12-09",
+  "원인": "빈 응답",
+  "이름": "한국문화관광연구원_관광실태조사서비스_GW · 국민여행경험률조회"
+ },
+ "15158832-4-getTourismCoList": {
+  "건수": 0,
+  "비고": "https://apis.data.go.kr/B551940/TourismAccdtService/getTourismCoList: 빈 응답: <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><header><resultCode>0000</resultCode><resultMsg>OK</resultM",
+  "상태": "실패",
+  "수집일": "2026-12-09",
+  "원인": "빈 응답",
+  "이름": "한국문화관광연구원_관광실태조사서비스_GW · 국민여행횟수조회"
+ },
+ "15158832-5-getTourismDaycntList": {
+  "건수": 0,
+  "비고": "https://apis.data.go.kr/B551940/TourismAccdtService/getTourismDaycntList: 빈 응답: <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><header><resultCode>0000</resultCode><resultMsg>OK</res",
+  "상태": "실패",
+  "수집일": "2026-12-09",
+  "원인": "빈 응답",
+  "이름": "한국문화관광연구원_관광실태조사서비스_GW · 국민여행일수조회"
+ },
+ "15158832-6-getTourismExpndtrList": {
+  "건수": 0,
+  "비고": "https://apis.data.go.kr/B551940/TourismAccdtService/getTourismExpndtrList: 빈 응답: <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><header><resultCode>0000</resultCode><resultMsg>OK</re",
+  "상태": "실패",
+  "수집일": "2026-12-09",
+  "원인": "빈 응답",
+  "이름": "한국문화관광연구원_관광실태조사서비스_GW · 국민여행지출조회"
+ },
+ "15158832-7-getForeignTuristAreaRateList": {
+  "건수": 0,
+  "비고": "https://apis.data.go.kr/B551940/TourismAccdtService/getForeignTuristAreaRateList: 빈 응답: <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><header><resultCode>0000</resultCode><resultMsg",
+  "상태": "실패",
+  "수집일": "2026-12-09",
+  "원인": "빈 응답",
+  "이름": "한국문화관광연구원_관광실태조사서비스_GW · 외래관광객지역비율조회"
+ },
+ "15158832-8-getForeignTuristWtrsnRateList": {
+  "건수": 0,
+  "비고": "https://apis.data.go.kr/B551940/TourismAccdtService/getForeignTuristWtrsnRateList: 빈 응답: <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><header><resultCode>0000</resultCode><resultMs",
+  "상태": "실패",
+  "수집일": "2026-12-09",
+  "원인": "빈 응답",
+  "이름": "한국문화관광연구원_관광실태조사서비스_GW · 외래관광객방한활동비율조회"
+ },
+ "15158832-9-getForeignTuristExpndtrList": {
+  "건수": 0,
+  "비고": "https://apis.data.go.kr/B551940/TourismAccdtService/getForeignTuristExpndtrList: 빈 응답: <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><header><resultCode>0000</resultCode><resultMsg>",
+  "상태": "실패",
+  "수집일": "2026-12-09",
+  "원인": "빈 응답",
+  "이름": "한국문화관광연구원_관광실태조사서비스_GW · 외래관광객지출조회"
+ },
+ "3069073": {
+  "명세 상태": "일부",
+  "상태": "호출 주소 없음",
+  "수집일": "2026-12-11",
+  "이름": "전북특별자치도 전주시_평생학습 교육강좌"
+ },
+ "3074284": {
+  "명세 상태": "일부",
+  "상태": "호출 주소 없음",
+  "수집일": "2026-12-11",
+  "이름": "전북특별자치도 전주시_작은도서관"
+ },
+ "3075291": {
+  "명세 상태": "일부",
+  "상태": "호출 주소 없음",
+  "수집일": "2026-12-11",
+  "이름": "강북구도시관리공단_강북문화정보도서관 소장자료정보"
+ },
+ "3079545": {
+  "명세 상태": "일부",
+  "상태": "호출 주소 없음",
+  "수집일": "2026-12-11",
+  "이름": "경상남도 거제시 문화재 현황"
+ }
+}
