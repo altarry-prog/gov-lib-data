@@ -2,7 +2,8 @@
 BOERN5,Clients in leisure time facility,2026-11-30T08:00:00,실패
 BOERN61,Staff in school based leisure time facility,2026-11-30T08:00:00,2026-12-03
 INST25,Cultural educational institutions,2026-01-29T08:00:00,실패
-FOUKUL01,Expenses for research and development (R&D) in culture,2025-12-12T08:00:00,2026-12-03
+FOUKUL01,The public sector's expenditure on research and development (R&D) in culture,2025-12-12T08:00:00,2026-12-03
+FOUKUL02,The public sector's employees in research and development (R&D) in culture,2025-12-12T08:00:00,2026-12-11
 FOND06,Grants for cultural purposes,2026-11-16T08:00:00,2026-12-03
 TILSKUD2,Directly subsidies in agriculture,2026-05-19T08:00:00,2026-12-03
 JOEK4,Economic accounts for agriculture (preliminary estimate),2026-04-21T08:00:00,2026-12-03
@@ -35,7 +36,7 @@ PEST1,Sales of pesticides used in the agriculture and treatment frequency,2026-0
 AKV11,Aquaculture,2026-11-19T08:00:00,2026-12-03
 AKREGN1,Accounts statistics for aquaculture,2026-07-24T08:00:00,2026-12-03
 NAK1,Key indicators for aquaculture,2026-07-24T08:00:00,2026-12-03
-FERIEH2,Future house weeks booked at holiday houses,2026-11-12T08:00:00,실패
+FERIEH2,Future house weeks booked at holiday houses,2026-12-11T08:00:00,실패
 SERV2505,"Accounting, book-keeping and auditing activities",2025-11-14T08:00:00,2026-12-03
 KBB02,Orderbook-levels in Construction,2026-11-20T08:00:00,2026-12-03
 KBB02K,"Orderbook-levels in Construction, balances (seasonally- and break adjusted)",2026-11-20T08:00:00,2026-12-03
@@ -161,10 +162,10 @@ KV2MK1,Consumption of music,2026-03-04T08:00:00,2026-12-03
 KV2MK2,Consumption of music,2026-03-04T08:00:00,2026-12-03
 KV2MK3,Consumption of music,2026-03-04T08:00:00,2026-12-03
 KV2MK4,Consumption of music,2026-03-04T08:00:00,2026-12-03
-LIVMUS01,The number of audiences for concerts,2025-12-09T08:00:00,2026-12-03
-LIVMUS02,Number of concerts,2025-12-09T08:00:00,2026-12-03
-LIVMUS03,Number of Concert Organizers,2025-12-09T08:00:00,2026-12-03
-LIVMUS04,Number of Concert Organizers,2025-12-09T08:00:00,2026-12-03
+LIVMUS01,The number of audiences for concerts,2026-12-04T08:00:00,2026-12-11
+LIVMUS02,Number of concerts,2026-12-04T08:00:00,2026-12-11
+LIVMUS11,Concert Organizers,2026-12-07T08:00:00,2026-12-11
+LIVMUS04,Number of Concert Organizers,2026-12-04T08:00:00,2026-12-11
 KV2MK5,Consumption of concerts,2026-03-04T08:00:00,2026-12-03
 KV2MK6,Consumption of concerts,2026-03-04T08:00:00,2026-12-03
 KV2MK7,Consumption of concerts,2026-03-04T08:00:00,2026-12-03

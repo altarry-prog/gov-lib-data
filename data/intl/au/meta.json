@@ -1,12 +1,12 @@
 {
  "자료": "호주 정부 공개자료(data.gov.au) 중 도서관·박물관·예술·문화유산 자료",
  "원천주소": "https://data.gov.au",
- "수집일": "2026-12-03",
+ "수집일": "2026-12-11",
  "이용조건": "호주 Creative Commons Attribution 등 — 자료마다 이용조건 칸",
- "목록": 556,
- "이번에 받음": 0,
+ "목록": 557,
+ "이번에 받음": 27,
  "건너뜀": [
-  "hssi-h7fk: HTTP Error 410: Gone",
+  "hssi-h7fk: HTTP Error 403: Forbidden",
   "nsw-nsw-education-schools-with-heritage-listed-buildings-and-items: HTTP Error 403: Forbidden",
   "city-plan-heritage-overlay-local-heritage-place: HTTP Error 403: Forbidden",
   "city-plan-heritage-overlay-local-heritage-place-significant-trees-: HTTP Error 403: Forbidden",
@@ -29,6 +29,7 @@
   "soe2017-local-heritage-places-and-areas: HTTP Error 403: Forbidden",
   "soe2020-local-heritage-places-and-areas: HTTP Error 403: Forbidden",
   "soe2017-great-barrier-reef-world-heritage-natural-criteria: HTTP Error 403: Forbidden",
+  "first-nations-commissioning-fund-arts-and-culture-recovery-package: HTTP Error 404: Not Found",
   "public-art-arts-and-cultural-investment: <urlopen error [Errno -2] Name or service not known>",
   "community-action-for-a-multicultural-society-cams-program: <urlopen error [SSL: SSLV3_ALERT_HANDSHAKE_FAILURE] ssl/tls alert handshake fail",
   "queensland-multicultural-action-plan-2011-2014-core-outcomes-ddhhs: HTTP Error 403: Forbidden"
