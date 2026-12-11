@@ -295,3 +295,55 @@ class DropFounderName(unittest.TestCase):
         self.assertEqual(set(r), {"LIBRRY_NM", "OPERT_INST_NM"})
         for c in ("LIBRRY_NM", "OPERT_METH", "READROOM_OPEN_TM_INFO", "DMSTC_BOOK_DATA_CNT", "FACLT_NM"):
             self.assertFalse(ca.DROP.search(c), c)
+
+
+class TSkipPages(unittest.TestCase):
+    def setUp(self):
+        os.environ["ZZ_KEY"] = "SECRETKEY123"
+        self._sleep = ca.time.sleep
+        ca.time.sleep = lambda s: None
+
+    def tearDown(self):
+        ca.time.sleep = self._sleep
+
+    def job(self, **kw):
+        j = {"id": "x", "name": "x", "kind": "facility", "key": "ZZ_KEY", "src": "s", "url": "https://e/x",
+             "page": ("pageNo", "numOfRows", 2)}
+        j.update(kw)
+        return j
+
+    def test_skip_one_bad_page_and_continue(self):
+        # 2026-12-11: 망 오류가 나도 끝까지 간다 — 늘 끊기는 한 쪽만 건너뛴다
+        def get(u):
+            n = int(re.search(r"pageNo=(\d+)", u).group(1))
+            if n == 2:
+                raise OSError("The read operation timed out SECRETKEY123")
+            return json.dumps({"totalCount": 8, "items": [{"a": n * 10 + 1}, {"a": n * 10 + 2}] if n <= 4 else []})
+        res = ca.run_job(self.job(skip_pages=True), get=get)
+        self.assertEqual(res["상태"], "일부")
+        self.assertEqual(len(res["rows"]), 6)
+        self.assertIn("건너뛴 쪽 2", res["비고"])
+        self.assertNotIn("SECRETKEY123", json.dumps(res, ensure_ascii=False))
+
+    def test_three_bad_pages_in_a_row_stop(self):
+        def get(u):
+            n = int(re.search(r"pageNo=(\d+)", u).group(1))
+            if n >= 2:
+                raise OSError("timed out")
+            return json.dumps({"totalCount": 100, "items": [{"a": 1}, {"a": 2}]})
+        res = ca.run_job(self.job(skip_pages=True, max_pages=50), get=get)
+        self.assertEqual(res["상태"], "일부")
+        self.assertEqual(len(res["rows"]), 2)
+        self.assertIn("4쪽에서 끊김", res["비고"])
+
+    def test_without_flag_stops_at_first_bad_page(self):
+        def get(u):
+            n = int(re.search(r"pageNo=(\d+)", u).group(1))
+            if n == 2:
+                raise OSError("timed out")
+            return json.dumps({"totalCount": 8, "items": [{"a": 1}, {"a": 2}]})
+        res = ca.run_job(self.job(), get=get)
+        self.assertIn("2쪽에서 끊김", res["비고"])
+
+    def test_mcst_press_has_flag(self):
+        self.assertTrue([j for j in ca.JOBS if j["id"] == "mcst-press"][0].get("skip_pages"))
