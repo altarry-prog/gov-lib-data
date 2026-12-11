@@ -414,7 +414,8 @@ def save(job, res, root=ROOT, today=None):
             old = json.load(open(mp, encoding="utf-8"))
         except (OSError, ValueError):
             old = {}
-        if old.get("상태") == "성공" and int(old.get("받은건수") or 0) > len(rows):
+        # 2026-12-11: 앞선 것도 '일부'일 때 더 적게 받은 것이 덮었다(mcst-press 500 → 100건) → 앞선 것이 성공·일부 어느 쪽이든 더 많으면 둔다
+        if str(old.get("상태", "")).startswith(("성공", "일부")) and int(old.get("받은건수") or 0) > len(rows):
             old["마지막 실패"] = {"날짜": today, "상태": "일부", "비고": str(res.get("비고", ""))[:200]}
             with open(mp, "w", encoding="utf-8") as f:
                 json.dump(old, f, ensure_ascii=False, indent=2)
