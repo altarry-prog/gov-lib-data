@@ -71,8 +71,13 @@ if "릴리스" not in f: f.append("릴리스")
 with open("cr/index.csv", "w", encoding="utf-8-sig", newline="") as fh:
     w = csv.DictWriter(fh, fieldnames=f, extrasaction="ignore"); w.writeheader(); w.writerows(old + new)
 print("index", len(old), "+", len(new), "올리기 실패", len(failed))
-tot = int((json.load(open("data/research/prism.meta.json", encoding="utf-8")) or {}).get("최종보고서 파일") or 0)
-have = len(old) + len(new)
+# 12-12: prism_files.csv 에 같은 파일키가 186줄 겹쳐 있어 '남은 보고서 71'이 줄지 않았다 → 파일키 기준으로 센다
+fp = "data/research/prism_files.csv"
+if os.path.exists(fp):
+    tot = len({f"{r['과제번호']}_{r['fileSn']}" for r in csv.DictReader(open(fp, encoding="utf-8-sig"))})
+else:
+    tot = int((json.load(open("data/research/prism.meta.json", encoding="utf-8")) or {}).get("최종보고서 파일") or 0)
+have = len({r.get("파일키") or i for i, r in enumerate(old + new)})
 sk = "data/research/prism_report_skip.json"   # 받을 수 없는 원문(401·파일 아님·95MB 넘음)은 남은 것으로 세지 않음(이어 달리기가 끝나도록)
 gone = len(json.load(open(sk, encoding="utf-8"))) if os.path.exists(sk) else 0
 json.dump({"받은 보고서": have, "전체 보고서": tot, "받을 수 없음": gone, "남은 보고서": max(0, tot - have - gone), "이번에 받음": len(new), "올리기 실패": len(failed), "릴리스": tag},
