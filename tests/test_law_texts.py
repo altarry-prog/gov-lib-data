@@ -1,4 +1,5 @@
 import csv
+import datetime as dt
 import json
 import os
 import sys
@@ -69,3 +70,35 @@ class T(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TAppendix(unittest.TestCase):
+    def test_render_includes_appendix(self):
+        import law_texts as L
+        d = {"법령": {"조문": {"조문단위": [{"조문내용": "제1조(목적) 내용"}]},
+                      "별표": {"별표단위": [{"별표번호": "0002", "별표제목": "공공도서관의 등록요건(제29조제2항 관련)",
+                                          "별표내용": [["1. 공통사항", "가. 봉사대상 인구는 ..."]]}]}}}
+        row = {"법령명": "도서관법 시행령", "법령ID": "1", "MST": "2", "공포일자": "", "공포번호": "", "시행일자": "",
+               "제개정구분": "", "원천주소": "https://www.law.go.kr"}
+        out = L.render(d, row)
+        self.assertIn("## 별표 2 공공도서관의 등록요건", out)
+        self.assertIn("봉사대상 인구", out)
+
+    def test_old_file_without_appendix_line_is_refetched(self):
+        import law_texts as L
+        calls = []
+        def get(u, timeout=60):
+            calls.append(u)
+            if "lawSearch" in u:
+                return json.dumps({"LawSearch": {"law": [{"법령명한글": "도서관법 시행령", "법령ID": "1", "법령일련번호": "9",
+                                                          "시행일자": "20260101", "공포일자": "", "공포번호": "", "제개정구분명": ""}]}}).encode() if "nw=1" in u else b"{}"
+            return json.dumps({"법령": {"조문": {"조문단위": []}, "별표": {"별표단위": [{"별표번호": "0002", "별표제목": "등록요건", "별표내용": "내용"}]}}}).encode()
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "도서관법 시행령", "20260101_9.md")
+            os.makedirs(os.path.dirname(p))
+            open(p, "w", encoding="utf-8").write("# 옛 원문\n")
+            L.run(out=d, key="K", get=get, laws=["도서관법 시행령"], log=lambda *a: None, today=dt.date(2026, 12, 12))
+            self.assertIn("## 별표 2 등록요건", open(p, encoding="utf-8").read())
+            n = sum("lawService" in u for u in calls)
+            L.run(out=d, key="K", get=get, laws=["도서관법 시행령"], log=lambda *a: None, today=dt.date(2026, 12, 12))
+            self.assertEqual(sum("lawService" in u for u in calls), n)   # 두 번째엔 다시 안 받음

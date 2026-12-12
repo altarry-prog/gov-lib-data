@@ -82,7 +82,8 @@ def render(d, row):
     law = (d or {}).get("법령") or {}
     lines = [f"# {row['법령명']}", "", f"- 법령ID {row['법령ID']} · 법령일련번호(MST) {row['MST']}",
              f"- 공포 {row['공포일자']} 제{row['공포번호']}호 · 시행 {row['시행일자']} · {row['제개정구분']}",
-             f"- 원천: {row['원천주소']}", f"- 이용조건: {LICENSE}", ""]
+             f"- 원천: {row['원천주소']}", f"- 이용조건: {LICENSE}",
+             f"- 별표 {len(as_list(((law.get('별표') or {}).get('별표단위'))))}개", ""]
     for j in as_list((law.get("조문") or {}).get("조문단위")):
         t = text_of(j)
         if t:
@@ -91,6 +92,14 @@ def render(d, row):
         t = text_of(b)
         if t:
             lines += ["## 부칙", t, ""]
+    # 2026-12-12: 별표(등록요건·사서 배치기준·시설 기준 등)도 적는다. 해커톤 후보 가(법정 기준 이행)가 별표 2 원문을 씀
+    for b in as_list((law.get("별표") or {}).get("별표단위")):
+        if not isinstance(b, dict):
+            continue
+        head = " ".join(x for x in (str(b.get("별표번호") or "").lstrip("0"), b.get("별표제목") or "") if x).strip()
+        body = text_of(b.get("별표내용"))
+        if head or body:
+            lines += [f"## 별표 {head}".rstrip(), body, ""]
     why = law.get("제개정이유") or law.get("개정문")
     if why:
         lines += ["## 제개정이유·개정문", text_of(why if not isinstance(why, dict) else list(why.values())), ""]
@@ -139,7 +148,9 @@ def run(out=OUT, key=None, get=http_get, laws=LAWS, log=print, today=None):
         hist += list(allv)
         for r in [r for r in allv if r["구분"] in ("현행", "시행예정")]:
             p = os.path.join(out, safe(r["법령명"]), f"{r['시행일자']}_{r['MST']}.md")
-            if not os.path.exists(p):
+            # 별표를 적기 전(12-12 이전)에 받은 원문은 한 번 다시 받는다("- 별표 N개" 줄이 없으면)
+            stale = os.path.exists(p) and "\n- 별표 " not in open(p, encoding="utf-8").read()
+            if stale or not os.path.exists(p):
                 try:
                     d = call(get, "lawService.do", key, target="law", MST=r["MST"])
                     os.makedirs(os.path.dirname(p), exist_ok=True)
