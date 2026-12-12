@@ -101,6 +101,14 @@ class PushReportsTest(unittest.TestCase):
         prog = json.load(open(os.path.join(self.d, "data", "research", "reports_progress.json")))
         self.assertEqual((prog["이번에 받음"], prog["올리기 실패"]), (0, 3))
 
+    def test_total_counts_unique_file_keys(self):
+        with open(os.path.join(self.d, "data", "research", "prism_files.csv"), "w", encoding="utf-8-sig") as f:
+            f.write("과제번호,fileSn\na,1\na,1\nbad,1\nc,1\nd,1\n")   # a_1 이 두 줄(12-12: 186줄 겹쳐 '남음'이 안 줄었음)
+        r = self.run_script()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        prog = json.load(open(os.path.join(self.d, "data", "research", "reports_progress.json")))
+        self.assertEqual((prog["전체 보고서"], prog["받은 보고서"], prog["남은 보고서"]), (4, 2, 2))
+
 
 if __name__ == "__main__":
     unittest.main()
