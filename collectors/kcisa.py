@@ -152,7 +152,16 @@ def merge_big(root=ROOT):
         if f.endswith(".json"):
             r = json.load(open(os.path.join(d, f), encoding="utf-8"))
             if r.get("상태") not in ("키 없음", "목록에 없음"):
-                m["결과"][f[:-5]] = r
+                prev = m["결과"].get(f[:-5]) or {}
+                # 2026-12-13: 갈래에서 키 시험만 잠깐 끊겨도 '맞는 키 없음'이 앞선 '일부 3만 건'을 덮었다(54·652).
+                # 받은 것이 없는 결과(맞는 키 없음·오류)는 앞선 결과를 그대로 두고 비고에만 남긴다 → 다음 달 대상에서도 안 빠짐
+                if r.get("상태") in ("맞는 키 없음", "오류") and prev.get("건수"):
+                    prev = dict(prev)
+                    note = f"kcisa-big {time.strftime('%Y-%m-%d')}: {r.get('상태')}(앞선 결과 유지)"
+                    prev["비고"] = " / ".join(x for x in (str(prev.get("비고") or "").split(" / kcisa-big ")[0], note) if x)
+                    m["결과"][f[:-5]] = prev
+                else:
+                    m["결과"][f[:-5]] = r
                 n += 1
             os.remove(os.path.join(d, f))
     json.dump(m, open(main_p, "w", encoding="utf-8"), ensure_ascii=False, indent=2)

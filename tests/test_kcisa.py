@@ -99,6 +99,29 @@ class TBig(unittest.TestCase):
             self.assertEqual(json.load(open(chk))["결과"]["82"]["건수"], 150000)
 
 
+class TBigMergeKeep(unittest.TestCase):
+    def test_merge_keeps_partial_when_key_probe_failed(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "data", "_check", "kcisa_big"))
+            chk = os.path.join(d, "data", "_check", "kcisa.json")
+            json.dump({"결과": {"54": {"자료": "박물관", "상태": "일부", "건수": 30000, "비고": "페이지 한도 60쪽 도달 / 30000/560021건"},
+                              "57": {"자료": "전주", "상태": "일부", "건수": 30000, "비고": "페이지 한도 60쪽 도달"},
+                              "9": {"자료": "새것", "상태": "일부"}}}, open(chk, "w"))
+            big = os.path.join(d, "data", "_check", "kcisa_big")
+            json.dump({"자료": "박물관", "상태": "맞는 키 없음"}, open(os.path.join(big, "54.json"), "w"))
+            json.dump({"자료": "전주", "상태": "성공", "건수": 303127, "비고": "303127/303127건"}, open(os.path.join(big, "57.json"), "w"))
+            json.dump({"자료": "새것", "상태": "오류", "비고": "x"}, open(os.path.join(big, "9.json"), "w"))
+            self.assertEqual(K.merge_big(root=d), 3)
+            res = json.load(open(chk))["결과"]
+            self.assertEqual(res["54"]["상태"], "일부")
+            self.assertEqual(res["54"]["건수"], 30000)
+            self.assertIn("맞는 키 없음(앞선 결과 유지)", res["54"]["비고"])
+            self.assertEqual(res["57"]["건수"], 303127)
+            self.assertEqual(res["9"]["상태"], "오류")      # 앞선 건수가 없으면 새 결과 그대로
+            self.assertIn("54", K.big_targets(chk))         # 다음 달 대상에서 빠지지 않음
+
+
 class TKcisaSlow(unittest.TestCase):
     def test_probe_waits_once_more_on_timeout(self):
         calls = {"n": 0}
