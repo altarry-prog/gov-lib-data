@@ -83,6 +83,9 @@ def jibun_of(rd):
     return leg[:5], leg[5:10], bun.zfill(4)[-4:], ji.zfill(4)[-4:]
 
 
+# 2026-12-12: 구를 새로 두거나 없앤 시는 시군구 코드가 바뀌어 건축물대장과 주소 변환 쪽 코드가 어긋날 수 있다(부천 0관 붙음).
+# 부천: 2016 구 폐지(41190) → 2024-01 원미·소사·오정구 부활(41192·41194·41196). 화성: 2026-02 4개 구 신설(41590 → 4159x). 군위: 2023-07 경북→대구(47720 → 27720)
+ALT_SGG = [{"41190", "41192", "41194", "41196"}, {"41590", "41591", "41593", "41595", "41597"}, {"47720", "27720"}]
 OLD_SIDO = {"51": "42", "52": "45"}   # 강원·전북 특별자치도 새 코드 → 예전 코드(건축물대장이 예전 코드로 남았을 수 있음, 미확인)
 
 
@@ -222,6 +225,13 @@ def run(out=OUT, root=ROOT, standard=None, key=None, skey=None, ssecret=None, ge
                 if bld_items(txt2):
                     txt, items = txt2, bld_items(txt2)
                     shapes["예전 시도 코드로 찾음"] = shapes.get("예전 시도 코드로 찾음", 0) + 1
+            if not items:
+                for alt in sorted(next((g for g in ALT_SGG if sg in g), set()) - {sg}):
+                    txt2 = ask(alt)
+                    if bld_items(txt2):
+                        txt, items = txt2, bld_items(txt2)
+                        shapes["바뀐 시군구 코드로 찾음"] = shapes.get("바뀐 시군구 코드로 찾음", 0) + 1
+                        break
             b, how = pick(items, t["이름"])
             if not b:
                 why = "건축물대장 빈 응답: " + hide(bld_head(txt), secrets)[:80]
