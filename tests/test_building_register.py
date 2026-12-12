@@ -1,3 +1,4 @@
+import re
 import csv, json, os, sys, tempfile, unittest, datetime as dt
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "collectors"))
 import building_register as B
@@ -79,6 +80,27 @@ class TEmpty(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             m = B.run(out=d, key="K1", skey="S1", ssecret="S2", get=g2, today=dt.date(2026, 12, 7), log=lambda *a: None, wait=0, targets=T[:1])
             self.assertTrue(any("NOT_REGISTERED" in k for k in m["못 바꾼 모양"]))
+
+
+class TAltSgg(unittest.TestCase):
+    def test_bucheon_retries_other_gu_codes(self):
+        """12-12: 부천은 41190↔41192·41194·41196 이 어긋날 수 있어 다른 코드로 다시 찾는다."""
+        geo = {"result": {"resultdata": [{"leg_cd": "4119010100", "jibun_main_no": "10", "jibun_sub_no": ""}]}}
+        asked = []
+        def g(u, timeout=60):
+            if "authentication" in u:
+                return json.dumps({"result": {"accessToken": "TOK9"}})
+            if "geocode" in u:
+                return json.dumps(geo)
+            asked.append(re.search(r"sigunguCd=(\d+)", u).group(1))
+            if "sigunguCd=41194" in u:
+                return json.dumps(BLD)
+            return json.dumps({"response": {"header": {"resultCode": "00", "resultMsg": "NORMAL SERVICE."}, "body": {"items": ""}}})
+        with tempfile.TemporaryDirectory() as d:
+            m = B.run(out=d, key="K1", skey="S1", ssecret="S2", get=g, today=dt.date(2026, 12, 12), log=lambda *a: None, wait=0, targets=T[:1])
+            self.assertEqual(m["붙임"], 1)
+            self.assertEqual(m["못 바꾼 모양"]["바뀐 시군구 코드로 찾음"], 1)
+            self.assertEqual(asked[:3], ["41190", "41192", "41194"])
 
 
 class TRgeo(unittest.TestCase):
