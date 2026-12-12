@@ -19,6 +19,19 @@ class T(unittest.TestCase):
             C.save(job, {"상태": "성공", "rows": [row] * 9, "전체건수": 9}, root=d, today="2026-12-09")   # 다 받은 것이면 줄어도 바꿈
             self.assertEqual(json.load(open(os.path.join(d, "x", "meta.json"), encoding="utf-8"))["받은건수"], 9)
 
+    def test_partial_does_not_replace_fuller_partial(self):
+        # 2026-12-11: mcst-press 앞선 일부 500건을 다음 실행의 일부 100건이 덮던 문제
+        job = {"id": "p", "name": "보도자료", "kind": "facility", "src": "s", "key": "K"}
+        row = {"title": "t", "spatialCoverage": "경기도 부천시"}
+        with tempfile.TemporaryDirectory() as d:
+            C.save(job, {"상태": "일부", "rows": [row] * 5, "전체건수": 100, "비고": "6쪽에서 끊김"}, root=d, today="2026-12-10")
+            m = C.save(job, {"상태": "일부", "rows": [row] * 1, "전체건수": 100, "비고": "건너뛴 쪽 2,3"}, root=d, today="2026-12-11")
+            self.assertEqual(m["상태"], "일부(앞선 정리본 유지)")
+            saved = json.load(open(os.path.join(d, "p", "meta.json"), encoding="utf-8"))
+            self.assertEqual((saved["받은건수"], saved["마지막 실패"]["비고"]), (5, "건너뛴 쪽 2,3"))
+            C.save(job, {"상태": "일부", "rows": [row] * 8, "전체건수": 100, "비고": "더 받음"}, root=d, today="2026-12-12")   # 더 많으면 바꿈
+            self.assertEqual(json.load(open(os.path.join(d, "p", "meta.json"), encoding="utf-8"))["받은건수"], 8)
+
 
 if __name__ == "__main__":
     unittest.main()
