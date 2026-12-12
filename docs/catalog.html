@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>문화정책 원자료 색인</title>
+<style>
+:root{--bg:#f7f7f5;--card:#fff;--ink:#1d1d1b;--mute:#6b6a65;--line:#e4e2dc;--ok:#2f7d4f;--run:#2563a8;--warn:#a26a09;--bad:#b3261e}
+@media (prefers-color-scheme:dark){:root{--bg:#161615;--card:#1f1f1e;--ink:#ededea;--mute:#a3a29c;--line:#34332f;--ok:#6cc08f;--run:#7fb0e6;--warn:#e0a948;--bad:#f08b84}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+main{max-width:960px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:22px;font-weight:600;margin:0}h2{font-size:16px;font-weight:600;margin:28px 0 10px}
+.sub{color:var(--mute);font-size:13px;margin:4px 0 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.lab{font-size:13px;color:var(--mute)}.num{font-size:26px;font-weight:600;margin:2px 0}.note{font-size:12px;color:var(--mute)}
+.bar{height:6px;background:var(--line);border-radius:3px;margin-top:6px}.bar i{display:block;height:6px;background:var(--run);border-radius:3px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:9px 12px;border-top:1px solid var(--line);vertical-align:top}th{font-size:12px;color:var(--mute);font-weight:500;border-top:0}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:1px}
+.ok{background:var(--ok)}.run{background:var(--run)}.warn{background:var(--warn)}.bad{background:var(--bad)}
+.tag{font-size:12px;color:var(--mute)}a{color:var(--run)}
+button{font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;cursor:pointer}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.desc{color:#555;font-size:.9em;max-width:22em}
+.prog{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:18px}
+.prog .big{display:flex;align-items:baseline;gap:10px}.prog .big b{font-size:32px;font-weight:600}
+.pbar{height:10px;background:var(--line);border-radius:5px;overflow:hidden;margin:8px 0 2px}.pbar i{display:block;height:10px;background:var(--ok);border-radius:5px}
+.mini{width:110px;height:6px;background:var(--line);border-radius:3px;display:inline-block;vertical-align:middle;margin-right:6px;overflow:hidden}.mini i{display:block;height:6px;background:var(--ok)}
+.pl{display:grid;grid-template-columns:minmax(120px,1.1fr) 2fr 56px;gap:6px 12px;align-items:center;margin-top:12px;font-size:14px}
+.pl .n{color:var(--mute);font-size:12px;grid-column:1/-1;margin:-4px 0 4px}
+</style>
+<style>
+.filters{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:10px;margin-top:16px}
+@media (max-width:720px){.filters{grid-template-columns:1fr 1fr}.filters .q{grid-column:1/-1}}
+label{display:block;font-size:12px;color:var(--mute);margin-bottom:3px}
+input[type=search],select{width:100%;font:inherit;font-size:14px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--run);outline-offset:2px}
+.chk{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--ink);margin:10px 0 0}
+.wrap{overflow-x:auto}td.n{text-align:right;white-space:nowrap}td small{color:var(--mute)}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:8px}
+summary{cursor:pointer;font-size:14px}details ul{margin:8px 0 4px;padding-left:18px;font-size:13px}
+.up{color:var(--ok)}.down{color:var(--bad)}
+</style>
+</head>
+<body>
+<main>
+<h1>문화정책 원자료 색인</h1>
+<p class="sub">저장소 세 곳(gov-lib-data · culture-files · culture-standard)에 모은 자료를 이름·분야·상태로 찾습니다. <a href="./">수집 현황으로</a></p>
+<p class="sub" id="stamp" role="status">읽는 중…</p>
+
+<h2>최근 바뀐 것</h2>
+<div id="changes"><p class="tag">읽는 중…</p></div>
+
+<h2>자료 찾기</h2>
+<div class="filters">
+  <div class="q"><label for="q">자료 이름·폴더 검색</label><input type="search" id="q" placeholder="예: 도서관, 부천, 축제" autocomplete="off"></div>
+  <div><label for="fField">분야</label><select id="fField"><option value="">전체</option></select></div>
+  <div><label for="fRepo">저장소</label><select id="fRepo"><option value="">전체</option></select></div>
+  <div><label for="fState">상태</label><select id="fState"><option value="">전체</option></select></div>
+</div>
+<label class="chk" for="fSgg"><input type="checkbox" id="fSgg"> 시군구 단위 자료만</label>
+<p class="tag" id="count" role="status" aria-live="polite"></p>
+<div class="wrap"><table>
+<thead><tr><th scope="col">자료</th><th scope="col">분야</th><th scope="col">상태</th><th scope="col">건수</th><th scope="col">수집일</th><th scope="col">이용조건</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+<div class="row"><button id="more" hidden>100건 더 보기</button></div>
+<p class="note" style="margin-top:24px">분야는 자료 이름으로 자동 분류한 것이라 "(미분류)"가 많습니다. 분야로 안 나오면 이름으로 검색하세요. 비공개로 옮긴 자료는 폴더에 meta.json 만 있습니다.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const safeUrl=u=>/^https?:\/\//.test(u||"")?u:"";
+const fmt=n=>n===""||n==null?"":Number(n).toLocaleString("ko-KR");
+let DATA=[],shown=100;
+async function j(u){const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new Error(r.status+" "+u);return r.json()}
+function fill(sel,vals){for(const v of vals){const o=document.createElement("option");o.value=v;o.textContent=v;sel.appendChild(o)}}
+function match(){
+  const q=$("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean),f=$("fField").value,rp=$("fRepo").value,st=$("fState").value,sg=$("fSgg").checked;
+  return DATA.filter(r=>(!rp||r["저장소"]===rp)&&(!st||r["상태"]===st)&&(!sg||r["시군구 자료"]==="있음")&&(!f||(r["분야"]||"").split(" / ").includes(f))
+    &&q.every(w=>(r["자료"]+" "+r["폴더"]).toLowerCase().includes(w)));
+}
+function draw(){
+  const m=match();$("count").textContent=`${m.length.toLocaleString("ko-KR")}묶음 찾음 (전체 ${DATA.length.toLocaleString("ko-KR")}묶음)`;
+  $("rows").innerHTML=m.slice(0,shown).map(r=>{
+    const folder=`https://github.com/altarry-prog/${encodeURIComponent(r["저장소"])}/tree/main/${r["폴더"].split("/").map(encodeURIComponent).join("/")}`;
+    const src=safeUrl(r["원천"]);
+    return `<tr><td><a href="${esc(folder)}">${esc(r["자료"])}</a><br><small>${esc(r["저장소"])} · ${esc(r["폴더"])}${src?` · <a href="${esc(src)}" rel="noopener">원천</a>`:""}</small></td>`
+      +`<td>${esc(r["분야"])}</td><td>${esc(r["상태"])}</td><td class="n">${esc(fmt(r["건수"]))}</td><td>${esc(r["수집일"])}<br><small>${r["기준일"]?"기준 "+esc(r["기준일"]):""}</small></td><td><small>${esc(r["이용조건"])}</small></td></tr>`}).join("")
+    ||`<tr><td colspan="6">맞는 자료가 없습니다. 검색어를 줄이거나 분야를 "전체"로 바꿔 보세요.</td></tr>`;
+  $("more").hidden=m.length<=shown;
+}
+function item(x){const u=`https://github.com/altarry-prog/${encodeURIComponent(x["저장소"])}/tree/main/${String(x["폴더"]).split("/").map(encodeURIComponent).join("/")}`;return `<a href="${esc(u)}">${esc(x["자료"])}</a>`}
+function drawChanges(c){
+  const h=(c&&c["기록"]||[]).filter(e=>!e["처음"]).slice(0,8);
+  if(!h.length){$("changes").innerHTML='<p class="tag">아직 기록이 없습니다. 다음 정리(unify) 실행부터 바뀐 것이 여기에 쌓입니다.</p>';return}
+  $("changes").innerHTML=h.map((e,i)=>{const s=e["수"]||{};
+    const parts=[["새 자료",s["새 자료"]],["건수 바뀜",s["건수 바뀜"]],["상태 바뀜",s["상태 바뀜"]],["없어진 자료",s["없어진 자료"]]].filter(p=>p[1]).map(p=>`${p[0]} ${p[1]}`).join(" · ");
+    const warn=e["크게 준 자료"]?` · <span class="down">20% 넘게 준 자료 ${e["크게 준 자료"]}</span>`:"";
+    const li=[...(e["새 자료"]||[]).slice(0,15).map(x=>`<li>새 자료: ${item(x)} ${x["건수"]!==""?"("+esc(fmt(x["건수"]))+"줄)":""}</li>`),
+      ...(e["건수 바뀜"]||[]).slice(0,15).map(x=>`<li>${item(x)}: ${esc(fmt(x["앞"]))} → ${esc(fmt(x["지금"]))} <span class="${x["차이"]>0?"up":"down"}">(${x["차이"]>0?"+":""}${esc(fmt(x["차이"]))})</span></li>`),
+      ...(e["상태 바뀜"]||[]).slice(0,15).map(x=>`<li>${item(x)}: ${esc(x["앞"])} → ${esc(x["지금"])}</li>`),
+      ...(e["없어진 자료"]||[]).slice(0,15).map(x=>`<li>없어짐: ${esc(x["자료"])}</li>`)].join("");
+    return `<details${i===0?" open":""}><summary><b>${esc(e["때"])}</b> — ${esc(parts)}${e["늘어난 줄"]?` · <span class="up">+${esc(fmt(e["늘어난 줄"]))}줄</span>`:""}${warn}</summary><ul>${li}</ul><p class="tag">종류마다 위에서 15건까지만 보입니다. 전체는 docs/changes.json.</p></details>`}).join("");
+}
+async function load(){
+  try{
+    const d=await j("index_data.json");DATA=d["줄"].map(r=>Object.fromEntries(d["칸"].map((c,i)=>[c,r[i]])));
+    $("stamp").textContent=`색인 갱신 ${d["갱신"]} · 자료 ${d["자료 수"].toLocaleString("ko-KR")}묶음`;
+    const cnt=k=>{const m=new Map();for(const r of DATA)for(const v of (k==="분야"?(r[k]||"").split(" / "):[r[k]]))if(v)m.set(v,(m.get(v)||0)+1);return [...m].sort((a,b)=>b[1]-a[1]).map(x=>x[0])};
+    fill($("fField"),cnt("분야"));fill($("fRepo"),cnt("저장소"));fill($("fState"),cnt("상태"));draw();
+  }catch(e){$("stamp").textContent="색인을 읽지 못했습니다. 잠시 뒤 새로 고쳐 주세요. ("+e.message+")"}
+  try{drawChanges(await j("changes.json"))}catch(e){drawChanges(null)}
+}
+for(const id of ["q","fField","fRepo","fState","fSgg"])$(id).addEventListener("input",()=>{shown=100;draw()});
+$("more").addEventListener("click",()=>{shown+=100;draw()});
+load();
+</script>
+</body>
+</html>
