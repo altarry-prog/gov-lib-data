@@ -39,6 +39,9 @@ def parse_keys(text):
     return out
 
 
+PROBE_TIMEOUT = 45   # 키 시험 한 번의 기다림(초)
+
+
 def quick_get(url, timeout=12):
     req = urllib.request.Request(url, headers={"User-Agent": "gov-lib-data", "Accept": "application/json, */*"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -165,8 +168,13 @@ def probe(a, key, get):
             text = get(url)
             break
         except Exception as e:  # noqa: BLE001
-            if "429" in str(e) and i < 3:
+            msg = str(e)
+            if "429" in msg and i < 3:
                 time.sleep(15 * (i + 1))
+                continue
+            # 2026-12-12: 틀린 키는 문지기가 곧바로 403 을 준다. 느린 원천(보도자료·박물관)은 맞는 키일 때만 오래 걸려
+            # 12초에 끊겨 '맞는 키 없음'이 됐다(같은 키로 culture-api 는 받음) → 시간 초과면 한 번 더 기다려 본다
+            if ("timed out" in msg or "timeout" in msg.lower()) and i < 1:
                 continue
             return False
     try:
@@ -176,9 +184,10 @@ def probe(a, key, get):
     return looks_ok(rows)
 
 
-def match(apis, keys, get=quick_get, log=print, workers=3):
+def match(apis, keys, get=None, log=print, workers=3):
     """API마다 맞는 키의 순번을 찾는다. API 하나에 키들을 동시에 시험하고, 한 번 맞은 키는 다음 API에서 먼저 본다."""
     from concurrent.futures import ThreadPoolExecutor
+    get = get or (lambda u: quick_get(u, timeout=PROBE_TIMEOUT))
     found, hits = {}, []
     with ThreadPoolExecutor(max_workers=workers) as ex:
         for a in apis:
