@@ -215,3 +215,25 @@ class TYearFiles(unittest.TestCase):
                 self.assertEqual((ids("contract.csv"), ids("contract-2016.csv"), ids("contract-2024.csv")), (["B", "C", "D"], ["A"], ["E"]))
             m = G.run(since=(2026, 12), get=broken, out=d, today=dt.date(2027, 1, 5), log=lambda *a: None, wait=0)
             self.assertEqual((ids("contract.csv"), ids("contract-2025.csv"), m["건수"]["contract"]), (["C", "D"], ["B"], 5))
+
+
+class TWorks(unittest.TestCase):
+    def test_works_kind_keeps_library_construction_only(self):
+        """12-12: 공사 계약(works) — 낱말은 '도서관' 하나, 이름에 공사·리모델링 등이 든 것만."""
+        os.environ["DATA_GO_KR_KEY"] = "K"
+        seen = []
+        def get(u):
+            if "CnstwkPPSSrch" in u:
+                seen.append(u)
+                return resp([{"untyCntrctNo": "W1", "cntrctNm": "OO도서관 리모델링 공사", "thtmCntrctAmt": "900000000"},
+                             {"untyCntrctNo": "W2", "cntrctNm": "OO도서관 도서 구입", "thtmCntrctAmt": "1000"}])
+            return resp([])
+        old = G.time.sleep
+        G.time.sleep = lambda *a: None
+        self.addCleanup(setattr, G.time, "sleep", old)
+        with tempfile.TemporaryDirectory() as d:
+            G.run(since=(2026, 1), get=get, out=d, today=dt.date(2026, 1, 20), log=lambda *a: None, wait=0)
+            rows = list(csv.DictReader(open(os.path.join(d, "works.csv"), encoding="utf-8-sig")))
+            self.assertEqual([r["_id"] for r in rows], ["W1"])
+            self.assertTrue(seen)
+            self.assertTrue(all("cntrctNm=%EB%8F%84%EC%84%9C%EA%B4%80&" in u for u in seen))   # 낱말은 '도서관'만

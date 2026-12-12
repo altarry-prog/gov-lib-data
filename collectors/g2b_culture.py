@@ -6,6 +6,7 @@
 - 사전규격  15129437  https://apis.data.go.kr/1230000/ao/HrcspSsstndrdInfoService/getPublicPrcureThngInfoServcPPSSrch
 - 개찰결과  15129397  https://apis.data.go.kr/1230000/as/ScsbidInfoService/getOpengResultListInfoServcPPSSrch
 - 계약      15129427  https://apis.data.go.kr/1230000/ao/CntrctInfoService/getCntrctInfoListServcPPSSrch
+- 공사 계약 15129427  https://apis.data.go.kr/1230000/ao/CntrctInfoService/getCntrctInfoListCnstwkPPSSrch (낱말 '도서관'만, 이름에 리모델링·증축·건립·공사 등)
 검색: 문화 낱말(도서관·박물관·문화시설 …)로 한 달씩 찾고, 이름에 계획·연구·조사·타당성·용역·설계·컨설팅이 든 것만 남긴다.
 저장: data/g2b_culture/<종류>.csv(최근 두 해)와 <종류>-<연도>.csv(그 전 해마다, 공고번호 기준 중복 없음), meta.json, _state.json. 담당자·전화·이메일·대표자 칸은 저장하지 않는다.
 하루 호출 한도는 종류마다 따로(LIMITS: bid·result·contract 운영계정 10만, prespec 개발계정 1천, 2026-12-07). 남으면 다음 실행이 이어 받는다.
@@ -34,9 +35,13 @@ KINDS = {
     "result": {"url": B + "as/ScsbidInfoService/getOpengResultListInfoServcPPSSrch", "q": "bidNtceNm", "id": ("bidNtceNo", "bidNtceOrd", "bidClsfcNo"), "pk": "15129397"},
     "contract": {"url": B + "ao/CntrctInfoService/getCntrctInfoListServcPPSSrch", "q": "cntrctNm", "id": ("untyCntrctNo",), "pk": "15129427",
                  "date": ("inqryBgnDate", "inqryEndDate", 8)},   # 계약은 날짜 칸 이름·자리수가 다름(필수값 08 오류)
+    # 2026-12-12: 계약 중 '공사'(같은 계약정보서비스 15129427 의 공사 오퍼레이션). 도서관 건립·리모델링 공사비 근거(수집-요청 H32·6)
+    "works": {"url": B + "ao/CntrctInfoService/getCntrctInfoListCnstwkPPSSrch", "q": "cntrctNm", "id": ("untyCntrctNo",), "pk": "15129427",
+              "date": ("inqryBgnDate", "inqryEndDate", 8), "terms": ["도서관"],
+              "keep": re.compile(r"리모델링|증축|신축|건립|개축|개보수|보수|환경개선|공사|건축|시설")},
 }
 # 2026-12-07: bid·result·contract 는 운영계정 승인(하루 100,000회), prespec 은 개발계정(하루 1,000회) 그대로 → 종류마다 한도를 따로 둔다.
-LIMITS = {"bid": 95000, "result": 95000, "contract": 95000, "prespec": 950}
+LIMITS = {"bid": 95000, "result": 95000, "contract": 89000, "works": 6000, "prespec": 950}   # works 는 contract 와 같은 API → 둘 합이 95,000 안
 AUTH = re.compile(r"SERVICE_KEY|NOT_REGISTERED|UNREGISTERED|DEADLINE|LIMITED_NUMBER|\b(20|22|30|31|32)\b")
 TERMS = ["도서관", "박물관", "미술관", "문화시설", "문화예술회관", "공연장", "문화재단", "생활문화", "문화도시", "지역문화",
          "체육시설", "관광", "국가유산", "문화재", "독서", "기록관", "문화원", "문화예술"]
@@ -45,6 +50,10 @@ PHONE = re.compile(r"(?<![0-9-])(?:0(?:2|[3-6][1-5]|1[016789]|70)[-.)]\s?[0-9]{3
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+")   # 개찰 장소 칸에 담당자 전자우편이 섞임(2026-12-08 점검)
 DROP = re.compile(r"(?i)ofcl|tel|fax|mail|rprsnt|ceo|psnnm|chrgr|dmstcNm$|addr|adrs|exctv|crdtr")   # exctvNm: 집행관 이름(2026-12-04), crdtrNm: 채권자 칸에 사람 이름이 섞임(2026-12-08)
 LICENSE = "공공데이터포털 조달청 나라장터 API(이용허락범위 제한 없음). 담당자·연락처·대표자 칸 제외"
+
+
+def terms_of(k):
+    return KINDS[k].get("terms", TERMS)
 
 
 def redact(s, key):
@@ -189,7 +198,7 @@ def run(since=(2016, 1), calls=None, minutes=50, get=http_get, out=OUT, today=No
         lim = {k: calls for k in KINDS}
     allm = months(since, today)
     recent = set(allm[-2:])                                    # 최근 두 달은 매번 다시
-    todo = [(k, t, m) for k in KINDS for m in allm for t in TERMS
+    todo = [(k, t, m) for k in KINDS for m in allm for t in terms_of(k)
             if f"{k}|{t}|{m}" not in state["끝난"] or m in recent]
     # 2026-12-06: 최근 달부터(쓸모 있는 최근 자료가 먼저 차도록). 실패한 묶음은 맨 뒤.
     todo.sort(key=lambda x: (f"{x[0]}|{x[1]}|{x[2]}" in state["실패"], x[2] not in recent, -int(x[2].replace("-", ""))))
@@ -249,7 +258,7 @@ def run(since=(2016, 1), calls=None, minutes=50, get=http_get, out=OUT, today=No
                         break
                     for r in its:
                         name = str(r.get("bidNtceNm") or r.get("cntrctNm") or r.get("prdctClsfcNoNm") or r.get("bfSpecRgstNm") or "")
-                        if not KEEP.search(name):
+                        if not spec.get("keep", KEEP).search(name):
                             continue
                         rid = "-".join(str(r.get(x, "")) for x in spec["id"]) or name
                         row = clean(r)
@@ -290,7 +299,7 @@ def run(since=(2016, 1), calls=None, minutes=50, get=http_get, out=OUT, today=No
         if not rows:
             continue
         write_kind(out, k, rows, today)
-    kleft = {k: sum(1 for m in allm for t in TERMS if f"{k}|{t}|{m}" not in state["끝난"]) for k in KINDS}
+    kleft = {k: sum(1 for m in allm for t in terms_of(k) if f"{k}|{t}|{m}" not in state["끝난"]) for k in KINDS}
     left = sum(kleft.values())
     meta = {"자료": "나라장터 문화 분야 용역(입찰공고·사전규격·개찰결과·계약) — 계획·연구·조사·타당성·설계 용역만",
             "원천": {k: f"https://www.data.go.kr/data/{v['pk']}/openapi.do" for k, v in KINDS.items()},
