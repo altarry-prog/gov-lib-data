@@ -97,3 +97,24 @@ class TBig(unittest.TestCase):
             self.assertEqual(n, 150001)
             self.assertEqual(K.merge_big(root=d), 1)
             self.assertEqual(json.load(open(chk))["결과"]["82"]["건수"], 150000)
+
+
+class TKcisaSlow(unittest.TestCase):
+    def test_probe_waits_once_more_on_timeout(self):
+        calls = {"n": 0}
+        def get(url):   # 12-12: 느린 원천은 맞는 키라도 첫 시도가 시간 초과 → 한 번 더
+            calls["n"] += 1
+            if calls["n"] == 1:
+                raise Exception("The read operation timed out")
+            return json.dumps({"response": {"body": {"items": {"item": [{"t": "1", "u": "2"}]}, "totalCount": 1}}})
+        a = {"id": "1", "name": "가", "url": "https://x/a", "src": "s"}
+        self.assertTrue(kcisa.probe(a, "K1", get))
+        self.assertEqual(calls["n"], 2)
+
+    def test_probe_wrong_key_fails_fast(self):
+        calls = {"n": 0}
+        def get(url):
+            calls["n"] += 1
+            raise Exception("HTTP Error 403: Forbidden")
+        self.assertFalse(kcisa.probe({"id": "1", "name": "가", "url": "https://x/a", "src": "s"}, "K1", get))
+        self.assertEqual(calls["n"], 1)
