@@ -32,6 +32,7 @@
 데이터셋,gov-lib-data/data/kcisa-104,한국출판문화산업진흥원_독서활동-이야기,B1 C1,1
 데이터셋,gov-lib-data/data/kcisa-106,한국출판문화산업진흥원_독서캘린더,B1 C1,1
 데이터셋,gov-lib-data/data/kcisa-130,한국지역진흥재단_축제정보,H1,1 7
+데이터셋,gov-lib-data/data/kcisa-131,국립민속박물관_문화유산(문화데이터광장 id 131),B3 D1,1
 데이터셋,gov-lib-data/data/kcisa-132,국립민속박물관_도서(문화데이터광장 id 132),B3 C1,1
 데이터셋,gov-lib-data/data/kcisa-134,국립민속박물관_문화유산(문화데이터광장 id 134),B3 D1,1
 데이터셋,gov-lib-data/data/kcisa-137,국립어린이청소년도서관_문화예술(문화데이터광장 id 137),B1,1
@@ -47,6 +48,7 @@
 데이터셋,gov-lib-data/data/kcisa-359,한국출판문화산업진흥원_추천도서-청소년권장도서,C1,1
 데이터셋,gov-lib-data/data/kcisa-360,국립중앙도서관_사서추천도서2,B1 C1,5
 데이터셋,gov-lib-data/data/kcisa-362,국립세종도서관_사서추천도서,B1 C1,5
+데이터셋,gov-lib-data/data/kcisa-380,국립세종도서관_정책정보포털-최신정책동향국외,B1,1 3 9
 데이터셋,gov-lib-data/data/kcisa-381,한국출판문화산업진흥원_세종도서-학술,C1,1
 데이터셋,gov-lib-data/data/kcisa-382,한국출판문화산업진흥원_세종도서-교양,C1,1
 데이터셋,gov-lib-data/data/kcisa-383,한국출판문화산업진흥원_세종도서-문화나눔,C1,1
@@ -59,11 +61,16 @@
 데이터셋,gov-lib-data/data/kcisa-496,대한민국역사박물관_문화예술(문화데이터광장 id 496),B3,1
 데이터셋,gov-lib-data/data/kcisa-505,한국예술인복지재단_사업공고,A7,7
 데이터셋,gov-lib-data/data/kcisa-516,국립세종도서관_도서(문화데이터광장 id 516),B1 C1,1
+데이터셋,gov-lib-data/data/kcisa-54,국립중앙박물관_문화유산(문화데이터광장 id 54),B3 D1,1
 데이터셋,gov-lib-data/data/kcisa-540,국립중앙박물관_문화유산(문화데이터광장 id 540),B3 D1,1
 데이터셋,gov-lib-data/data/kcisa-548,예술경영지원센터_문화홍보(문화데이터광장 id 548),,1
+데이터셋,gov-lib-data/data/kcisa-549,문화체육관광부 외_기관 보도자료,E1 F1,1
+데이터셋,gov-lib-data/data/kcisa-55,국립경주박물관_문화유산(문화데이터광장 id 55),B3 D1,1
 데이터셋,gov-lib-data/data/kcisa-552,국립중앙박물관_문화유산(문화데이터광장 id 552),B3 D1,1
 데이터셋,gov-lib-data/data/kcisa-553,문화체육관광부 외_기관 (문화)행사정보,E1 F1,1 7
 데이터셋,gov-lib-data/data/kcisa-556,문화체육관광부 외_기관 공연정보,A7 E1 F1,1 7
+데이터셋,gov-lib-data/data/kcisa-56,국립광주박물관_문화유산(문화데이터광장 id 56),B3 D1,1
+데이터셋,gov-lib-data/data/kcisa-57,국립전주박물관_문화유산(문화데이터광장 id 57),B3 D1,1
 데이터셋,gov-lib-data/data/kcisa-580,문화체육관광부_문화예술(문화데이터광장 id 580),E1 F1,1
 데이터셋,gov-lib-data/data/kcisa-59,국립대구박물관_문화유산(문화데이터광장 id 59),B3 D1,1
 데이터셋,gov-lib-data/data/kcisa-590,문화체육관광부_문화광장-추천도서,C1 E1 F1,1
@@ -71,10 +78,14 @@
 데이터셋,gov-lib-data/data/kcisa-593,한국문화정보원_전국 다국어 가이드 제공 문화시설,B7 G1,1
 데이터셋,gov-lib-data/data/kcisa-597,한국문화정보원 외_공연정보(통합),A7,1 7
 데이터셋,gov-lib-data/data/kcisa-598,한국문화정보원 외_전시정보(통합),,1 7
+데이터셋,gov-lib-data/data/kcisa-60,국립청주박물관_문화유산(문화데이터광장 id 60),B3 D1,1
 데이터셋,gov-lib-data/data/kcisa-61,국립김해박물관_문화유산(문화데이터광장 id 61),B3 D1,1
 데이터셋,gov-lib-data/data/kcisa-62,국립제주박물관_문화유산(문화데이터광장 id 62),B3 D1,1
 데이터셋,gov-lib-data/data/kcisa-624,한국문화정보원_카페가 있는 서점데이터,C1,1
 데이터셋,gov-lib-data/data/kcisa-63,국립춘천박물관_문화유산(문화데이터광장 id 63),B3 D1,1
+데이터셋,gov-lib-data/data/kcisa-64,국립진주박물관_문화유산(문화데이터광장 id 64),B3 D1,1
+데이터셋,gov-lib-data/data/kcisa-65,국립공주박물관_문화유산(문화데이터광장 id 65),B3 D1,1
+데이터셋,gov-lib-data/data/kcisa-652,국립세종도서관_새로들어온책(일반/정책/어린이),B1,3
 데이터셋,gov-lib-data/data/kcisa-66,국립중앙극장_문화예술(문화데이터광장 id 66),B5,1
 데이터셋,gov-lib-data/data/kcisa-663,한국문화정보원_문화기반시설 통계정보,B7,1 8
 데이터셋,gov-lib-data/data/kcisa-664,한국문화정보원_전국 아동서점 운영정보,C1,1 5
