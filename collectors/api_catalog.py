@@ -80,7 +80,7 @@ def get_retry(get, url, tries=4, wait=(5, 15, 30), log=print):
 
 
 def fetch_rows(key, get=http_get, per=1000, delay=0.3, log=print):
-    raw = get(SRC).decode("utf-8", "replace")
+    raw = get_retry(get, SRC, log=log).decode("utf-8", "replace")   # 2026-12-13 file-bulk: 첫 화면 연결 시간 초과 한 번에 실행째 멈춤
     path = find_path(raw)
     if not path:  # 파일데이터 자동 변환 API 의 명세(키 없이 열림)
         for u in (f"https://infuser.odcloud.kr/oas/docs?namespace={PK}/v1", f"https://www.data.go.kr/data/{PK}/openapi.do"):

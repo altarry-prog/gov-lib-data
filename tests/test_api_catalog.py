@@ -56,6 +56,20 @@ class TCatalog(unittest.TestCase):
             rows, total, path = ac.fetch_rows("K", get=get, log=lambda *a: None)
         self.assertEqual((len(rows), calls["n"]), (1, 3))
 
+    def test_src_retry_on_timeout(self):   # 2026-12-13 목록 화면 연결 시간 초과 한 번에 file-bulk 실행이 멈춤
+        import urllib.error
+        calls = {"n": 0}
+        def get(u):
+            if u.startswith(ac.SRC):
+                calls["n"] += 1
+                if calls["n"] < 2:
+                    raise urllib.error.URLError(TimeoutError("timed out"))
+                return PAGE.encode()
+            return json.dumps({"totalCount": 1, "data": [row(1, "공연")]}).encode()
+        with mock.patch.object(ac.time, "sleep"):
+            rows, total, path = ac.fetch_rows("K", get=get, log=lambda *a: None)
+        self.assertEqual((path, len(rows), calls["n"]), (PATH, 1, 2))
+
     def test_page_no_retry_on_4xx(self):
         import urllib.error
         def get(u):
