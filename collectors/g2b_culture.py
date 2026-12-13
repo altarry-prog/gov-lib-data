@@ -36,7 +36,8 @@ KINDS = {
     "contract": {"url": B + "ao/CntrctInfoService/getCntrctInfoListServcPPSSrch", "q": "cntrctNm", "id": ("untyCntrctNo",), "pk": "15129427",
                  "date": ("inqryBgnDate", "inqryEndDate", 8)},   # 계약은 날짜 칸 이름·자리수가 다름(필수값 08 오류)
     # 2026-12-12: 계약 중 '공사'(같은 계약정보서비스 15129427 의 공사 오퍼레이션). 도서관 건립·리모델링 공사비 근거(수집-요청 H32·6)
-    "works": {"url": B + "ao/CntrctInfoService/getCntrctInfoListCnstwkPPSSrch", "q": "cntrctNm", "id": ("untyCntrctNo",), "pk": "15129427",
+    # 12-14: 공사는 공사명 칸이 cnstwkNm(cntrctNm 은 무시돼 0건이었음)
+    "works": {"url": B + "ao/CntrctInfoService/getCntrctInfoListCnstwkPPSSrch", "q": "cnstwkNm", "id": ("untyCntrctNo",), "pk": "15129427",
               "date": ("inqryBgnDate", "inqryEndDate", 8), "terms": ["도서관"],
               "keep": re.compile(r"리모델링|증축|신축|건립|개축|개보수|보수|환경개선|공사|건축|시설")},
 }
@@ -191,6 +192,12 @@ def run(since=(2016, 1), calls=None, minutes=50, get=http_get, out=OUT, today=No
     if state.get("판") != 2:   # 2026-12-03: 오류 응답을 0건 성공으로 적은 bid·result·contract 묶음을 지우고 다시
         state["끝난"] = {k: v for k, v in state["끝난"].items() if k.split("|")[0] == "prespec"}
         state["판"] = 2
+    # 2026-12-14: 종류마다 검색 칸 이름을 적어 두고, 바뀌면(works cntrctNm → cnstwkNm) 그 종류 묶음을 처음부터 다시
+    qk = state.setdefault("검색 칸", {})
+    for k, spec in KINDS.items():
+        if k in qk and qk[k] != spec["q"] or (k == "works" and "works" not in qk):
+            state["끝난"] = {x: v for x, v in state["끝난"].items() if x.split("|")[0] != k}
+        qk[k] = spec["q"]
     # 2026-12-07: 하루 한도(429)로 '실패'에 적힌 묶음(722)은 실패가 아니다 → 지워서 맨 뒤로 밀리지 않고 다시 받게 한다.
     state["실패"] = {k: v for k, v in state["실패"].items() if "429" not in str(v.get("오류", ""))}
     lim = dict(LIMITS, **(limits or {}))
