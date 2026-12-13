@@ -18,6 +18,7 @@ import gzip
 import io
 import json
 import os
+import math
 import re
 import sys
 import time
@@ -29,7 +30,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 OUT = os.path.join(ROOT, "data", "building")
 SGIS = "https://sgisapi.mods.go.kr/OpenAPI3/"
 BLD = "https://apis.data.go.kr/1613000/BldRgstHubService/getBrTitleInfo"
-FIELDS = ["연결id", "시도", "시군구", "이름", "사용승인연도", "경과연수", "연면적㎡", "주용도", "건물 고른 방법"]
+FIELDS = ["연결id", "시도", "시군구", "이름", "사용승인연도", "경과연수", "연면적㎡", "주용도", "건물 고른 방법", "국가통계 연면적㎡"]
 LEG = ("leg_cd", "legal_cd", "bjd_cd", "ldong_cd")
 MAIN = ("jibun_main_no", "jibun_main", "bonbun", "bun", "lnbr_mnnm")
 SUB = ("jibun_sub_no", "jibun_sub", "bubun", "ji", "lnbr_slno")
@@ -110,23 +111,36 @@ def bld_items(text):
     return [it] if isinstance(it, dict) else it
 
 
-def pick(items, name):
-    """표제부 여러 동 중 도서관 건물을 고른다: 이름에 도서관 → 주용도 문화·교육연구 → 가장 넓은 것."""
-    def area(x):
-        try:
-            return float(x.get("totArea") or 0)
-        except ValueError:
-            return 0.0
+def area(x):
+    try:
+        return float(x.get("totArea") or 0)
+    except (ValueError, AttributeError):
+        return 0.0
+
+
+def pick(items, name, want=0.0):
+    """표제부 여러 동 중 도서관 건물을 고른다: 이름에 도서관 → 주용도 문화·교육연구 → 가장 넓은 것.
+    2026-12-12: 국가도서관통계 연면적(want)이 있으면, 고른 동이 그 30%~300% 밖일 때 연면적이 가장 가까운 동으로 바꾼다
+    (오류검증: 대장 연면적이 통계의 30% 미만인 13관, 다른 건물을 집은 것으로 보임)."""
     if not items:
         return None, ""
     k = DROP.sub("", name)
     by = [x for x in items if "도서관" in (x.get("bldNm") or "") or (k and k in DROP.sub("", x.get("bldNm") or ""))]
     if by:
-        return max(by, key=area), "건물 이름"
-    by = [x for x in items if re.search(r"문화|교육연구", x.get("mainPurpsCdNm") or "")]
-    if by:
-        return max(by, key=area), "주용도"
-    return max(items, key=area), "가장 넓은 동"
+        b, how = max(by, key=area), "건물 이름"
+    else:
+        by = [x for x in items if re.search(r"문화|교육연구", x.get("mainPurpsCdNm") or "")]
+        b, how = (max(by, key=area), "주용도") if by else (max(items, key=area), "가장 넓은 동")
+    if want and want > 0:
+        ok = lambda x: area(x) > 0 and 0.3 <= area(x) / want <= 3   # noqa: E731
+        if not ok(b):
+            near = [x for x in items if area(x) > 0]
+            if near:
+                c = min(near, key=lambda x: abs(math.log(area(x) / want)))
+                if ok(c):
+                    return c, "국가통계 연면적에 가까운 동"
+            return b, how + "(면적 안 맞음, 확인)"
+    return b, how
 
 
 def load_targets(root, standard):
@@ -138,10 +152,19 @@ def load_targets(root, standard):
     if sp and os.path.exists(sp):
         for r in csv.DictReader(io.StringIO(gzip.open(sp, "rt", encoding="utf-8-sig").read())):
             addr[(r.get("SIGNGU_NM", ""), r.get("LBRRY_NM", ""))] = r.get("RDNMADR", "")
+    want = {}   # 2026-12-12: 국가도서관통계 최근 연면적(시군구·이름) — 건물 고를 때 견줌
+    fp = os.path.join(root, "data", "library_facility", "facilities.csv")
+    if os.path.exists(fp):
+        for r in csv.DictReader(open(fp, encoding="utf-8-sig")):
+            try:
+                want[(r.get("시군구", ""), r.get("도서관명", ""))] = (r.get("실적연도", ""), float(r.get("연면적(㎡)") or 0))
+            except ValueError:
+                pass
     out = []
     for r in csv.DictReader(open(lp, encoding="utf-8-sig")):
         a = addr.get((r.get("시군구", ""), r.get("표준데이터 이름", ""))) or ""
-        out.append({"연결id": r["연결id"], "시도": r.get("시도", ""), "시군구": r.get("시군구", ""), "이름": r.get("이름", ""), "주소": a})
+        w = want.get((r.get("시군구", ""), r.get("이름", "")), ("", 0.0))[1]
+        out.append({"연결id": r["연결id"], "시도": r.get("시도", ""), "시군구": r.get("시군구", ""), "이름": r.get("이름", ""), "주소": a, "통계 연면적": w})
     return out
 
 
@@ -170,6 +193,18 @@ def run(out=OUT, root=ROOT, standard=None, key=None, skey=None, ssecret=None, ge
         tok = (d.get("result") or {}).get("accessToken", "")
     except Exception as e:  # noqa: BLE001
         fails.append(f"SGIS 인증: {e}")
+    # 2026-12-12: 이미 붙인 것 중 통계 연면적의 30% 미만·300% 넘는 것(확인 표시 없는 것)은 한 번 다시 고른다
+    redo = 0
+    for t in targets:
+        h, w = have.get(t["연결id"]), float(t.get("통계 연면적") or 0)
+        if h and w > 0 and "확인" not in h.get("건물 고른 방법", "") and "가까운" not in h.get("건물 고른 방법", ""):
+            try:
+                r = float(h.get("연면적㎡") or 0) / w
+            except ValueError:
+                r = 0
+            if not 0.3 <= r <= 3:
+                have.pop(t["연결id"])
+                redo += 1
     for t in targets:
         if not tok:
             break
@@ -232,7 +267,7 @@ def run(out=OUT, root=ROOT, standard=None, key=None, skey=None, ssecret=None, ge
                         txt, items = txt2, bld_items(txt2)
                         shapes["바뀐 시군구 코드로 찾음"] = shapes.get("바뀐 시군구 코드로 찾음", 0) + 1
                         break
-            b, how = pick(items, t["이름"])
+            b, how = pick(items, t["이름"], float(t.get("통계 연면적") or 0))
             if not b:
                 why = "건축물대장 빈 응답: " + hide(bld_head(txt), secrets)[:80]
                 shapes[why] = shapes.get(why, 0) + 1
@@ -241,7 +276,8 @@ def run(out=OUT, root=ROOT, standard=None, key=None, skey=None, ssecret=None, ge
             y = (b.get("useAprDay") or "")[:4]
             have[t["연결id"]] = {"연결id": t["연결id"], "시도": t["시도"], "시군구": t["시군구"], "이름": t["이름"], "사용승인연도": y,
                                  "경과연수": (today.year - int(y)) if y.isdigit() else "", "연면적㎡": b.get("totArea", ""),
-                                 "주용도": b.get("mainPurpsCdNm", ""), "건물 고른 방법": how}
+                                 "주용도": b.get("mainPurpsCdNm", ""), "건물 고른 방법": how,
+                                 "국가통계 연면적㎡": t.get("통계 연면적") or ""}
         except Exception as e:  # noqa: BLE001
             fails.append(f"{t['연결id']}: {hide(str(e), secrets + [tok])[:120]}")
         time.sleep(0.2 if wait else 0)
@@ -252,7 +288,7 @@ def run(out=OUT, root=ROOT, standard=None, key=None, skey=None, ssecret=None, ge
         w.writerows(rows)
     left = len([t for t in targets if t["연결id"] not in have])
     state = "주소 변환 확인 필요" if (not rows and probe) else ("성공" if not fails and left == no_addr + no_bld else "일부")
-    meta.update({"대상": len(targets), "붙임": len(rows), "주소 없음": no_addr, "건물 못 찾음": no_bld, "실패": fails[:30], "상태": state,
+    meta.update({"다시 고른 것": redo, "대상": len(targets), "붙임": len(rows), "주소 없음": no_addr, "건물 못 찾음": no_bld, "실패": fails[:30], "상태": state,
                  "주의": "도로명주소→지번으로 찾은 것이라 한 대지에 여러 동이면 '건물 고른 방법'을 본다. 복합건물·임차 도서관은 건물 전체 연면적일 수 있다."})
     if probe:
         meta["주소 변환 응답 칸"] = probe

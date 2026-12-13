@@ -121,3 +121,16 @@ class TRgeo(unittest.TestCase):
             m = B.run(out=d, key="K1", skey="S1", ssecret="S2", get=g, today=dt.date(2026, 12, 8), log=lambda *a: None, wait=0, targets=T[:1])
             self.assertEqual(m["붙임"], 1)
             self.assertNotIn("950000", json.dumps(m)); self.assertNotIn("950000", open(os.path.join(d, "library_building.csv"), encoding="utf-8-sig").read())
+
+
+class TAreaPick(unittest.TestCase):
+    def test_pick_uses_stat_area(self):
+        """12-12: 고른 동이 통계 연면적의 30% 미만이면 연면적이 가까운 동으로 바꾼다."""
+        items = [{"bldNm": "OO도서관 창고", "totArea": "101", "mainPurpsCdNm": "창고시설"},
+                 {"bldNm": "본관", "totArea": "3200", "mainPurpsCdNm": "교육연구시설"}]
+        b, how = B.pick(items, "OO도서관", 3000)
+        self.assertEqual(b["totArea"], "3200"); self.assertEqual(how, "국가통계 연면적에 가까운 동")
+        b, how = B.pick(items[:1], "OO도서관", 3000)
+        self.assertIn("확인", how)
+        b, how = B.pick(items, "OO도서관")   # 통계 없으면 예전 그대로
+        self.assertEqual(how, "건물 이름")
