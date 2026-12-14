@@ -93,9 +93,49 @@ class Codes:
         return self.by.get((sido, sgg)) or self.unique.get(sgg, "")
 
 
-def field_of(text):
-    hit = [n for n, p in FIELDS if re.search(p, text or "", re.I)]
-    return hit or ["(미분류)"]
+RULES_PATH = os.path.join(ROOT, "catalog", "field_rules.json")
+
+
+def load_rules(path=RULES_PATH):
+    """분야 나누기 규칙(catalog/field_rules.json). 없거나 깨졌으면 기본 낱말만 쓴다."""
+    try:
+        r = json.load(open(path, encoding="utf-8"))
+    except (OSError, ValueError):
+        return {"새 분야": [], "낱말 보강": {}, "문화 밖": "", "기관": {}}
+    return {"새 분야": r.get("새 분야", []), "낱말 보강": r.get("낱말 보강", {}),
+            "문화 밖": r.get("문화 밖", ""), "기관": r.get("기관", {})}
+
+
+RULES = load_rules()
+OUTSIDE = "문화 밖·기타"
+
+
+def field_names(rules=None):
+    rules = RULES if rules is None else rules
+    return [n for n, _ in FIELDS] + [n for n in rules["새 분야"] if n not in dict(FIELDS)]
+
+
+def field_of(text, rules=None):
+    """1차 낱말(기본+보강) → 2차 '문화 밖' 낱말 → 3차 기관명 → (미분류). 규칙 설명은 catalog/field_rules.json."""
+    rules = RULES if rules is None else rules
+    text = text or ""
+    extra = rules["낱말 보강"]
+    hit = []
+    for n in field_names(rules):
+        if n == OUTSIDE:
+            continue
+        pats = [p for p in (dict(FIELDS).get(n), extra.get(n)) if p]
+        if any(re.search(p, text, re.I) for p in pats):
+            hit.append(n)
+    if hit:
+        return hit
+    if rules["문화 밖"] and re.search(rules["문화 밖"], text, re.I):
+        return [OUTSIDE]
+    org = re.split(r"[_ ·]", text.strip(), maxsplit=1)[0] if "_" not in text else text.split("_", 1)[0].strip()
+    for n, p in rules["기관"].items():
+        if org and re.search(p, org):
+            return [n]
+    return ["(미분류)"]
 
 
 def read_meta(d):
@@ -185,9 +225,9 @@ def write_csv(path, rows, fields):
 
 
 def coverage_md(index, today):
-    L = [f"# 분야 지도 채움 정도 (자동, {today})", "", "설계 문서 6절 분야 지도 기준. 분야는 자료 이름 낱말로 대략 나눔(한 자료가 여러 분야일 수 있음).", "",
+    L = [f"# 분야 지도 채움 정도 (자동, {today})", "", "설계 문서 6절 분야 지도 기준. 분야는 자료 이름 낱말로 대략 나눔(한 자료가 여러 분야일 수 있음). 규칙: catalog/field_rules.json.", "",
          "| 분야 | 자료 | 성공 | 시군구 자료 | 저장소 |", "|---|---|---|---|---|"]
-    for f, _ in FIELDS + [("(미분류)", "")]:
+    for f in field_names() + ["(미분류)"]:
         rs = [r for r in index if f in r["분야"].split(" / ")]
         if not rs:
             L.append(f"| {f} | 0 | 0 | 0 | — |")

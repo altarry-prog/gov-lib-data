@@ -41,5 +41,24 @@ class TSidoDash(unittest.TestCase):
         self.assertEqual(U.norm_sido("-세종"), "세종특별자치시")
 
 
+class TFieldRules(unittest.TestCase):
+    def test_rules_file_order(self):
+        import unify as U
+        rules = {"새 분야": ["종교·국어", "문화 밖·기타"], "낱말 보강": {"체육": "골프", "종교·국어": "종교"},
+                 "문화 밖": "식당|골프", "기관": {"평생학습·인문": "국가평생교육진흥원"}}
+        self.assertEqual(U.field_of("경기도 부천시_도서관 현황", rules), ["도서관·독서"])          # 기본 낱말
+        self.assertEqual(U.field_of("뉴서울CC_골프 코스", rules), ["체육"])                        # 보강 낱말이 '문화 밖'보다 먼저
+        self.assertEqual(U.field_of("충청남도 논산시_종교시설", rules), ["종교·국어"])              # 새 분야
+        self.assertEqual(U.field_of("전라남도_식당정보", rules), ["문화 밖·기타"])                  # 문화 밖
+        self.assertEqual(U.field_of("국가평생교육진흥원_사용자진도", rules), ["평생학습·인문"])     # 기관명
+        self.assertEqual(U.field_of("어느기관_알수없는 표", rules), ["(미분류)"])
+        self.assertIn("문화 밖·기타", U.field_names(rules))
+
+    def test_repo_rules_load(self):
+        import unify as U
+        self.assertTrue(U.RULES["낱말 보강"])                                                     # catalog/field_rules.json 을 읽음
+        self.assertEqual(U.field_of("서울특별시 마포구_유동인구"), ["대상 인구·지역 기초"])           # '마포구'의 '포구'를 관광으로 잡지 않음
+
+
 if __name__ == "__main__":
     unittest.main()
