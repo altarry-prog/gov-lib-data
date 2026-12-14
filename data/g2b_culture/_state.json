@@ -9645,19 +9645,11 @@
 "works|도서관|2026-12": "2026-12-14"
 },
 "실패": {
-"bid|공연장|2026-12": {
+"bid|국가유산|2026-11": {
 "날짜": "2026-12-14",
 "오류": "Remote end closed connection without response"
 },
-"bid|관광|2026-11": {
-"날짜": "2026-12-14",
-"오류": "Remote end closed connection without response"
-},
-"bid|관광|2026-12": {
-"날짜": "2026-12-14",
-"오류": "Remote end closed connection without response"
-},
-"bid|문화도시|2026-12": {
+"bid|문화도시|2026-11": {
 "날짜": "2026-12-14",
 "오류": "Remote end closed connection without response"
 },
@@ -9665,85 +9657,45 @@
 "날짜": "2026-12-14",
 "오류": "Remote end closed connection without response"
 },
-"bid|문화원|2026-12": {
+"bid|문화예술|2026-11": {
 "날짜": "2026-12-14",
 "오류": "Remote end closed connection without response"
 },
-"bid|문화재|2026-12": {
+"contract|국가유산|2026-12": {
 "날짜": "2026-12-14",
 "오류": "Remote end closed connection without response"
 },
-"contract|공연장|2026-12": {
+"contract|문화예술회관|2026-12": {
 "날짜": "2026-12-14",
 "오류": "Remote end closed connection without response"
 },
-"contract|문화도시|2026-12": {
+"contract|문화재단|2026-12": {
+"날짜": "2026-12-14",
+"오류": "<urlopen error _ssl.c:994: The handshake operation timed out>"
+},
+"contract|생활문화|2026-11": {
 "날짜": "2026-12-14",
 "오류": "Remote end closed connection without response"
 },
-"contract|문화시설|2026-12": {
+"contract|지역문화|2026-11": {
 "날짜": "2026-12-14",
 "오류": "Remote end closed connection without response"
 },
-"contract|문화예술회관|2026-11": {
+"contract|체육시설|2026-12": {
 "날짜": "2026-12-14",
 "오류": "Remote end closed connection without response"
 },
-"contract|지역문화|2026-12": {
+"prespec|관광|2026-11": {
 "날짜": "2026-12-14",
-"오류": "Remote end closed connection without response"
+"오류": "<urlopen error _ssl.c:994: The handshake operation timed out>"
 },
-"result|공연장|2026-12": {
+"result|국가유산|2026-12": {
 "날짜": "2026-12-14",
-"오류": "Remote end closed connection without response"
-},
-"result|관광|2026-11": {
-"날짜": "2026-12-14",
-"오류": "Remote end closed connection without response"
-},
-"result|국가유산|2026-11": {
-"날짜": "2026-12-14",
-"오류": "Remote end closed connection without response"
-},
-"result|도서관|2026-11": {
-"날짜": "2026-12-14",
-"오류": "Remote end closed connection without response"
-},
-"result|독서|2026-11": {
-"날짜": "2026-12-14",
-"오류": "Remote end closed connection without response"
+"오류": "<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
 },
 "result|독서|2026-12": {
 "날짜": "2026-12-14",
 "오류": "Remote end closed connection without response"
-},
-"result|문화도시|2026-11": {
-"날짜": "2026-12-14",
-"오류": "Remote end closed connection without response"
-},
-"result|문화예술회관|2026-12": {
-"날짜": "2026-12-14",
-"오류": "Remote end closed connection without response"
-},
-"result|문화원|2026-12": {
-"날짜": "2026-12-14",
-"오류": "Remote end closed connection without response"
-},
-"result|문화재|2026-12": {
-"날짜": "2026-12-14",
-"오류": "Remote end closed connection without response"
-},
-"result|박물관|2026-11": {
-"날짜": "2026-12-14",
-"오류": "Remote end closed connection without response"
-},
-"result|생활문화|2026-12": {
-"날짜": "2026-12-14",
-"오류": "Remote end closed connection without response"
-},
-"works|도서관|2026-12": {
-"날짜": "2026-12-14",
-"오류": "<urlopen error _ssl.c:994: The handshake operation timed out>"
 }
 },
 "창": {
