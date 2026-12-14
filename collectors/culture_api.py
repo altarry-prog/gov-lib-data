@@ -107,6 +107,11 @@ for _j in JOBS:
         _j["page"] = ("pageNo", "numOfRows", 100)
         _j["max_pages"] = 1500
         _j["skip_max"] = 5
+        # 2026-12-15: 그래도 35분에 27쪽(2,700건)만 받혀 매번 같은 곳에 머묾(1,411쪽) → 멈춘 쪽부터 이어받고 앞서 받은 줄과 합친다.
+        # 작업 시간도 150분(워크플로 timeout 160m)으로. 같은 글은 localId·url 로 한 번만 남긴다
+        _j["resume"] = True
+        _j["uid"] = ("localId", "url")
+        _j["budget_min"] = 150
 
 
 def http_get(url, timeout=60):
@@ -284,12 +289,16 @@ def run_job(job, get=http_get, max_pages=None, log=print):
             rows, fields, note, total, partial, first_len = [], set(), "", None, False, None
             reached_end, prev_sig, page_cap = False, None, cap
             skipped, bad_run = [], 0
-            page = 0
+            # 2026-12-15: 이어받기(resume) — 앞 실행이 멈춘 쪽부터. 다음 실행이 받을 쪽은 next_page 로 돌려준다(끝까지 받았으면 None)
+            start = max(1, int(job.get("start_page") or 1))
+            page = start - 1
+            next_page = None
             while page < page_cap:
                 if job.get("deadline") and time.time() > job["deadline"] and rows:
                     # 2026-12-03: 일 제한(timeout)에 끊기면 받은 것까지 버려진다 — 그 전에 멈추고 일부로 남긴다
                     note = f"{page}쪽에서 시간 한도로 멈춤"
                     partial = True
+                    next_page = page + 1
                     break
                 page += 1
                 if job.get("seoul"):
@@ -311,6 +320,7 @@ def run_job(job, get=http_get, max_pages=None, log=print):
                         continue
                     note = f"{page}쪽에서 끊김: " + redact(str(e), key)[:180]
                     partial = bool(rows)
+                    next_page = page - bad_run   # 연달아 끊긴 첫 쪽부터 다시
                     break
                 bad_run = 0
                 is_xml = job.get("xml") or text.lstrip().startswith("<")
@@ -321,6 +331,7 @@ def run_job(job, get=http_get, max_pages=None, log=print):
                 except Exception:  # noqa: BLE001
                     note = f"{page}쪽 응답 해석 실패: " + redact(text, key)[:180].replace("\n", " ")
                     partial = bool(rows)
+                    next_page = page
                     break
                 if items and set(items[0]) >= {"returncode", "errmsg"}:
                     note = "원천 오류: " + str(items[0].get("errmsg", ""))[:120]
@@ -347,7 +358,7 @@ def run_job(job, get=http_get, max_pages=None, log=print):
                     first_len = len(items)
                     if job.get("grow") and not max_pages and total and first_len:   # 전체 건수를 알면 필요한 쪽 수만큼 한도를 늘린다(최대 2,000쪽)
                         page_cap = max(page_cap, min(2000, -(-total // first_len) + 1))
-                if total is not None and len(rows) >= total:
+                if total is not None and (len(rows) >= total or (start > 1 and page * len(items) >= total and len(items) == first_len)):
                     reached_end = True
                     break
                 if total is None and len(items) < first_len:
@@ -358,6 +369,7 @@ def run_job(job, get=http_get, max_pages=None, log=print):
                 # 페이지 한도까지 다 돌았는데 끝에 닿지 못함
                 note = f"페이지 한도 {page_cap}쪽 도달"
                 partial = True
+                next_page = page + 1
             if skipped:
                 note = (note + " / " if note else "") + "건너뛴 쪽 " + ",".join(map(str, skipped[:20]))
             if rows and total is not None and len(rows) < total and not partial:
@@ -368,7 +380,7 @@ def run_job(job, get=http_get, max_pages=None, log=print):
                 if total is not None:
                     note = (note + " / " if note else "") + f"{len(rows)}/{total}건"
                 best = {"rows": rows, "fields": fields, "url": url, "note": note, "partial": partial, "total": total,
-                        "yr": yr}
+                        "yr": yr, "next": None if reached_end else next_page}
                 break
             tried.append(f"{label}: {note or '자료 없음'}")
         if best:
@@ -380,7 +392,95 @@ def run_job(job, get=http_get, max_pages=None, log=print):
     if best["yr"]:
         note = (note + " / " if note else "") + f"{job['year_param']}={best['yr']}"
     return {"상태": "일부" if best["partial"] else "성공", "rows": best["rows"], "fields": sorted(best["fields"]),
-            "url": best["url"], "비고": note, "전체건수": best["total"], "시도": tried}
+            "url": best["url"], "비고": note, "전체건수": best["total"], "시도": tried, "다음쪽": best["next"]}
+
+
+RESUME_FILE = "_resume.json"   # '_' 로 시작해 비공개로 옮길 때도 공개 쪽에 남는다(collectors/private_move.py prune)
+
+
+def load_rows(out):
+    """앞서 저장한 목록(list.csv / list.csv.gz). 없거나 못 읽으면 None."""
+    for name, opener in (("list.csv.gz", gzip.open), ("list.csv", open)):
+        p = os.path.join(out, name)
+        if os.path.exists(p):
+            try:
+                with opener(p, "rt", encoding="utf-8-sig", newline="") as f:
+                    return list(csv.DictReader(f))
+            except (OSError, ValueError, csv.Error):
+                return None
+    return None
+
+
+def resume_plan(job, root):
+    """이어받기 계획: (시작 쪽, 앞서 받은 줄, 알림).
+    다음 쪽은 _resume.json 에서, 없으면 앞선 '일부' 정리본의 줄 수로 어림한다(1쪽부터 빠짐없이 받은 것이므로).
+    앞서 받은 표를 못 읽으면(비공개에서 못 되돌림) 1쪽부터 받는다 — 앞선 정리본은 save 가 줄 수를 보고 지킨다."""
+    out = os.path.join(root, job["id"])
+    size = (job.get("page") or ("", "", 0))[2] or 0
+    old = load_rows(out)
+    try:
+        with open(os.path.join(out, RESUME_FILE), encoding="utf-8") as f:
+            nxt = int(json.load(f).get("다음쪽") or 1)
+    except (OSError, ValueError, TypeError):
+        nxt = 1
+        try:
+            with open(os.path.join(out, "meta.json"), encoding="utf-8") as f:
+                m = json.load(f)
+            if str(m.get("상태", "")).startswith("일부") and size and "건너뛴 쪽" not in str(m.get("비고", "")):
+                nxt = int(m.get("받은건수") or 0) // size + 1
+        except (OSError, ValueError, TypeError):
+            pass
+    if nxt > 1 and not old:
+        return 1, [], f"이어받기 못 함(앞서 받은 표를 못 읽어 {nxt}쪽 대신 1쪽부터)"
+    return max(1, nxt - 1), old or [], ""   # 한 쪽 겹쳐 받는다(그 사이 새 글이 앞에 붙어 밀린 줄을 놓치지 않게)
+
+
+def row_key(job, r):
+    for k in job.get("uid", ()):
+        if str(r.get(k, "")).strip():
+            return k + "=" + str(r.get(k)).strip()
+    # 저장했다 읽은 줄은 빈 칸이 ""로 오므로 빈 값은 빼고 비교한다
+    return json.dumps({k: str(v) for k, v in r.items() if v not in ("", None)}, ensure_ascii=False, sort_keys=True)
+
+
+def run_resumable(job, root=None, get=None, max_pages=None, log=print, today=None):
+    """job["resume"] 이 있으면 앞 실행이 멈춘 쪽부터 받고 앞서 받은 줄과 합친다(2026-12-15: mcst-press 141,075건이
+    35분에 27쪽씩만 받혀 늘 같은 2,700건에 머물던 문제). 없으면 run_job 그대로."""
+    kw = {"max_pages": max_pages, "log": log}
+    if get is not None:
+        kw["get"] = get
+    if not job.get("resume"):
+        return run_job(job, **kw)
+    root = root or ROOT
+    start, old, warn = resume_plan(job, root)
+    res = run_job(dict(job, start_page=start), **kw)
+    rows = res.get("rows") or []
+    if not rows:
+        if warn:
+            res["비고"] = (str(res.get("비고") or "") + " / " + warn).strip(" /")
+        return res   # 한 줄도 못 받으면 다음 쪽 기록을 그대로 둔다
+    seen, merged = set(), []
+    for r in [clean_row(x) for x in rows] + list(old):   # 새로 받은 줄이 앞(같은 글이면 새 것)
+        k = row_key(job, r)
+        if k not in seen:
+            seen.add(k)
+            merged.append(r)
+    total, nxt = res.get("전체건수"), res.get("다음쪽")
+    done = nxt is None
+    res["rows"] = merged
+    res["상태"] = "성공" if done and (not total or len(merged) >= total) else "일부"
+    res["fields"] = sorted(set(res.get("fields") or []) | {k for r in old[:1] for k in r})
+    bits = [f"이어받기 {start}쪽부터 새로 {len(rows)}건", f"합친 {len(merged)}" + (f"/{total}건" if total else "건"),
+            "끝까지 받음" if done else f"다음 실행은 {nxt}쪽부터"]
+    res["비고"] = " / ".join(x for x in (str(res.get("비고") or ""), warn, " · ".join(bits)) if x)
+    out = os.path.join(root, job["id"])
+    os.makedirs(out, exist_ok=True)
+    state = {"다음쪽": 1 if done else nxt, "날짜": today or TODAY.isoformat(), "합친건수": len(merged), "원천전체건수": total}
+    if done:
+        state["끝까지 받은 날"] = state["날짜"]   # 다음부터는 1쪽(최신)부터 받아 새 글만 더한다
+    with open(os.path.join(out, RESUME_FILE), "w", encoding="utf-8") as f:
+        json.dump(state, f, ensure_ascii=False, indent=1)
+    return res
 
 
 GZIP_BYTES = 40 * 1024 * 1024   # 평문 CSV 가 이보다 크면 압축(GitHub 은 50MB 경고·100MB 거부)
@@ -487,10 +587,13 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["run", "list"])
     ap.add_argument("--only", default="")
+    ap.add_argument("--resume", action="store_true", help="list: 이어받기 작업만(워크플로가 비공개에서 앞선 표를 되돌릴 대상)")
     ap.add_argument("--max-pages", type=int, default=None, help="페이지 한도를 이 값으로 줄인다(자료마다 정한 한도보다 크게는 못 함)")
     a = ap.parse_args(argv)
     if a.cmd == "list":
         for j in JOBS:
+            if a.resume and not j.get("resume"):
+                continue
             print(j["id"], j["name"], j["key"])
         return 0
     only = set(filter(None, a.only.split(",")))
@@ -500,11 +603,11 @@ def main(argv=None):
             continue
         # 2026-12-14: 작업마다 40분(timeout 40m)에 끊기면 받은 것을 다 잃었다(mcst-press 141,046건 중 0 반영) →
         # 한도보다 먼저(기본 35분) 받은 데까지 '일부'로 저장한다. run_job 의 deadline 은 그동안 아무도 넣지 않았다
-        budget = float(os.environ.get("JOB_BUDGET_MIN", "35") or 0)
+        budget = float(job.get("budget_min") or os.environ.get("JOB_BUDGET_MIN", "35") or 0)
         if budget > 0:
             job = dict(job, deadline=time.time() + budget * 60)
         try:
-            res = run_job(job, max_pages=a.max_pages)
+            res = run_resumable(job, max_pages=a.max_pages)
         except Exception as e:  # noqa: BLE001
             res = {"상태": "오류", "비고": redact(str(e), os.environ.get(job["key"], ""))[:200]}
         if res["상태"] == "키 없음":

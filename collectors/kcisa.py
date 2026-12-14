@@ -76,6 +76,9 @@ def job_of(a, big=False):
         # 2026-12-14: 540 국립중앙박물관이 두 번 연달아 같은 584쪽 504 로 멈춤(294,508건 중 291,500) — 큰 자료는
         # 끊긴 쪽만 건너뛰고 계속 받는다(세 쪽 연달아 끊기면 멈춤). 건너뛴 쪽은 비고에 남는다
         j["skip_pages"] = True
+        # 2026-12-15: 540 이 셋째 실행에서 원천이 느려 220쪽에서 시간 한도(앞선 291,500건 유지) — 남은 6쪽을 받으려고
+        # 매번 1쪽부터 다시 받지 않게, 멈춘 쪽부터 이어받고 앞서 받은 줄과 합친다(워크플로가 처음에 비공개에서 되돌림)
+        j["resume"] = True
     return j
 
 
@@ -128,7 +131,7 @@ def run_big(aid, log=print, get=None, root=ROOT):
         job["deadline"] = time.time() + int(os.environ.get("KCISA_BIG_BUDGET_MIN", "130")) * 60
         os.environ[ENV] = keys[found[aid]]
         try:
-            res = ca.run_job(job, get=get or patient_get, log=lambda *x: None)
+            res = ca.run_resumable(job, root=os.path.join(root, "data"), get=get or patient_get, log=lambda *x: None)
             meta = ca.save(job, res, root=os.path.join(root, "data"))
             mp = os.path.join(root, "data", job["id"], "meta.json")
             if os.path.exists(mp) and res.get("rows"):
