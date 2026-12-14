@@ -73,6 +73,9 @@ def job_of(a, big=False):
          "url": [a["url"]], "params": {}, "page": ("pageNo", "numOfRows", 500), "src": a["src"], "max_pages": 60}
     if big:   # 2026-12-02: 60쪽(3만 건) 한도에 걸린 큰 자료는 전체 건수만큼 쪽 수를 늘려 따로(kcisa-big) 받는다
         j["grow"] = True
+        # 2026-12-14: 540 국립중앙박물관이 두 번 연달아 같은 584쪽 504 로 멈춤(294,508건 중 291,500) — 큰 자료는
+        # 끊긴 쪽만 건너뛰고 계속 받는다(세 쪽 연달아 끊기면 멈춤). 건너뛴 쪽은 비고에 남는다
+        j["skip_pages"] = True
     return j
 
 
