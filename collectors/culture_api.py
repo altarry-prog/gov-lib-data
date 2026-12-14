@@ -102,6 +102,11 @@ JOBS = [
 for _j in JOBS:
     if _j["id"] == "mcst-press":
         _j["skip_pages"] = True   # 2026-12-11: 6쪽 시간 초과 세 번 연속 — 끊긴 쪽만 건너뛴다
+        # 2026-12-14: 1,000건 쪽은 응답이 커서 4쪽부터 시간 초과(141,046건 중 100건) → 100건 쪽으로 작게, 쪽 수 한도는 늘림,
+        # 끊긴 쪽이 다섯 번 연달아일 때만 멈춤
+        _j["page"] = ("pageNo", "numOfRows", 100)
+        _j["max_pages"] = 1500
+        _j["skip_max"] = 5
 
 
 def http_get(url, timeout=60):
@@ -297,7 +302,7 @@ def run_job(job, get=http_get, max_pages=None, log=print):
                 try:
                     text = get(full)
                 except Exception as e:  # noqa: BLE001
-                    if job.get("skip_pages") and rows and bad_run < 2:
+                    if job.get("skip_pages") and rows and bad_run < job.get("skip_max", 3) - 1:
                         # 2026-12-11: 한 쪽만 늘 시간 초과로 끊기는 원천(mcst-press 6쪽, 세 번 연속) — 그 쪽만 건너뛰고 계속,
                         # 세 쪽 연달아 끊기면 멈춘다
                         bad_run += 1
