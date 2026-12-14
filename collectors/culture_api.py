@@ -498,6 +498,11 @@ def main(argv=None):
     for job in JOBS:
         if only and job["id"] not in only:
             continue
+        # 2026-12-14: 작업마다 40분(timeout 40m)에 끊기면 받은 것을 다 잃었다(mcst-press 141,046건 중 0 반영) →
+        # 한도보다 먼저(기본 35분) 받은 데까지 '일부'로 저장한다. run_job 의 deadline 은 그동안 아무도 넣지 않았다
+        budget = float(os.environ.get("JOB_BUDGET_MIN", "35") or 0)
+        if budget > 0:
+            job = dict(job, deadline=time.time() + budget * 60)
         try:
             res = run_job(job, max_pages=a.max_pages)
         except Exception as e:  # noqa: BLE001

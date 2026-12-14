@@ -1,4 +1,5 @@
-import json, os, re, sys, tempfile, unittest
+import json, os, re, sys, tempfile, time, unittest
+from unittest import mock
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "collectors"))
 import culture_api as ca
 
@@ -344,6 +345,23 @@ class TSkipPages(unittest.TestCase):
             return json.dumps({"totalCount": 8, "items": [{"a": 1}, {"a": 2}]})
         res = ca.run_job(self.job(), get=get)
         self.assertIn("2쪽에서 끊김", res["비고"])
+
+    def test_main_sets_deadline_from_budget(self):
+        seen = {}
+        def fake(job, max_pages=None, log=print):
+            seen['dl'] = job.get('deadline')
+            return {"상태": "키 없음", "키": job["key"]}
+        orig = ca.run_job
+        ca.run_job = fake
+        try:
+            with tempfile.TemporaryDirectory() as d, mock.patch.object(ca, "ROOT", d), \
+                    mock.patch.dict(os.environ, {"JOB_BUDGET_MIN": "35"}):
+                ca.main(["run", "--only", "mcst-press"])
+        finally:
+            ca.run_job = orig
+        self.assertIsNotNone(seen.get('dl'))
+        self.assertGreater(seen['dl'], time.time() + 30 * 60)
+        self.assertNotIn("deadline", [j for j in ca.JOBS if j["id"] == "mcst-press"][0])
 
     def test_mcst_press_has_flag(self):
         self.assertTrue([j for j in ca.JOBS if j["id"] == "mcst-press"][0].get("skip_pages"))
