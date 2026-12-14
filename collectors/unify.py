@@ -170,7 +170,7 @@ def gather(sources, codes, today):
             lic = pick(m, "이용조건", "license")
             status = pick(m, "상태", "status") or ("성공" if m else "meta 없음")
             got = pick(m, "수집일", "date", "collected")
-            basis = pick(m, "기준일", "기준연월", "기준")
+            basis = pick(m, "기준일", "기준연월", "기준월", "기준")   # 2026-12-15: d4l_region 은 기준월
             n = pick(m, "건수", "rows", "count", "시군구수")
             bs = os.path.join(d, "by_sigungu.csv")
             has_bs = os.path.exists(bs)
