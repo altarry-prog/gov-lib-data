@@ -236,4 +236,24 @@ class TWorks(unittest.TestCase):
             rows = list(csv.DictReader(open(os.path.join(d, "works.csv"), encoding="utf-8-sig")))
             self.assertEqual([r["_id"] for r in rows], ["W1"])
             self.assertTrue(seen)
-            self.assertTrue(all("cntrctNm=%EB%8F%84%EC%84%9C%EA%B4%80&" in u for u in seen))   # 낱말은 '도서관'만
+            self.assertTrue(all("cnstwkNm=%EB%8F%84%EC%84%9C%EA%B4%80&" in u for u in seen))   # 공사명 칸, 낱말은 '도서관'만
+
+
+class TWorksReset(unittest.TestCase):
+    def test_old_works_state_is_redone(self):
+        """12-14: 예전 검색 칸(cntrctNm)으로 '끝난' 공사 묶음은 다시 받는다."""
+        os.environ["DATA_GO_KR_KEY"] = "K"
+        seen = []
+        def get(u):
+            if "CnstwkPPSSrch" in u:
+                seen.append(u)
+            return resp([])
+        old = G.time.sleep
+        G.time.sleep = lambda *a: None
+        self.addCleanup(setattr, G.time, "sleep", old)
+        with tempfile.TemporaryDirectory() as d:
+            json.dump({"끝난": {"works|도서관|2025-06": {}}, "실패": {}, "판": 2}, open(os.path.join(d, "_state.json"), "w", encoding="utf-8"))
+            G.run(since=(2025, 6), get=get, out=d, today=dt.date(2025, 9, 20), log=lambda *a: None, wait=0)
+            self.assertTrue(any("inqryBgnDate=20250601" in u for u in seen))
+            st = json.load(open(os.path.join(d, "_state.json"), encoding="utf-8"))
+            self.assertEqual(st["검색 칸"]["works"], "cnstwkNm")
