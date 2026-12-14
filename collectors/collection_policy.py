@@ -133,6 +133,14 @@ def docs(conf, docs_dir, get=fetch, log=print):
     for i, d in enumerate(conf.get("문서", []), 1):
         row = {"번호": i, "기관": d["기관"], "제목": d["제목"], "종류": d["종류"], "연도": d.get("연도") or "", "원천주소": d["url"],
                "형식": "", "크기": 0, "sha256": "", "글자수": 0, "상태": ""}
+        if d.get("제외"):   # 2026-12-14: 사용자가 뺀 문서(번호는 그대로 둬 파일 이름이 밀리지 않게)
+            row["상태"] = "제외: " + d["제외"][:80]
+            idx.append(row)
+            continue
+        if d.get("손으로"):   # 봇 확인 화면 등으로 못 받아 사람이 내려받아 둔 문서 — 다시 받지 않는다
+            row["상태"] = "받음(손으로): " + d["손으로"][:80]
+            idx.append(row)
+            continue
         try:
             body, ctype = get(d["url"])
             kind = "pdf" if body[:5] == b"%PDF-" else ("hwp" if body[:4] == b"\xd0\xcf\x11\xe0" else "html")
@@ -173,14 +181,15 @@ def run(out=OUT, docs_dir=DOCS, root=ROOT, mirror=True, get_doc=fetch, get_mirro
         w = csv.DictWriter(f, fieldnames=list(idx[0].keys()) if idx else ["번호"])
         w.writeheader()
         w.writerows(idx)
-    ok = sum(1 for r in idx if r["상태"] == "받음")
+    ok = sum(1 for r in idx if r["상태"].startswith("받음"))
+    skip = sum(1 for r in idx if r["상태"].startswith("제외"))
     meta = {"자료": "장서개발정책·지침·자료 수집 및 관리 규정 모음", "수집일": today.isoformat(),
             "원천": {"자치법규": "국가법령정보센터 https://www.law.go.kr (변환본 https://github.com/legalize-kr/ordinance-kr)", "문서": "catalog/collection_policy.json 의 원천주소"},
             "이용조건": {"ordinance_articles.csv": "법령·자치법규 — 저작권법 제7조 보호받지 않는 저작물",
                          "문서 원본": "각 기관·저자 저작물. 원본과 글자 추출본은 비공개 culture-research(data/collection_policy_docs)로만, 공개 쪽엔 목록만"},
             "장서 조문": len(rows), "조문이 나온 법규": len({r["자치법규명"] for r in rows}), "기존 본문에서": n_local,
             "미러에서 새로 찾은 법규": len(found), "미러 종류": kinds, "문서": len(idx), "받은 문서": ok,
-            "상태": "성공" if ok == len(idx) else "일부"}
+            "상태": "성공" if ok + skip == len(idx) else "일부"}
     json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     json.dump({"자료": "장서개발정책·지침 원문(비공개)", "수집일": today.isoformat(), "문서": len(idx), "받은 문서": ok,
                "이용조건": "각 기관·저자 저작물, 참고용 비공개 보관"}, open(os.path.join(docs_dir, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
