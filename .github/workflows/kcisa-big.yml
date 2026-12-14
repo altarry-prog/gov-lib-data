@@ -35,6 +35,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
+      - name: 앞서 받은 표 되돌리기(이어받기, 비공개 culture-research Release)
+        continue-on-error: true
+        env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}", ID: "${{ matrix.id }}" }
+        run: bash collectors/move_private.sh restore "data/kcisa-$ID"
       - name: 큰 자료 받기
         env:
           KCISA_KEYS: ${{ secrets.KCISA_KEYS }}
