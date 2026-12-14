@@ -58,6 +58,12 @@ class TFieldRules(unittest.TestCase):
         import unify as U
         self.assertTrue(U.RULES["낱말 보강"])                                                     # catalog/field_rules.json 을 읽음
         self.assertEqual(U.field_of("서울특별시 마포구_유동인구"), ["대상 인구·지역 기초"])           # '마포구'의 '포구'를 관광으로 잡지 않음
+        # 2026-12-15 목록 세션 보강: 남은 미분류 → 분야, 기관명(한국문화정보원)은 낱말에 안 걸림
+        self.assertEqual(U.field_of("경상북도 포항시_보경사 15108600"), ["종교·국어"])
+        self.assertEqual(U.field_of("전북특별자치도 남원시_문화및집회시설 15041644"), ["문화시설·공간"])
+        self.assertEqual(U.field_of("경상남도 거제시_불법주정차단속정보 15087238"), ["문화 밖·기타"])
+        self.assertEqual(U.field_of("한국문화정보원_문화산업(문화데이터광장 id 665) kcisa-665"), ["콘텐츠·산업"])
+        self.assertNotIn("국가유산·기록", U.field_of("국가평생교육진흥원_학점은행제 교재사용기관정보"))
 
 
 if __name__ == "__main__":

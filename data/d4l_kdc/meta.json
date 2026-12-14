@@ -12,7 +12,8 @@
   "무대출권수": "누적 대출 0회인 책의 권수",
   "노후권수": "발행년도가 기준월 해보다 10년 넘게 이른 책의 권수",
   "최근1년등록권수": "등록일자가 기준월 1년 안",
-  "독자대상": "ISBN 부가기호 첫 자리"
+  "독자대상": "ISBN 부가기호 첫 자리",
+  "정보나루코드": "정보나루 '도서관별 장서/대출 데이터' 파일(openDataL) 내부번호. Open API libCode(libSrch·loanItemSrch, 예: 상동 141321)와 다른 번호다(상동 4300). 둘을 잇는 표는 비공개 gov-ax-lab data/clean/library-code-link('정보나루_파일번호' 칸)"
  },
  "비공개로 옮김": {
   "곳": "culture-research(비공개) Release from-public",

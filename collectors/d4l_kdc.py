@@ -120,7 +120,8 @@ def run(src, out=OUT, today=None, log=print):
             "수집일": today.isoformat(), "이용조건": "정보나루 공개 파일(저작자표시). 원본은 저장하지 않고 집계만 남김. 저장소 규칙상 비공개로 둠",
             "집계한 도서관": len(summ), "이번 폴더 도서관": len(libs), "실패": len(state["실패"]), "상태": "성공" if not state["실패"] else "일부",
             "정의": {"대출건수": "원천 파일의 누적 대출 횟수(그 책이 들어온 뒤 전체)", "무대출권수": "누적 대출 0회인 책의 권수",
-                     "노후권수": "발행년도가 기준월 해보다 10년 넘게 이른 책의 권수", "최근1년등록권수": "등록일자가 기준월 1년 안", "독자대상": "ISBN 부가기호 첫 자리"}}
+                     "노후권수": "발행년도가 기준월 해보다 10년 넘게 이른 책의 권수", "최근1년등록권수": "등록일자가 기준월 1년 안", "독자대상": "ISBN 부가기호 첫 자리",
+                     "정보나루코드": "정보나루 '도서관별 장서/대출 데이터' 파일(openDataL) 내부번호. Open API libCode(libSrch·loanItemSrch, 예: 상동 141321)와 다른 번호다(상동 4300). 둘을 잇는 표는 비공개 gov-ax-lab data/clean/library-code-link('정보나루_파일번호' 칸)"}}
     json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     log(json.dumps({k: meta[k] for k in ("집계한 도서관", "이번 폴더 도서관", "실패", "상태")}, ensure_ascii=False))
     return meta
