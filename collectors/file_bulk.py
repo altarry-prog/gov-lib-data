@@ -68,6 +68,24 @@ def pick(rows):
     return [x for x in out if x["pk"]]
 
 
+EXTRA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "catalog", "file_extra.json")
+
+
+def add_extra(cand, path=EXTRA):
+    """2026-12-14: 목록개방현황에 아직 없는 자료를 손으로 적은 목록에서 더한다(이미 있으면 그대로)."""
+    try:
+        extra = json.load(open(path, encoding="utf-8")).get("목록", [])
+    except (OSError, ValueError):
+        return cand
+    have = {c["pk"] for c in cand}
+    for e in extra:
+        if e.get("pk") and e["pk"] not in have:
+            cand.append({"pk": e["pk"], "목록명": e.get("목록명", ""), "기관": e.get("기관", ""), "분류체계": e.get("분류체계", ""),
+                         "분야": "문화예술", "확장자": e.get("확장자", "csv"), "수정일": e.get("수정일", ""), "내려받기수": 0,
+                         "원천": e.get("원천") or f"https://www.data.go.kr/data/{e['pk']}/fileData.do", "순위": 1})
+    return cand
+
+
 POLICY_FIRST = re.compile(r"문화누리카드 발급실적|사용통계|문화예술위원회_공모사업|지역문화|문화기반시설|도서관 통계|독서")
 
 
@@ -215,11 +233,12 @@ class item_limit:
         return False
 
 
-def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=200, minutes=60, today=None, log=print, delay=1.0, refetch_path=REFETCH):
+def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=200, minutes=60, today=None, log=print, delay=1.0, refetch_path=REFETCH, extra_path=EXTRA):
     today = today or datetime.date.today().isoformat()
-    if rows is None:
+    live = rows is None
+    if live:
         rows, _, _ = ac.fetch_rows(key, log=lambda *a: None)
-    cand = pick(rows)
+    cand = add_extra(pick(rows), extra_path) if (live or extra_path != EXTRA) else pick(rows)   # 손 목록은 실제 실행에서만(시험은 주어진 목록만)
     os.makedirs(out, exist_ok=True)
     os.makedirs(raw_dir, exist_ok=True)
     sp = os.path.join(out, "_state.csv")

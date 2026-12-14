@@ -228,3 +228,16 @@ class TRefetch(unittest.TestCase):
             self.assertEqual(go(get, "2026-12-08")["이번에 본 것"], 0)
             self.assertEqual(go(get, "2026-12-14")["이번에 본 것"], 1)
             self.assertEqual(FB.load_state(os.path.join(out, "_state.csv"))["1001"]["비고"], "")
+
+
+class TExtra(unittest.TestCase):
+    def test_add_extra(self):
+        """12-14: 목록개방현황에 없는 자료를 손 목록에서 더한다. 이미 있으면 그대로."""
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "x.json")
+            json.dump({"목록": [{"pk": "99", "목록명": "새 자료", "수정일": "2025-12-01"}, {"pk": "1", "목록명": "겹침"}]}, open(p, "w", encoding="utf-8"))
+            cand = FB.add_extra([{"pk": "1", "목록명": "원래"}], p)
+            self.assertEqual([c["pk"] for c in cand], ["1", "99"])
+            self.assertEqual(cand[0]["목록명"], "원래")
+            self.assertTrue(cand[1]["원천"].endswith("/data/99/fileData.do"))
+            self.assertEqual(FB.add_extra([], os.path.join(d, "없음.json")), [])
