@@ -141,3 +141,27 @@ class TKcisaSlow(unittest.TestCase):
             raise Exception("HTTP Error 403: Forbidden")
         self.assertFalse(kcisa.probe({"id": "1", "name": "가", "url": "https://x/a", "src": "s"}, "K1", get))
         self.assertEqual(calls["n"], 1)
+
+
+class TBigSkipPage(unittest.TestCase):
+    def test_big_job_skips_one_bad_page(self):
+        # 2026-12-14: 540 이 같은 쪽 504 로 두 번 멈춤 — 큰 자료는 끊긴 쪽만 건너뛰고 끝까지 간다
+        import culture_api as ca
+        job = K.job_of({"id": "540", "name": "큰 자료", "url": "https://x.test/api", "src": "https://x.test"}, big=True)
+        self.assertTrue(job.get("skip_pages"))
+        self.assertFalse(K.job_of({"id": "1", "name": "작은", "url": "https://x.test/a", "src": "s"}).get("skip_pages"))
+        job["key"] = "T_KCISA_SKIP_KEY"
+        os.environ["T_KCISA_SKIP_KEY"] = "abcd1234abcd1234abcd1234"
+
+        def get(url, timeout=60):
+            page = int(re.search(r"pageNo=(\d+)", url).group(1))
+            if page == 3:
+                raise OSError("HTTP Error 504: Gateway Timeout")
+            items = [{"title": f"t{page}-{i}", "addr": "경기도 부천시"} for i in range(500)] if page <= 5 else []
+            return json.dumps({"response": {"body": {"totalCount": 2500, "items": {"item": items}}}})
+        try:
+            res = ca.run_job(job, get=get, log=lambda *a: None)
+        finally:
+            os.environ.pop("T_KCISA_SKIP_KEY", None)
+        text = json.dumps(res, ensure_ascii=False, default=str)
+        self.assertIn("건너뛴 쪽 3", text)
