@@ -14,6 +14,7 @@
 데이터셋,gov-lib-data/data/chongram-lvcl,문화기반시설총람 생활문화센터,B7 H1,1
 데이터셋,gov-lib-data/data/chongram-museum,문화기반시설총람 박물관,B3 B7,1
 데이터셋,gov-lib-data/data/chongram-natlib,문화기반시설총람 국립도서관,B1 B7,1
+데이터셋,gov-lib-data/data/clip,국가도서관위원회 게시판 원문(시행계획·종합계획·활동보고서·공모사업·건립운영·자료실·보도자료),B1,3 4 5 7
 데이터셋,gov-lib-data/data/collection_policy,장서개발정책·지침·자료 수집 및 관리 규정 모음,B1,3
 데이터셋,gov-lib-data/data/collection_policy_docs,장서개발정책·지침 원문(비공개),B1,3
 데이터셋,gov-lib-data/data/council_minutes,"지방의회 회의록·안건 중 문화 안건(안건명·회의일·위원회, 영역 꼬리표)",,3
@@ -6268,6 +6269,8 @@
 데이터셋,culture-files/data/15143063,광주광역시 남구_사직연등축제,H1,7
 데이터셋,culture-files/data/15143067,부산광역시_공공체육시설 현황(SHP),F1,1
 데이터셋,culture-files/data/15143079,충청남도 계룡시_전국문화표준데이터,,1
+데이터셋,culture-files/data/15156828,한국문화예술교육진흥원_문화예술교육 단체 목록,H3,1 7
+데이터셋,culture-files/data/15156832,한국문화예술교육진흥원_문화예술교육 프로그램 목록,H3,1 7
 데이터셋,culture-files/data/2151054,동북아역사재단_오쉬긴 톨고이-사슴 돌 1 측면(오쉬긴 톨고이 사슴 돌 유적지),,1
 데이터셋,culture-files/data/2151055,"동북아역사재단_오쉬긴 톨고이-사슴 돌 2, 3(오쉬긴 톨고이 사슴 돌 유적지)",,1
 데이터셋,culture-files/data/2151150,국립공원공단_국립공원 야영장,,1
