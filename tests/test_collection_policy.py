@@ -70,3 +70,22 @@ class T(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TManual(unittest.TestCase):
+    def test_skip_manual_and_excluded(self):
+        """12-14: '손으로'·'제외' 문서는 받지 않고 번호는 그대로."""
+        called = []
+        def get(u):
+            called.append(u)
+            return b"%PDF-1.4 x", "application/pdf"
+        conf = {"문서": [{"기관": "a", "제목": "가", "종류": "k", "url": "https://x/1", "손으로": "gov-ax-lab archive"},
+                         {"기관": "b", "제목": "나", "종류": "k", "url": "https://x/2", "제외": "사용자 결정"},
+                         {"기관": "c", "제목": "다", "종류": "k", "url": "https://x/3.pdf"}]}
+        with tempfile.TemporaryDirectory() as d:
+            idx = C.docs(conf, d, get=get, log=lambda *a: None)
+            self.assertEqual(called, ["https://x/3.pdf"])
+            self.assertTrue(idx[0]["상태"].startswith("받음(손으로)"))
+            self.assertTrue(idx[1]["상태"].startswith("제외"))
+            self.assertEqual(idx[2]["번호"], 3)
+            self.assertTrue(os.path.exists(os.path.join(d, "003.pdf")))
