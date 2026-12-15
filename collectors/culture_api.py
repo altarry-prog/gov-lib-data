@@ -2,7 +2,7 @@
 
 원칙(CLAUDE.md):
 - 인증키는 환경변수로만. 응답·로그·파일에 키를 남기지 않는다(오류 문구도 가린다).
-- 전화번호·좌표·개인 이름·이메일 칸은 버린다. 인허가 업소는 목록을 남기지 않고 시군구별 개수만 남긴다.
+- 전화번호·개인 이름·이메일 칸은 버린다. 좌표는 catalog/coord_public.json 에 적은 공공시설 줄만 남긴다(2026-12-15). 인허가 업소는 목록을 남기지 않고 시군구별 개수만 남긴다.
 - 결과마다 meta.json(원천 주소·수집일·건수·필드 이름·이용조건)을 붙인다.
 - 처음 보는 응답 구조는 data/_probe/<id>.json 에 필드 이름만 남겨 다음 수정에 쓴다.
 
@@ -23,9 +23,15 @@ import xml.etree.ElementTree as ET
 
 ROOT = "data"
 TODAY = dt.date.today()
-DROP = re.compile(r"(tel|phone|fax|전화|팩스|연락처|contact|mail|이메일|lat|lon|lng|위도|경도|mapx|mapy|좌표|crd|wgs84|logt$|_x$|_y$|^x$|^y$|lot$|_lat$|^lat$|geo_|coordinat|adresl[ao]$|lttd|lgtd|logitude|gps_?[xy]$|^[xy](cnts|dnts)$|_la$|_lo$|^la$|^lo$|"
-                  r"rprsv|re?prsntv|delegatee|reprsntcoach|head_officer|ins_officer|teacherNm|staffnm|^nttCn1$|대표자|ceo|owner|담당자|관리자명|소유자|보유자|ledr_nm|leader|설립자|관장명|"
-                  r"^\ufeff?\s*이름\s*$|인명|instrctr|강사|성명|작성자|등록자|신청자|기안자|저자명|^author|writer|personNm|psnNm|chrgr|charger)", re.I)   # 사람 이름 칸(ledr_nm·설립자: 12-06 점검, 경기 작은도서관 TBGGIBLLBR 설립자 이름 323줄)
+# 2026-12-15: 칸 규칙을 셋(연락처·좌표·사람 이름)으로 나눔. DROP 은 예전처럼 셋 모두(기본은 좌표도 뺌).
+# 좌표는 catalog/coord_public.json 에 적은 공공시설 목록의 공공시설 줄에서만 남긴다(사용자 결정, clean_row(coord=True)).
+_CONTACT = r"tel|phone|fax|전화|팩스|연락처|contact|mail|이메일"
+_COORD = (r"lat|lon|lng|위도|경도|mapx|mapy|좌표|crd|wgs84|logt$|_x$|_y$|^x$|^y$|lot$|_lat$|^lat$|geo_|coordinat|adresl[ao]$|lttd|lgtd|logitude|gps_?[xy]$|^[xy](cnts|dnts)$|_la$|_lo$|^la$|^lo$")
+_PERSON = (r"rprsv|re?prsntv|delegatee|reprsntcoach|head_officer|ins_officer|teacherNm|staffnm|^nttCn1$|대표자|ceo|owner|담당자|관리자명|소유자|보유자|ledr_nm|leader|설립자|관장명|"
+           r"^\ufeff?\s*이름\s*$|인명|instrctr|강사|성명|작성자|등록자|신청자|기안자|저자명|^author|writer|personNm|psnNm|chrgr|charger")   # 사람 이름 칸(ledr_nm·설립자: 12-06 점검, 경기 작은도서관 TBGGIBLLBR 설립자 이름 323줄)
+DROP = re.compile(f"({_CONTACT}|{_COORD}|{_PERSON})", re.I)
+COORD_COL = re.compile(f"({_COORD})", re.I)
+PERSONAL = re.compile(f"({_CONTACT}|{_PERSON})", re.I)   # 좌표를 남겨도 늘 빼는 칸
 ADDR_KEYS = ("ROAD_NM_ADDR", "LOTNO_ADDR", "rdnmadr", "lnmadr", "addr1", "address", "ADRES", "adres", "addr",
              "instAddr", "ADDRESS", "FCLTY_ROAD_NM_ADDR", "EDC_RDNMADR", "EDC_LNMADR", "faci_road_addr", "faci_addr", "소재지도로명주소", "소재지지번주소", "주소", "도로명주소", "지번주소",
              "INSTT_NM")   # 마지막 수단: 기관 이름이 "전남광주통합특별시 화순군"처럼 지역으로 시작할 때
@@ -209,7 +215,8 @@ def region_of(row):
     return sido, sgg
 
 
-KEEP = re.compile(r"^lon_?(co|daycnt)$", re.I)   # 대출 가능 권수·일수(LON_CO, LON_DAYCNT)는 좌표가 아님
+KEEP = re.compile(r"^lon_?(co|daycnt)$|^NLON_", re.I)   # 대출 가능 권수·일수(LON_CO, LON_DAYCNT)는 좌표가 아님.
+# NLON_(국립중앙도서관 도서관 정보의 칸 앞머리: 도서관 유형·개관 시간 등)도 좌표가 아님(2026-12-15, "lon" 에 걸려 다 빠졌었음)
 
 
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
@@ -238,8 +245,78 @@ def no_coord(k, v):
     return v
 
 
-def clean_row(row):
-    return {k: scrub(no_coord(k, v)) for k, v in row.items() if (KEEP.search(str(k)) or not DROP.search(str(k))) and not isinstance(v, (dict, list))}
+def keep_col(k, coord=False):
+    """남길 칸인가. coord=True(공공시설 줄)면 좌표 칸은 남기되 연락처·사람 이름 칸은 늘 뺀다."""
+    k = str(k)
+    if KEEP.search(k) or not DROP.search(k):
+        return True
+    return bool(coord) and bool(COORD_COL.search(k)) and not PERSONAL.search(k)
+
+
+def clean_row(row, coord=False):
+    """coord=True: 이 줄은 공공시설(coord_ok)이라 좌표 칸을 남긴다. 좌표 칸 값은 no_coord 로 비우지 않는다."""
+    out = {}
+    for k, v in row.items():
+        if isinstance(v, (dict, list)) or not keep_col(k, coord):
+            continue
+        is_coord = coord and DROP.search(str(k)) and not KEEP.search(str(k))
+        out[k] = scrub(v if is_coord else no_coord(k, v))
+    return out
+
+
+# ── 공공시설 좌표(2026-12-15 사용자 결정: 공공시설만 좌표를 남기고, 사립 작은도서관 같은 개인 시설은 계속 뺀다) ──
+COORD_RULES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "catalog", "coord_public.json")
+PRIVATE_MARK = re.compile(r"사립|사유|민간|개인")
+PUBLIC_OPER = re.compile(r"시청|군청|구청|도청|교육청|교육지원청|행정복지센터|주민센터|동사무소|읍사무소|면사무소|"
+                         r"시립|구립|군립|도립|국립|공립|문화재단|시설관리공단|도시공사|도서관사업소")
+GOV_NAME = re.compile(r"(?:[가-힣]+(?:특별시|광역시|특별자치시|특별자치도|도)\s*)?[가-힣]{1,4}(?:시|군|구)(?:\s*[가-힣]{1,4}구)?")
+NOT_PUBLIC = re.compile(r"아파트|입주자|관리사무소|교회|성당|선교|사찰|법인|협회|복지관|아동센터|유치원|어린이집|마을회|부녀회|노인회|경로당|사단|"
+                        r"교구|연구|도시$|지구$|가구$|친구")
+_rules_cache = {}
+
+
+def coord_rule(section, key, path=None):
+    """catalog/coord_public.json 의 [section][key] 규칙. 없으면 None(좌표 뺌)."""
+    path = path or COORD_RULES
+    if path not in _rules_cache:
+        try:
+            with open(path, encoding="utf-8") as f:
+                _rules_cache[path] = json.load(f)
+        except (OSError, ValueError):
+            _rules_cache[path] = {}
+    return (_rules_cache[path].get(section) or {}).get(str(key))
+
+
+def public_operator(name):
+    """운영 기관 이름이 지자체·공공기관인가(공립 작은도서관 가리기). 모르면 False(좌표 뺌)."""
+    n = re.sub(r"\(.*?\)|\[.*?\]", "", str(name or "")).strip()
+    if not n or NOT_PUBLIC.search(n):
+        return False
+    return bool(PUBLIC_OPER.search(n) or GOV_NAME.fullmatch(n))
+
+
+def coord_ok(row, rule):
+    """이 줄의 좌표를 남겨도 되는가(공공시설인가). rule: "전부" 또는 {"칸", "공공", "작은", "운영칸"}."""
+    if not rule:
+        return False
+    if rule == "전부":
+        return True
+    v = str(row.get(rule.get("칸"), "") or "").strip()
+    if not v or PRIVATE_MARK.search(v):
+        return False
+    if rule.get("작은") and re.search(rule["작은"], v):
+        return bool(rule.get("운영칸")) and public_operator(row.get(rule["운영칸"]))
+    return bool(rule.get("공공") and re.search(rule["공공"], v))
+
+
+def clean_rows(rows, rule):
+    """줄마다 공공시설이면 좌표를 남기고, 아니면 뺀다. (정리한 줄, 좌표 남긴 줄 수)"""
+    out, n = [], 0
+    for r in rows:
+        ok = coord_ok(r, rule)
+        n += ok
+        out.append(clean_row(r, coord=ok))
+    return out, n
 
 
 def fetch_kcisa_url(page_id, get=http_get):
@@ -551,8 +628,9 @@ def save(job, res, root=ROOT, today=None):
         for (a, b), v in sorted(counts.items()):
             w.writerow([a, b, int(v) if float(v).is_integer() else round(v, 1)])
     kept = []
+    n_coord = 0
     if job["kind"] == "facility" and rows:
-        cleaned = [clean_row(r) for r in rows]
+        cleaned, n_coord = clean_rows(rows, coord_rule("culture_api", job["id"]))
         cols = sorted({k for r in cleaned for k in r})
         # 2026-12-02: 10만 줄 넘으면 압축(파일 하나 100MB 아래)
         # 2026-12-03: 줄 수가 적어도 설명 칸이 길면 100MB 를 넘는다(kcisa-580 5만6천 줄 = 107MB, push 거부로 받은 것을 잃음).
@@ -574,7 +652,8 @@ def save(job, res, root=ROOT, today=None):
             "시군구수": len(counts), "원천": job["src"],
             "호출주소": (res.get("url") or "").split("?")[0].replace(os.environ.get(job["key"], "") or "\0", "***"),
             "남긴칸": kept, "필드": res.get("fields", []), "버린칸": sorted(set(res.get("fields", [])) - set(kept)) if kept else [],
-            "저장방식": {"facility": "공공시설 목록(전화·좌표·개인 칸 제외)+시군구 개수",
+            "좌표 남긴 줄": n_coord,
+            "저장방식": {"facility": "공공시설 목록(전화·개인 칸 제외, 좌표는 catalog/coord_public.json 의 공공시설 줄만)+시군구 개수",
                        "business": "시군구별 개수만(업소 목록은 저장하지 않음)",
                        "series": "시군구별 합계"}[job["kind"]],
             "비고": res.get("비고", ""), "이용조건": job.get("license", LICENSE)}
