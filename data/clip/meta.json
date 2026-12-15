@@ -23,9 +23,9 @@
  "비공개로 옮김": {
   "곳": "culture-research(비공개) Release from-public",
   "파일": "data_clip.tar.gz",
-  "날짜": "2026-12-14",
+  "날짜": "2026-12-15",
   "뺀 파일": [
-   "files/ (300개)",
+   "files/ (316개)",
    "files.csv",
    "posts.csv",
    "text/ (167개)"
