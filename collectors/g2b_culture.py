@@ -37,11 +37,23 @@ KINDS = {
                  "date": ("inqryBgnDate", "inqryEndDate", 8)},   # 계약은 날짜 칸 이름·자리수가 다름(필수값 08 오류)
     # 2026-12-12: 계약 중 '공사'(같은 계약정보서비스 15129427 의 공사 오퍼레이션). 도서관 건립·리모델링 공사비 근거(수집-요청 H32·6)
     # 12-14: 공사는 공사명 칸이 cnstwkNm(cntrctNm 은 무시돼 0건이었음)
+    # 12-15: 응답의 이름 칸도 cnstwkNm(cntrctNm 없음) → 이름으로 거르는 데서 모두 버려 0건이었음. "판"이 바뀌면 그 종류를 처음부터 다시
     "works": {"url": B + "ao/CntrctInfoService/getCntrctInfoListCnstwkPPSSrch", "q": "cnstwkNm", "id": ("untyCntrctNo",), "pk": "15129427",
-              "date": ("inqryBgnDate", "inqryEndDate", 8), "terms": ["도서관"],
+              "date": ("inqryBgnDate", "inqryEndDate", 8), "terms": ["도서관"], "판": 2,
               "keep": re.compile(r"리모델링|증축|신축|건립|개축|개보수|보수|환경개선|공사|건축|시설")},
 }
 # 2026-12-07: bid·result·contract 는 운영계정 승인(하루 100,000회), prespec 은 개발계정(하루 1,000회) 그대로 → 종류마다 한도를 따로 둔다.
+NAMES = ("bidNtceNm", "cntrctNm", "cnstwkNm", "prdctClsfcNoNm", "bfSpecRgstNm")
+
+
+def name_of(r, spec=None):
+    """줄의 이름(공고명·계약명·공사명). 검색 칸과 같은 이름 칸을 먼저 본다."""
+    for f in ((spec or {}).get("q"),) + NAMES:
+        if f and r.get(f):
+            return str(r[f])
+    return ""
+
+
 LIMITS = {"bid": 95000, "result": 95000, "contract": 89000, "works": 6000, "prespec": 950}   # works 는 contract 와 같은 API → 둘 합이 95,000 안
 AUTH = re.compile(r"SERVICE_KEY|NOT_REGISTERED|UNREGISTERED|DEADLINE|LIMITED_NUMBER|\b(20|22|30|31|32)\b")
 TERMS = ["도서관", "박물관", "미술관", "문화시설", "문화예술회관", "공연장", "문화재단", "생활문화", "문화도시", "지역문화",
@@ -198,6 +210,11 @@ def run(since=(2016, 1), calls=None, minutes=50, get=http_get, out=OUT, today=No
         if k in qk and qk[k] != spec["q"] or (k == "works" and "works" not in qk):
             state["끝난"] = {x: v for x, v in state["끝난"].items() if x.split("|")[0] != k}
         qk[k] = spec["q"]
+    kv = state.setdefault("종류판", {})
+    for k, spec in KINDS.items():
+        if spec.get("판", 1) != kv.get(k, 1):
+            state["끝난"] = {x: v for x, v in state["끝난"].items() if x.split("|")[0] != k}
+            kv[k] = spec.get("판", 1)
     # 2026-12-07: 하루 한도(429)로 '실패'에 적힌 묶음(722)은 실패가 아니다 → 지워서 맨 뒤로 밀리지 않고 다시 받게 한다.
     state["실패"] = {k: v for k, v in state["실패"].items() if "429" not in str(v.get("오류", ""))}
     lim = dict(LIMITS, **(limits or {}))
@@ -263,8 +280,13 @@ def run(since=(2016, 1), calls=None, minutes=50, get=http_get, out=OUT, today=No
                         state["실패"][f"{k}|{term}|{ym}"] = {"날짜": today.isoformat(), "오류": redact(msg, key)}
                         ok = False
                         break
+                    if its and not any(name_of(r, spec) for r in its):
+                        # 12-15: 줄은 왔는데 이름 칸을 하나도 못 읽음 → 0건으로 '끝남' 적지 않고 칸 이름을 실패에 남김
+                        state["실패"][f"{k}|{term}|{ym}"] = {"날짜": today.isoformat(), "오류": "이름 칸 없음: " + ",".join(sorted(its[0])[:40])}
+                        ok = False
+                        break
                     for r in its:
-                        name = str(r.get("bidNtceNm") or r.get("cntrctNm") or r.get("prdctClsfcNoNm") or r.get("bfSpecRgstNm") or "")
+                        name = name_of(r, spec)
                         if not spec.get("keep", KEEP).search(name):
                             continue
                         rid = "-".join(str(r.get(x, "")) for x in spec["id"]) or name
@@ -334,7 +356,8 @@ def check(get=http_get, today=None, term="도서관", out=os.path.join(ROOT, "da
             text = get(spec["url"] + "?" + urllib.parse.urlencode(q))
             its, total, msg = items_of(text)
             res[k] = {"전체 건수": total, "받은 줄": len(its or []), "오류": redact(msg, key),
-                      "첫 이름": str((its or [{}])[0].get("bidNtceNm") or (its or [{}])[0].get("cntrctNm") or (its or [{}])[0].get("prdctClsfcNoNm") or "") if its else "",
+                      "첫 이름": name_of(its[0], spec) if its else "",
+                      "칸 이름": sorted(its[0])[:60] if its else [],
                       "응답 앞부분": redact(text[:200], key) if not its else ""}
         except Exception as e:  # noqa: BLE001
             res[k] = {"오류": redact(e, key)[:160]}
