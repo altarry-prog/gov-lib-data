@@ -107,7 +107,7 @@
    "키": "됨"
   },
   "result": {
-   "전체 건수": 25,
+   "전체 건수": 26,
    "받은 줄": 5,
    "오류": "",
    "첫 이름": "2027년~2028년 고양시 도서관센터 책누리(상호대차) 서비스 도서전달 용역",
@@ -137,8 +137,57 @@
    "키": "안 됨"
   },
   "works": {
-   "오류": "Remote end closed connection without response",
-   "키": "안 됨"
+   "전체 건수": 32,
+   "받은 줄": 5,
+   "오류": "",
+   "첫 이름": "[긴급공고] 정읍학생복지회관 리모델링 및 도서관 증축공사",
+   "칸 이름": [
+    "baseDtls",
+    "baseLawNm",
+    "bsnsDivNm",
+    "cbgnDate",
+    "chgDt",
+    "cmmnCntrctYn",
+    "cnstwkNm",
+    "cntrctCnclsDate",
+    "cntrctCnclsMthdNm",
+    "cntrctDate",
+    "cntrctDtlInfoUrl",
+    "cntrctInfoUrl",
+    "cntrctInsttCd",
+    "cntrctInsttChrgDeptNm",
+    "cntrctInsttJrsdctnDivNm",
+    "cntrctInsttNm",
+    "cntrctInsttOfclFaxNo",
+    "cntrctInsttOfclNm",
+    "cntrctInsttOfclTelNo",
+    "cntrctPrd",
+    "cntrctRefNo",
+    "corpList",
+    "crdtrNm",
+    "dcsnCntrctNo",
+    "dfrcmpnstRt",
+    "dminsttList",
+    "grntymnyRate",
+    "lngtrmCtnuDivNm",
+    "ntceNo",
+    "payDivNm",
+    "prcesChangeAplBssCd",
+    "prcesChangeAplBssNm",
+    "pubPrcrmntClsfcNm",
+    "pubPrcrmntClsfcNo",
+    "pubPrcrmntLrgClsfcNm",
+    "pubPrcrmntMidClsfcNm",
+    "reqNo",
+    "rgstDt",
+    "thtmCcmpltDate",
+    "thtmCntrctAmt",
+    "totCntrctAmt",
+    "ttalCcmpltDate",
+    "untyCntrctNo"
+   ],
+   "응답 앞부분": "",
+   "키": "됨"
   }
  }
 }
