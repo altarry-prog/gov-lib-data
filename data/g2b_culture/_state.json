@@ -9513,6 +9513,7 @@
 "result|체육시설|2026-12": "2026-12-15",
 "works|도서관|2016-01": "2026-12-15",
 "works|도서관|2016-02": "2026-12-15",
+"works|도서관|2016-03": "2026-12-15",
 "works|도서관|2016-04": "2026-12-15",
 "works|도서관|2016-05": "2026-12-15",
 "works|도서관|2016-06": "2026-12-15",
@@ -9643,120 +9644,7 @@
 "works|도서관|2026-11": "2026-12-15",
 "works|도서관|2026-12": "2026-12-15"
 },
-"실패": {
-"bid|관광|2026-11": {
-"날짜": "2026-12-15",
-"오류": "Remote end closed connection without response"
-},
-"bid|도서관|2026-11": {
-"날짜": "2026-12-15",
-"오류": "Remote end closed connection without response"
-},
-"bid|도서관|2026-12": {
-"날짜": "2026-12-15",
-"오류": "Remote end closed connection without response"
-},
-"bid|문화원|2026-12": {
-"날짜": "2026-12-15",
-"오류": "Remote end closed connection without response"
-},
-"bid|문화재|2026-12": {
-"날짜": "2026-12-15",
-"오류": "Remote end closed connection without response"
-},
-"bid|미술관|2026-12": {
-"날짜": "2026-12-15",
-"오류": "Remote end closed connection without response"
-},
-"bid|체육시설|2026-11": {
-"날짜": "2026-12-15",
-"오류": "Remote end closed connection without response"
-},
-"bid|체육시설|2026-12": {
-"날짜": "2026-12-15",
-"오류": "Remote end closed connection without response"
-},
-"contract|국가유산|2026-11": {
-"날짜": "2026-12-15",
-"오류": "Remote end closed connection without response"
-},
-"contract|기록관|2026-11": {
-"날짜": "2026-12-15",
-"오류": "Remote end closed connection without response"
-},
-"contract|도서관|2026-11": {
-"날짜": "2026-12-15",
-"오류": "Remote end closed connection without response"
-},
-"contract|독서|2026-12": {
-"날짜": "2026-12-15",
-"오류": "Remote end closed connection without response"
-},
-"contract|문화시설|2026-11": {
-"날짜": "2026-12-15",
-"오류": "Remote end closed connection without response"
-},
-"contract|문화시설|2026-12": {
-"날짜": "2026-12-15",
-"오류": "Remote end closed connection without response"
-},
-"contract|문화원|2026-12": {
-"날짜": "2026-12-15",
-"오류": "Remote end closed connection without response"
-},
-"contract|미술관|2026-12": {
-"날짜": "2026-12-15",
-"오류": "Remote end closed connection without response"
-},
-"contract|체육시설|2026-11": {
-"날짜": "2026-12-15",
-"오류": "Remote end closed connection without response"
-},
-"result|공연장|2026-11": {
-"날짜": "2026-12-15",
-"오류": "Remote end closed connection without response"
-},
-"result|공연장|2026-12": {
-"날짜": "2026-12-15",
-"오류": "Remote end closed connection without response"
-},
-"result|관광|2026-11": {
-"날짜": "2026-12-15",
-"오류": "Remote end closed connection without response"
-},
-"result|도서관|2026-11": {
-"날짜": "2026-12-15",
-"오류": "<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
-},
-"result|문화도시|2026-11": {
-"날짜": "2026-12-15",
-"오류": "Remote end closed connection without response"
-},
-"result|문화예술|2026-12": {
-"날짜": "2026-12-15",
-"오류": "Remote end closed connection without response"
-},
-"result|문화예술회관|2026-11": {
-"날짜": "2026-12-15",
-"오류": "Remote end closed connection without response"
-},
-"result|문화재단|2026-11": {
-"날짜": "2026-12-15",
-"오류": "Remote end closed connection without response"
-},
-"result|박물관|2026-12": {
-"날짜": "2026-12-15",
-"오류": "Remote end closed connection without response"
-},
-"result|생활문화|2026-11": {
-"날짜": "2026-12-15",
-"오류": "Remote end closed connection without response"
-},
-"works|도서관|2016-03": {
-"날짜": "2026-12-15",
-"오류": "Remote end closed connection without response"
-}
-},
+"실패": {},
 "종류판": {
 "works": 2
 },
