@@ -1,7 +1,7 @@
 {
  "원천": "문화체육관광부 문화셈터",
  "원천주소": "https://stat.mcst.go.kr/portal/main",
- "수집일": "2026-12-01",
+ "수집일": "2026-12-15",
  "이용조건": "문화체육관광부 문화셈터 공개 통계(출처 표시: 문화체육관광부 문화셈터). 개별 통계는 작성기관의 이용 조건을 따름",
  "주소": {
   "통계표목록": "https://stat.mcst.go.kr/portal/api/menu/sub/items?type=STBL&upMgmNo=<상위>",
@@ -19,13 +19,13 @@
   "종합": 92
  },
  "건너뛴가지": [],
- "통계보고서": 347,
+ "통계보고서": 348,
  "통계표자료": {
-  "받음": 408,
-  "실패": 6,
+  "받음": 39,
+  "실패": 1,
   "남음": 0,
-  "누적": 9500,
-  "용량MB": 103.9,
+  "누적": 9539,
+  "용량MB": 104.5,
   "용량초과": false
  },
  "인증값": "실행 때 발급",
@@ -34,17 +34,10 @@
   "조사연도": 228,
   "파일": 454,
   "코드북새로": 0,
-  "코드북실패": [
-   "127_2018: The read operation timed out",
-   "135_2018: The read operation timed out",
-   "136_2017: The read operation timed out",
-   "141_2018: The read operation timed out",
-   "145_2019: The read operation timed out",
-   "165_2019: The read operation timed out"
-  ],
+  "코드북실패": [],
   "코드북누적": 0,
   "건너뜀": [],
-  "원자료": "누리집 이용약관 동의가 필요해 받지 않음(목록만)"
+  "원자료": "이 수집은 목록만. 원자료 파일은 mdss-files 워크플로가 정식 요청으로 받아 비공개 culture-research mdss/ 에 둠"
  },
  "비공개로 옮김": {
   "곳": "culture-research(비공개) Release from-public",
@@ -54,7 +47,7 @@
    "mdss/ (3개)",
    "report_files.csv",
    "reports.csv",
-   "tables/ (9399개)",
+   "tables/ (9438개)",
    "tables.csv"
   ],
   "남긴 파일": [
