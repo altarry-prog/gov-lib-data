@@ -208,6 +208,14 @@ def ocr_pdf(path, pages=OCR_PAGES, deadline=None):
     return "\n".join(out)
 
 
+SURR = re.compile(r"[\ud800-\udfff]")
+
+
+def clean_text(txt):
+    """HWP 글자 속 짝 없는 surrogate 는 utf-8 로 못 써서 파일 쓰기째 멈춘다(2026-12-15 clip-boards 다시 뽑기 실패). 빼고 쓴다."""
+    return SURR.sub("", txt or "")
+
+
 def text_of(b, name, tmp, ocr=False, deadline=None):
     low = name.lower()
     if b[:5] == b"%PDF-":
@@ -263,12 +271,14 @@ def reextract(out=OUT, minutes=30, log=print, ocr=True):
         tried += 1
         try:
             b = open(src, "rb").read()
-            txt = text_of(b, r["파일 이름"], os.path.join(out, "files", f"_tmp{r['storageNo']}"), ocr=ocr, deadline=t0 + minutes * 60)
-        except Exception as e:  # noqa: BLE001
+            txt = clean_text(text_of(b, r["파일 이름"], os.path.join(out, "files", f"_tmp{r['storageNo']}"), ocr=ocr, deadline=t0 + minutes * 60))
+            if txt.strip():
+                with open(os.path.join(out, "files", f"{r['storageNo']}.txt"), "w", encoding="utf-8") as f:
+                    f.write(txt)
+        except Exception as e:  # noqa: BLE001  한 파일 실패(뽑기·쓰기)는 건너뛴다
             log(f"다시 뽑기 실패 {r['storageNo']}: {e}"[:160])
             continue
         if txt.strip():
-            open(os.path.join(out, "files", f"{r['storageNo']}.txt"), "w", encoding="utf-8").write(txt)
             r["글자 수"] = len(txt.strip())
             done += 1
     with open(fp, "w", encoding="utf-8-sig", newline="") as f:
@@ -337,7 +347,7 @@ def run(out=OUT, get=http_get, minutes=50, today=None, log=print, boards=None, m
                         if len(b) > MAX_FILE:
                             raise RuntimeError(f"너무 큼 {len(b)}")
                         ext = (os.path.splitext(fname)[1] or ".bin").lower()[:6]
-                        txt = text_of(b, fname, os.path.join(out, "files", f"_tmp{sno}"), ocr=True, deadline=t0 + minutes * 60)
+                        txt = clean_text(text_of(b, fname, os.path.join(out, "files", f"_tmp{sno}"), ocr=True, deadline=t0 + minutes * 60))
                         if len(b) <= KEEP_RAW:
                             open(os.path.join(out, "files", f"{sno}{ext}"), "wb").write(b)
                         if txt.strip():

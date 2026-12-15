@@ -84,6 +84,24 @@ class THwp(unittest.TestCase):
         self.assertEqual(C.hwp5_text(b"not ole"), "")
         self.assertEqual(C.hwp5_text(C.OLE + b"broken"), "")   # 깨진 파일은 빈 글자(멈추지 않음)
 
+    def test_reextract_surrogate_text_is_written(self):
+        # 2026-12-15: HWP 글자 속 짝 없는 surrogate 로 파일 쓰기가 멈춰 실행째 실패
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "files"))
+            rows = [{"게시판": "종합계획", "글번호": "1", "storageNo": "7", "파일 이름": "a.hwp", "크기": "9", "sha256": "", "글자 수": "0", "상태": "받음"}]
+            with open(os.path.join(d, "files.csv"), "w", encoding="utf-8-sig", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=C.FIELDS_F)
+                w.writeheader()
+                w.writerows(rows)
+            open(os.path.join(d, "files", "7.hwp"), "wb").write(b"x")
+            old = C.text_of
+            C.text_of = lambda b, name, tmp, ocr=False, deadline=None: "도서관\ud835계획"
+            self.addCleanup(setattr, C, "text_of", old)
+            r = C.reextract(out=d, log=lambda *a: None)
+            self.assertEqual(r["다시 뽑음"], 1)
+            self.assertEqual(open(os.path.join(d, "files", "7.txt"), encoding="utf-8").read(), "도서관계획")
+        self.assertEqual(C.clean_text(None), "")
+
     def test_reextract_only_zero_and_skips_failures(self):
         with tempfile.TemporaryDirectory() as d:
             os.makedirs(os.path.join(d, "files"))
