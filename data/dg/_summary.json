@@ -1,5 +1,5 @@
 {
- "갱신": "2026-12-14",
+ "갱신": "2026-12-15",
  "대상 API": 255,
  "기능별 상태": {
   "성공": 209,
@@ -11,10 +11,10 @@
  },
  "실패 원인": {
   "다른 기능으로 받음": 70,
-  "빈 응답": 10,
+  "빈 응답": 9,
   "권한·신청": 2,
-  "원천 서버 오류": 37,
-  "요청 변수": 12,
+  "원천 서버 오류": 39,
+  "요청 변수": 11,
   "기타": 2
  },
  "못 받은 기능": [
@@ -32,7 +32,7 @@
   "15078114-1-getBookList 요청 변수",
   "15078117-1-getVideoList 요청 변수",
   "15078118-1-getPersonResearchList 요청 변수",
-  "15078219-1-getWomenIndependeceActivistList 요청 변수",
+  "15078219-1-getWomenIndependeceActivistList 원천 서버 오류",
   "15078220-1-getOralDataList 요청 변수",
   "15081336-1-getNdtrTheaterList 원천 서버 오류",
   "15081364-1-getSearchBookNewList 원천 서버 오류",
@@ -66,7 +66,7 @@
   "15112102-3-uiryeongrelicsFileNew 원천 서버 오류",
   "15117589-2-getOworldEntryCnt 빈 응답",
   "15117629-2-getOworldHomeCnt 빈 응답",
-  "15117630-2-getOworldSafari 빈 응답",
+  "15117630-2-getOworldSafari 원천 서버 오류",
   "15119489-1-getArtVRList 기타",
   "15119489-2-getArtVRList 원천 서버 오류",
   "15127675-1-video 원천 서버 오류",
