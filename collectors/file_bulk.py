@@ -4,7 +4,7 @@
 화면의 다운로드 순서(키 없음, research.fetch_file)로 받아 분야 저장소(예: altarry-prog/culture-files)에 쌓는다.
 
 - 고르기: 목록명·키워드·분류체계에 문화 낱말(research.CULTURE)이 있고, 빼는 낱말(DROP)이 없는 것. 정책연구용역 목록은 research 가 따로 맡으므로 뺀다.
-- 받기 : CSV·XLSX 는 정리본(latest.csv.gz, 전화·좌표·대표자 칸 빼고), 시군구 개수(by_sigungu.csv), meta.json.
+- 받기 : CSV·XLSX 는 정리본(latest.csv.gz, 전화·대표자 칸 빼고, 좌표는 catalog/coord_public.json 의 공공시설 줄만), 시군구 개수(by_sigungu.csv), meta.json.
          그 밖의 형식(PDF·HWP·ZIP·XLS 등)은 원본만 Release 묶음에 넣고 meta.json 만 둔다.
 - 이어받기: <out>/_state.csv 에 (pk, 원천 수정일, 지문) 을 적어, 원천이 그대로면 다시 받지 않는다. 한 번에 --max 건, --minutes 분까지.
 - 원본 파일은 <raw> 폴더에 모아 두고 워크플로가 Release 첨부로 올린다(저장소 크기에 안 들어감).
@@ -254,7 +254,8 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
         if not os.path.exists(mp):
             return False
         keep = json.load(open(mp, encoding="utf-8")).get("남긴 칸") or []
-        return any(ca.DROP.search(str(k)) and not ca.KEEP.search(str(k)) for k in keep)
+        coord = bool(ca.coord_rule("file_bulk", pk))   # 공공시설로 적은 자료는 좌표 칸이 남아도 다시 받지 않는다
+        return any(not ca.keep_col(k, coord) for k in keep)
     def retry_due(st):   # 실패는 7일 지나야 다시(2026-11-30: 같은 실패 200건만 계속 다시 해서 수집이 멈췄음)
         try:
             return (datetime.date.fromisoformat(today) - datetime.date.fromisoformat(st.get("수집일", ""))).days >= RETRY_DAYS
@@ -299,8 +300,9 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
                         meta.update({"상태": "성공(원본만)", "정리본": "공개 안 함", "정리본 안 둔 이유": NO_DERIV_NOTE})
                     elif kind in ("csv", "xlsx") and c["확장자"] in ("csv", "xlsx", ""):
                         cols, data = table_rows(b, kind)
-                        clean = [ca.clean_row(r) for r in data]
-                        keep = [x for x in cols if any(x in r for r in clean[:50])] if clean else []
+                        clean, n_coord = ca.clean_rows(data, ca.coord_rule("file_bulk", c["pk"]))   # 공공시설 줄만 좌표(2026-12-15)
+                        seen = {k for r in clean for k in r}
+                        keep = [x for x in cols if x in seen]
                         buf = io.StringIO()
                         w = csv.DictWriter(buf, fieldnames=keep, extrasaction="ignore")
                         w.writeheader()
@@ -314,7 +316,7 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
                         save_csv(os.path.join(d, "by_sigungu.csv"),
                                  [{"시도": a or "(미상)", "시군구": s or "(미상)", "항목": c["목록명"], "값": v, "기준일": c["수정일"]} for (a, s), v in sorted(counts.items())],
                                  ["시도", "시군구", "항목", "값", "기준일"])
-                        meta.update({"건수": len(data), "남긴 칸": keep, "뺀 칸": [x for x in cols if x not in keep], "상태": "성공"})
+                        meta.update({"건수": len(data), "남긴 칸": keep, "뺀 칸": [x for x in cols if x not in keep], "좌표 남긴 줄": n_coord, "상태": "성공"})
                         st["건수"] = len(data)
                     else:
                         meta.update({"상태": "성공(원본만)", "비고": f"{kind} 형식이라 표로 풀지 않음"})

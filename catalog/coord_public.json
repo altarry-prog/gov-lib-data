@@ -1,0 +1,20 @@
+{
+  "설명": "좌표(위도·경도)를 남기는 공공시설 목록(2026-12-15 사용자 결정). 여기 없는 자료는 좌표를 뺀다. 연락처·사람 이름 칸은 여기 있어도 늘 뺀다. '전부' = 모든 줄이 공공시설. 아니면 줄마다 '칸' 값으로 가린다: '사립·사유·민간·개인'이 들어가면 뺌, '작은'에 맞으면 '운영칸'이 지자체·공공기관일 때만 남김(공립 작은도서관), '공공'에 맞으면 남김, 그 밖은 뺌. 쓰는 곳: collectors/culture_api.py(culture_api 칸, 작업 id), standard.py(standard 칸, slug), file_bulk.py(file_bulk 칸, 목록 번호).",
+  "culture_api": {
+    "sports-facilities": {"칸": "faci_gb_nm", "공공": "^공공$"},
+    "reading-rooms": {"칸": "pblibTypeNm", "공공": "^(공공|어린이|장애인)도서관$", "작은": "작은도서관", "운영칸": "operInstNm"},
+    "nl-libraries": {"칸": "NLON_libraryType", "공공": "공공|국립|어린이|장애인", "작은": "작은"}
+  },
+  "standard": {
+    "lbrry": {"칸": "LBRRY_SE", "공공": "^(공공|어린이|장애인)도서관$", "작은": "^작은도서관$", "운영칸": "OPER_INSTITUTION_NM"},
+    "museum": {"칸": "FCLTY_TYPE", "공공": "^(국립|공립)$"},
+    "recreation-forest": {"칸": "RCRFRST_TYPE", "공공": "^(국유림|공유림)$"},
+    "school-location": {"칸": "FOND_TYPE", "공공": "^(국립|공립)$"},
+    "city-park": "전부",
+    "facility-open": "전부",
+    "tourist-spot": "전부",
+    "tour-info-center": "전부",
+    "public-art": "전부"
+  },
+  "file_bulk": {}
+}

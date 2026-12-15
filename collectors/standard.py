@@ -3,7 +3,8 @@
 - 목록: catalog/standard_sets.json (pk, slug, 이름, tn 서비스 이름, 갈래, 올릴 저장소)
 - 호출: http://api.data.go.kr/openapi/<tn>?serviceKey=…&type=json&pageNo=&numOfRows=1000  (키 DATA_GO_KR_KEY, 기록에서 가림)
 - 저장: <out>/<slug>/latest.csv.gz(정리본), <slug>/meta.json, <slug>/by_sigungu.csv(시군구 개수)
-  전화·팩스·좌표·대표자 같은 칸은 빼고(gov-lib-data 와 같은 원칙), 나머지는 원천 칸 그대로 둔다.
+  전화·팩스·대표자 같은 칸은 빼고(gov-lib-data 와 같은 원칙), 나머지는 원천 칸 그대로 둔다.
+  좌표는 catalog/coord_public.json(standard)에 적은 자료의 공공시설 줄만 남긴다(2026-12-15 사용자 결정).
 - 저장소 크기를 늘리지 않게, 매달 원본 묶음은 Release 첨부파일로 올리고(워크플로가 함), 저장소 본문에는 최신 정리본만 둔다.
 """
 import argparse, csv, gzip, io, json, os, re, sys, time, urllib.parse, urllib.request
@@ -101,7 +102,7 @@ def fetch_file(pk, get=get_json, per=10000, log=print):
 def write(s, res, out, today):
     d = os.path.join(out, s["slug"])
     os.makedirs(d, exist_ok=True)
-    clean = [ca.clean_row(r) for r in res["rows"]]
+    clean, n_coord = ca.clean_rows(res["rows"], ca.coord_rule("standard", s["slug"]))   # 공공시설 줄만 좌표 남김(2026-12-15)
     cols = sorted({k for r in clean for k in r})
     dropped = sorted({k for r in res["rows"] for k in r} - set(cols))
     buf = io.StringIO()
@@ -118,7 +119,7 @@ def write(s, res, out, today):
             w.writerow([a, b, v])
     meta = {"자료": s["name"], "pk": s["pk"], "원천": s["src"], "호출": res.get("how") or BASE + s["tn"], "받은 방법": "포털 화면 다운로드(키 없음)" if res.get("how", "").startswith(FILE_BASE) else "표준 API", "수집일": today,
             "상태": res["status"], "건수": len(res["rows"]), "원천전체건수": res["total"], "비고": res["note"],
-            "남긴칸": cols, "버린칸": dropped, "시군구수": len([k for k in counts if k[1]]),
+            "남긴칸": cols, "버린칸": dropped, "좌표 남긴 줄": n_coord, "시군구수": len([k for k in counts if k[1]]),
             "저장방식": "최신 정리본(latest.csv.gz) + 시군구 개수. 원본 월별 묶음은 Release 첨부", "이용조건": LICENSE}
     json.dump(meta, open(os.path.join(d, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=2)
     return meta
