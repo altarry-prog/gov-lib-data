@@ -25,14 +25,18 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: 글자 추출 도구
-        run: sudo apt-get install -y -qq poppler-utils >/dev/null
+        # 12-15: HWP(olefile)·스캔 PDF OCR(tesseract 한국어) 더함
+        run: |
+          sudo apt-get update -qq >/dev/null || true
+          sudo apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-kor >/dev/null
+          pip install -q olefile
       - name: 앞서 받은 것 되돌리기(이어받기)
         continue-on-error: true
         env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}" }
         run: bash collectors/move_private.sh restore data/clip
       - name: 수집
         timeout-minutes: 90
-        run: python3 -u collectors/clip_boards.py --minutes 80
+        run: python3 -u collectors/clip_boards.py --reextract 25 --minutes 55   # 먼저 받은 첨부 중 글자 0(HWP·스캔본)을 다시 뽑고, 새 글
       - name: 비공개로 옮기기
         if: ${{ !cancelled() }}
         continue-on-error: true
