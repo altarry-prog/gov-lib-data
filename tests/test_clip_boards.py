@@ -51,3 +51,64 @@ class T(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def _rec(tag, body):
+    return (tag | (len(body) << 20)).to_bytes(4, "little") + body
+
+
+class THwp(unittest.TestCase):
+    """12-15: HWP(한글 5.0) 글자 뽑기, 글자 0 첨부 다시 뽑기(수집-요청 12-14 clip ①)."""
+    def test_para_text_records(self):
+        txt = "도서관 발전".encode("utf-16-le")
+        ctrl = (11).to_bytes(2, "little") + b"\x00" * 14   # 8글자 자리 조절 문자(표 등)는 건너뜀
+        raw = _rec(66, b"\x00" * 8) + _rec(C.PARA_TEXT, txt + ctrl + "계획".encode("utf-16-le") + (13).to_bytes(2, "little"))
+        self.assertEqual(C.hwp_records_text(raw), "도서관 발전계획")
+
+    def test_hwp5_with_fake_ole_and_bad_file(self):
+        import zlib
+        sec = _rec(C.PARA_TEXT, "시행계획".encode("utf-16-le"))
+        comp = zlib.compressobj(wbits=-15)
+        data = comp.compress(sec) + comp.flush()
+
+        class S:
+            def __init__(self, b): self.b = b
+            def read(self): return self.b
+
+        class Ole:
+            def openstream(self, n):
+                return S(b"\x00" * 36 + (1).to_bytes(4, "little")) if n == "FileHeader" else S(data)
+            def listdir(self):
+                return [["FileHeader"], ["BodyText", "Section0"]]
+        self.assertEqual(C.hwp5_text(C.OLE + b"rest", ole_open=lambda b: Ole()), "시행계획")
+        self.assertEqual(C.hwp5_text(b"not ole"), "")
+        self.assertEqual(C.hwp5_text(C.OLE + b"broken"), "")   # 깨진 파일은 빈 글자(멈추지 않음)
+
+    def test_reextract_only_zero_and_skips_failures(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "files"))
+            rows = [{"게시판": "종합계획", "글번호": "1", "storageNo": "1", "파일 이름": "a.hwp", "크기": "9", "sha256": "", "글자 수": "0", "상태": "받음"},
+                    {"게시판": "종합계획", "글번호": "1", "storageNo": "2", "파일 이름": "b.pdf", "크기": "9", "sha256": "", "글자 수": "50", "상태": "받음"},
+                    {"게시판": "종합계획", "글번호": "1", "storageNo": "3", "파일 이름": "c.hwp", "크기": "9", "sha256": "", "글자 수": "0", "상태": "받음"},
+                    {"게시판": "종합계획", "글번호": "1", "storageNo": "4", "파일 이름": "d.hwp", "크기": "0", "sha256": "", "글자 수": "0", "상태": "실패: 망"}]
+            with open(os.path.join(d, "files.csv"), "w", encoding="utf-8-sig", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=C.FIELDS_F)
+                w.writeheader()
+                w.writerows(rows)
+            for n in ("1.hwp", "3.hwp"):
+                open(os.path.join(d, "files", n), "wb").write(b"x")
+            seen = []
+            old = C.text_of
+            def fake(b, name, tmp, ocr=False, deadline=None):
+                seen.append(name)
+                if name == "c.hwp":
+                    raise RuntimeError("깨짐")   # 한 파일 실패해도 끝까지
+                return "뽑은 글자"
+            C.text_of = fake
+            self.addCleanup(setattr, C, "text_of", old)
+            r = C.reextract(out=d, log=lambda *a: None)
+            self.assertEqual(seen, ["a.hwp", "c.hwp"])
+            self.assertEqual((r["다시 뽑음"], r["아직 0"]), (1, 1))
+            out = {x["storageNo"]: x["글자 수"] for x in csv.DictReader(open(os.path.join(d, "files.csv"), encoding="utf-8-sig"))}
+            self.assertEqual((out["1"], out["2"], out["3"]), ("5", "50", "0"))
+            self.assertTrue(os.path.exists(os.path.join(d, "files", "1.txt")))

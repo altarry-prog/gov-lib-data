@@ -7,7 +7,9 @@
 - data/clip/posts.csv        : 게시판, 글번호, 제목, 작성일, 주소, 첨부 수, 본문 글자 수
 - data/clip/files.csv        : 게시판, 글번호, 첨부 번호(storageNo), 파일 이름, 크기, sha256, 글자 수, 상태
 - data/clip/text/<글>.md      : 본문 글자
-- data/clip/files/<storageNo>.<확장자>, <storageNo>.txt : 첨부 원본과 글자 추출본(PDF·HWPX, ZIP 안의 PDF·HWPX)
+- data/clip/files/<storageNo>.<확장자>, <storageNo>.txt : 첨부 원본과 글자 추출본(PDF·HWPX·HWP, ZIP 안의 것도)
+  2026-12-15: HWP(한글 5.0, olefile 로 BodyText 읽기)와 글자 없는 PDF(스캔본, tesseract kor OCR)도 글자를 뽑는다.
+  --reextract: 이미 받은 첨부 중 '글자 수 0'인 원본을 다시 뽑는다(원천에 다시 가지 않음, 시간 예산 안).
 - data/clip/_state.json       : 받은 첨부(storageNo → sha256). 이미 받은 첨부는 다시 받지 않는다(이어받기)
 이용조건이 화면에 없어 폴더 전체를 비공개 culture-research Release 로 옮긴다(catalog/private_move.json).
 한 글·한 첨부 실패는 건너뛰고 적는다. 시간 예산(--minutes)이 다 되면 받은 데까지 저장하고 끝낸다.
@@ -28,6 +30,7 @@ import time
 import urllib.parse
 import urllib.request
 import zipfile
+import zlib
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 OUT = os.path.join(ROOT, "data", "clip")
@@ -110,16 +113,117 @@ def pdf_text(path):
         return ""
 
 
-def text_of(b, name, tmp):
+OLE = b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
+PARA_TEXT = 67   # HWPTAG_BEGIN(16) + 51
+# 글자 안 조절 문자: 1~9·11·12·14~23 은 8글자(16바이트) 자리를 차지, 10·13 은 줄바꿈, 0·24~31 은 한 글자
+WIDE_CTRL = set(range(1, 10)) | {11, 12} | set(range(14, 24))
+OCR_PAGES = 120          # 파일 하나에 OCR 할 최대 쪽
+OCR_MIN_CHARS = 200      # pdftotext 결과가 이보다 적으면 스캔본으로 보고 OCR
+
+
+def hwp_records_text(raw):
+    """HWP 5.0 BodyText/Section 스트림(압축 푼 것) → 글자. PARA_TEXT 레코드만 읽는다."""
+    out, i, n = [], 0, len(raw)
+    while i + 4 <= n:
+        h = int.from_bytes(raw[i:i + 4], "little")
+        tag, size = h & 0x3FF, (h >> 20) & 0xFFF
+        i += 4
+        if size == 0xFFF:
+            if i + 4 > n:
+                break
+            size = int.from_bytes(raw[i:i + 4], "little")
+            i += 4
+        body = raw[i:i + size]
+        i += size
+        if tag != PARA_TEXT:
+            continue
+        chars, j = [], 0
+        while j + 2 <= len(body):
+            c = int.from_bytes(body[j:j + 2], "little")
+            if c in WIDE_CTRL:
+                j += 16
+                continue
+            j += 2
+            if c in (10, 13):
+                chars.append("\n")
+            elif c >= 32:
+                chars.append(chr(c))
+        out.append("".join(chars).strip())
+    return "\n".join(x for x in out if x)
+
+
+def hwp5_text(b, ole_open=None):
+    """한글 5.0(.hwp, OLE 묶음) → 본문 글자. 배포용 문서(ViewText, 암호화)·olefile 없음은 빈 글자."""
+    if b[:8] != OLE:
+        return ""
+    try:
+        if ole_open is None:
+            import olefile  # noqa: PLC0415  Actions 에서 pip install olefile
+            ole_open = lambda data: olefile.OleFileIO(io.BytesIO(data))  # noqa: E731
+        ole = ole_open(b)
+        head = ole.openstream("FileHeader").read()
+        compressed = bool(int.from_bytes(head[36:40], "little") & 1) if len(head) >= 40 else True
+        secs = sorted((e for e in ole.listdir() if len(e) == 2 and e[0] == "BodyText" and e[1].startswith("Section")),
+                      key=lambda e: int(re.sub(r"\D", "", e[1]) or 0))
+        out = []
+        for e in secs:
+            data = ole.openstream("/".join(e)).read()
+            try:
+                data = zlib.decompress(data, -15) if compressed else data
+            except zlib.error:
+                continue
+            out.append(hwp_records_text(data))
+        return "\n".join(x for x in out if x)
+    except Exception:  # noqa: BLE001  한 파일 실패는 빈 글자
+        return ""
+
+
+def ocr_pdf(path, pages=OCR_PAGES, deadline=None):
+    """스캔 PDF → tesseract(kor+eng). 쪽마다 그림으로 바꿔 읽고, 시간 예산(deadline)이 지나면 읽은 데까지."""
+    tmpd = path + "_ocr"
+    out = []
+    try:
+        os.makedirs(tmpd, exist_ok=True)
+        for pg in range(1, pages + 1):
+            if deadline and time.time() > deadline:
+                out.append(f"\n[OCR 시간 다 됨: {pg - 1}쪽까지]")
+                break
+            img = os.path.join(tmpd, "p")
+            r = subprocess.run(["pdftoppm", "-r", "200", "-gray", "-png", "-f", str(pg), "-l", str(pg), "-singlefile", path, img],
+                               capture_output=True, timeout=120)
+            if r.returncode != 0 or not os.path.exists(img + ".png"):
+                break   # 마지막 쪽을 넘김
+            t = subprocess.run(["tesseract", img + ".png", "-", "-l", "kor+eng", "--psm", "6"], capture_output=True, timeout=180)
+            out.append(t.stdout.decode("utf-8", "ignore"))
+            os.remove(img + ".png")
+    except Exception:  # noqa: BLE001
+        pass
+    finally:
+        try:
+            for f in os.listdir(tmpd):
+                os.remove(os.path.join(tmpd, f))
+            os.rmdir(tmpd)
+        except OSError:
+            pass
+    return "\n".join(out)
+
+
+def text_of(b, name, tmp, ocr=False, deadline=None):
     low = name.lower()
     if b[:5] == b"%PDF-":
         p = tmp + ".pdf"
         open(p, "wb").write(b)
         t = pdf_text(p)
+        if ocr and len(t.strip()) < OCR_MIN_CHARS:
+            t2 = ocr_pdf(p, deadline=deadline)
+            if len(t2.strip()) > len(t.strip()):
+                t = "[OCR — 스캔본에서 글자 읽음, 오자 있을 수 있음]\n" + t2
         os.remove(p)
         return t
     if low.endswith(".hwpx"):
         return hwpx_text(b)
+    if b[:8] == OLE or low.endswith(".hwp"):
+        return hwp5_text(b)
     if b[:2] == b"PK" and low.endswith(".zip"):   # 전체본 ZIP: 안의 PDF·HWPX 글자를 이어 붙인다
         out = []
         try:
@@ -130,12 +234,58 @@ def text_of(b, name, tmp):
                 except (UnicodeEncodeError, UnicodeDecodeError):
                     fn = n
                 inner = z.read(n)
-                if fn.lower().endswith((".pdf", ".hwpx")):
-                    out.append(f"\n\n# {fn}\n" + text_of(inner, fn, tmp + "_in"))
+                if fn.lower().endswith((".pdf", ".hwpx", ".hwp")):
+                    out.append(f"\n\n# {fn}\n" + text_of(inner, fn, tmp + "_in", ocr=ocr, deadline=deadline))
         except Exception:  # noqa: BLE001
             pass
         return "".join(out)
     return ""
+
+
+def reextract(out=OUT, minutes=30, log=print, ocr=True):
+    """이미 받은 첨부 중 '글자 수 0'(HWP·스캔 PDF 등)인 원본을 다시 뽑는다. 원천에 다시 가지 않는다.
+    한 파일 실패는 건너뛰고, 시간 예산이 다 되면 뽑은 데까지 files.csv 에 적는다."""
+    fp = os.path.join(out, "files.csv")
+    if not os.path.exists(fp):
+        return {"다시 뽑음": 0, "남음": 0}
+    rows = list(csv.DictReader(open(fp, encoding="utf-8-sig")))
+    t0, done, left, tried = time.time(), 0, 0, 0
+    for r in rows:
+        if str(r.get("글자 수", "0")) not in ("0", "") or not r.get("상태", "").startswith("받음"):
+            continue
+        if time.time() - t0 > minutes * 60:
+            left += 1
+            continue
+        ext = (os.path.splitext(r["파일 이름"])[1] or ".bin").lower()[:6]
+        src = os.path.join(out, "files", f"{r['storageNo']}{ext}")
+        if not os.path.exists(src):
+            continue
+        tried += 1
+        try:
+            b = open(src, "rb").read()
+            txt = text_of(b, r["파일 이름"], os.path.join(out, "files", f"_tmp{r['storageNo']}"), ocr=ocr, deadline=t0 + minutes * 60)
+        except Exception as e:  # noqa: BLE001
+            log(f"다시 뽑기 실패 {r['storageNo']}: {e}"[:160])
+            continue
+        if txt.strip():
+            open(os.path.join(out, "files", f"{r['storageNo']}.txt"), "w", encoding="utf-8").write(txt)
+            r["글자 수"] = len(txt.strip())
+            done += 1
+    with open(fp, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=FIELDS_F)
+        w.writeheader()
+        w.writerows(rows)
+    res = {"다시 뽑음": done, "해 봄": tried, "남음": left, "아직 0": sum(1 for r in rows if str(r.get("글자 수")) in ("0", "") and r.get("상태", "").startswith("받음"))}
+    mp = os.path.join(out, "meta.json")
+    if os.path.exists(mp):
+        try:
+            m = json.load(open(mp, encoding="utf-8"))
+            m["글자 다시 뽑기"] = {"날짜": dt.date.today().isoformat(), **res}
+            json.dump(m, open(mp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        except (OSError, ValueError):
+            pass
+    log(json.dumps(res, ensure_ascii=False))
+    return res
 
 
 def run(out=OUT, get=http_get, minutes=50, today=None, log=print, boards=None, max_pages=30, wait=1.0):
@@ -187,7 +337,7 @@ def run(out=OUT, get=http_get, minutes=50, today=None, log=print, boards=None, m
                         if len(b) > MAX_FILE:
                             raise RuntimeError(f"너무 큼 {len(b)}")
                         ext = (os.path.splitext(fname)[1] or ".bin").lower()[:6]
-                        txt = text_of(b, fname, os.path.join(out, "files", f"_tmp{sno}"))
+                        txt = text_of(b, fname, os.path.join(out, "files", f"_tmp{sno}"), ocr=True, deadline=t0 + minutes * 60)
                         if len(b) <= KEEP_RAW:
                             open(os.path.join(out, "files", f"{sno}{ext}"), "wb").write(b)
                         if txt.strip():
@@ -232,6 +382,9 @@ def run(out=OUT, get=http_get, minutes=50, today=None, log=print, boards=None, m
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--minutes", type=int, default=50)
+    ap.add_argument("--reextract", type=int, default=0, help="먼저 이미 받은 '글자 수 0' 첨부를 이 분만큼 다시 뽑기(HWP·OCR)")
     a = ap.parse_args()
+    if a.reextract:
+        reextract(minutes=a.reextract)
     run(minutes=a.minutes)
     sys.exit(0)
