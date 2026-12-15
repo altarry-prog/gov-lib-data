@@ -20,7 +20,11 @@ SHORT = {"서울특별시": "서울", "부산광역시": "부산", "대구광역
          "전북특별자치도": "전북", "전라남도": "전남", "경상북도": "경북", "경상남도": "경남", "제주특별자치도": "제주"}
 
 
-def get_json(name, params, timeout=120):
+class OutOfTime(Exception):
+    """시간 예산이 다 됨(실패로 치지 않고 멈춘다)."""
+
+
+def get_json(name, params, timeout=60):
     u = BASE + name + "?" + urllib.parse.urlencode(params)
     for i in range(2):
         try:
@@ -93,6 +97,16 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
     def clean(r):
         return {k: v for k, v in ca.clean_row(r).items() if k not in drop}
     t0, done, fails, empty = time.time(), 0, [], 0
+    # 2026-12-16: 예산은 곳마다 한 번만 봤다. 응답이 안 오면 한 곳(쪽마다 2번 x 120초)이 몇 분씩 걸려
+    #   작은도서관 40분 예산이 82분이 되고 작업 시간 한도(175분)에 걸려 취소됐다(받은 것·_tried.json 모두 잃음).
+    #   → 요청마다 예산을 보고, 다 되면 그 곳은 실패로 치지 않고 멈춘 뒤 받은 것까지 저장한다.
+    deadline = t0 + minutes * 60
+    raw_get = get
+
+    def get(name, params):
+        if time.time() > deadline:
+            raise OutOfTime()
+        return raw_get(name, params)
     pl = places(root)
     totals = {}
     # 2026-12-08: 빈 곳·실패한 곳을 기억하지 않아 매번 맨 앞(장애인 2022, 작은도서관 2023 광주)부터 다시 하다 시간이 끝났다
@@ -128,6 +142,8 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
             continue
         try:
             rows = stat(y, s, g, get=get, gubun=gubun)
+        except OutOfTime:
+            break
         except Exception as e:  # noqa: BLE001
             fails.append(f"{k}: {str(e)[:60]}")
             tried[k] = ["실패", today.isoformat()]
@@ -160,6 +176,8 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
         for s in sorted({a for a, _ in pl}):
             try:
                 allrows = stat(y, s, "", get=get, gubun=gubun)
+            except OutOfTime:
+                break
             except Exception as e:  # noqa: BLE001
                 fails.append(f"{y} {s} (시도 전체): {str(e)[:60]}")
                 continue
