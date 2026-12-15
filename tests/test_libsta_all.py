@@ -61,3 +61,29 @@ class TKinds(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TBudget(unittest.TestCase):
+    def test_slow_server_stops_at_budget_and_saves(self):
+        """응답이 느려도 요청마다 시간 예산을 봐서 넘지 않고, 멈춘 곳은 실패로 치지 않고 받은 것과 _tried.json 을 남긴다"""
+        import tempfile, json as _j, os as _o, datetime as _d
+        import libsta_all as L
+        clock = [1000.0]
+        calls = []
+
+        def get(name, params):
+            calls.append(params["city"])
+            clock[0] += 50   # 한 번에 50초 걸리는 느린 원천, 쪽이 길게 이어짐(한 곳이 수십 번 요청)
+            return {"result": {"list": [{"도서관일련번호": f"{params['city']}-{params['page']}-{i}"} for i in range(100)]}}
+        slept, tm = L.time.sleep, L.time.time
+        L.time.sleep, L.time.time = (lambda *a: None), (lambda: clock[0])
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                m = L.run([2024], root=d, get=get, minutes=3, today=_d.date(2026, 12, 16), log=lambda *a: None, kind="small")
+                self.assertLessEqual(clock[0] - 1000.0, 3 * 60 + 50)   # 예산 + 요청 한 번까지만
+                self.assertLess(len(calls), len(L.places(d)))
+                self.assertFalse([f for f in m.get("실패", []) if "OutOfTime" in f or f.endswith(": ")])
+                self.assertTrue(_o.path.exists(_o.path.join(d, "data", "libsta_small", "_tried.json")))
+                self.assertIn("일부", m["상태"])
+        finally:
+            L.time.sleep, L.time.time = slept, tm
