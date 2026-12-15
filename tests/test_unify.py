@@ -29,6 +29,7 @@ class T(unittest.TestCase):
             self.assertEqual([(u["시도"], u["시군구"]) for u in un], [("강원특별자치도", "없는군")])
             idx = json.load(open(os.path.join(root, "catalog/all_index.json"), encoding="utf-8"))
             self.assertEqual({r["저장소"] for r in idx["자료"]}, {"gov-lib-data", "culture-files"})
+            self.assertTrue(all("갱신 주기" in r and "다음 갱신" in r for r in idx["자료"]))   # 2026-12-16
             self.assertIn("도서관·독서", open(os.path.join(root, "catalog/coverage.md"), encoding="utf-8").read())
 
 
@@ -68,3 +69,43 @@ class TFieldRules(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TRefresh(unittest.TestCase):
+    """2026-12-16 목록 세션: 색인 '갱신 주기'·'다음 갱신' 칸."""
+    def test_cron_grade_and_next(self):
+        import datetime as dt
+        import unify as U
+        now = dt.datetime(2026, 12, 15, 21, 0, tzinfo=dt.timezone.utc)   # 한국 12-16(수) 06:00
+        self.assertEqual(U.cron_grade("41 19 3 * *"), "매월")
+        self.assertEqual(U.cron_grade("41 21 * * 1"), "매주")
+        self.assertEqual(U.cron_grade("10 */4 * * *"), "매일")
+        self.assertEqual(U.cron_next("41 19 3 * *", now), "2027-01-04")    # 3일 19:41 UTC = 4일 한국
+        self.assertEqual(U.cron_next("41 21 * * 1", now), "2026-12-22")    # 월 21:41 UTC = 화 한국
+        self.assertEqual(U.cron_next("17 21 * * 0", now), "2026-12-21")    # 일 21:17 UTC = 월 한국
+        self.assertEqual(U.cron_next("41 17 * * *", now), "2026-12-17")
+        self.assertEqual(U.cron_next("30 21 * * *", now), "2026-12-16")    # 오늘 21:30 UTC 이 아직 안 옴
+        self.assertEqual(U.cron_next("bad", now), "")
+
+    def test_rules_first_match_and_repo(self):
+        import datetime as dt
+        import unify as U
+        now = dt.datetime(2026, 12, 15, 21, 0, tzinfo=dt.timezone.utc)
+        ref = {"규칙": [{"저장소": "culture-files", "폴더": ".*", "워크플로": "file-bulk", "주기": "수시(이어 받기)", "다음": False},
+                        {"폴더": "^clip$", "워크플로": "clip-boards"},
+                        {"폴더": "^libsta$", "워크플로": "culture-stats", "주기": "연 1회", "다음": False}],
+               "cron": {"file-bulk": "40 */2 * * *", "clip-boards": "41 19 3 * *", "culture-stats": "20 */6 * * *"}}
+        self.assertEqual(U.refresh_of("culture-files", "data/15156828", ref, now), ("수시(이어 받기)", "", "file-bulk"))
+        self.assertEqual(U.refresh_of("gov-lib-data", "data/clip", ref, now), ("매월", "2027-01-04", "clip-boards"))
+        self.assertEqual(U.refresh_of("gov-lib-data", "data/libsta", ref, now), ("연 1회", "", "culture-stats"))
+        self.assertEqual(U.refresh_of("gov-lib-data", "data/없는것", ref, now), ("미정", "", ""))
+        self.assertEqual(U.refresh_of("culture-standard", "data/clip", ref, now), ("미정", "", ""))   # 저장소 없는 규칙은 gov-lib-data 만
+
+    def test_repo_rules_cover_every_index_row(self):
+        import unify as U
+        ref = U.load_refresh()
+        self.assertTrue(ref["규칙"])
+        self.assertTrue(all(ref["cron"].values()), [k for k, v in ref["cron"].items() if not v])   # 규칙의 워크플로가 모두 있음
+        idx = json.load(open(os.path.join(os.path.dirname(__file__), "..", "catalog", "all_index.json"), encoding="utf-8"))
+        und = [r["폴더"] for r in idx["자료"] if U.refresh_of(r["저장소"], r["폴더"], ref, __import__("datetime").datetime.now(__import__("datetime").timezone.utc))[0] == "미정"]
+        self.assertLessEqual(len(und), 20, und[:20])   # 새 폴더가 생기면 규칙에 더한다(목록 세션). 몇 개는 다음 목록 세션까지 봐줌
