@@ -225,8 +225,9 @@ class TWorks(unittest.TestCase):
         def get(u):
             if "CnstwkPPSSrch" in u:
                 seen.append(u)
-                return resp([{"untyCntrctNo": "W1", "cntrctNm": "OO도서관 리모델링 공사", "thtmCntrctAmt": "900000000"},
-                             {"untyCntrctNo": "W2", "cntrctNm": "OO도서관 도서 구입", "thtmCntrctAmt": "1000"}])
+                # 12-15: 실제 응답은 이름 칸이 cnstwkNm(cntrctNm 없음)
+                return resp([{"untyCntrctNo": "W1", "cnstwkNm": "OO도서관 리모델링 공사", "thtmCntrctAmt": "900000000"},
+                             {"untyCntrctNo": "W2", "cnstwkNm": "OO도서관 도서 구입", "thtmCntrctAmt": "1000"}])
             return resp([])
         old = G.time.sleep
         G.time.sleep = lambda *a: None
@@ -257,3 +258,68 @@ class TWorksReset(unittest.TestCase):
             self.assertTrue(any("inqryBgnDate=20250601" in u for u in seen))
             st = json.load(open(os.path.join(d, "_state.json"), encoding="utf-8"))
             self.assertEqual(st["검색 칸"]["works"], "cnstwkNm")
+
+
+class TWorksName(unittest.TestCase):
+    """12-15: works 가 cnstwkNm 이름 칸 때문에 0건 — 판을 올려 다시 받고, 이름 칸을 못 읽으면 '끝남'으로 적지 않는다."""
+    def setUp(self):
+        os.environ["DATA_GO_KR_KEY"] = "K"
+        old = G.time.sleep
+        G.time.sleep = lambda *a: None
+        self.addCleanup(setattr, G.time, "sleep", old)
+
+    def test_done_works_redone_when_version_changes(self):
+        seen = []
+        def get(u):
+            if "CnstwkPPSSrch" in u:
+                seen.append(u)
+                return resp([{"untyCntrctNo": "W9", "cnstwkNm": "OO도서관 증축 공사"}])
+            return resp([])
+        with tempfile.TemporaryDirectory() as d:
+            st0 = {"끝난": {"works|도서관|2025-06": "2026-12-14", "contract|도서관|2025-06": "2026-12-14"}, "실패": {}, "판": 2,
+                   "검색 칸": {k: v["q"] for k, v in G.KINDS.items()}}
+            json.dump(st0, open(os.path.join(d, "_state.json"), "w", encoding="utf-8"))
+            m = G.run(since=(2025, 6), get=get, out=d, today=dt.date(2025, 9, 20), log=lambda *a: None, wait=0)
+            self.assertTrue(any("inqryBgnDate=20250601" in u for u in seen))
+            self.assertEqual(m["건수"]["works"], 1)
+            st = json.load(open(os.path.join(d, "_state.json"), encoding="utf-8"))
+            self.assertEqual(st["종류판"]["works"], 2)
+            # 다음 실행은 다시 지우지 않음
+            seen.clear()
+            G.run(since=(2025, 6), get=get, out=d, today=dt.date(2025, 9, 20), log=lambda *a: None, wait=0)
+            self.assertFalse(any("inqryBgnDate=20250601" in u for u in seen))
+
+    def test_rows_without_name_are_failure_not_done(self):
+        def get(u):
+            if "CnstwkPPSSrch" in u:
+                return resp([{"untyCntrctNo": "W1", "알수없는칸": "OO도서관 공사"}])
+            return resp([])
+        with tempfile.TemporaryDirectory() as d:
+            m = G.run(since=(2026, 1), get=get, out=d, today=dt.date(2026, 1, 20), log=lambda *a: None, wait=0)
+            st = json.load(open(os.path.join(d, "_state.json"), encoding="utf-8"))
+            self.assertNotIn("works|도서관|2026-01", st["끝난"])
+            self.assertIn("이름 칸 없음", st["실패"]["works|도서관|2026-01"]["오류"])
+            self.assertIn("알수없는칸", st["실패"]["works|도서관|2026-01"]["오류"])
+            self.assertEqual(m["상태"], "일부")
+
+    def test_network_error_one_month_others_continue(self):
+        def get(u):
+            if "CnstwkPPSSrch" in u and "inqryBgnDate=20251201" in u:
+                raise OSError("Remote end closed connection without response")
+            if "CnstwkPPSSrch" in u:
+                return resp([{"untyCntrctNo": "W" + u.split("inqryBgnDate=")[1][:6], "cnstwkNm": "OO도서관 리모델링 공사"}])
+            return resp([])
+        with tempfile.TemporaryDirectory() as d:
+            m = G.run(since=(2025, 11), get=get, out=d, today=dt.date(2026, 1, 20), log=lambda *a: None, wait=0)
+            st = json.load(open(os.path.join(d, "_state.json"), encoding="utf-8"))
+            self.assertIn("works|도서관|2025-12", st["실패"])
+            self.assertIn("works|도서관|2025-11", st["끝난"])
+            self.assertGreaterEqual(m["건수"]["works"], 2)
+
+    def test_check_reads_cnstwk_name_and_field_names(self):
+        def get(u):
+            return resp([{"untyCntrctNo": "W1", "cnstwkNm": "OO도서관 리모델링 공사"}])
+        with tempfile.TemporaryDirectory() as d:
+            r = G.check(get=get, today=dt.date(2026, 1, 20), out=os.path.join(d, "c.json"))
+            self.assertEqual(r["works"]["첫 이름"], "OO도서관 리모델링 공사")
+            self.assertIn("cnstwkNm", r["works"]["칸 이름"])
