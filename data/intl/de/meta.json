@@ -1,10 +1,10 @@
 {
  "자료": "독일 정부 공개자료(GovData) 중 도서관·박물관·문화 자료",
  "원천주소": "https://www.govdata.de",
- "수집일": "2026-12-11",
+ "수집일": "2026-12-16",
  "이용조건": "독일 공개 라이선스(dl-de/by-2-0 등) — 자료마다 catalog.csv 이용조건 칸",
- "목록": 826,
- "이번에 받음": 2,
+ "목록": 833,
+ "이번에 받음": 0,
  "건너뜀": [
   "jahresrechnung-der-moerser-musikschule-2014: HTTP Error 403: FORBIDDEN",
   "jahresrechnung-der-moerser-musikschule-201552018: HTTP Error 403: FORBIDDEN",

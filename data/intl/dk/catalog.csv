@@ -2,8 +2,8 @@
 BOERN5,Clients in leisure time facility,2026-11-30T08:00:00,실패
 BOERN61,Staff in school based leisure time facility,2026-11-30T08:00:00,2026-12-03
 INST25,Cultural educational institutions,2026-01-29T08:00:00,실패
-FOUKUL01,The public sector's expenditure on research and development (R&D) in culture,2025-12-12T08:00:00,2026-12-03
-FOUKUL02,The public sector's employees in research and development (R&D) in culture,2025-12-12T08:00:00,2026-12-11
+FOUKUL01,The public sector's expenditure on research and development (R&D) in culture,2026-12-14T08:00:00,2026-12-16
+FOUKUL02,The public sector's employees in research and development (R&D) in culture,2026-12-14T08:00:00,2026-12-16
 FOND06,Grants for cultural purposes,2026-11-16T08:00:00,2026-12-03
 TILSKUD2,Directly subsidies in agriculture,2026-05-19T08:00:00,2026-12-03
 JOEK4,Economic accounts for agriculture (preliminary estimate),2026-04-21T08:00:00,2026-12-03
@@ -13,12 +13,12 @@ JOEK3,Agricultural labour input,2026-11-03T08:00:00,2026-12-03
 JB4,Fixed gross investments in agriculture by,2026-10-16T08:00:00,2026-12-03
 JB2,Depreciation and net investments in agriculture,2026-10-16T08:00:00,2026-12-03
 JB3,Interest and debt in acgriculture,2026-10-13T08:00:00,2026-12-03
-PGKONV1,Conventional agriculture - Contribution margin and land return,2025-12-05T08:00:00,2026-12-03
-PGKONV2,Coventional agriculture - Contribution margin and net profit,2025-12-05T08:00:00,2026-12-03
-PGOEKO1,Organic agriculture - Contribution margin and land return,2025-12-05T08:00:00,2026-12-03
-PGOEKO2,Organic agriculture - Contribution margin and net profite,2025-12-05T08:00:00,2026-12-03
-LPRIS11,Prices on selected agricultural output,2026-11-17T08:00:00,2026-12-03
-LPRIS10,Prices on selected agricultural output,2026-11-17T08:00:00,2026-12-03
+PGKONV1,Conventional agriculture - Contribution margin and land return,2026-12-16T08:00:00,2026-12-16
+PGKONV2,Coventional agriculture - Contribution margin and net profit,2026-12-16T08:00:00,2026-12-16
+PGOEKO1,Organic agriculture - Contribution margin and land return,2026-12-16T08:00:00,2026-12-16
+PGOEKO2,Organic agriculture - Contribution margin and net profite,2026-12-16T08:00:00,2026-12-16
+LPRIS11,Prices on selected agricultural output,2026-12-15T08:00:00,2026-12-16
+LPRIS10,Prices on selected agricultural output,2026-12-15T08:00:00,2026-12-16
 LPRIS22,Price indices for agricultural sale and purchase,2026-11-17T08:00:00,2026-12-03
 LPRIS28,Price indices for agricultural sale and purchase,2026-04-17T08:00:00,2026-12-03
 LPRIS32,Prices at agricultural output,2026-04-17T08:00:00,2026-12-03
