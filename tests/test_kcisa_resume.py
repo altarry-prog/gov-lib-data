@@ -1,0 +1,118 @@
+"""2026-12-16: kcisa-big 540 이어받기가 두 번 연달아 앞으로 못 감(앞선 표를 못 읽어 1쪽부터, 새 141,000줄 → 합친 7,268)."""
+import csv, gzip, json, os, re, sys, tempfile, unittest
+from unittest import mock
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "collectors"))
+import culture_api as C  # noqa: E402
+import kcisa as K  # noqa: E402
+
+
+def job(**kw):
+    j = {"id": "p", "name": "박물관", "kind": "facility", "key": "ZZ_KEY", "src": "s", "url": "https://e/x",
+         "page": ("pageNo", "numOfRows", 2), "max_pages": 50, "resume": True, "skip_pages": True}
+    j.update(kw)
+    return j
+
+
+def source(total=10, fail=(), repeat=False):
+    calls = []
+
+    def get(u):
+        n = int(re.search(r"pageNo=(\d+)", u).group(1))
+        calls.append(n)
+        if n in fail:
+            raise OSError("timed out ZZSECRET")
+        m = 1 if repeat else n   # repeat: 원천이 쪽을 넘겨도 늘 같은 줄을 준다
+        items = [{"localId": str(i), "title": f"t{i}"} for i in range((m - 1) * 2 + 1, min(m * 2, total) + 1)]
+        return json.dumps({"totalCount": total, "items": items})
+    return get, calls
+
+
+def write_old(d, n, long=False):
+    out = os.path.join(d, "p")
+    os.makedirs(out, exist_ok=True)
+    with gzip.open(os.path.join(out, "list.csv.gz"), "wt", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=["localId", "title", "description"])
+        w.writeheader()
+        for i in range(1, n + 1):
+            w.writerow({"localId": str(i), "title": f"t{i}", "description": ("가" * 200000) if long and i == 1 else ""})
+    json.dump({"상태": "일부", "건수": n, "받은건수": n}, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"))
+    json.dump({"다음쪽": n // 2 + 1}, open(os.path.join(out, C.RESUME_FILE), "w", encoding="utf-8"))
+
+
+class T(unittest.TestCase):
+    def test_long_field_is_read(self):
+        # 설명 칸이 csv 기본 한도(131,072자)를 넘어도 앞선 표를 읽는다
+        with tempfile.TemporaryDirectory() as d:
+            write_old(d, 6, long=True)
+            rows, why = C.load_rows_why(os.path.join(d, "p"))
+            self.assertEqual((len(rows), why), (6, ""))
+            self.assertEqual(C.resume_plan(job(), d)[0], 3)
+
+    def test_missing_table_reason(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "p"))
+            open(os.path.join(d, "p", "by_sigungu.csv"), "w").close()
+            rows, why = C.load_rows_why(os.path.join(d, "p"))
+            self.assertIsNone(rows)
+            self.assertIn("by_sigungu.csv", why)
+
+    def test_need_old_skips_instead_of_restarting(self):
+        # 앞선 표가 꼭 있어야 하는 큰 자료: 못 읽으면 1쪽부터 받지 않고 까닭만 남기며 앞선 정리본을 지킨다
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"ZZ_KEY": "K"}):
+            write_old(d, 6)
+            os.remove(os.path.join(d, "p", "list.csv.gz"))
+            get, calls = source()
+            r = C.run_resumable(job(need_old=True), root=d, get=get)
+            self.assertEqual(calls, [])
+            self.assertIn("받지 않음", r["비고"])
+            self.assertIn("목록 파일 없음", r["비고"])
+            m = C.save(job(need_old=True), r, root=d, today="2026-12-16")
+            self.assertEqual(m["받은건수"], 6)
+            self.assertEqual(json.load(open(os.path.join(d, "p", C.RESUME_FILE)))["다음쪽"], 4)
+
+    def test_merged_superset_replaces_inflated_old(self):
+        # 앞선 표 6줄 중 서로 다른 줄이 3줄뿐(원천이 되풀이)이면, 앞선 표를 모두 품은 합본이 줄어도 저장한다
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"ZZ_KEY": "K"}):
+            write_old(d, 6)
+            p = os.path.join(d, "p", "list.csv.gz")
+            with gzip.open(p, "wt", encoding="utf-8-sig", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=["localId", "title"])
+                w.writeheader()
+                for i in (1, 2, 3, 1, 2, 3):
+                    w.writerow({"localId": str(i), "title": f"t{i}"})
+            get, _ = source(total=10)
+            r = C.run_resumable(job(), root=d, get=get, today="2026-12-16")
+            st = json.load(open(os.path.join(d, "p", C.RESUME_FILE), encoding="utf-8"))
+            self.assertEqual((st["앞선줄"], st["앞선줄중서로다른줄"], st["앞선표"]), (6, 3, "읽음"))
+            m = C.save(job(), r, root=d, today="2026-12-16")
+            ids = sorted(int(x["localId"]) for x in C.load_rows(os.path.join(d, "p")))
+            self.assertEqual(ids, [1, 2, 3, 5, 6, 7, 8, 9, 10])   # 3쪽(5·6)부터 받음, 4는 원래 없음
+            self.assertEqual(m["받은건수"], 9)
+
+    def test_repeating_source_is_counted(self):
+        # 원천이 쪽마다 같은 줄을 주면 '새 줄 중 서로 다른 줄'이 적게 찍힌다(되풀이 진단)
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"ZZ_KEY": "K"}):
+            get, _ = source(total=10, repeat=True)
+            r = C.run_resumable(job(max_pages=5), root=d, get=get, today="2026-12-16")
+            st = json.load(open(os.path.join(d, "p", C.RESUME_FILE), encoding="utf-8"))
+            self.assertLessEqual(st["새줄중서로다른줄"], 2)
+            self.assertIn("서로 다른 줄", r["비고"])
+
+    def test_network_errors_still_finish(self):
+        # 망 오류가 나도 끝까지 간다: 끊긴 쪽은 건너뛰고 받은 것을 남긴다, 키는 비고에 안 남는다
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"ZZ_KEY": "ZZSECRET"}):
+            get, calls = source(total=10, fail=(2, 4))
+            r = C.run_resumable(job(), root=d, get=get, today="2026-12-16")
+            m = C.save(job(), r, root=d, today="2026-12-16")
+            self.assertEqual(m["받은건수"], 6)
+            self.assertIn(5, calls)
+            self.assertNotIn("ZZSECRET", json.dumps(m, ensure_ascii=False) + json.dumps(r, ensure_ascii=False, default=str))
+
+    def test_big_job_needs_old(self):
+        j = K.job_of({"id": "540", "name": "x", "url": "https://e/x", "src": "s"}, big=True)
+        self.assertTrue(j["need_old"] and j["resume"])
+        self.assertFalse(K.job_of({"id": "540", "name": "x", "url": "u", "src": "s"}).get("need_old"))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -38,7 +38,9 @@ jobs:
       - name: 앞서 받은 표 되돌리기(이어받기, 비공개 culture-research Release)
         continue-on-error: true
         env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}", ID: "${{ matrix.id }}" }
-        run: bash collectors/move_private.sh restore "data/kcisa-$ID"
+        run: |
+          bash collectors/move_private.sh restore "data/kcisa-$ID"
+          ls -la "data/kcisa-$ID" || true   # 2026-12-16: 되돌린 뒤 목록 파일이 있는지 기록(540 이 '앞선 표를 못 읽어' 두 번)
       - name: 큰 자료 받기
         env:
           KCISA_KEYS: ${{ secrets.KCISA_KEYS }}
