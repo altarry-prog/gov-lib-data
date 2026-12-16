@@ -9,6 +9,8 @@
 - 파일마다 쉬었다가(기본 3초) 받는다. 망 오류는 3번 다시 시도하고, 그래도 안 되면 그 파일만 건너뛰고 기록한다.
 - 받은 파일은 index.csv 에 적고 다시 받지 않는다. 시간이 다 되면 _resume.json 을 남겨 다음 실행이 잇는다.
 - gzip 해도 95MB 넘는 파일은 저장소에 두지 않고 '큼'으로 적는다.
+- 2026-12-16 문화셈터 운영사 회신: 서비스 목록(catalog/mdss_allow.json)에 없는 데이터는 지워 달라 →
+  목록의 (조사, 구분, 연도)만 받고, 앞서 받은 것 중 목록 밖은 파일·index 줄을 지운다(prune). 지운 이름은 meta '목록 밖이라 지움'.
 
 사용: python3 collectors/mcst_mdss_files.py run --out <culture-research>/mdss [--minutes 40] [--max-id 600]
 """
@@ -32,6 +34,7 @@ MAX_BYTES = 95 * 1024 * 1024
 UPLOAD = re.compile(r"_\d{10,}\.upload$|\.upload$")
 COLS = ["번호", "연도", "조사", "원본파일", "저장파일", "요청형식", "바이트", "받은날", "상태"]
 UA = {"User-Agent": "gov-lib-data (MDSS formal request)"}
+ALLOW = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "catalog", "mdss_allow.json")
 
 
 def http(method, u, body=None, headers=None, timeout=300):
@@ -69,6 +72,68 @@ def survey_name(fname):
     n = re.sub(r"^(항목정의서|원시자료|데이터)_", "", fname)
     n = re.split(r"_(?:\d{4}|항목정의서|데이터)", n)[0]
     return re.sub(r"\.(txt|xlsx?|zip|csv)$", "", n)
+
+
+def load_allow(path=ALLOW):
+    with open(path, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def classify(name, allow):
+    """파일 이름 → (조사, 구분) — 운영사 목록의 이름으로. 못 맞추면 (None, None)."""
+    n = re.sub(r"\s+", "", name or "")
+    for old, new in (allow.get("옛 이름") or {}).items():
+        n = n.replace(old.replace(" ", ""), new.replace(" ", ""))
+    if "문화예술교육조사" in n and "국민문화예술교육조사" not in n:
+        n = n.replace("문화예술교육조사", "국민문화예술교육조사")
+    items = [(a.replace(" ", ""), b.replace(" ", "")) for a, b, _ in allow["목록"]]
+    surveys = sorted({a for a, _ in items}, key=len, reverse=True)
+    sv = next((x for x in surveys if x in n), None)
+    if not sv:
+        return None, None
+    subs = sorted({b for a, b in items if a == sv}, key=len, reverse=True)
+    if sv == "콘텐츠산업조사":
+        if re.search(r"PC방|컴퓨터게임방", n):
+            return sv, "게임-PC방"
+        if "전자게임장" in n:
+            return sv, "게임-전자게임장운영업"
+        if "제작및배급" in n:
+            return sv, "게임-제작및배급업체"
+        return sv, "전체"
+    for b in subs:
+        if b != "전체" and b in n:
+            return sv, b
+    return (sv, "전체") if "전체" in subs else (sv, None)
+
+
+def allowed(name, yr, allow):
+    """운영사 서비스 목록에 있는 (조사, 구분, 연도)인가."""
+    n = re.sub(r"\s+", "", name or "")
+    if any(x.replace(" ", "") in n for x in allow.get("늘 뺌") or []):
+        return False
+    sv, sub = classify(name, allow)
+    if not sv or not sub:
+        return False
+    try:
+        y = int(str(yr)[:4])
+    except ValueError:
+        return False
+    return (sv, sub, y) in {(a.replace(" ", ""), b.replace(" ", ""), int(c)) for a, b, c in allow["목록"]}
+
+
+def prune(out, rows, allow, log=print):
+    """앞서 받은 것 중 목록 밖: 파일을 지우고 index 줄을 뺀다. (남은 줄, 지운 이름 목록)."""
+    keep, gone = [], []
+    for r in rows:
+        if allowed(r.get("원본파일") or r.get("조사"), r.get("연도"), allow):
+            keep.append(r)
+            continue
+        fp = os.path.join(out, r.get("저장파일") or "")
+        if r.get("저장파일") and os.path.isfile(fp):
+            os.remove(fp)
+        gone.append(f"{r.get('번호')} {r.get('연도')} {r.get('원본파일')}")
+        log(f"  목록 밖이라 지움 {r.get('번호')} {r.get('연도')} {r.get('원본파일')}")
+    return keep, gone
 
 
 def file_list(req, i, wait=2):
@@ -125,11 +190,13 @@ def fetch_one(req, i, f, out, wait=2, pause=3):
     raise RuntimeError(last or "내려받기 실패")
 
 
-def run(out, req=http, minutes=40, max_id=600, log=print, wait=2, pause=3, today=None):
+def run(out, req=http, minutes=40, max_id=600, log=print, wait=2, pause=3, today=None, allow=None):
     today = (today or dt.date.today()).isoformat()
+    allow = allow or load_allow()
     os.makedirs(out, exist_ok=True)
     ip = os.path.join(out, "index.csv")
     rows = list(csv.DictReader(open(ip, encoding="utf-8-sig"))) if os.path.exists(ip) else []
+    rows, gone = prune(out, rows, allow, log=log)
     done = {(r["번호"], r["연도"], r["원본파일"]) for r in rows if r.get("상태") in ("받음", "큼(저장 안 함)")}
     fp = os.path.join(out, "_failed.json")
     failed = json.load(open(fp, encoding="utf-8")) if os.path.exists(fp) else {}
@@ -152,7 +219,8 @@ def run(out, req=http, minutes=40, max_id=600, log=print, wait=2, pause=3, today
         except Exception as e:  # noqa: BLE001
             log(f"  목록 건너뜀 {i}: {str(e)[:80]}")
     json.dump(cache, open(lp, "w", encoding="utf-8"), ensure_ascii=False)
-    todo = [(int(i), f) for i, fs in seen.items() for f in fs]
+    # 운영사 서비스 목록 밖은 받지 않는다(2026-12-16)
+    todo = [(int(i), f) for i, fs in seen.items() for f in fs if allowed(real_name(f.get("fileNm")), f.get("creTme"), allow)]
     prio = re.compile(r"독서|도서관|문화예술활동|문화향수|여가|문화예술교육|지역문화|예술인|공연")
     todo.sort(key=lambda x: (0 if prio.search(real_name(x[1].get("fileNm"))) else 1, -int(x[1].get("creTme") or 0), x[0]))
     recent = {k for k, v in failed.items() if (dt.date.fromisoformat(today) - dt.date.fromisoformat(v["날짜"])).days < 3}
@@ -193,6 +261,8 @@ def run(out, req=http, minutes=40, max_id=600, log=print, wait=2, pause=3, today
             "받는방법": "누리집 요청서(소속·사용목적) 제출 후 내려받기", "소속": ORG, "사용목적": PURPOSE,
             "이용조건": "문화셈터 MDSS 이용 조건을 따름. 응답자 단위 원자료이므로 비공개 저장소에만 둠",
             "받음": got, "실패": fails, "남음": left, "누적": sum(1 for r in rows if r.get("상태") == "받음"),
+            "받는 범위": "문화셈터 운영사 마이크로데이터 서비스 목록(catalog/mdss_allow.json, 2026-12-16 회신)",
+            "목록 밖이라 지움": gone,
             "상태": "일부" if left or failed else "완료"}
     json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     log(f"MDSS 원자료: 이번 {got}개, 실패 {fails}, 남음 {left}, 누적 {meta['누적']}")

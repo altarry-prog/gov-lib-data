@@ -87,5 +87,52 @@ class T(unittest.TestCase):
             self.assertEqual(meta["상태"], "일부")
 
 
+class TAllow(unittest.TestCase):
+    """2026-12-16 문화셈터 운영사 회신: 서비스 목록(catalog/mdss_allow.json)에 없는 데이터는 지운다."""
+
+    def test_classify_real_names(self):
+        a = mf.load_allow()
+        ok = [("2025년 도서관통계 원자료", "2025"), ("외래관광객실태조사", "2014"), ("문화예술인실태조사", "2006"),
+              ("국민독서실태조사_1. 성인_(2025 기준)", "2025"), ("2024년 기준 콘텐츠산업조사(컴퓨터 게임방 운영업)", "2025"),
+              ("국내여행조사_해외여행", "2018"), ("문화예술교육조사", "2021"), ("국민체력실태조사_노인", "2015"),
+              ("문화체육관광일자리현황조사_3분기", "2023")]
+        no = [("관광사업체기초통계조사", "2014"), ("문화향수실태조사", "2018"), ("호텔업운영현황", "2018"),
+              ("관광산업조사_전체", "2019"), ("국제문화교류실태조사", "2023"), ("콘텐츠산업조사", "2019"),
+              ("국민생활체육참여실태조사(2014~2016)", "2016"), ("2024년 콘텐츠산업조사(2023년 기준)_게임산업 추가", "2023"),
+              ("국민독서실태조사_성인", "2024")]
+        for n, y in ok:
+            self.assertTrue(mf.allowed(n, y, a), n)
+        for n, y in no:
+            self.assertFalse(mf.allowed(n, y, a), n)
+
+    def test_unlisted_not_downloaded_and_old_pruned(self):
+        FILES[5] = [{"creTme": "2014", "fileNm": "관광사업체기초통계조사_2014_데이터.txt", "fileType": "02", "fileSeqNo": "2"}]
+        try:
+            log = []
+            with tempfile.TemporaryDirectory() as d:
+                # 앞서(목록 받기 전) 받아 둔 목록 밖 파일
+                os.makedirs(os.path.join(d, "files"))
+                old = os.path.join(d, "files", "5_2014_2.csv.gz")
+                open(old, "wb").write(gzip.compress(b"x"))
+                with open(os.path.join(d, "index.csv"), "w", encoding="utf-8-sig", newline="") as fh:
+                    w = csv.DictWriter(fh, fieldnames=mf.COLS)
+                    w.writeheader()
+                    w.writerow({"번호": "5", "연도": "2014", "조사": "관광사업체기초통계조사", "원본파일": "관광사업체기초통계조사_2014_데이터.txt",
+                                "저장파일": "files/5_2014_2.csv.gz", "요청형식": "CSV", "바이트": "1", "받은날": "2026-12-01", "상태": "받음"})
+                meta = mf.run(d, req=fake(log), max_id=6, log=lambda *a: None, wait=0, pause=0)
+                self.assertFalse(os.path.exists(old))
+                self.assertEqual(len(meta["목록 밖이라 지움"]), 1)
+                self.assertFalse(any("anlClsId=5" in u for _, u, _ in log if "savePostRequest" in u or "file/download" in u))
+                idx = list(csv.DictReader(open(os.path.join(d, "index.csv"), encoding="utf-8-sig")))
+                self.assertEqual(sorted(r["번호"] for r in idx), ["3", "4"])
+        finally:
+            FILES.pop(5, None)
+
+    def test_catalog_has_200(self):
+        a = mf.load_allow()
+        self.assertEqual(len(a["목록"]), 200)
+        self.assertIn(["도서관통계조사", "전체", 2025], a["목록"])
+
+
 if __name__ == "__main__":
     unittest.main()
