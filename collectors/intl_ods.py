@@ -69,7 +69,10 @@ PORTALS = {
                "license": "핀란드 CC BY 4.0 등 — 자료마다 이용조건 칸"},
 }
 DROP = re.compile(r"(^|\b)(name|names|minister|adviser|advisor|official|forename|surname|full name)(\b|$)|t[ée]l[ée]phone|\btel\b|phone|fax|e-?mail|courriel|mail|contact|latitude|longitude|coordonn|geo_?point|geo_?shape|geolocalisation|"
-                  r"\bnom\b.*(responsable|directeur|contact)|responsable|directeur|siret|adresse_?mail", re.I)
+                  r"\bnom\b.*(responsable|directeur|contact)|responsable|directeur|siret|adresse_?mail|"
+                  # 2026-12-16: 독일 'Telefon'·'X_koordina', 호주 'Lat'·'Long' 칸이 빠져나감 — 좌표는 catalog/coord_public.json 에
+                  # 든 공공시설만 남기는데 해외 자료는 거기 없으므로 모두 뺀다(시설 전화도 넣지 않음)
+                  r"telefon|^\s*(lat|long|lng|lon|x|y)\s*$|koordina|coord|_?(lat|lon|lng)_?$", re.I)
 MAX_ROWS = 200000
 MAX_BYTES = 20 * 1024 * 1024
 
