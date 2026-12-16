@@ -39,6 +39,9 @@ def fake_get(fail=(), boom=()):
                      "fileSize": "34258", "fileType": "01", "regId": "담당자"},
                     {"creTme": "2023", "cdNm": "데이터파일(txt)", "fileNm": "국민독서실태조사_성인_2023_데이터.txt", "fileSize": "998618",
                      "fileType": "02"}]}).encode()
+            if i == "4":   # 운영사 서비스 목록 밖(2026-12-16)
+                return json.dumps({"data": [
+                    {"creTme": "2018", "cdNm": "데이터파일(txt)", "fileNm": "호텔업운영현황_2018_데이터.txt", "fileSize": "10", "fileType": "02"}]}).encode()
             return json.dumps({"data": []}).encode()
         if "getArtclList" in u:
             return json.dumps({"rspnsResult": {"rspnsCd": "0", "rspnsData": [
@@ -110,6 +113,19 @@ class T(unittest.TestCase):
                     p = os.path.join(root, f)
                     raw = gzip.open(p, "rb").read() if p.endswith(".gz") else open(p, "rb").read()
                     self.assertNotIn(b"AUTOKEY0123456789XYZ", raw)
+
+    def test_mdss_outside_service_list_dropped(self):
+        # 2026-12-16 문화셈터 운영사: 서비스 목록 밖 자료는 두지 않음 — 파일 목록·코드북에서 빼고 앞서 받은 코드북도 지움
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "mdss", "codebook"))
+            old = os.path.join(d, "mdss", "codebook", "4_2018.csv.gz")
+            open(old, "wb").write(gzip.compress(b"x"))
+            meta = m.run(out=d, get=fake_get(), key="", log=lambda *a: None, wait=0, post=lambda u, b: b"K12345678901234", mdss_max=5)
+            self.assertEqual(meta["MDSS"]["목록 밖이라 뺌(번호_연도)"], ["4_2018"])
+            self.assertFalse(os.path.exists(old))
+            files = open(os.path.join(d, "mdss", "files.csv"), encoding="utf-8-sig").read()
+            self.assertNotIn("호텔업", files)
+            self.assertIn("국민독서실태조사", files)
 
     def test_issue_failure_lists_only(self):
         def post(u, body):
