@@ -8,6 +8,8 @@
 - data/unified/unmatched.csv      : 코드를 못 붙인 지역 이름(고칠 목록)
 - catalog/all_index.json          : 모든 자료 한 줄씩(저장소·폴더·자료·원천·수집일·기준일·이용조건·상태·건수·분야·갱신 주기·다음 갱신)
                                     갱신 주기·다음 갱신은 catalog/refresh_rules.json + 워크플로 cron 으로 셈(2026-12-16)
+                                    묶음 폴더(meta.json 없이 하위 폴더마다 meta.json, 예: data/gg·intl·web_boards)는 하위 폴더마다 한 줄(2026-12-17)
+                                    meta 에 자료 이름·원천·이용조건이 없거나 글자가 아니면 catalog/meta_fill.json 으로 채움(2026-12-17)
 - catalog/coverage.md             : 분야 × 자료 수·성공·시군구 자료 여부(분야 지도 채움 정도)
 """
 import argparse
@@ -234,7 +236,7 @@ def read_meta(d):
     if not os.path.exists(p):
         return {}
     try:
-        return json.load(open(p, encoding="utf-8"))
+        return json.load(open(p, encoding="utf-8-sig"))   # 2026-12-17: 앞에 BOM 이 붙은 meta 도 읽음
     except ValueError:
         return {}
 
@@ -246,33 +248,72 @@ def pick(m, *keys):
     return ""
 
 
-def gather(sources, codes, today, refresh=None, now=None):
+# ── 색인 채우기(2026-12-17 목록 세션) ──
+FILL_PATH = os.path.join(ROOT, "catalog", "meta_fill.json")
+
+
+def load_fill(path=FILL_PATH):
+    """폴더(data/ 뒤, 묶음 하위는 'intl/estat') → {자료, 원천, 이용조건} (catalog/meta_fill.json). meta 값이 비었거나 글자가 아닐 때만 쓴다."""
+    try:
+        return json.load(open(path, encoding="utf-8-sig")).get("폴더", {})
+    except (OSError, ValueError):
+        return {}
+
+
+def text_or(v, *fills):
+    """meta 값이 글자(또는 수)면 그대로. 비었거나 표·목록이면 채움 값 중 처음 글자인 것, 그것도 없으면 meta 값 그대로."""
+    if isinstance(v, (str, int, float)) and v != "":
+        return v
+    for f in fills:
+        if isinstance(f, str) and f:
+            return f
+    return v
+
+
+def bundle_subs(d):
+    """meta.json 이 없고 하위 폴더에 meta.json 이 있으면 묶음 폴더: 그 하위 폴더 이름 목록. 아니면 []."""
+    if os.path.exists(os.path.join(d, "meta.json")):
+        return []
+    return sorted(s for s in os.listdir(d)
+                  if not s.startswith(("_", ".")) and os.path.isfile(os.path.join(d, s, "meta.json")))
+
+
+def gather(sources, codes, today, refresh=None, now=None, fill=None):
     long, index, unmatched = [], [], {}
+    fill = load_fill() if fill is None else fill
     refresh = refresh if refresh is not None else {"규칙": [], "cron": {}}
     now = now or dt.datetime.now(dt.timezone.utc)
     for repo, base in sources:
         if not os.path.isdir(base):
             continue
+        items = []
         for name in sorted(os.listdir(base)):
             d = os.path.join(base, name)
             if not os.path.isdir(d) or name.startswith(("_", ".")) or name in ("codes", "unified", "dg"):
                 continue
+            subs = bundle_subs(d)
+            if subs:   # 2026-12-17: 묶음 폴더는 하위 폴더마다(갱신 주기는 묶음 폴더 규칙으로). 시군구 긴 표에는 아직 넣지 않음
+                items += [(os.path.join(d, s), s, f"data/{name}/{s}", f"data/{name}", True) for s in subs]
+            else:
+                folder = os.path.relpath(d, os.path.dirname(base)) if base.endswith(os.sep + "dg") else f"data/{name}"
+                items.append((d, name, folder, folder, False))
+        for d, name, folder, rfolder, in_bundle in items:
             m = read_meta(d)
-            title = pick(m, "자료", "name", "title") or name
-            src = pick(m, "원천", "source", "src", "url")
-            lic = pick(m, "이용조건", "license")
+            fl = fill.get(folder[5:] if folder.startswith("data/") else folder, {})
+            title = text_or(pick(m, "자료", "name", "title"), fl.get("자료")) or name
+            src = text_or(pick(m, "원천", "source", "src", "url"), fl.get("원천"), pick(m, "원천주소"))
+            lic = text_or(pick(m, "이용조건", "license"), fl.get("이용조건"))
             status = pick(m, "상태", "status") or ("성공" if m else "meta 없음")
             got = pick(m, "수집일", "date", "collected")
             basis = pick(m, "기준일", "기준연월", "기준월", "기준")   # 2026-12-15: d4l_region 은 기준월
             n = pick(m, "건수", "rows", "count", "시군구수")
             bs = os.path.join(d, "by_sigungu.csv")
             has_bs = os.path.exists(bs)
-            folder = os.path.relpath(d, os.path.dirname(base)) if base.endswith(os.sep + "dg") else f"data/{name}"
-            grade, nxt, _wf = refresh_of(repo, folder, refresh, now)
+            grade, nxt, _wf = refresh_of(repo, rfolder, refresh, now)
             index.append({"저장소": repo, "폴더": folder, "자료": title, "분야": " / ".join(field_of(f"{title} {name}")), "원천": src,
                           "수집일": got, "기준일": basis, "이용조건": lic or "미확인", "상태": status, "건수": n, "시군구 자료": "있음" if has_bs else "없음",
                           "갱신 주기": grade, "다음 갱신": nxt})
-            if not has_bs or name == "population":
+            if not has_bs or name == "population" or in_bundle:
                 continue
             if re.search(r"제\s*[34]\s*유형|변경\s*금지", str(lic or "")):   # 2026-12-07 H27: 변경금지 자료는 합친 표(2차 저작물)에 넣지 않는다
                 continue
@@ -341,7 +382,7 @@ def run(root=ROOT, others=(), today=None, log=print, now=None):
     codes = Codes(code_rows)
     sources = [("gov-lib-data", os.path.join(root, "data")), ("gov-lib-data", os.path.join(root, "data", "dg"))] + [(n, os.path.join(p, "data")) for n, p in others]
     refresh = load_refresh(os.path.join(root, "catalog", "refresh_rules.json"), os.path.join(root, ".github", "workflows"))
-    long, index, unmatched = gather(sources, codes, today, refresh, now)
+    long, index, unmatched = gather(sources, codes, today, refresh, now, load_fill(os.path.join(root, "catalog", "meta_fill.json")))
     long += population_long(root, codes)
     fields = ["저장소", "자료id", "자료", "시도", "시군구", "시군구코드", "항목", "값", "기준일", "수집일", "이용조건", "원천"]
     write_csv(os.path.join(root, "data", "unified", "by_sigungu.csv"), long, fields)
