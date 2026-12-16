@@ -120,6 +120,14 @@ class TOds(unittest.TestCase):
             self.assertEqual(c["pdf-seul"]["받음"], "목록만(CSV 없음)")
             self.assertEqual(c["casse"]["받음"], "실패")
 
+    def test_drops_coord_and_phone_variants(self):
+        # 2026-12-16: 독일 Telefon·X_koordina, 호주 Lat·Long·X·Y 칸이 빠져나갔음 — 해외 자료는 coord_public.json 에 없으므로 모두 뺀다
+        import intl_ods as O
+        raw = "Library,Address,Long,Lat,X,Y,Telefon,X_koordina,LONG TERM,Floor Space (m2)\nA,1 St,151.2,-33.8,1,2,0234 1,3,y,10\n".encode()
+        cols, rows = O.clean_csv(raw)
+        self.assertEqual(cols, ["Library", "Address", "LONG TERM", "Floor Space (m2)"])
+        self.assertEqual(rows, [["A", "1 St", "y", "10"]])
+
     def test_non_json_reports_head(self):
         import intl_ods as O
         with self.assertRaises(RuntimeError) as cm:
