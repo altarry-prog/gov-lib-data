@@ -6,7 +6,8 @@
 - data/codes/sigungu.csv          : 시도·시군구·시군구코드(5자리)·행정기관코드 (주민등록 인구 자료에서 만듦)
 - data/unified/by_sigungu.csv     : 저장소·자료·시도·시군구·시군구코드·항목·값·기준일·수집일·이용조건·원천 (긴 표, 한 줄 = 한 값)
 - data/unified/unmatched.csv      : 코드를 못 붙인 지역 이름(고칠 목록)
-- catalog/all_index.json          : 모든 자료 한 줄씩(저장소·폴더·자료·원천·수집일·기준일·이용조건·상태·건수·분야)
+- catalog/all_index.json          : 모든 자료 한 줄씩(저장소·폴더·자료·원천·수집일·기준일·이용조건·상태·건수·분야·갱신 주기·다음 갱신)
+                                    갱신 주기·다음 갱신은 catalog/refresh_rules.json + 워크플로 cron 으로 셈(2026-12-16)
 - catalog/coverage.md             : 분야 × 자료 수·성공·시군구 자료 여부(분야 지도 채움 정도)
 """
 import argparse
@@ -106,6 +107,96 @@ def load_rules(path=RULES_PATH):
             "문화 밖": r.get("문화 밖", ""), "기관": r.get("기관", {})}
 
 
+# ── 갱신 주기·다음 갱신(2026-12-16 목록 세션, 2-목록-지침 '갱신 주기 등급과 다음 갱신 예정일 칸') ──
+REFRESH_PATH = os.path.join(ROOT, "catalog", "refresh_rules.json")
+WF_DIR = os.path.join(ROOT, ".github", "workflows")
+KST = dt.timezone(dt.timedelta(hours=9))
+
+
+def load_refresh(path=REFRESH_PATH, wf_dir=WF_DIR):
+    """규칙(catalog/refresh_rules.json)과 워크플로마다 cron(첫 줄)을 읽는다. 없으면 빈 규칙."""
+    try:
+        rules = json.load(open(path, encoding="utf-8")).get("규칙", [])
+    except (OSError, ValueError):
+        rules = []
+    crons = {}
+    for r in rules:
+        wf = r.get("워크플로")
+        if wf and wf not in crons:
+            try:
+                m = re.search(r"cron:\s*['\"]([^'\"]+)['\"]", open(os.path.join(wf_dir, wf + ".yml"), encoding="utf-8").read())
+            except OSError:
+                m = None
+            crons[wf] = m.group(1).strip() if m else ""
+    return {"규칙": rules, "cron": crons}
+
+
+def _cron_field(f, v):
+    if f == "*":
+        return True
+    for part in f.split(","):
+        if part.startswith("*/"):
+            if v % int(part[2:]) == 0:
+                return True
+        elif "-" in part:
+            a, b = part.split("-")
+            if int(a) <= v <= int(b):
+                return True
+        elif int(part) == v:
+            return True
+    return False
+
+
+def cron_grade(cron):
+    f = cron.split()
+    if len(f) != 5:
+        return ""
+    if f[2] != "*":
+        return "매월"
+    if f[4] != "*":
+        return "매주"
+    return "매일"
+
+
+def cron_next(cron, now):
+    """cron(UTC 5칸)이 now(UTC, aware) 뒤 처음 도는 때의 한국 날짜(YYYY-MM-DD). 못 읽으면 ''."""
+    f = cron.split()
+    if len(f) != 5:
+        return ""
+    t = now.astimezone(dt.timezone.utc).replace(second=0, microsecond=0) + dt.timedelta(minutes=1)
+    for _ in range(400):
+        d = t.date()
+        dow = (d.weekday() + 1) % 7   # cron: 일=0
+        if _cron_field(f[3], d.month) and _cron_field(f[2], d.day) and _cron_field(f[4], dow):
+            for h in range(t.hour if d == t.date() else 0, 24):
+                if not _cron_field(f[1], h):
+                    continue
+                for mi in range(t.minute if (d == t.date() and h == t.hour) else 0, 60):
+                    if _cron_field(f[0], mi):
+                        when = dt.datetime(d.year, d.month, d.day, h, mi, tzinfo=dt.timezone.utc)
+                        return when.astimezone(KST).date().isoformat()
+        t = dt.datetime(d.year, d.month, d.day, tzinfo=dt.timezone.utc) + dt.timedelta(days=1)
+    return ""
+
+
+def refresh_of(repo, folder, refresh, now):
+    """(갱신 주기, 다음 갱신 한국 날짜, 워크플로). 맞는 규칙이 없으면 ('미정', '', '')."""
+    name = folder.rstrip("/").split("/")[-1]
+    for r in refresh["규칙"]:
+        if r.get("저장소") and r["저장소"] != repo:
+            continue
+        if not r.get("저장소") and repo != "gov-lib-data":
+            continue
+        if not re.search(r.get("폴더", "$^"), name):
+            continue
+        wf = r.get("워크플로", "")
+        cron = refresh["cron"].get(wf, "")
+        grade = r.get("주기") or cron_grade(cron) or "미정"
+        nxt = "" if r.get("다음") is False else cron_next(cron, now)
+        return grade, nxt, wf
+    return "미정", "", ""
+
+
 RULES = load_rules()
 OUTSIDE = "문화 밖·기타"
 
@@ -155,8 +246,10 @@ def pick(m, *keys):
     return ""
 
 
-def gather(sources, codes, today):
+def gather(sources, codes, today, refresh=None, now=None):
     long, index, unmatched = [], [], {}
+    refresh = refresh if refresh is not None else {"규칙": [], "cron": {}}
+    now = now or dt.datetime.now(dt.timezone.utc)
     for repo, base in sources:
         if not os.path.isdir(base):
             continue
@@ -174,8 +267,11 @@ def gather(sources, codes, today):
             n = pick(m, "건수", "rows", "count", "시군구수")
             bs = os.path.join(d, "by_sigungu.csv")
             has_bs = os.path.exists(bs)
-            index.append({"저장소": repo, "폴더": os.path.relpath(d, os.path.dirname(base)) if base.endswith(os.sep + "dg") else f"data/{name}", "자료": title, "분야": " / ".join(field_of(f"{title} {name}")), "원천": src,
-                          "수집일": got, "기준일": basis, "이용조건": lic or "미확인", "상태": status, "건수": n, "시군구 자료": "있음" if has_bs else "없음"})
+            folder = os.path.relpath(d, os.path.dirname(base)) if base.endswith(os.sep + "dg") else f"data/{name}"
+            grade, nxt, _wf = refresh_of(repo, folder, refresh, now)
+            index.append({"저장소": repo, "폴더": folder, "자료": title, "분야": " / ".join(field_of(f"{title} {name}")), "원천": src,
+                          "수집일": got, "기준일": basis, "이용조건": lic or "미확인", "상태": status, "건수": n, "시군구 자료": "있음" if has_bs else "없음",
+                          "갱신 주기": grade, "다음 갱신": nxt})
             if not has_bs or name == "population":
                 continue
             if re.search(r"제\s*[34]\s*유형|변경\s*금지", str(lic or "")):   # 2026-12-07 H27: 변경금지 자료는 합친 표(2차 저작물)에 넣지 않는다
@@ -238,13 +334,14 @@ def coverage_md(index, today):
     return "\n".join(L) + "\n"
 
 
-def run(root=ROOT, others=(), today=None, log=print):
+def run(root=ROOT, others=(), today=None, log=print, now=None):
     today = today or dt.date.today().isoformat()
     code_rows = build_codes(root)
     write_csv(os.path.join(root, "data", "codes", "sigungu.csv"), code_rows, ["시도", "시군구", "시군구코드", "행정기관코드"])
     codes = Codes(code_rows)
     sources = [("gov-lib-data", os.path.join(root, "data")), ("gov-lib-data", os.path.join(root, "data", "dg"))] + [(n, os.path.join(p, "data")) for n, p in others]
-    long, index, unmatched = gather(sources, codes, today)
+    refresh = load_refresh(os.path.join(root, "catalog", "refresh_rules.json"), os.path.join(root, ".github", "workflows"))
+    long, index, unmatched = gather(sources, codes, today, refresh, now)
     long += population_long(root, codes)
     fields = ["저장소", "자료id", "자료", "시도", "시군구", "시군구코드", "항목", "값", "기준일", "수집일", "이용조건", "원천"]
     write_csv(os.path.join(root, "data", "unified", "by_sigungu.csv"), long, fields)

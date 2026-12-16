@@ -62,7 +62,7 @@ summary{cursor:pointer;font-size:14px}details ul{margin:8px 0 4px;padding-left:1
 <label class="chk" for="fSgg"><input type="checkbox" id="fSgg"> 시군구 단위 자료만</label>
 <p class="tag" id="count" role="status" aria-live="polite"></p>
 <div class="wrap"><table>
-<thead><tr><th scope="col">자료</th><th scope="col">분야</th><th scope="col">상태</th><th scope="col">건수</th><th scope="col">수집일</th><th scope="col">이용조건</th></tr></thead>
+<thead><tr><th scope="col">자료</th><th scope="col">분야</th><th scope="col">상태</th><th scope="col">건수</th><th scope="col">수집일 · 갱신</th><th scope="col">이용조건</th></tr></thead>
 <tbody id="rows"></tbody></table></div>
 <div class="row"><button id="more" hidden>100건 더 보기</button></div>
 <p class="note" style="margin-top:24px">분야는 자료 이름으로 자동 분류한 것이라 "(미분류)"가 많습니다. 분야로 안 나오면 이름으로 검색하세요. 비공개로 옮긴 자료는 폴더에 meta.json 만 있습니다.</p>
@@ -86,7 +86,7 @@ function draw(){
     const folder=`https://github.com/altarry-prog/${encodeURIComponent(r["저장소"])}/tree/main/${r["폴더"].split("/").map(encodeURIComponent).join("/")}`;
     const src=safeUrl(r["원천"]);
     return `<tr><td><a href="${esc(folder)}">${esc(r["자료"])}</a><br><small>${esc(r["저장소"])} · ${esc(r["폴더"])}${src?` · <a href="${esc(src)}" rel="noopener">원천</a>`:""}</small></td>`
-      +`<td>${esc(r["분야"])}</td><td>${esc(r["상태"])}</td><td class="n">${esc(fmt(r["건수"]))}</td><td>${esc(r["수집일"])}<br><small>${r["기준일"]?"기준 "+esc(r["기준일"]):""}</small></td><td><small>${esc(r["이용조건"])}</small></td></tr>`}).join("")
+      +`<td>${esc(r["분야"])}</td><td>${esc(r["상태"])}</td><td class="n">${esc(fmt(r["건수"]))}</td><td>${esc(r["수집일"])}<br><small>${r["기준일"]?"기준 "+esc(r["기준일"]):""}${r["갱신 주기"]?`<br>${esc(r["갱신 주기"])}${r["다음 갱신"]?" · 다음 "+esc(r["다음 갱신"]):""}`:""}</small></td><td><small>${esc(r["이용조건"])}</small></td></tr>`}).join("")
     ||`<tr><td colspan="6">맞는 자료가 없습니다. 검색어를 줄이거나 분야를 "전체"로 바꿔 보세요.</td></tr>`;
   $("more").hidden=m.length<=shown;
 }
