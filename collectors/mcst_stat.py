@@ -31,9 +31,13 @@ import gzip
 import json
 import os
 import re
+import sys
 import time
 import urllib.parse
 import urllib.request
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import mcst_mdss_files as MF  # noqa: E402  (2026-12-16 서비스 목록 판정)
 
 BASE = "https://stat.mcst.go.kr"
 SRC = "https://stat.mcst.go.kr/portal/main"
@@ -258,6 +262,16 @@ def run_mdss(get, key, out, log=print, today=None, wait=1, max_id=MDSS_MAX, minu
     done_ids |= {str(i) for i in range(1, last) if str(i) not in {str(x["번호"]) for x in skipped}}
     json.dump({"날짜": listed.get("날짜") or today.isoformat(), "번호": sorted(done_ids, key=int)}, open(mp, "w", encoding="utf-8"))
     rows = old + new
+    # 2026-12-16 문화셈터 운영사 회신·사용자 결정: 마이크로데이터 서비스 목록(catalog/mdss_allow.json) 밖은
+    # 문항 정의·파일 목록도 두지 않는다(받은 코드북도 지움). 판정은 mdss-files 와 같은 함수
+    allow = MF.load_allow()
+    ok_set = {(r["번호"], r["연도"]) for r in rows if MF.allowed(r["파일이름"], r["연도"], allow)}
+    gone = sorted({f"{r['번호']}_{r['연도']}" for r in rows if (r["번호"], r["연도"]) not in ok_set})
+    rows = [r for r in rows if (r["번호"], r["연도"]) in ok_set]
+    for g in gone:
+        cp = os.path.join(md, "codebook", f"{g}.csv.gz")
+        if os.path.exists(cp):
+            os.remove(cp)
     sets = {}
     for r in rows:
         k = (r["번호"], r["연도"])
@@ -289,11 +303,12 @@ def run_mdss(get, key, out, log=print, today=None, wait=1, max_id=MDSS_MAX, minu
             s["코드북"] = "실패"
             fail.append(f"{sid}_{yr}: {str(e).replace(key, '***')[:100]}")
     lst = list(sets.values())
-    if rows:
+    if rows or gone:
         write_csv(os.path.join(md, "files.csv"), rows, ["번호", "연도", "파일종류", "파일이름", "크기", "형식코드"])
         write_csv(os.path.join(md, "catalog.csv"), lst, ["번호", "연도", "조사", "제공파일", "원자료크기", "코드북"])
     return {"조사연도": len(lst), "파일": len(rows), "코드북새로": got, "코드북실패": fail[:30],
             "코드북누적": sum(1 for x in lst if x.get("코드북") == "있음"), "건너뜀": skipped[:30],
+            "목록 밖이라 뺌(번호_연도)": gone,
             "원자료": "이 수집은 목록만. 원자료 파일은 mdss-files 워크플로가 정식 요청으로 받아 비공개 culture-research mdss/ 에 둠"}
 
 
