@@ -54,6 +54,9 @@ def name_of(r, spec=None):
     return ""
 
 
+DESC = ("나라장터 문화 분야 용역(입찰공고·사전규격·개찰결과·계약) — 계획·연구·조사·타당성·설계 용역만"
+        " + 공사 계약(works: 낱말 '도서관'만, 이름에 리모델링·증축·건립·공사 등). 계약(contract)과 공사 계약(works)은"
+        " 같은 조달청 계약정보서비스(15129427)의 다른 오퍼레이션(용역 getCntrctInfoListServcPPSSrch, 공사 getCntrctInfoListCnstwkPPSSrch)")
 LIMITS = {"bid": 95000, "result": 95000, "contract": 89000, "works": 6000, "prespec": 950}   # works 는 contract 와 같은 API → 둘 합이 95,000 안
 AUTH = re.compile(r"SERVICE_KEY|NOT_REGISTERED|UNREGISTERED|DEADLINE|LIMITED_NUMBER|\b(20|22|30|31|32)\b")
 TERMS = ["도서관", "박물관", "미술관", "문화시설", "문화예술회관", "공연장", "문화재단", "생활문화", "문화도시", "지역문화",
@@ -330,8 +333,10 @@ def run(since=(2016, 1), calls=None, minutes=50, get=http_get, out=OUT, today=No
         write_kind(out, k, rows, today)
     kleft = {k: sum(1 for m in allm for t in terms_of(k) if f"{k}|{t}|{m}" not in state["끝난"]) for k in KINDS}
     left = sum(kleft.values())
-    meta = {"자료": "나라장터 문화 분야 용역(입찰공고·사전규격·개찰결과·계약) — 계획·연구·조사·타당성·설계 용역만",
+    # 2026-12-16 목록 세션: works(공사 계약)가 함께 들어 있어 설명·오퍼레이션을 적음(오류검증 12-15 '고칠 것')
+    meta = {"자료": DESC,
             "원천": {k: f"https://www.data.go.kr/data/{v['pk']}/openapi.do" for k, v in KINDS.items()},
+            "원천 오퍼레이션": {k: v["url"].rsplit("/", 2)[-2] + "/" + v["url"].rsplit("/", 1)[-1] for k, v in KINDS.items()},
             "수집일": today.isoformat(), "기간": f"{allm[0]}~{allm[-1]}", "낱말": TERMS, "건수": {k: len(v) for k, v in data.items()},
             "이번 호출": used, "이번에 끝낸 묶음": done, "남은 것": left, "실패": len(state["실패"]),
             "종류별": {k: {"호출": kused[k], "한도": lim[k], "끝낸 묶음": kdone[k], "남은 묶음": kleft[k], **({"멈춤": stopped[k]} if k in stopped else {})} for k in KINDS},

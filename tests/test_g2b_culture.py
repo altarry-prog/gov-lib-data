@@ -238,6 +238,11 @@ class TWorks(unittest.TestCase):
             self.assertEqual([r["_id"] for r in rows], ["W1"])
             self.assertTrue(seen)
             self.assertTrue(all("cnstwkNm=%EB%8F%84%EC%84%9C%EA%B4%80&" in u for u in seen))   # 공사명 칸, 낱말은 '도서관'만
+            # 12-16: meta 설명에 공사 계약이 들어 있고, 같은 15129427 의 공사 오퍼레이션을 적는다
+            meta = json.load(open(os.path.join(d, "meta.json"), encoding="utf-8"))
+            self.assertIn("공사 계약", meta["자료"])
+            self.assertEqual(meta["원천 오퍼레이션"]["works"], "CntrctInfoService/getCntrctInfoListCnstwkPPSSrch")
+            self.assertEqual(meta["원천"]["works"], meta["원천"]["contract"])
 
 
 class TWorksReset(unittest.TestCase):

@@ -1,11 +1,18 @@
 {
- "자료": "나라장터 문화 분야 용역(입찰공고·사전규격·개찰결과·계약) — 계획·연구·조사·타당성·설계 용역만",
+ "자료": "나라장터 문화 분야 용역(입찰공고·사전규격·개찰결과·계약) — 계획·연구·조사·타당성·설계 용역만 + 공사 계약(works: 낱말 '도서관'만, 이름에 리모델링·증축·건립·공사 등). 계약(contract)과 공사 계약(works)은 같은 조달청 계약정보서비스(15129427)의 다른 오퍼레이션(용역 getCntrctInfoListServcPPSSrch, 공사 getCntrctInfoListCnstwkPPSSrch)",
  "원천": {
   "bid": "https://www.data.go.kr/data/15129394/openapi.do",
   "prespec": "https://www.data.go.kr/data/15129437/openapi.do",
   "result": "https://www.data.go.kr/data/15129397/openapi.do",
   "contract": "https://www.data.go.kr/data/15129427/openapi.do",
   "works": "https://www.data.go.kr/data/15129427/openapi.do"
+ },
+ "원천 오퍼레이션": {
+  "bid": "BidPublicInfoService02/getBidPblancListInfoServcPPSSrch02",
+  "prespec": "HrcspSsstndrdInfoService/getPublicPrcureThngInfoServcPPSSrch",
+  "result": "ScsbidInfoService/getOpengResultListInfoServcPPSSrch",
+  "contract": "CntrctInfoService/getCntrctInfoListServcPPSSrch",
+  "works": "CntrctInfoService/getCntrctInfoListCnstwkPPSSrch"
  },
  "수집일": "2026-12-15",
  "기간": "2016-01~2026-12",
