@@ -121,6 +121,16 @@ class TBigMergeKeep(unittest.TestCase):
             self.assertEqual(res["9"]["상태"], "오류")      # 앞선 건수가 없으면 새 결과 그대로
             self.assertIn("54", K.big_targets(chk))         # 다음 달 대상에서 빠지지 않음
 
+    def test_targets_include_kept_partial(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            chk = os.path.join(d, "kcisa.json")
+            json.dump({"결과": {"540": {"상태": "일부(앞선 정리본 유지)", "비고": "584쪽에서 끊김: HTTP Error 504: Gateway Timeout"},
+                              "380": {"상태": "일부(앞선 정리본 유지)", "비고": "페이지 한도 60쪽 도달"},
+                              "56": {"상태": "일부", "비고": "666쪽에서 시간 한도로 멈춤"},
+                              "92": {"상태": "성공", "비고": "끊김"}}}, open(chk, "w"))
+            self.assertEqual(K.big_targets(chk), ["380", "540"])
+
 
 class TKcisaSlow(unittest.TestCase):
     def test_probe_waits_once_more_on_timeout(self):

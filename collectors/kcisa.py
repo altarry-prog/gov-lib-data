@@ -110,7 +110,8 @@ def big_targets(check=None):
         res = json.load(open(check, encoding="utf-8"))["결과"]
     except (OSError, ValueError, KeyError):
         return []
-    return sorted((k for k, v in res.items() if v.get("상태") == "일부"
+    # 2026-12-17: '일부(앞선 정리본 유지)'(되돌린 결과)도 일부다. == 로 보면 540·380 이 대상에서 빠져 이어받기가 멈춘다
+    return sorted((k for k, v in res.items() if str(v.get("상태", "")).startswith("일부")
                    and re.search(r"페이지 한도|429|끊김", str(v.get("비고", "")))), key=lambda x: int(x) if x.isdigit() else 0)
 
 
