@@ -475,17 +475,30 @@ def run_job(job, get=http_get, max_pages=None, log=print):
 RESUME_FILE = "_resume.json"   # '_' 로 시작해 비공개로 옮길 때도 공개 쪽에 남는다(collectors/private_move.py prune)
 
 
+def load_rows_why(out):
+    """앞서 저장한 목록(list.csv / list.csv.gz)과 못 읽은 까닭. 읽으면 (줄, ""), 못 읽으면 (None, 까닭).
+    2026-12-16: kcisa-540 이 비공개에서 되돌렸다는데도 두 번 '앞서 받은 표를 못 읽어' 1쪽부터 받음 — 까닭을 남긴다.
+    박물관 설명 칸처럼 긴 칸은 csv 기본 한도(131,072자)를 넘으므로 한도를 늘려 읽는다."""
+    try:
+        csv.field_size_limit(sys.maxsize)
+    except OverflowError:
+        csv.field_size_limit(2 ** 31 - 1)
+    names = [n for n in ("list.csv.gz", "list.csv") if os.path.exists(os.path.join(out, n))]
+    if not names:
+        have = sorted(os.listdir(out)) if os.path.isdir(out) else []
+        return None, "목록 파일 없음(폴더에 " + (", ".join(have[:8]) or "아무것도 없음") + ")"
+    name = names[0]
+    opener = gzip.open if name.endswith(".gz") else open
+    try:
+        with opener(os.path.join(out, name), "rt", encoding="utf-8-sig", newline="") as f:
+            return list(csv.DictReader(f)), ""
+    except (OSError, ValueError, EOFError, csv.Error) as e:
+        return None, f"{name} 읽기 오류 {type(e).__name__}: {str(e)[:120]}"
+
+
 def load_rows(out):
     """앞서 저장한 목록(list.csv / list.csv.gz). 없거나 못 읽으면 None."""
-    for name, opener in (("list.csv.gz", gzip.open), ("list.csv", open)):
-        p = os.path.join(out, name)
-        if os.path.exists(p):
-            try:
-                with opener(p, "rt", encoding="utf-8-sig", newline="") as f:
-                    return list(csv.DictReader(f))
-            except (OSError, ValueError, csv.Error):
-                return None
-    return None
+    return load_rows_why(out)[0]
 
 
 def resume_plan(job, root):
@@ -494,7 +507,7 @@ def resume_plan(job, root):
     앞서 받은 표를 못 읽으면(비공개에서 못 되돌림) 1쪽부터 받는다 — 앞선 정리본은 save 가 줄 수를 보고 지킨다."""
     out = os.path.join(root, job["id"])
     size = (job.get("page") or ("", "", 0))[2] or 0
-    old = load_rows(out)
+    old, why = load_rows_why(out)
     try:
         with open(os.path.join(out, RESUME_FILE), encoding="utf-8") as f:
             nxt = int(json.load(f).get("다음쪽") or 1)
@@ -508,7 +521,7 @@ def resume_plan(job, root):
         except (OSError, ValueError, TypeError):
             pass
     if nxt > 1 and not old:
-        return 1, [], f"이어받기 못 함(앞서 받은 표를 못 읽어 {nxt}쪽 대신 1쪽부터)"
+        return 1, [], f"이어받기 못 함(앞서 받은 표를 못 읽어 {nxt}쪽 대신 1쪽부터 — {why})"
     return max(1, nxt - 1), old or [], ""   # 한 쪽 겹쳐 받는다(그 사이 새 글이 앞에 붙어 밀린 줄을 놓치지 않게)
 
 
@@ -530,6 +543,11 @@ def run_resumable(job, root=None, get=None, max_pages=None, log=print, today=Non
         return run_job(job, **kw)
     root = root or ROOT
     start, old, warn = resume_plan(job, root)
+    if warn and job.get("need_old"):
+        # 2026-12-16: kcisa-540 은 앞선 표(291,500줄)를 못 읽으면 1쪽부터 2시간 받아도 줄 수가 적어 버려졌다(12-14·12-15 두 번).
+        # 앞선 표가 꼭 있어야 하는 큰 자료는 받지 않고 까닭만 남긴다(앞선 정리본·다음 쪽 기록은 그대로)
+        return {"상태": "일부", "rows": [], "fields": [], "url": "", "전체건수": None, "시도": [], "다음쪽": None,
+                "비고": warn.replace("1쪽부터", "받지 않음")}
     res = run_job(dict(job, start_page=start), **kw)
     rows = res.get("rows") or []
     if not rows:
@@ -537,22 +555,31 @@ def run_resumable(job, root=None, get=None, max_pages=None, log=print, today=Non
             res["비고"] = (str(res.get("비고") or "") + " / " + warn).strip(" /")
         return res   # 한 줄도 못 받으면 다음 쪽 기록을 그대로 둔다
     seen, merged = set(), []
-    for r in [clean_row(x) for x in rows] + list(old):   # 새로 받은 줄이 앞(같은 글이면 새 것)
+    fresh = [clean_row(x) for x in rows]
+    for r in fresh + list(old):   # 새로 받은 줄이 앞(같은 글이면 새 것)
         k = row_key(job, r)
         if k not in seen:
             seen.add(k)
             merged.append(r)
+    # 2026-12-16: 원천이 쪽을 넘겨도 같은 글을 되풀이하는지 본다(kcisa-540 새 141,000줄 → 합친 7,268, mcst-press 새 12,900 → +4,761)
+    fresh_uniq = len({row_key(job, r) for r in fresh})
+    old_uniq = len({row_key(job, r) for r in old}) if old else 0
     total, nxt = res.get("전체건수"), res.get("다음쪽")
     done = nxt is None
     res["rows"] = merged
+    if old:
+        res["앞선표서로다른줄"] = old_uniq   # save: 앞선 표를 모두 품은 합본이면, 겹친 줄을 뺀 만큼 줄어도 앞선 정리본을 지키지 않는다
     res["상태"] = "성공" if done and (not total or len(merged) >= total) else "일부"
     res["fields"] = sorted(set(res.get("fields") or []) | {k for r in old[:1] for k in r})
-    bits = [f"이어받기 {start}쪽부터 새로 {len(rows)}건", f"합친 {len(merged)}" + (f"/{total}건" if total else "건"),
+    bits = [f"이어받기 {start}쪽부터 새로 {len(rows)}건(그중 서로 다른 줄 {fresh_uniq})",
+            f"합친 {len(merged)}" + (f"/{total}건" if total else "건"),
             "끝까지 받음" if done else f"다음 실행은 {nxt}쪽부터"]
     res["비고"] = " / ".join(x for x in (str(res.get("비고") or ""), warn, " · ".join(bits)) if x)
     out = os.path.join(root, job["id"])
     os.makedirs(out, exist_ok=True)
-    state = {"다음쪽": 1 if done else nxt, "날짜": today or TODAY.isoformat(), "합친건수": len(merged), "원천전체건수": total}
+    state = {"다음쪽": 1 if done else nxt, "날짜": today or TODAY.isoformat(), "합친건수": len(merged), "원천전체건수": total,
+             "시작쪽": start, "새로받은줄": len(rows), "새줄중서로다른줄": fresh_uniq,
+             "앞선줄": len(old), "앞선줄중서로다른줄": old_uniq, "앞선표": "읽음" if old else (warn or "없음")}
     if done:
         state["끝까지 받은 날"] = state["날짜"]   # 다음부터는 1쪽(최신)부터 받아 새 글만 더한다
     with open(os.path.join(out, RESUME_FILE), "w", encoding="utf-8") as f:
@@ -597,7 +624,8 @@ def save(job, res, root=ROOT, today=None):
         except (OSError, ValueError):
             old = {}
         # 2026-12-11: 앞선 것도 '일부'일 때 더 적게 받은 것이 덮었다(mcst-press 500 → 100건) → 앞선 것이 성공·일부 어느 쪽이든 더 많으면 둔다
-        if str(old.get("상태", "")).startswith(("성공", "일부")) and int(old.get("받은건수") or 0) > len(rows):
+        merged_all = res.get("앞선표서로다른줄") is not None and len(rows) >= int(res["앞선표서로다른줄"])
+        if not merged_all and str(old.get("상태", "")).startswith(("성공", "일부")) and int(old.get("받은건수") or 0) > len(rows):
             old["마지막 실패"] = {"날짜": today, "상태": "일부", "비고": str(res.get("비고", ""))[:200]}
             with open(mp, "w", encoding="utf-8") as f:
                 json.dump(old, f, ensure_ascii=False, indent=2)
