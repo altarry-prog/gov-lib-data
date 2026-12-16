@@ -56,6 +56,10 @@ def run(get=http_get, out=OUT, today=None, log=print):
         meta["상태"] = "키 없음"
         json.dump(meta, open(os.path.join(out, "reports_meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
         return meta
+    try:  # 원천이 통째로 안 될 때 앞선 목록 수를 0 으로 덮지 않게(2026-12-16 국회 API 시간 초과로 meta 가 0·실패가 됨)
+        prev = json.load(open(os.path.join(out, "reports_meta.json"), encoding="utf-8"))
+    except Exception:  # noqa: BLE001
+        prev = {}
     errs = []
     try:
         a, t, msg = pull(get, key, AUDIT, "AUDITREPORTRESULT")
@@ -81,8 +85,18 @@ def run(get=http_get, out=OUT, today=None, log=print):
     if small:
         write(os.path.join(out, "small_research.csv"), small)
     meta["소규모 연구용역 결과보고서"] = {"건수": len(small), "문화": sum(1 for r in small if r["문화"]), "대": list(UNITS.values())}
+    kept = []
+    if "국정감사 결과보고서" not in meta and prev.get("국정감사 결과보고서"):
+        meta["국정감사 결과보고서"] = dict(prev["국정감사 결과보고서"], **{"앞선 수집일": prev.get("앞선 수집일") or prev.get("수집일")})
+        kept.append("국정감사")
+    if not small and (prev.get("소규모 연구용역 결과보고서") or {}).get("건수"):
+        meta["소규모 연구용역 결과보고서"] = dict(prev["소규모 연구용역 결과보고서"], **{"앞선 수집일": prev.get("앞선 수집일") or prev.get("수집일")})
+        kept.append("소규모 연구용역")
     meta["오류"] = errs
-    meta["상태"] = "성공" if not errs else ("일부" if (small or meta.get("국정감사 결과보고서")) else "실패")
+    if kept:
+        meta["앞선 목록 유지"] = kept   # 목록 파일(csv)은 이번에 쓰지 않았으므로 앞선 것이 그대로 남아 있음
+    got = small or (meta.get("국정감사 결과보고서") and "국정감사" not in kept)
+    meta["상태"] = "성공" if not errs else ("일부" if got else ("일부(앞선 목록 유지)" if kept else "실패"))
     json.dump(meta, open(os.path.join(out, "reports_meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     log(json.dumps({k: meta.get(k) for k in ("국정감사 결과보고서", "소규모 연구용역 결과보고서", "상태")}, ensure_ascii=False))
     return meta
