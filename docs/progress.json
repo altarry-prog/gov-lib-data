@@ -1,5 +1,5 @@
 {
- "갱신": "2026-12-16 22:16",
+ "갱신": "2026-12-17 00:20",
  "전체 진행률": 97.3,
  "워크플로 수": 26,
  "셈법": "워크플로마다 받은 것/받을 것(모르면 마지막 상태로 100·50·0) — 전체는 평균",
@@ -199,7 +199,8 @@
    "비고": "글 목록 5,512건 · arko-notice 4440 · korean-report 1055 · seoul-competition-plan 0 · seoul-competition-result 17 · slibrary-best 0 · slibrary-data 0 · slibrary-notice 0",
    "셈법": "수량",
    "받은 것": "공공 게시판 글 목록 5,512건(제목·날짜·주소) — 한국문화예술위원회 공지사항 4,440 · 국립국어원 연구·조사 보고서 1,055 · 공공건축물 설계공모 심사결과 17",
-   "예상": "속도 재는 중"
+   "예상": "최근 48시간 늘지 않음",
+   "멈춤 이유": "글 목록 5,512건 · arko-notice 4440 · korean-report 1055 · seoul-competition-plan 0 · seoul-competition-result 17 · slibrary-best 0 · slibrary-data 0 · slibrary-notice 0"
   },
   {
    "워크플로": "browser",
@@ -258,8 +259,8 @@
    "비고": "총람·서울·KOPIS 등 28/30종 · 못 받음: arte-groups, mcst-press",
    "셈법": "수량",
    "받은 것": "문화 API 목록 23종 57,812줄(문화기반시설 총람·서울 도서관·KOPIS 공연장·독립서점 등)",
-   "예상": "다음 실행 때 다시 — arte-groups:  끊김: HTTP Error 503: Service Unavailable, mcst-press: 12900건 · 합친 7462/141075건 · 다음 실행은 165쪽부터",
-   "멈춤 이유": "다음 실행 때 다시 — arte-groups:  끊김: HTTP Error 503: Service Unavailable, mcst-press: 12900건 · 합친 7462/141075건 · 다음 실행은 165쪽부터"
+   "예상": "다음 실행 때 다시 — arte-groups:  끊김: HTTP Error 503: Service Unavailable, mcst-press: 8800) · 합친 25988/141075건 · 다음 실행은 352쪽부터",
+   "멈춤 이유": "다음 실행 때 다시 — arte-groups:  끊김: HTTP Error 503: Service Unavailable, mcst-press: 8800) · 합친 25988/141075건 · 다음 실행은 352쪽부터"
   }
  ]
 }
