@@ -11,17 +11,17 @@
  "이번에 받음": 0,
  "자료 없음": 881,
  "실패": [
-  "2022 강원 (시도 전체): <urlopen error timed out>",
-  "2022 경기 (시도 전체): <urlopen error timed out>",
-  "2022 경남 (시도 전체): HTTP Error 404: 404",
+  "2022 강원 (시도 전체): HTTP Error 404: 404",
+  "2022 경기 (시도 전체): HTTP Error 404: 404",
+  "2022 경남 (시도 전체): <urlopen error timed out>",
   "2022 경북 (시도 전체): <urlopen error timed out>",
-  "2022 광주 (시도 전체): HTTP Error 404: 404",
+  "2022 광주 (시도 전체): <urlopen error timed out>",
   "2022 대구 (시도 전체): HTTP Error 404: 404",
-  "2022 대전 (시도 전체): <urlopen error timed out>",
+  "2022 대전 (시도 전체): HTTP Error 404: 404",
   "2022 부산 (시도 전체): HTTP Error 404: 404",
   "2022 서울 (시도 전체): HTTP Error 404: 404",
   "2022 세종 (시도 전체): HTTP Error 404: 404",
-  "2022 울산 (시도 전체): HTTP Error 404: 404"
+  "2022 울산 (시도 전체): <urlopen error timed out>"
  ],
  "상태": "일부(이어서 받음)",
  "뺀 칸": "사람 이름·전화 등(culture_api.DROP)",
