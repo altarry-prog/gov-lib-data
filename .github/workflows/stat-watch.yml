@@ -1,0 +1,43 @@
+name: stat-watch
+# 통계 누리집 새 글 감시(catalog/stat_watch.json). 매일 목록 첫 쪽만 보고, 새 글이 있으면 그 수집 워크플로를 부른다(2026-12-16).
+on:
+  schedule:
+    - cron: "13 23 * * *"   # 매일 08:13(한국 시간) — 07:51 수집 점검 뒤, 09:37 수집 세션 전
+  workflow_dispatch:
+    inputs:
+      only: { description: "쉼표로 구분한 감시 id(비우면 전부)", required: false, default: "" }
+permissions:
+  contents: write
+  actions: write
+concurrency: { group: "${{ github.workflow }}", cancel-in-progress: false }   # 워크플로마다 따로 줄 섬
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: 시험
+        run: python3 -m unittest tests.test_stat_watch
+      - name: 감시
+        env: { ONLY: "${{ github.event.inputs.only }}" }
+        run: python3 -u collectors/stat_watch.py --only "$ONLY"
+      - name: 반영
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name "gov-lib-data bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/_watch/stat_watch.json data/_watch/stat_watch_new.csv 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -qm "stat-watch: $(date +%F)"
+          for i in 1 2 3 4 5; do git pull --rebase --autostash -q && git push -q && exit 0; sleep $((i*10)); done
+          echo "::warning::반영 실패"
+      - name: 새 글이 있는 수집 부르기
+        if: ${{ !cancelled() }}
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          python3 -c "import json;[print(w+'\t'+json.dumps(i)) for w,i in json.load(open('data/_watch/_dispatch.json')).items()]" | while IFS=$'\t' read -r wf inp; do
+            args=$(python3 -c "import json,sys;print(' '.join(f'-f {k}={v}' for k,v in json.loads(sys.argv[1]).items()))" "$inp")
+            gh workflow run "$wf" --ref main -R "${{ github.repository }}" $args && echo "부름: $wf $args" || echo "::warning::$wf 부르기 실패"
+          done

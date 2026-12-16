@@ -1,0 +1,18 @@
+{
+ "설명": "통계 누리집 새 글 감시(2026-12-16 사용자: 문화셈터에 새 보고서가 올라왔는데 매월 수집만 돌아 늦게 받음 → 웹 감시로 다른 통계 누리집도 잘 받게). collectors/stat_watch.py 가 매일 목록 첫 쪽만 보고, 새 글이 있으면 data/_watch/stat_watch_new.csv 에 적고 '부를 워크플로'가 있으면 그 수집을 부른다(stat-watch 워크플로). 처음 보는 감시는 지금 있는 글을 '본 것'으로만 적고 부르지 않는다. 새 감시는 여기에 한 줄씩 더한다 — kind json(목록 API) 또는 html(게시판 목록, item 은 글 주소 정규식).",
+ "watch": [
+  {"id": "mcst-report", "이름": "문화셈터 통계보고서(공공도서관 통계조사·국민독서실태조사·관광 등)", "kind": "json",
+   "url": "https://stat.mcst.go.kr/portal/api/statReport/home/list?count=60",
+   "키": "reportId", "제목": "title", "날짜": "createDate",
+   "부를 워크플로": "mcst-reports.yml", "확인": "2026-12-16 목록 API 응답 확인(348건, 최신 RPT-1000350 2026-12-15)"},
+  {"id": "slibrary-data", "이름": "작은도서관 자료실(실태조사·통계·매뉴얼)", "kind": "html",
+   "url": "https://www.mcst.go.kr/slibrary/helper/data?&type=&title=&currentPage=1", "item": "/slibrary/helper/data/\\d+",
+   "부를 워크플로": "web-boards.yml", "입력": {"only": "slibrary-data"}, "확인": "web-boards 가 Actions 에서 받는 게시판(12-02부터)"},
+  {"id": "slibrary-notice", "이름": "작은도서관 공지(실태조사 결과·공모 선정)", "kind": "html",
+   "url": "https://www.mcst.go.kr/slibrary/helper/notice?currentPage=1", "item": "/slibrary/helper/notice/\\d+",
+   "부를 워크플로": "web-boards.yml", "입력": {"only": "slibrary-notice"}, "확인": "web-boards 가 Actions 에서 받는 게시판(12-02부터)"},
+  {"id": "libsta", "이름": "국가도서관통계시스템 첫 화면(공지·통계 발표)", "kind": "html",
+   "url": "https://www.mcst.go.kr/libsta/", "item": "libsta/.*(notice|board|bbs|Notice|Board)",
+   "확인": "미확인 — www.libsta.go.kr 가 이 주소로 옮김(12-16 확인), 글 주소 모양은 첫 실행 결과로 맞춤. 알림만(부르는 수집 없음)"}
+ ]
+}
