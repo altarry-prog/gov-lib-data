@@ -143,3 +143,6 @@ class TBundleAndFill(unittest.TestCase):
         import datetime as dt
         g, n, wf = U.refresh_of("gov-lib-data", "data/gg", ref, dt.datetime(2026, 12, 17, tzinfo=dt.timezone.utc))
         self.assertEqual((g, wf), ("매월", "gg"))
+        g2, n2, wf2 = U.refresh_of("gov-lib-data", "data/gg/CSST", ref, dt.datetime(2026, 12, 17, tzinfo=dt.timezone.utc))
+        self.assertEqual((g2, n2, wf2), (g, n, wf))   # 하위 폴더도 윗 폴더 규칙(2026-12-18)
+        self.assertEqual(U.refresh_of("gov-lib-data", "data/없는것/CSST", ref, dt.datetime(2026, 12, 17, tzinfo=dt.timezone.utc)), ("미정", "", ""))
