@@ -100,6 +100,10 @@ class TRefresh(unittest.TestCase):
         self.assertEqual(U.refresh_of("gov-lib-data", "data/libsta", ref, now), ("연 1회", "", "culture-stats"))
         self.assertEqual(U.refresh_of("gov-lib-data", "data/없는것", ref, now), ("미정", "", ""))
         self.assertEqual(U.refresh_of("culture-standard", "data/clip", ref, now), ("미정", "", ""))   # 저장소 없는 규칙은 gov-lib-data 만
+        # 묶음 하위 폴더는 윗 폴더 규칙을 따름(2026-12-17)
+        self.assertEqual(U.refresh_of("gov-lib-data", "data/clip/어떤표", ref, now), ("매월", "2027-01-04", "clip-boards"))
+        self.assertEqual(U.refresh_of("gov-lib-data", "data/없는묶음/어떤표", ref, now), ("미정", "", ""))
+        self.assertEqual(U.refresh_of("culture-standard", "data/clip/어떤표", ref, now), ("미정", "", ""))
 
     def test_repo_rules_cover_every_index_row(self):
         import unify as U

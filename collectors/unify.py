@@ -182,20 +182,23 @@ def cron_next(cron, now):
 
 
 def refresh_of(repo, folder, refresh, now):
-    """(갱신 주기, 다음 갱신 한국 날짜, 워크플로). 맞는 규칙이 없으면 ('미정', '', '')."""
-    name = folder.rstrip("/").split("/")[-1]
-    for r in refresh["규칙"]:
-        if r.get("저장소") and r["저장소"] != repo:
-            continue
-        if not r.get("저장소") and repo != "gov-lib-data":
-            continue
-        if not re.search(r.get("폴더", "$^"), name):
-            continue
-        wf = r.get("워크플로", "")
-        cron = refresh["cron"].get(wf, "")
-        grade = r.get("주기") or cron_grade(cron) or "미정"
-        nxt = "" if r.get("다음") is False else cron_next(cron, now)
-        return grade, nxt, wf
+    """(갱신 주기, 다음 갱신 한국 날짜, 워크플로). 맞는 규칙이 없으면 ('미정', '', '').
+    묶음 하위 폴더(data/gg/<표>, data/intl/<표> 등)는 제 이름에 맞는 규칙이 없으면 윗 폴더 이름으로 다시 본다
+    (2026-12-17 수집 세션: #238 묶음 하위 52줄이 '미정'이 되어 시험이 깨짐)."""
+    parts = [p for p in folder.strip("/").split("/") if p and p != "data"]
+    for name in reversed(parts or [""]):
+        for r in refresh["규칙"]:
+            if r.get("저장소") and r["저장소"] != repo:
+                continue
+            if not r.get("저장소") and repo != "gov-lib-data":
+                continue
+            if not re.search(r.get("폴더", "$^"), name):
+                continue
+            wf = r.get("워크플로", "")
+            cron = refresh["cron"].get(wf, "")
+            grade = r.get("주기") or cron_grade(cron) or "미정"
+            nxt = "" if r.get("다음") is False else cron_next(cron, now)
+            return grade, nxt, wf
     return "미정", "", ""
 
 
