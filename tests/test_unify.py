@@ -109,3 +109,37 @@ class TRefresh(unittest.TestCase):
         idx = json.load(open(os.path.join(os.path.dirname(__file__), "..", "catalog", "all_index.json"), encoding="utf-8"))
         und = [r["폴더"] for r in idx["자료"] if U.refresh_of(r["저장소"], r["폴더"], ref, __import__("datetime").datetime.now(__import__("datetime").timezone.utc))[0] == "미정"]
         self.assertLessEqual(len(und), 20, und[:20])   # 새 폴더가 생기면 규칙에 더한다(목록 세션). 몇 개는 다음 목록 세션까지 봐줌
+
+
+class TBundleAndFill(unittest.TestCase):
+    """2026-12-17 목록 세션: 묶음 폴더는 하위 폴더마다 한 줄, meta 빈 이름·표 모양 원천은 meta_fill 로."""
+    def test_bundle_rows_and_fill(self):
+        with tempfile.TemporaryDirectory() as root:
+            w(os.path.join(root, "data/population/by_sigungu.csv"), "시도,시군구,행정기관코드,총인구\n경기도,부천시,4119000000,750000\n")
+            w(os.path.join(root, "data/population/meta.json"), json.dumps({"수집일": "2026-11-29"}))
+            w(os.path.join(root, "data/gg/A/meta.json"), json.dumps({"자료": "경기 공연장", "원천": "u1", "상태": "성공"}))
+            w(os.path.join(root, "data/gg/A/by_sigungu.csv"), "시도,시군구,값\n경기,부천시,3\n")
+            w(os.path.join(root, "data/gg/B/meta.json"), json.dumps({"자료": "경기 도서관", "원천": "u2", "상태": "일부"}))
+            os.makedirs(os.path.join(root, "data/gg/_tmp"))
+            w(os.path.join(root, "data/agency_reports/meta.json"), json.dumps({"원천": {"kpipa": {"건수": 1}}, "상태": "완료"}))
+            w(os.path.join(root, "data/mcst/meta.json"), json.dumps({"원천": "문화셈터", "상태": "완료"}))
+            w(os.path.join(root, "catalog/meta_fill.json"), json.dumps({"폴더": {
+                "agency_reports": {"자료": "기관 보고서 목록", "원천": "https://a · https://b", "이용조건": "목록만"},
+                "mcst": {"자료": "문화셈터 목록", "원천": "덮으면 안 됨"}}}))
+            U.run(root, today="2026-12-17", log=lambda *a: None)
+            idx = {r["폴더"]: r for r in json.load(open(os.path.join(root, "catalog/all_index.json"), encoding="utf-8"))["자료"]}
+            self.assertNotIn("data/gg", idx)
+            self.assertEqual(idx["data/gg/A"]["자료"], "경기 공연장")
+            self.assertEqual(idx["data/gg/B"]["상태"], "일부")
+            self.assertNotIn("data/gg/_tmp", idx)
+            ar = idx["data/agency_reports"]
+            self.assertEqual((ar["자료"], ar["원천"], ar["이용조건"]), ("기관 보고서 목록", "https://a · https://b", "목록만"))
+            self.assertEqual((idx["data/mcst"]["자료"], idx["data/mcst"]["원천"]), ("문화셈터 목록", "문화셈터"))   # meta 원천이 먼저
+            rows = list(csv.DictReader(open(os.path.join(root, "data/unified/by_sigungu.csv"), encoding="utf-8-sig")))
+            self.assertFalse(any(r["자료id"] == "A" for r in rows))   # 묶음 하위는 아직 긴 표에 넣지 않음
+
+    def test_bundle_refresh_uses_parent_rule(self):
+        ref = {"규칙": [{"폴더": "^gg$", "워크플로": "gg"}], "cron": {"gg": "0 1 13 * *"}}
+        import datetime as dt
+        g, n, wf = U.refresh_of("gov-lib-data", "data/gg", ref, dt.datetime(2026, 12, 17, tzinfo=dt.timezone.utc))
+        self.assertEqual((g, wf), ("매월", "gg"))
