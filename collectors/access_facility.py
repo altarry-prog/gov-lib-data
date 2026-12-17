@@ -145,7 +145,8 @@ def run(out=OUT, key=None, get=http_get, minutes=40, today=None, log=print, wait
     today = today or dt.date.today()
     os.makedirs(out, exist_ok=True)
     meta = {"자료": "장애인편의시설 현황 중 도서관(편의시설 기구표)", "원천": "https://www.data.go.kr/data/15092317/openapi.do", "수집일": today.isoformat(),
-            "이용조건": "공공데이터포털 이용허락범위 제한 없음(출처: 한국사회보장정보원)", "뺀 칸": "상세 주소·좌표·대표자·연락처"}
+            "이용조건": "공공데이터포털 이용허락범위 제한 없음(출처: 한국사회보장정보원)", "뺀 칸": "상세 주소·좌표·대표자·연락처",
+            "비고": "기구표: 원천(getFacInfoOpenApiJpEvalInfoList)이 한 시설에 같은 기구 목록을 순서만 바꿔 여러 항목으로 줌(쪽 넘김·합치기 탓 아님) → 기구 이름을 한 번씩만 남김(2026-12-17)"}
     if not key:
         meta["상태"] = "키 없음"
         json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)

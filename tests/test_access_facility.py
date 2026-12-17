@@ -66,9 +66,10 @@ class T(unittest.TestCase):
                 return LIST if q["siDoNm"] == "경기도" else "<facInfoList></facInfoList>"
             return rep
         with tempfile.TemporaryDirectory() as d:
-            A.run(out=d, key="K7", get=get, today=dt.date(2026, 12, 7), log=lambda *a: None, wait=0)
+            m = A.run(out=d, key="K7", get=get, today=dt.date(2026, 12, 7), log=lambda *a: None, wait=0)
             rows = list(csv.DictReader(open(os.path.join(d, "library.csv"), encoding="utf-8-sig")))
             self.assertEqual(rows[0]["기구표"], "장애인사용가능화장실, 승강기")
+            self.assertIn("한 번씩만", m["비고"])
             with open(os.path.join(d, "library.csv"), "w", encoding="utf-8-sig", newline="") as f:
                 w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader()
                 w.writerow({**rows[0], "기구표": "승강기, 안내설비, 승강기, 안내설비"})
