@@ -146,3 +146,21 @@ class TBundleAndFill(unittest.TestCase):
         g2, n2, wf2 = U.refresh_of("gov-lib-data", "data/gg/CSST", ref, dt.datetime(2026, 12, 17, tzinfo=dt.timezone.utc))
         self.assertEqual((g2, n2, wf2), (g, n, wf))   # 하위 폴더도 윗 폴더 규칙(2026-12-18)
         self.assertEqual(U.refresh_of("gov-lib-data", "data/없는것/CSST", ref, dt.datetime(2026, 12, 17, tzinfo=dt.timezone.utc)), ("미정", "", ""))
+
+
+class TMadeAndListSource(unittest.TestCase):
+    """2026-12-18 목록 세션: 만든 자료는 '만든 날'을 수집일로, 원천 주소 목록은 한 줄로."""
+    def test_made_date_and_list_source(self):
+        with tempfile.TemporaryDirectory() as root:
+            w(os.path.join(root, "data/population/by_sigungu.csv"), "시도,시군구,행정기관코드,총인구\n경기도,부천시,4119000000,750000\n")
+            w(os.path.join(root, "data/population/meta.json"), json.dumps({"수집일": "2026-11-29"}))
+            w(os.path.join(root, "data/indicators/meta.json"), json.dumps({"자료": "근거 숫자 표", "만든 날": "2026-12-17", "원천": ["https://a", "https://b"], "상태": "완료"}))
+            w(os.path.join(root, "data/intl/fi/meta.json"), json.dumps({"자료": "핀란드", "상태": "접속 안 됨", "수집일": "2026-12-16"}))
+            w(os.path.join(root, "catalog/meta_fill.json"), json.dumps({"폴더": {"intl/fi": {"원천": "https://fi"}}}))
+            U.run(root, today="2026-12-18", log=lambda *a: None)
+            idx = {r["폴더"]: r for r in json.load(open(os.path.join(root, "catalog/all_index.json"), encoding="utf-8"))["자료"]}
+            self.assertEqual(idx["data/indicators"]["수집일"], "2026-12-17")
+            self.assertEqual(idx["data/indicators"]["원천"], "https://a · https://b")
+            self.assertEqual(idx["data/intl/fi"]["원천"], "https://fi")
+        self.assertEqual(U.text_or({"bid": "https://x", "result": "https://y"}), "bid: https://x · result: https://y")
+        self.assertEqual(U.text_or({"kpipa": {"건수": 1}}), {"kpipa": {"건수": 1}})   # 값이 표면 그대로(meta_fill 로)

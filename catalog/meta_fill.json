@@ -1,5 +1,5 @@
 {
- "설명": "색인(catalog/all_index.json) 채우기 규칙(2026-12-17 목록 세션). meta.json 에 '자료'(이름)·'원천'·'이용조건'이 없거나 글자가 아닐 때(표·목록)만 여기 값을 쓴다. meta 에 값이 있으면 meta 가 먼저다. 키는 data/ 뒤 폴더 경로(data/mcst → mcst, 묶음 하위 data/intl/estat → intl/estat). 수집기가 meta 를 고치면 이 줄은 지워도 된다. 값은 각 폴더 meta.json 의 원천·원천주소·이용조건에서 옮겼다(새로 지은 사실 없음).",
+ "설명": "색인(catalog/all_index.json) 채우기 규칙(2026-12-17 목록 세션). meta.json 에 '자료'(이름)·'원천'·'이용조건'이 없거나 글자가 아닐 때(표·목록)만 여기 값을 쓴다. meta 에 값이 있으면 meta 가 먼저다. 키는 data/ 뒤 폴더 경로(data/mcst → mcst, 묶음 하위 data/intl/estat → intl/estat). 수집기가 meta 를 고치면 이 줄은 지워도 된다. 값은 각 폴더 meta.json 의 원천·원천주소·이용조건에서 옮겼다(새로 지은 사실 없음). 2026-12-18: intl/fi·fr·us 원천은 collectors/intl_ods.py 의 호출 주소, collection_policy_docs 는 문서 목록 파일을 가리킴.",
  "폴더": {
   "agency_reports": {
    "자료": "출판·문화관광 연구기관 보고서 목록(한국출판문화산업진흥원·한국문화관광연구원)",
@@ -35,6 +35,18 @@
   },
   "intl/imls": {
    "자료": "미국 IMLS 공공도서관 조사(Public Libraries Survey, 주별·전국)"
+  },
+  "intl/fi": {
+   "원천": "https://www.avoindata.fi/data/api/3/action/package_search"
+  },
+  "intl/fr": {
+   "원천": "https://www.data.gouv.fr/api/1/organizations/ministere-de-la-culture/datasets/"
+  },
+  "intl/us": {
+   "원천": "https://catalog.data.gov/api/3/action/package_search"
+  },
+  "collection_policy_docs": {
+   "원천": "문서마다 원천 주소가 다름 — gov-lib-data catalog/collection_policy.json '문서'(26건)"
   }
  }
 }
