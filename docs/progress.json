@@ -1,5 +1,5 @@
 {
- "갱신": "2026-12-17 10:11",
+ "갱신": "2026-12-17 10:32",
  "전체 진행률": 98.9,
  "워크플로 수": 26,
  "셈법": "워크플로마다 받은 것/받을 것(모르면 마지막 상태로 100·50·0) — 전체는 평균",
@@ -256,8 +256,8 @@
    "비고": "총람·서울·KOPIS 등 28/30종 · 못 받음: arte-groups, mcst-press",
    "셈법": "수량",
    "받은 것": "문화 API 목록 23종 57,812줄(문화기반시설 총람·서울 도서관·KOPIS 공연장·독립서점 등)",
-   "예상": "다음 실행 때 다시 — arte-groups:  끊김: HTTP Error 503: Service Unavailable, mcst-press: 8800) · 합친 25988/141075건 · 다음 실행은 352쪽부터",
-   "멈춤 이유": "다음 실행 때 다시 — arte-groups:  끊김: HTTP Error 503: Service Unavailable, mcst-press: 8800) · 합친 25988/141075건 · 다음 실행은 352쪽부터"
+   "예상": "다음 실행 때 다시 — arte-groups:  끊김: HTTP Error 503: Service Unavailable, mcst-press: 9500) · 합친 45379/141095건 · 다음 실행은 546쪽부터",
+   "멈춤 이유": "다음 실행 때 다시 — arte-groups:  끊김: HTTP Error 503: Service Unavailable, mcst-press: 9500) · 합친 45379/141095건 · 다음 실행은 546쪽부터"
   }
  ]
 }
