@@ -367,8 +367,17 @@ def check(get=http_get, today=None, term="도서관", out=os.path.join(ROOT, "da
         except Exception as e:  # noqa: BLE001
             res[k] = {"오류": redact(e, key)[:160]}
         r = res[k]
-        bad = r.get("받은 줄") is None or (r.get("오류") and (AUTH.search(str(r["오류"]) + str(r.get("응답 앞부분", ""))) or "429" in str(r["오류"])))
-        r["키"] = "됨" if not bad else ("한도(429)" if "429" in str(r.get("오류", "")) else "안 됨")
+        err = str(r.get("오류", "")) + str(r.get("응답 앞부분", ""))
+        bad = r.get("받은 줄") is None or (r.get("오류") and (AUTH.search(err) or "429" in str(r["오류"])))
+        if not bad:
+            r["키"] = "됨"
+        elif "429" in str(r.get("오류", "")):
+            r["키"] = "한도(429)"
+        elif r.get("받은 줄") is None and not AUTH.search(err):
+            # 2026-12-17: 원천 시간 초과(timed out)·끊김을 '안 됨'으로 적어 --skip-bad-key 가 다섯 종류를 다 건너뜀(그날 호출 0) → 망 오류는 '확인 못 함'(건너뛰지 않음)
+            r["키"] = "확인 못 함(망 오류)"
+        else:
+            r["키"] = "안 됨"
     os.makedirs(os.path.dirname(out), exist_ok=True)
     json.dump({"확인일": today.isoformat(), "기간": f"{a}~{b}", "낱말": term, "결과": res}, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(json.dumps(res, ensure_ascii=False))
