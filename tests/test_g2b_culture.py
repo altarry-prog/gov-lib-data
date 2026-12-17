@@ -192,6 +192,22 @@ class TQuota(unittest.TestCase):
             self.assertEqual(r["prespec"]["키"], "안 됨")
             self.assertEqual(r["contract"]["키"], "한도(429)")
 
+    def test_check_timeout_is_not_bad_key(self):
+        # 2026-12-17: 다섯 종류가 모두 시간 초과 → '안 됨'으로 적혀 run --skip-bad-key 가 다 건너뜀. 망 오류는 건너뛰지 않는다
+        def get(u):
+            if "BidPublicInfoService" in u:
+                raise OSError("<urlopen error timed out>")
+            if "HrcspSsstndrdInfoService" in u:
+                return "<OpenAPI_ServiceResponse><cmmMsgHeader><returnReasonCode>30</returnReasonCode><returnAuthMsg>SERVICE_KEY_IS_NOT_REGISTERED_ERROR</returnAuthMsg></cmmMsgHeader></OpenAPI_ServiceResponse>"
+            raise OSError("Remote end closed connection without response")
+        with tempfile.TemporaryDirectory() as d:
+            r = G.check(get=get, today=dt.date(2026, 12, 17), out=os.path.join(d, "c.json"))
+            self.assertEqual(r["bid"]["키"], "확인 못 함(망 오류)")
+            self.assertEqual(r["result"]["키"], "확인 못 함(망 오류)")
+            self.assertEqual(r["prespec"]["키"], "안 됨")
+            skip = tuple(k for k, v in r.items() if v.get("키") == "안 됨")
+            self.assertEqual(skip, ("prespec",))
+
 
 class TYearFiles(unittest.TestCase):
     def test_old_years_go_to_own_files_and_come_back(self):
