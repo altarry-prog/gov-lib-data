@@ -1,6 +1,6 @@
 ﻿출처종류,id,이름,칸,단계
 데이터셋,gov-lib-data/data/access_facility,장애인편의시설 현황 중 도서관(편의시설 기구표),B1,1
-데이터셋,gov-lib-data/data/agency_reports,agency_reports,,1
+데이터셋,gov-lib-data/data/agency_reports,출판·문화관광 연구기관 보고서 목록(한국출판문화산업진흥원·한국문화관광연구원),C1 E1,1 3
 데이터셋,gov-lib-data/data/arte-groups,문화예술교육 자원지도 단체,H3,7
 데이터셋,gov-lib-data/data/assembly,국회 문화 분야 의원발의 법률안(20~22대),H4,3
 데이터셋,gov-lib-data/data/building,공공도서관 건축물대장(표제부) 준공연도·연면적,A7 B1,4
@@ -23,12 +23,55 @@
 데이터셋,gov-lib-data/data/facility_link,공공도서관 시설 ID 잇기(국가도서관통계 결과표 기준),B1,1 8
 데이터셋,gov-lib-data/data/facility_space,문화기반시설 건립·공간 지표(연면적·부지·직원·이용자),B7,1 2 4 5 8
 데이터셋,gov-lib-data/data/g2b_culture,"나라장터 문화 분야 용역(입찰공고·사전규격·개찰결과·계약) — 계획·연구·조사·타당성·설계 용역만 + 공사 계약(works: 낱말 '도서관'만, 이름에 리모델링·증축·건립·공사 등). 계약(contract)과 공사 ",B1,1 3 4
-데이터셋,gov-lib-data/data/gg,gg,,1
+데이터셋,gov-lib-data/data/gg/CSST,경기도 문화시설지 현황,B7,1
+데이터셋,gov-lib-data/data/gg/CulturalAssetsRepair,문화재 수리업체 현황,D1,1
+데이터셋,gov-lib-data/data/gg/CultureArtCorporation,문화예술법인 현황,,1 3
+데이터셋,gov-lib-data/data/gg/CultureAssemblyRoom,문화예술회관 현황,,1
+데이터셋,gov-lib-data/data/gg/CultureFestival,문화축제 현황(제공표준),H1,1 7
+데이터셋,gov-lib-data/data/gg/FreshwaterFishMoveExhibitOp,민물고기 이동전시 운영 현황,,1 5
+데이터셋,gov-lib-data/data/gg/GGLIFELONGSTM,경기도 평생교육 법령 기관 현황,H3 H4,1 3 7
+데이터셋,gov-lib-data/data/gg/GgAdministlibrryRea,경기도 행정도서관 구독목록 현황,B1,1
+데이터셋,gov-lib-data/data/gg/Ggbrlllibrry,점자도서관 현황,B1,1
+데이터셋,gov-lib-data/data/gg/Ggdspsnphstrnfaclt,장애인 체육시설 현황,F1,1
+데이터셋,gov-lib-data/data/gg/Gglibrryprovsnservc,책나래서비스 제공도서관 현황,B1,1
+데이터셋,gov-lib-data/data/gg/HTST,경기도 역사관광지 현황,E1,1
+데이터셋,gov-lib-data/data/gg/Lflrnngcty,평생학습마을 현황,H3,1
+데이터셋,gov-lib-data/data/gg/LocalityCultureCenter,지방문화원 현황,B6,1 2
+데이터셋,gov-lib-data/data/gg/MovieTheater,경기도 영화상영관 현황,C2,1
+데이터셋,gov-lib-data/data/gg/Museumartglry,박물관·미술관 현황,B3 B4,1
+데이터셋,gov-lib-data/data/gg/Pblfcltyprfplc,공중이용시설(공연장) 현황,B5,1 2
+데이터셋,gov-lib-data/data/gg/PerformPlace,공연장 현황,B5,1
+데이터셋,gov-lib-data/data/gg/PerformanceArtGroupStatus,예총지부현황,,1
+데이터셋,gov-lib-data/data/gg/Poplitloanbook,경기도 공공-지역 도서관 인기대출도서 현황,B1 C1,1 2
+데이터셋,gov-lib-data/data/gg/PubPhstFtM,경기도 공공체육시설 현황,F1,1
+데이터셋,gov-lib-data/data/gg/PublicLivelihood,공공체육시설(생활체육시설) 현황,F1,1
+데이터셋,gov-lib-data/data/gg/PublishingCompany,출판사 현황,C1,1
+데이터셋,gov-lib-data/data/gg/Schoollibrrydatahold,학교도서관 현황(자료 보유현황),B1 B2,1
+데이터셋,gov-lib-data/data/gg/Schoollibrryopert,학교도서관 현황(운영현황),B1 B2,1 5
+데이터셋,gov-lib-data/data/gg/Schoollibrryuse,학교도서관 현황(이용현황),B1 B2,1 2
+데이터셋,gov-lib-data/data/gg/Sllby,전문도서관 현황,B1 B2,1
+데이터셋,gov-lib-data/data/gg/TBGGIBLLBR,경기도 공공도서관 현황,B1,1
+데이터셋,gov-lib-data/data/gg/TBGGPHSTRNFACLTM,경기도 체육시설 현황,F1,1
+데이터셋,gov-lib-data/data/gg/Traditninvstgtn,전통사찰 현황,D1,1
 데이터셋,gov-lib-data/data/heritage,국가유산청 국가유산 목록,D1,1
 데이터셋,gov-lib-data/data/heritage-events,국가유산청 국가유산 활용 행사,D1,7
 데이터셋,gov-lib-data/data/indicators,근거 숫자 표(시군구 × 지표),,8
 데이터셋,gov-lib-data/data/indie-bookstores,전국 독립서점,C1,1
-데이터셋,gov-lib-data/data/intl,intl,,9
+데이터셋,gov-lib-data/data/intl/au,호주 정부 공개자료(data.gov.au) 중 도서관·박물관·예술·문화유산 자료,B1 B3 D1,9
+데이터셋,gov-lib-data/data/intl/ca,캐나다 정부 공개자료(open.canada.ca) 중 도서관·박물관·문화유산·예술 자료,B1 B3 D1,9
+데이터셋,gov-lib-data/data/intl/de,독일 정부 공개자료(GovData) 중 도서관·박물관·문화 자료,B1 B3,9
+데이터셋,gov-lib-data/data/intl/dk,덴마크 통계청 StatBank 도서관·박물관·문화 통계표,B1 B3,8 9
+데이터셋,gov-lib-data/data/intl/estat,일본 e-Stat 사회교육조사·학교도서관 현황 통계표(문부과학성),B1 B2,1 7 8 9
+데이터셋,gov-lib-data/data/intl/eurostat,Eurostat 문화 통계(문화 고용·기업·가계 문화지출·참여),H4,2 5 6 8 9
+데이터셋,gov-lib-data/data/intl/eval,"해외 정책 검증·평가 자료 목록(영국 감사원 NAO 보고서, 영국 문화부 연구·통계·평가, 재무부 사업평가 지침)",,1 3 7 8 9
+데이터셋,gov-lib-data/data/intl/fi,핀란드 정부 공개자료(avoindata.fi) 중 도서관·박물관·문화 자료,B1 B3,9
+데이터셋,gov-lib-data/data/intl/fr,프랑스 문화부 공개자료(data.gouv.fr 문화부 기관),,9
+데이터셋,gov-lib-data/data/intl/imls,"미국 IMLS 공공도서관 조사(Public Libraries Survey, 주별·전국)",B1,9
+데이터셋,gov-lib-data/data/intl/sg,싱가포르 data.gov.sg 문화·도서관·체육·관광 표(NLB·MCCY·STB·SportSG·NAC·NHB·IMDA + 통계청 문화 표),B1 E1 F1,8 9
+데이터셋,gov-lib-data/data/intl/uis,UNESCO UIS 문화 지표(문화 고용·영화관·문화유산 지출 등),C2 D1 H4,5 6 8 9
+데이터셋,gov-lib-data/data/intl/uk,영국 정부 공개자료(data.gov.uk) 중 문화·도서관·박물관·유산 기관 자료,B1 B3 D1,9
+데이터셋,gov-lib-data/data/intl/us,미국 정부 공개자료(catalog.data.gov) 중 IMLS·NEA·NEH·의회도서관·스미스소니언 자료,B1,9
+데이터셋,gov-lib-data/data/intl/us_bea,"미국 문화예술 생산 위성계정(ACPSA, BEA·NEA) — 주별 부가가치·고용·보수·입지계수, 전국 연도별 표",H4,5 9
 데이터셋,gov-lib-data/data/isbn,국립중앙도서관 ISBN 신간 월별 통계(주제·형태·독자대상·가격별 권수),B1 C1,8
 데이터셋,gov-lib-data/data/kcisa-104,한국출판문화산업진흥원_독서활동-이야기,B1 C1,1
 데이터셋,gov-lib-data/data/kcisa-106,한국출판문화산업진흥원_독서캘린더,B1 C1,1
@@ -103,11 +146,11 @@
 데이터셋,gov-lib-data/data/kopis,"KOPIS 공연 통계(지역별·장르별, 월별)",A7,8
 데이터셋,gov-lib-data/data/kopis-venues,공연시설(KOPIS),A7,1
 데이터셋,gov-lib-data/data/kosis,"KOSIS 문화 분야 통계표(찾은 낱말: 문화기반시설, 공공도서관, 작은도서관, 도서관, 박물관, 미술관, 공연, 문화예술, 예술인, 문화향수, 여가, 독서, 관광, 체육, 생활체육, 문화재, 국가유산, 콘텐츠, 출",A1 A2 A3 A4 A5 A6 A7 A8 B1 B2 B3 B4 B5 B6 B7 C1 C2 C3 C4 D1 D2 E1 F1 G1 H1 H2 H3 H4,1 2 5 6 7 8 9
-데이터셋,gov-lib-data/data/law,law,,1
+데이터셋,gov-lib-data/data/law,도서관·독서·문화 법령 원문과 연혁(법제처 국가법령정보센터),B1 H4,1 3
 데이터셋,gov-lib-data/data/library_facility,공공도서관 건립·공간 지표(연면적·부지·서비스 면적·좌석·개관년도),B1,4 8
 데이터셋,gov-lib-data/data/libsta,"국가도서관통계 공공도서관 통계(도서관별, 전국 시군구, 여러 해)",B1,8
 데이터셋,gov-lib-data/data/libsta_disabled,"국가도서관통계 장애인도서관 통계(도서관별, 전국 시군구, 여러 해)",B1,8
-데이터셋,gov-lib-data/data/libsta_ref,libsta_ref,B1,1
+데이터셋,gov-lib-data/data/libsta_ref,국가도서관통계시스템 자료실 글 목록(통계·평가·기타 자료실),B1,1 8
 데이터셋,gov-lib-data/data/libsta_small,"국가도서관통계 작은도서관 통계(도서관별, 전국 시군구, 여러 해)",B1 B2,8
 데이터셋,gov-lib-data/data/license-arts-corp,인허가 문화예술법인,,3
 데이터셋,gov-lib-data/data/license-film-screening,인허가 영화상영업,C2,1
@@ -181,25 +224,31 @@
 데이터셋,gov-lib-data/data/localdata-video_streaming_providers,인허가 비디오물시청제공업,,1
 데이터셋,gov-lib-data/data/localdata-video_viewing_rooms,인허가 비디오물감상실업,,1
 데이터셋,gov-lib-data/data/localdata-youth_game_providers,인허가 청소년게임제공업,C3,1
-데이터셋,gov-lib-data/data/lofin,lofin,H4,6
-데이터셋,gov-lib-data/data/mcst,mcst,,1
+데이터셋,gov-lib-data/data/lofin,지방재정365 공공시설 운영현황(회계연도별),H4,1 5 6
+데이터셋,gov-lib-data/data/mcst,문화셈터 통계표·통계보고서·마이크로데이터 목록(문화체육관광부),E1 F1,1 3 8
 데이터셋,gov-lib-data/data/mcst-press,문체부 및 소속기관 보도자료,,1
 데이터셋,gov-lib-data/data/nl-libraries,국립중앙도서관 도서관 정보,B1,1
 데이터셋,gov-lib-data/data/nl_saseo,국립중앙도서관 사서추천도서 목록,B1 C1,1 5
-데이터셋,gov-lib-data/data/openfiscal,openfiscal,H4,6
+데이터셋,gov-lib-data/data/openfiscal,"열린재정 중앙정부 세출예산(문화 관련 소관, 2020~2027)",H4,6
 데이터셋,gov-lib-data/data/ordinance,전국 지자체 도서관·독서 관련 자치법규 목록,B1 H4,1 3
 데이터셋,gov-lib-data/data/population,시군구 주민등록 인구(성·연령별),H4,2
 데이터셋,gov-lib-data/data/reading-rooms,공공도서관 열람실(전국 통합),B1,1
 데이터셋,gov-lib-data/data/research,공개된 정책연구용역 목록(공공데이터포털에 기관이 올린 연구용역 현황·연구보고서 자료),,1 3
-데이터셋,gov-lib-data/data/schoollib,schoollib,B2,1
+데이터셋,gov-lib-data/data/schoollib,"학교알리미 학교도서관 현황(자료보유·운영·이용, 2024~2026)",B1 B2,1 2 5
 데이터셋,gov-lib-data/data/seoul-libraries,서울시 공공도서관,B1,1
-데이터셋,gov-lib-data/data/sgis,sgis,,1
+데이터셋,gov-lib-data/data/sgis,SGIS 인구주택총조사 읍면동 인구(2020~2025),H4,2
 데이터셋,gov-lib-data/data/sports-facilities,공공체육시설(국민체육진흥공단),F1,1
 데이터셋,gov-lib-data/data/tour-culture-venues,관광정보 문화시설(TourAPI),B7 E1,1
 데이터셋,gov-lib-data/data/tour-festivals,관광정보 축제공연행사(TourAPI),A7 E1 H1,1 7
 데이터셋,gov-lib-data/data/tour-visitors,기초지자체 방문자 수(최근 30일 합),,2
 데이터셋,gov-lib-data/data/used-bookstores,전국 중고서점,C1,1
-데이터셋,gov-lib-data/data/web_boards,web_boards,,1
+데이터셋,gov-lib-data/data/web_boards/arko-notice,한국문화예술위원회 공지사항(예술지원 공모·선정 결과·사업 안내),,7
+데이터셋,gov-lib-data/data/web_boards/korean-report,국립국어원 연구·조사 보고서(국어 의식조사·언어 실태·국어 정책 연구),G1,2 3
+데이터셋,gov-lib-data/data/web_boards/seoul-competition-plan,공공건축물 설계공모 현황(문화·체육시설만),F1,1 4 7
+데이터셋,gov-lib-data/data/web_boards/seoul-competition-result,"공공건축물 설계공모 심사결과(2016~2018, 문화·체육시설만)",F1,1 4 7
+데이터셋,gov-lib-data/data/web_boards/slibrary-best,작은도서관 추천 운영사례,B1 B2,5
+데이터셋,gov-lib-data/data/web_boards/slibrary-data,작은도서관 운영정보 자료실(매뉴얼·연구·통계·법령),B1 B2 H4,1 3 5 8
+데이터셋,gov-lib-data/data/web_boards/slibrary-notice,작은도서관 공지사항(공모사업 선정 결과·실태조사),B1 B2,2 7
 데이터셋,gov-lib-data/dg/15000467-1-eventDataListJson,대전광역시 공연행사정보 · eventDataListJson,A7,1 7
 데이터셋,gov-lib-data/dg/15006969-2-getfestv,대전광역시 문화축제 정보 · 대전광역시 축제 및 행사 안내,H1,1 7
 데이터셋,gov-lib-data/dg/15034022-1-getTblClthrtStusInfo,부산광역시_구군 문화재 현황 · getTblClthrtStusInfo,D1,1
