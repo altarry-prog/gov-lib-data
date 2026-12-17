@@ -105,6 +105,23 @@ class TResume(unittest.TestCase):
             self.assertEqual(len(r["rows"]), 10)
             self.assertFalse(os.path.exists(os.path.join(d, "p", C.RESUME_FILE)))
 
+    def test_resume_past_page_cap(self):
+        # 2026-12-17: 이어받는 쪽(6쪽)이 쪽 한도(3)보다 뒤여도 받아야 한다(kcisa-540 241쪽 > 한도 60 → 한 쪽도 안 받던 문제)
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"ZZ_KEY": "K"}):
+            get, calls = self.source(total=20)
+            r = C.run_job(dict(self.job(max_pages=3), start_page=6), get=get)
+            self.assertEqual(calls[0], 6)
+            self.assertEqual(len(r["rows"]), 6)          # 6·7·8쪽(이번 실행 한도 3쪽)
+            self.assertEqual(r.get("다음쪽"), 9)
+
+    def test_resume_past_page_cap_network_error_keeps_going(self):
+        # 망 오류(7쪽 끊김)가 나도 건너뛰고 끝까지 간다
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"ZZ_KEY": "K"}):
+            get, calls = self.source(total=20, fail=(7,))
+            r = C.run_job(dict(self.job(max_pages=3, skip_pages=True), start_page=6), get=get)
+            self.assertIn(8, calls)
+            self.assertIn("건너뛴 쪽 7", r["비고"])
+
     def test_mcst_press_resumes(self):
         j = [x for x in C.JOBS if x["id"] == "mcst-press"][0]
         self.assertTrue(j.get("resume"))

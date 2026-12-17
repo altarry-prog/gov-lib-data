@@ -368,6 +368,10 @@ def run_job(job, get=http_get, max_pages=None, log=print):
             skipped, bad_run = [], 0
             # 2026-12-15: 이어받기(resume) — 앞 실행이 멈춘 쪽부터. 다음 실행이 받을 쪽은 next_page 로 돌려준다(끝까지 받았으면 None)
             start = max(1, int(job.get("start_page") or 1))
+            if start > 1:
+                # 2026-12-17: 쪽 한도는 이번 실행에서 받을 쪽 수다. kcisa-540 이 241쪽부터 이어받는데 한도 60(grow 는 첫 쪽을 받은 뒤에야
+                # 늘어남)이라 한 쪽도 안 받고 '페이지 한도 60쪽 도달'로 끝남(12-16 22:55Z) → 이어받는 쪽부터 한도를 센다
+                page_cap = start - 1 + cap
             page = start - 1
             next_page = None
             while page < page_cap:
@@ -434,7 +438,7 @@ def run_job(job, get=http_get, max_pages=None, log=print):
                 if first_len is None:
                     first_len = len(items)
                     if job.get("grow") and not max_pages and total and first_len:   # 전체 건수를 알면 필요한 쪽 수만큼 한도를 늘린다(최대 2,000쪽)
-                        page_cap = max(page_cap, min(2000, -(-total // first_len) + 1))
+                        page_cap = max(page_cap, min(max(2000, start - 1 + cap), -(-total // first_len) + 1))
                 if total is not None and (len(rows) >= total or (start > 1 and page * len(items) >= total and len(items) == first_len)):
                     reached_end = True
                     break
