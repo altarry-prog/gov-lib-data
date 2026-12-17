@@ -1,6 +1,8 @@
 """국가도서관통계시스템(www.libsta.go.kr) 공공도서관 통계를 전국 시군구·여러 해로 받는다(키 없음).
 
-원천 API: https://www.libsta.go.kr/libsta/nlstatapi/api/v1/stat (year, libGubun, region, city). 2022년 실적부터.
+원천 API: https://www.mcst.go.kr/libsta/nlstatapi/api/v1/stat (year, libGubun, region, city). 2022년 실적부터.
+2026-12-17: www.libsta.go.kr 이 www.mcst.go.kr/libsta/ 로 옮겨 갔다. 옛 주소는 301 로 넘기는데 넘긴 주소가
+/libsta/libsta/... 로 겹치고 물음표 뒤 한글을 두 번 인코딩(%25EC..)해 404·시간 초과가 났다(작은도서관 354/936 나흘 멈춤) → 새 주소로 바로 부른다.
 시군구 목록은 data/population/by_sigungu.csv 에 고정 목록(EXTRA: 인구 파일에서 빠지는 광주·전남·인천 개편 구·세종)을 더한다.
 2026-12-01(H24): 인구 파일에 기대다 31곳이 빠져 2025년 1,145관(공표 1,328관)만 받던 문제 → 시도 전체로도 한 번 받아,
 시군구 파일에 안 들어간 도서관은 <시도>-(시군구 미확인).csv 로 남겨 합계가 빠지지 않게 하고, meta 에 연도별 시도 합계를 적는다. 도서관 1줄·원래 칸 그대로, 사람 이름·전화 칸만 뺀다.
@@ -12,7 +14,7 @@ import argparse, csv, datetime as dt, json, os, sys, time, urllib.parse, urllib.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import culture_api as ca  # noqa: E402
 
-BASE = "https://www.libsta.go.kr/libsta/nlstatapi/api/v1/"
+BASE = os.environ.get("LIBSTA_BASE", "https://www.mcst.go.kr/libsta/nlstatapi/api/v1/")
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 OUT = os.path.join(ROOT, "data", "libsta")
 SHORT = {"서울특별시": "서울", "부산광역시": "부산", "대구광역시": "대구", "인천광역시": "인천", "광주광역시": "광주", "대전광역시": "대전",
@@ -26,14 +28,14 @@ class OutOfTime(Exception):
 
 def get_json(name, params, timeout=60):
     u = BASE + name + "?" + urllib.parse.urlencode(params)
-    for i in range(2):
+    for i in range(3):   # 2026-12-17: 새 주소는 한 번에 30초쯤 걸리고 가끔 끊긴다 → 세 번(5·15초 쉬고)
         try:
             with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "gov-lib-data libsta", "Accept": "application/json"}), timeout=timeout) as r:
                 return json.loads(r.read().decode("utf-8", "replace"))
         except Exception:  # noqa: BLE001
-            if i:
+            if i == 2:
                 raise
-            time.sleep(5)
+            time.sleep(5 + 10 * i)
 
 
 def rows_of(d):
@@ -96,7 +98,7 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
 
     def clean(r):
         return {k: v for k, v in ca.clean_row(r).items() if k not in drop}
-    t0, done, fails, empty = time.time(), 0, [], 0
+    t0, done, done_new, fails = time.time(), 0, 0, []
     # 2026-12-16: 예산은 곳마다 한 번만 봤다. 응답이 안 오면 한 곳(쪽마다 2번 x 120초)이 몇 분씩 걸려
     #   작은도서관 40분 예산이 82분이 되고 작업 시간 한도(175분)에 걸려 취소됐다(받은 것·_tried.json 모두 잃음).
     #   → 요청마다 예산을 보고, 다 되면 그 곳은 실패로 치지 않고 멈춘 뒤 받은 것까지 저장한다.
@@ -128,11 +130,11 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
             if os.path.exists(p) and y < today.year - 1:
                 continue
             if fresh_empty(tried.get(k)):
-                empty += 1
                 continue
-            order[k] = tried[k][1] if (tried.get(k) or [""])[0] == "실패" else ""
+            # 2026-12-17: 이미 받은 최근 해(다시 받기)는 맨 뒤로 — 앞에 두면 다시 받기에 시간을 다 써 안 받은 곳이 밀렸다
+            order[k] = (os.path.exists(p), tried[k][1] if (tried.get(k) or [""])[0] == "실패" else "")
             todo.append((y, s, g, k, p))
-    todo.sort(key=lambda t: order[t[3]])   # 안 해 본 곳 → 오래전에 실패한 곳(같으면 원래 순서)
+    todo.sort(key=lambda t: order[t[3]])   # 안 받은 곳(안 해 본 곳 → 오래전에 실패한 곳) → 다시 받을 곳
     streak, blocked = {}, {}
     for y, s, g, k, p in todo:
         if time.time() - t0 > minutes * 60:
@@ -151,10 +153,10 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
             continue
         streak[y] = 0
         if not rows:
-            empty += 1
             tried[k] = ["빈 곳", today.isoformat()]
             continue
         tried.pop(k, None)
+        done_new += 0 if os.path.exists(p) else 1
         rows = [clean(r) for r in rows]
         cols = []
         for r in rows:
@@ -214,19 +216,29 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, "by_sigungu.csv"), "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=["연도", "시도", "시군구", "항목", "값", "기준일"]); w.writeheader(); w.writerows(agg)
+    # 2026-12-17: 받은 수를 파일 수로 셌더니 '(시군구 미확인)' 파일·목록 밖 파일까지 들어가 받음+없음이 전체를 넘었다(공공 928+12=940>936)
+    #   → (연도, 시군구) 칸마다 하나로: 파일이 있으면 받음, 없고 30일 안에 빈 곳이면 자료 없음, 나머지는 남음
     total = len(years) * len(pl)
-    have = sum(1 for a in agg)
+    have = empty = 0
+    for y in years:
+        for s, g in pl:
+            if os.path.exists(os.path.join(out, str(y), f"{s}-{g}.csv")):
+                have += 1
+            elif fresh_empty(tried.get(f"{y} {s} {g}")):
+                empty += 1
+    left = total - have - empty
     meta = {"자료": f"국가도서관통계 {label} 통계(도서관별, 전국 시군구, 여러 해)", "도서관 구분 코드": gubun, "원천": "https://www.libsta.go.kr", "호출": BASE + "stat",
             "수집일": today.isoformat(), "기준일": f"{min(years)}~{max(years)}년 실적", "이용조건": "국가도서관통계시스템 공개 통계(출처 표시: 국립중앙도서관 국가도서관통계시스템)",
-            "받은 (연도,시군구)": have, "전체 (연도,시군구)": total, "이번에 받음": done, "자료 없음": empty, "실패": fails[:50],
-            "상태": "성공" if have + empty >= total and not fails else "일부(이어서 받음)", "뺀 칸": "사람 이름·전화 등(culture_api.DROP)",
+            "받은 (연도,시군구)": have, "전체 (연도,시군구)": total, "이번에 받음": done, "이번에 새로 받음": done_new, "자료 없음": empty, "남은 (연도,시군구)": left, "실패": fails[:50],
+            # 2026-12-17: 시도 전체 확인 한 번 실패로 '일부'가 되면 공공 다시 받기(80분)가 풀려 작은도서관이 밀렸다 → 남은 칸으로 정한다
+            "상태": "일부(이어서 받음)" if left > 0 else ("성공" if not fails else "성공(시도 전체 확인 일부 실패)"), "뺀 칸": "사람 이름·전화 등(culture_api.DROP)",
             "연도별 받은 관 수(시도 전체 기준)": {y: {"합계": sum(v.values()), **v} for y, v in sorted(totals.items())},
             "공표 관 수(대조용)": PUBLISHED if kind == "public" else {},
             "뺀 칸(더)": list(drop),
             "참고": f"시군구를 알 수 없는 도서관은 <시도>-{OTHER}.csv 에 있음"}
     with open(os.path.join(out, "meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=1)
-    log(json.dumps({k: meta[k] for k in ("받은 (연도,시군구)", "전체 (연도,시군구)", "이번에 받음", "자료 없음", "상태")}, ensure_ascii=False), "실패", len(fails))
+    log(json.dumps({k: meta[k] for k in ("받은 (연도,시군구)", "전체 (연도,시군구)", "이번에 받음", "이번에 새로 받음", "자료 없음", "남은 (연도,시군구)", "상태")}, ensure_ascii=False), "실패", len(fails))
     return meta
 
 

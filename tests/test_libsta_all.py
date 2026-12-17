@@ -59,6 +59,74 @@ class TKinds(unittest.TestCase):
             L.time.sleep = slept
 
 
+class TCount(unittest.TestCase):
+    """2026-12-17: 받음+없음이 전체를 넘던 셈(공공 940/936), 시도 전체 한 번 실패로 '일부', 다시 받기에 밀린 안 받은 곳"""
+
+    def setUp(self):
+        import libsta_all as L
+        self.L = L
+        self.slept, L.time.sleep = L.time.sleep, (lambda *a: None)
+
+    def tearDown(self):
+        self.L.time.sleep = self.slept
+
+    def test_new_host(self):
+        self.assertTrue(self.L.BASE.startswith("https://www.mcst.go.kr/libsta/nlstatapi/"))
+
+    def test_counts_cells_not_files_and_province_fail_is_success(self):
+        import tempfile, datetime as _d, os as _o
+        L = self.L
+
+        def get(name, params):
+            if not params["city"]:
+                if params["region"] == "광주":
+                    raise OSError("HTTP Error 404")   # 시도 전체 확인 한 번 실패(망 오류)
+                # 시군구 파일에 안 든 도서관 하나 → (시군구 미확인) 파일이 생김
+                return {"result": {"list": [{"도서관일련번호": "zz-" + params["region"]}]}} if params["page"] == 1 else {"result": {"list": []}}
+            if params["city"] == "동구":
+                return {"result": {"list": []}}   # 자료 없음
+            return {"result": {"list": [{"도서관일련번호": params["region"] + params["city"]}]}} if params["page"] == 1 else {"result": {"list": []}}
+        with tempfile.TemporaryDirectory() as d:
+            m = L.run([2022], root=d, get=get, today=_d.date(2026, 12, 17), log=lambda *a: None, kind="small")
+            n = len(L.places(d))
+            self.assertTrue(any(f.endswith(L.OTHER + ".csv") for f in _o.listdir(_o.path.join(d, "data", "libsta_small", "2022"))))
+            self.assertEqual(m["받은 (연도,시군구)"] + m["자료 없음"], n)
+            self.assertEqual(m["남은 (연도,시군구)"], 0)
+            self.assertTrue(m["상태"].startswith("성공"))
+            self.assertTrue(any("시도 전체" in f for f in m["실패"]))
+
+    def test_missing_places_before_refresh(self):
+        import tempfile, datetime as _d
+        L = self.L
+        calls = []
+
+        def get(name, params):
+            if params["city"]:
+                calls.append((params["year"], params["city"]))
+            return {"result": {"list": [{"도서관일련번호": f"{params['year']}{params['city']}"}]}} if params["page"] == 1 else {"result": {"list": []}}
+        with tempfile.TemporaryDirectory() as d:
+            kw = dict(root=d, log=lambda *a: None, kind="small", today=_d.date(2026, 12, 17))
+            L.run([2025], get=get, **kw)          # 2025(최근 해) 모두 받음
+            calls.clear()
+            m = L.run([2024, 2025], get=get, **kw)
+            n = len(L.places(d))
+            self.assertEqual({y for y, _ in calls[:n]}, {2024})   # 안 받은 2024 먼저, 다시 받는 2025 는 뒤
+            self.assertEqual(m["이번에 새로 받음"], n)
+
+
+class TLeft(unittest.TestCase):
+    def test_sums_all_kinds(self):
+        import tempfile, json as _j, os as _o
+        import libsta_left as LL
+        with tempfile.TemporaryDirectory() as d:
+            for f, m in {"libsta": {"남은 (연도,시군구)": 0, "이번에 새로 받음": 0},
+                         "libsta_small": {"남은 (연도,시군구)": 468, "이번에 새로 받음": 3},
+                         "libsta_disabled": {"전체 (연도,시군구)": 936, "받은 (연도,시군구)": 56, "자료 없음": 881}}.items():
+                _o.makedirs(_o.path.join(d, "data", f))
+                _j.dump(m, open(_o.path.join(d, "data", f, "meta.json"), "w", encoding="utf-8"))
+            self.assertEqual(LL.left_and_new(d), (468, 3))   # 옛 meta 셈 겹침(-1)은 0 으로
+
+
 if __name__ == "__main__":
     unittest.main()
 
