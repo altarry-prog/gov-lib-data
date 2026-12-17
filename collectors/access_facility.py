@@ -98,6 +98,17 @@ class Limit(RuntimeError):
 REFRESH_DAYS = 25
 
 
+def uniq_items(names):
+    """기구 이름을 처음 나온 순서대로 한 번씩만(2026-12-17: 원천이 같은 기구 목록을 두세 번 되풀이해 줌 — 부천 송내 8종×2 등)."""
+    seen, out = set(), []
+    for n in names:
+        n = (n or "").strip()
+        if n and n not in seen:
+            seen.add(n)
+            out.append(n)
+    return out
+
+
 def load_prev(out, today):
     """앞선 실행의 (도서관 줄, 끝난 시도). 다 받고 25일이 지났으면 줄은 지키고 시도·기구표는 처음부터."""
     try:
@@ -111,6 +122,8 @@ def load_prev(out, today):
     except (OSError, ValueError):
         m = {}
     for r in libs.values():
+        if r.get("기구표"):
+            r["기구표"] = ", ".join(uniq_items(r["기구표"].split(",")))   # 앞서 받은 되풀이도 다시 받지 않고 정리
         if r.get("기구표") and not r.get("기구표확인"):
             r["기구표확인"] = m.get("수집일", "")
     done = dict(m.get("끝난 시도") or {})
@@ -132,7 +145,8 @@ def run(out=OUT, key=None, get=http_get, minutes=40, today=None, log=print, wait
     today = today or dt.date.today()
     os.makedirs(out, exist_ok=True)
     meta = {"자료": "장애인편의시설 현황 중 도서관(편의시설 기구표)", "원천": "https://www.data.go.kr/data/15092317/openapi.do", "수집일": today.isoformat(),
-            "이용조건": "공공데이터포털 이용허락범위 제한 없음(출처: 한국사회보장정보원)", "뺀 칸": "상세 주소·좌표·대표자·연락처"}
+            "이용조건": "공공데이터포털 이용허락범위 제한 없음(출처: 한국사회보장정보원)", "뺀 칸": "상세 주소·좌표·대표자·연락처",
+            "비고": "기구표: 원천(getFacInfoOpenApiJpEvalInfoList)이 한 시설에 같은 기구 목록을 순서만 바꿔 여러 항목으로 줌(쪽 넘김·합치기 탓 아님) → 기구 이름을 한 번씩만 남김(2026-12-17)"}
     if not key:
         meta["상태"] = "키 없음"
         json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -192,7 +206,7 @@ def run(out=OUT, key=None, get=http_get, minutes=40, today=None, log=print, wait
             break
         try:
             its = items_of(call(get, key, "getFacInfoOpenApiJpEvalInfoList", wfcltId=lid, wait=wait))
-            row["기구표"] = ", ".join(x.get("evalInfo", "") for x in its if x.get("evalInfo"))
+            row["기구표"] = ", ".join(uniq_items(n for x in its for n in (x.get("evalInfo") or "").split(",")))
             row["기구표확인"] = today.isoformat()
         except Limit as e:
             fails.append(f"기구표 {lid}: {e}")

@@ -57,6 +57,25 @@ class T(unittest.TestCase):
             m = A.run(out=d, get=mk("서울특별시"), **{**kw, "today": dt.date(2027, 1, 5)})
             self.assertEqual(m["도서관"], 17)                        # 다시 받다 막혀도 앞선 줄을 지킴
 
+    def test_repeated_eval_lists_kept_once(self):
+        """2026-12-17: 원천이 같은 기구 목록을 여러 번(순서만 바꿔) 주면 한 번씩만. 앞서 받은 되풀이도 다시 읽을 때 정리."""
+        rep = EVAL.replace("<servList><evalInfo>", "<servList><evalInfo>장애인사용가능화장실, 승강기</evalInfo></servList><servList><evalInfo>", 1)
+        def get(u, timeout=60):
+            q = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(u).query))
+            if "getDisConvFaclList" in u:
+                return LIST if q["siDoNm"] == "경기도" else "<facInfoList></facInfoList>"
+            return rep
+        with tempfile.TemporaryDirectory() as d:
+            m = A.run(out=d, key="K7", get=get, today=dt.date(2026, 12, 7), log=lambda *a: None, wait=0)
+            rows = list(csv.DictReader(open(os.path.join(d, "library.csv"), encoding="utf-8-sig")))
+            self.assertEqual(rows[0]["기구표"], "장애인사용가능화장실, 승강기")
+            self.assertIn("한 번씩만", m["비고"])
+            with open(os.path.join(d, "library.csv"), "w", encoding="utf-8-sig", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader()
+                w.writerow({**rows[0], "기구표": "승강기, 안내설비, 승강기, 안내설비"})
+            libs, _ = A.load_prev(d, dt.date(2026, 12, 8))
+            self.assertEqual(libs["A1"]["기구표"], "승강기, 안내설비")
+
     def test_probe_when_list_fails(self):
         with tempfile.TemporaryDirectory() as d:
             m = A.run(out=d, key="K7", get=lambda u, timeout=60: "<OpenAPI_ServiceResponse><returnAuthMsg>NO_OPENAPI_SERVICE_ERROR</returnAuthMsg></OpenAPI_ServiceResponse>",
