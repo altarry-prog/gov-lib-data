@@ -32,7 +32,8 @@ jobs:
         run: |
           # 2026-12-09: 공공은 다 받았는데도 6시간마다 최근 해를 80분씩 다시 받느라 작은·장애인도서관이 밀렸다
           #   → 공공이 '성공'이고 받은 지 7일이 안 됐으면 건너뛰고, 그 시간을 작은(80분)·장애인(40분)에 쓴다.
-          SKIP=$(python3 -c "import json,datetime as d;m=json.load(open('data/libsta/meta.json'));print(1 if m['상태']=='성공' and (d.date.today()-d.date.fromisoformat(m['수집일'])).days<7 else 0)" 2>/dev/null || echo 0)
+          # 2026-12-17: 시도 전체 확인 한 번 실패로 '일부'가 되어 이 건너뛰기가 풀렸다 → '성공…'(남은 칸 0)이면 건너뜀
+          SKIP=$(python3 -c "import json,datetime as d;m=json.load(open('data/libsta/meta.json'));print(1 if m['상태'].startswith('성공') and (d.date.today()-d.date.fromisoformat(m['수집일'])).days<7 else 0)" 2>/dev/null || echo 0)
           if [ "$SKIP" = 1 ]; then echo "공공은 7일 안에 다 받음 → 작은·장애인만"; SM=80; DM=40
           else SM=40; DM=10; python3 -u collectors/libsta_all.py --minutes 80 || echo "::warning::libsta 실패"; fi
           python3 -u collectors/libsta_all.py --kind small --minutes $SM || echo "::warning::libsta 작은도서관 실패"
@@ -59,5 +60,9 @@ jobs:
       - name: 남았으면 바로 다음 실행(쉬지 않기, 성공했을 때만)
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
-          LEFT=$(python3 -c "import json;m=json.load(open('data/libsta/meta.json'));print(m['전체 (연도,시군구)']-m['받은 (연도,시군구)']-m['자료 없음'])" 2>/dev/null || echo 0)
-          if [ "${LEFT:-0}" -gt 0 ]; then echo "남은 것 $LEFT → 다음 실행"; gh workflow run culture-stats.yml --ref main -R "${{ github.repository }}"; else echo "다 받음"; fi
+          # 2026-12-17: 공공 남은 것만 봐서 작은도서관 남은 468 이 있어도 멈췄다 → 공공·작은·장애인 남은 것을 모두 본다.
+          #   이번에 새로 받은 것이 하나도 없으면(원천이 막힘) 쉬지 않고 다시 부르지 않고 다음 예약에 맡긴다(헛돌기 막기)
+          read LEFT NEW < <(python3 collectors/libsta_left.py 2>/dev/null || echo "0 0")
+          if [ "${LEFT:-0}" -gt 0 ] && [ "${NEW:-0}" -gt 0 ]; then echo "남은 것 $LEFT(이번에 새로 $NEW) → 다음 실행"; gh workflow run culture-stats.yml --ref main -R "${{ github.repository }}"
+          elif [ "${LEFT:-0}" -gt 0 ]; then echo "::warning::국가도서관통계 남은 것 $LEFT 인데 이번에 새로 받은 것 0 — 다음 예약에 맡김"
+          else echo "다 받음"; fi
