@@ -272,6 +272,10 @@ def text_or(v, *fills):
     for f in fills:
         if isinstance(f, str) and f:
             return f
+    if isinstance(v, list) and v and all(isinstance(x, str) and x for x in v):   # 2026-12-18: 주소 목록은 한 줄로
+        return " · ".join(v)
+    if isinstance(v, dict) and v and all(isinstance(x, str) and x for x in v.values()):   # {이름: 주소} 도 한 줄로
+        return " · ".join(f"{k}: {x}" for k, x in v.items())
     return v
 
 
@@ -309,7 +313,7 @@ def gather(sources, codes, today, refresh=None, now=None, fill=None):
             src = text_or(pick(m, "원천", "source", "src", "url"), fl.get("원천"), pick(m, "원천주소"))
             lic = text_or(pick(m, "이용조건", "license"), fl.get("이용조건"))
             status = pick(m, "상태", "status") or ("성공" if m else "meta 없음")
-            got = pick(m, "수집일", "date", "collected")
+            got = pick(m, "수집일", "date", "collected", "만든 날")   # 2026-12-18: 만든 자료(facility_link·indicators)는 '만든 날'
             basis = pick(m, "기준일", "기준연월", "기준월", "기준")   # 2026-12-15: d4l_region 은 기준월
             n = pick(m, "건수", "rows", "count", "시군구수")
             bs = os.path.join(d, "by_sigungu.csv")
