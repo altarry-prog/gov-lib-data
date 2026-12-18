@@ -122,8 +122,32 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
 
     def fresh_empty(t):
         return t and t[0] == "빈 곳" and (today - dt.date.fromisoformat(t[1])).days < 30
+    # 2026-12-18: 작은도서관 2023·2025 는 시군구·시도 전체 모두 HTTP 400(이레 동안 354/936 멈춤, 같은 API 의 공공·장애인 2023·2025 는 받음).
+    #   원천이 그 해 그 구분을 API 로 주지 않는 것으로 보고(미확인), 해마다 시도 둘(서울·경기) 전체를 한 번 물어 둘 다 400 이면
+    #   그 해를 '원천 400' 으로 적고 30일 동안 묻지 않는다. 남은 칸에 넣지 않고 meta '원천이 안 주는 해' 에 따로 적는다.
+    def no_year(y):
+        t = tried.get(f"{y} *")
+        return bool(t) and t[0] == "원천 400" and (today - dt.date.fromisoformat(t[1])).days < 30
+    for y in years:
+        if no_year(y) or all(os.path.exists(os.path.join(out, str(y), f"{s}-{g}.csv")) or fresh_empty(tried.get(f"{y} {s} {g}")) for s, g in pl):
+            continue
+        if any(os.path.exists(os.path.join(out, str(y), f"{s}-{g}.csv")) for s, g in pl):
+            continue   # 그 해에 받은 곳이 하나라도 있으면 원천은 주는 해
+        bad = 0
+        for r in ("서울", "경기"):
+            try:
+                get("stat", {"year": y, "libGubun": gubun, "region": r, "city": "", "page": 1, "size": 1})
+            except OutOfTime:
+                break
+            except Exception as e:  # noqa: BLE001
+                bad += "400" in str(e)
+        if bad == 2:
+            tried[f"{y} *"] = ["원천 400", today.isoformat()]
+            log(f"{y} {label}: 시도 전체도 HTTP 400 — 원천이 이 해를 주지 않는 것으로 보고 30일 뒤 다시 확인")
     todo, order = [], {}
     for y in years:
+        if no_year(y):
+            continue
         for s, g in pl:
             k = f"{y} {s} {g}"
             p = os.path.join(out, str(y), f"{s}-{g}.csv")
@@ -175,6 +199,8 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
     for y in years:
         if time.time() - t0 > minutes * 60:
             break
+        if no_year(y):
+            continue
         for s in sorted({a for a, _ in pl}):
             try:
                 allrows = stat(y, s, "", get=get, gubun=gubun)
@@ -218,20 +244,27 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
         w = csv.DictWriter(f, fieldnames=["연도", "시도", "시군구", "항목", "값", "기준일"]); w.writeheader(); w.writerows(agg)
     # 2026-12-17: 받은 수를 파일 수로 셌더니 '(시군구 미확인)' 파일·목록 밖 파일까지 들어가 받음+없음이 전체를 넘었다(공공 928+12=940>936)
     #   → (연도, 시군구) 칸마다 하나로: 파일이 있으면 받음, 없고 30일 안에 빈 곳이면 자료 없음, 나머지는 남음
+    gone = [y for y in years if no_year(y)]
     total = len(years) * len(pl)
     have = empty = 0
     for y in years:
+        if y in gone:
+            continue
         for s, g in pl:
             if os.path.exists(os.path.join(out, str(y), f"{s}-{g}.csv")):
                 have += 1
             elif fresh_empty(tried.get(f"{y} {s} {g}")):
                 empty += 1
-    left = total - have - empty
+    gone_n = len(gone) * len(pl)
+    left = total - have - empty - gone_n
     meta = {"자료": f"국가도서관통계 {label} 통계(도서관별, 전국 시군구, 여러 해)", "도서관 구분 코드": gubun, "원천": "https://www.libsta.go.kr", "호출": BASE + "stat",
             "수집일": today.isoformat(), "기준일": f"{min(years)}~{max(years)}년 실적", "이용조건": "국가도서관통계시스템 공개 통계(출처 표시: 국립중앙도서관 국가도서관통계시스템)",
             "받은 (연도,시군구)": have, "전체 (연도,시군구)": total, "이번에 받음": done, "이번에 새로 받음": done_new, "자료 없음": empty, "남은 (연도,시군구)": left, "실패": fails[:50],
             # 2026-12-17: 시도 전체 확인 한 번 실패로 '일부'가 되면 공공 다시 받기(80분)가 풀려 작은도서관이 밀렸다 → 남은 칸으로 정한다
-            "상태": "일부(이어서 받음)" if left > 0 else ("성공" if not fails else "성공(시도 전체 확인 일부 실패)"), "뺀 칸": "사람 이름·전화 등(culture_api.DROP)",
+            "상태": "일부(이어서 받음)" if left > 0 else (("성공" if not fails else "성공(시도 전체 확인 일부 실패)")
+                                                         + (f" — 원천이 안 준 해 {'·'.join(map(str, gone))}(HTTP 400)" if gone else "")),
+            "원천이 안 주는 해": {"해": gone, "(연도,시군구)": gone_n,
+                            "까닭": "시군구·시도 전체 모두 HTTP 400(같은 API 의 공공·장애인은 그 해도 줌). 원천 미제공으로 보임(미확인), 30일마다 다시 확인"} if gone else {}, "뺀 칸": "사람 이름·전화 등(culture_api.DROP)",
             "연도별 받은 관 수(시도 전체 기준)": {y: {"합계": sum(v.values()), **v} for y, v in sorted(totals.items())},
             "공표 관 수(대조용)": PUBLISHED if kind == "public" else {},
             "뺀 칸(더)": list(drop),
