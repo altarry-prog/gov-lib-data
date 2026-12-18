@@ -46,6 +46,26 @@ class THeritage(unittest.TestCase):
             self.assertEqual((m1["상태"], m1["건수"]), ("성공", 5))   # 다음 실행이 이어 받아 다 채움
             self.assertFalse(os.path.exists(os.path.join(d, "data/heritage/_resume.json")))
 
+    def test_event_month_failure_keeps_old_rows_and_goes_on(self):
+        """2026-12-18: 한 달 끊김(Remote end closed)이 세 번 이어지면 그 달은 앞선 줄을 남기고, 다음 달은 받는다"""
+        def ok(url):
+            if url.startswith(h.EVENT) and url.endswith("searchMonth=1"):
+                return lst([{"subTitle": f"행사{url[-1]}", "sido": "서울"}] * 3, 3)
+            return self.get(url)
+        with tempfile.TemporaryDirectory() as d:
+            h.run(root=d, get=ok, months=2, today=dt.date(2026, 12, 18), log=lambda *a: None, delay=0)
+
+            def bad(url):
+                if url.startswith(h.EVENT) and url.endswith("searchMonth=1"):
+                    raise OSError("Remote end closed connection without response")
+                return self.get(url)
+            _, m2 = h.run(root=d, get=bad, months=2, today=dt.date(2026, 12, 18), log=lambda *a: None, delay=0)
+            self.assertEqual(m2["건수"], 4)                     # 12월 새로 1 + 1월 앞선 값 3
+            self.assertEqual(m2["상태"], "일부")
+            self.assertIn("앞선 값 3건 유지", m2["비고"][0])
+            ev = open(os.path.join(d, "data/heritage-events/events.csv"), encoding="utf-8-sig").read()
+            self.assertEqual(ev.count("2027-01"), 3)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -89,13 +89,22 @@ def fetch_list(get=http_get, unit=100, max_pages=400, delay=0.3, log=print, retr
     return rows, total, note, page
 
 
-def fetch_events(months, get=http_get, delay=0.3, log=print):
+def fetch_events(months, get=http_get, delay=0.3, log=print, tries=3, wait=10):
+    """달마다 받는다. 2026-12-18: 한 달이 한 번 끊겨(2027-02 Remote end closed) 그 달이 통째로 빠졌다 → 세 번까지 다시(쉬었다가).
+    그래도 안 되면 그 달만 '실패'로 적고 다음 달로(run 이 앞선 events.csv 의 그 달 줄을 남긴다)."""
     out, notes = [], []
     for y, m in months:
-        try:
-            got, _ = items(get(f"{EVENT}?{urllib.parse.urlencode({'searchYear': y, 'searchMonth': m})}"))
-        except Exception as e:  # noqa: BLE001
-            notes.append(f"{y}-{m:02d} 실패: {str(e)[:100]}")
+        got = None
+        for i in range(tries):
+            try:
+                got, _ = items(get(f"{EVENT}?{urllib.parse.urlencode({'searchYear': y, 'searchMonth': m})}"))
+                break
+            except Exception as e:  # noqa: BLE001
+                if i == tries - 1:
+                    notes.append(f"{y}-{m:02d} 실패: {str(e)[:100]}")
+                else:
+                    time.sleep(wait * (i + 1))
+        if got is None:
             continue
         for r in got:
             r["_ym"] = f"{y}-{m:02d}"
@@ -148,8 +157,18 @@ def run(root=".", get=http_get, months=3, max_pages=400, today=None, log=print, 
             "건수": len(rows), "원천전체건수": total, "상태": "일부" if partial and rows else ("성공" if rows else "실패"), "비고": note, "다음 쪽": nxt}
     with open(os.path.join(d, "meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=1)
-    ev, notes = fetch_events(months_from(today, months), get=get, delay=delay, log=log)
+    ev, notes = fetch_events(months_from(today, months), get=get, delay=delay, log=log, wait=10 if delay else 0)
     e = os.path.join(root, "data", "heritage-events")
+    # 2026-12-18: 실패한 달은 앞선 events.csv 의 그 달 줄을 그대로 둔다(1,205 → 136 줄어듦 알림, 한 달 실패로 그 달이 빈 것)
+    failed = {n.split(" ")[0] for n in notes}
+    ep = os.path.join(e, "events.csv")
+    if failed and os.path.exists(ep):
+        with open(ep, encoding="utf-8-sig") as f:
+            old_rows = [r for r in csv.DictReader(f) if r.get("연월") in failed]
+        for r in old_rows:
+            ev.append({"_ym": r["연월"], **{s: r.get(k, "") for s, k in EVENT_KEEP}})
+        kept = collections.Counter(r["연월"] for r in old_rows)
+        notes = [n + (f" → 앞선 값 {kept[n.split(' ')[0]]}건 유지" if kept.get(n.split(" ")[0]) else " → 앞선 값 없음") for n in notes]
     write_csv(os.path.join(e, "events.csv"), ["연월"] + [k for _, k in EVENT_KEEP],
               [[r["_ym"]] + [clean(r.get(s, "")) if s != "subPath" or r.get(s, "").startswith("http") else "" for s, _ in EVENT_KEEP] for r in ev])
     c2 = collections.Counter((r["_ym"], r.get("sido", "")) for r in ev)
