@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       only: { description: "쉼표로 구분한 id(비우면 지난 결과에서 일부만 받은 것 전부)", required: false, default: "" }
+      page_check: { description: "yes 면 받지 않고 쪽 넘김만 확인(data/_check/kcisa_pagecheck, 2026-12-18 540 되풀이 가리기)", required: false, default: "no" }
 permissions:
   contents: write
 concurrency: { group: "${{ github.workflow }}", cancel-in-progress: false }   # 워크플로마다 따로 줄 섬
@@ -36,6 +37,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: 앞서 받은 표 되돌리기(이어받기, 비공개 culture-research Release)
+        if: ${{ github.event.inputs.page_check != 'yes' }}
         continue-on-error: true
         env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}", ID: "${{ matrix.id }}" }
         run: |
@@ -59,9 +61,11 @@ jobs:
           KCISA_USEDBOOK_KEY: ${{ secrets.KCISA_USEDBOOK_KEY }}
           KCISA_KEY: ${{ secrets.KCISA_KEY }}
           ID: ${{ matrix.id }}
-        run: python3 -u collectors/kcisa.py --big "$ID"
+          PAGE_CHECK: ${{ github.event.inputs.page_check }}
+        run: |
+          if [ "$PAGE_CHECK" = "yes" ]; then python3 -u collectors/kcisa.py --page-check "$ID"; else python3 -u collectors/kcisa.py --big "$ID"; fi
       - name: 이용조건 애매한 자료는 비공개로 옮기기(culture-research Release from-public, H27)
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && github.event.inputs.page_check != 'yes' }}
         continue-on-error: true
         env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}", ID: "${{ matrix.id }}" }
         run: bash collectors/move_private.sh "data/kcisa-$ID"
@@ -72,6 +76,7 @@ jobs:
           git config user.name "gov-lib-data bot"
           git config user.email "actions@users.noreply.github.com"
           git add "data/kcisa-$ID" data/_check/kcisa_big 2>/dev/null || true
+          git add data/_check/kcisa_pagecheck 2>/dev/null || true   # 쪽 넘김 확인(page_check=yes) 때만 있음 — 따로 더해야 없는 경로가 위를 막지 않음
           git diff --cached --quiet && exit 0
           git commit -qm "kcisa-big: $(date +%F) $ID"
           for i in 1 2 3 4 5 6 7 8; do git pull --rebase --autostash -q && git push -q && exit 0; sleep $((RANDOM % 20 + i*5)); done

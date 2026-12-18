@@ -151,6 +151,64 @@ def run_big(aid, log=print, get=None, root=ROOT):
     return r
 
 
+def page_check(aid, log=print, get=None, root=ROOT, keys=None, plan=None):
+    """쪽 넘김이 먹는지 본다(받지 않음, 줄 내용은 남기지 않고 셈만). 결과 data/_check/kcisa_pagecheck/<id>.json.
+
+    2026-12-18: 540 국립중앙박물관이 끝까지 받았는데 466,009줄 중 서로 다른 줄이 23,346(원천전체 294,509) —
+    원천이 같은 줄을 되풀이하는지, 쪽 번호가 어느 쪽부터 안 먹어 같은 쪽을 주는지 가리려고.
+    - 500줄 1·2쪽이 서로 겹치는지, 100줄 1~5쪽을 합치면 500줄 1쪽과 같은지(쪽 크기·쪽 번호가 먹는지)
+    - 뒤쪽(기본 300·301쪽)이 서로 다른지, 같은 쪽을 두 번 부르면 같은지(순서가 흔들리는지)
+    한 번 부르기 실패는 그 칸만 '실패'로 적고 끝까지 간다."""
+    keys = keys if keys is not None else parse_keys("\n".join(os.environ.get(n, "") for n in KEY_ENVS))
+    a = next((x for x in json.load(open(CAT, encoding="utf-8"))["apis"] if x["id"] == aid), None)
+    out = os.path.join(root, "data", "_check", "kcisa_pagecheck", f"{aid}.json")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    get = get or patient_get
+    r = {"자료": (a or {}).get("name", aid), "날짜": time.strftime("%Y-%m-%d"), "쪽": {}, "실패": []}
+    found = match([a], keys, log=log) if a and keys else {}
+    if aid not in found:
+        r["상태"] = "맞는 키 없음" if a else "목록에 없음"
+    else:
+        key, job = keys[found[aid]], job_of(a, big=True)
+        sets = {}
+        for size, page in (plan or [(500, 1), (500, 2), (100, 1), (100, 2), (100, 3), (100, 4), (100, 5), (500, 300), (500, 300), (500, 301)]):
+            name = f"{size}줄 {page}쪽" + (" 다시" if f"{size}줄 {page}쪽" in sets else "")
+            try:
+                text = get(ca.build_url(job, a["url"], key, {"pageNo": page, "numOfRows": size}))
+                rows = ca.xml_items(text) if text.lstrip().startswith("<") else ca.find_items(json.loads(text))
+            except Exception as e:  # noqa: BLE001
+                r["실패"].append(f"{name}: {ca.redact(str(e), key)[:80]}")
+                continue
+            ks = [ca.row_key(job, x) for x in rows if isinstance(x, dict)]
+            sets[name] = set(ks)
+            r["쪽"][name] = {"줄": len(ks), "서로 다른 줄": len(set(ks))}
+            time.sleep(1)
+
+        def ov(x, y):
+            return len(sets[x] & sets[y]) if x in sets and y in sets else None
+        small = set().union(*[sets[f"100줄 {i}쪽"] for i in range(1, 6) if f"100줄 {i}쪽" in sets]) if any(f"100줄 {i}쪽" in sets for i in range(1, 6)) else None
+        r["비교"] = {"500줄 1쪽∩2쪽": ov("500줄 1쪽", "500줄 2쪽"), "500줄 300쪽∩301쪽": ov("500줄 300쪽", "500줄 301쪽"),
+                    "500줄 300쪽 두 번 같은 줄": ov("500줄 300쪽", "500줄 300쪽 다시"),
+                    "100줄 1~5쪽 합∩500줄 1쪽": len(small & sets["500줄 1쪽"]) if small is not None and "500줄 1쪽" in sets else None}
+        p1, p2 = r["쪽"].get("500줄 1쪽"), r["쪽"].get("500줄 2쪽")
+        c = r["비교"]
+        if c["500줄 1쪽∩2쪽"] is None or not p1:
+            r["판정"] = "판정 못 함(부르기 실패)"
+        elif c["500줄 1쪽∩2쪽"] >= 0.9 * p1["서로 다른 줄"]:
+            r["판정"] = "쪽 번호가 안 먹음(1·2쪽이 거의 같음)"
+        elif c["500줄 300쪽∩301쪽"] and c["500줄 300쪽∩301쪽"] >= 0.9 * r["쪽"]["500줄 300쪽"]["서로 다른 줄"]:
+            r["판정"] = "뒤쪽에서 쪽 번호가 안 먹음(300·301쪽이 거의 같음)"
+        elif p1["서로 다른 줄"] < 0.5 * p1["줄"]:
+            r["판정"] = "원천 되풀이(한 쪽 안에서도 같은 줄이 되풀이)"
+        else:
+            r["판정"] = "쪽 넘김 정상(쪽끼리 안 겹침) — 서로 다른 줄이 적으면 원천 되풀이"
+        r["상태"] = "확인"
+    with open(out, "w", encoding="utf-8") as f:
+        json.dump(r, f, ensure_ascii=False, indent=1)
+    log(f"{aid}: {r['상태']} {r.get('판정', '')}")
+    return r
+
+
 def merge_big(root=ROOT):
     """갈래별 결과(data/_check/kcisa_big/*.json)를 data/_check/kcisa.json 에 반영하고 지운다."""
     d = os.path.join(root, "data", "_check", "kcisa_big")
@@ -271,8 +329,11 @@ if __name__ == "__main__":
     ap.add_argument("--big", help="큰 자료 하나(id)를 끝까지")
     ap.add_argument("--big-targets", action="store_true", help="큰 자료 id 목록(JSON)을 찍는다")
     ap.add_argument("--merge-big", action="store_true")
+    ap.add_argument("--page-check", help="쪽 넘김 확인만(받지 않음, id)")
     a = ap.parse_args()
-    if a.big_targets:
+    if a.page_check:
+        page_check(a.page_check)
+    elif a.big_targets:
         print(json.dumps(big_targets()))
     elif a.merge_big:
         print("반영", merge_big())
