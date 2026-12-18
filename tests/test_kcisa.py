@@ -175,3 +175,64 @@ class TBigSkipPage(unittest.TestCase):
             os.environ.pop("T_KCISA_SKIP_KEY", None)
         text = json.dumps(res, ensure_ascii=False, default=str)
         self.assertIn("건너뛴 쪽 3", text)
+
+
+class TPageCheck(unittest.TestCase):
+    """2026-12-18: 540 이 끝까지 받았는데 서로 다른 줄이 23,346 — 쪽 넘김이 안 먹는지 원천 되풀이인지 가리기"""
+
+    def _run(self, get, d, plan=None):
+        cat = os.path.join(d, "cat.json")
+        json.dump({"apis": [{"id": "540", "name": "박물관", "url": "https://x.test/api", "src": "https://x.test"}]}, open(cat, "w"))
+        old = (K.CAT, K.match)
+        K.CAT, K.match = cat, (lambda apis, keys, log=print: {"540": 0})
+        import time as _t
+        sl, _t.sleep = _t.sleep, lambda s: None
+        try:
+            return K.page_check("540", log=lambda *a: None, get=get, root=d, keys=["abcd1234abcd1234abcd1234"], plan=plan)
+        finally:
+            _t.sleep = sl
+            K.CAT, K.match = old
+
+    @staticmethod
+    def _page(url):
+        return int(re.search(r"pageNo=(\d+)", url).group(1)), int(re.search(r"numOfRows=(\d+)", url).group(1))
+
+    def test_paging_ignored(self):
+        import tempfile
+
+        def get(url, timeout=60):
+            p, n = self._page(url)
+            return json.dumps({"response": {"body": {"items": {"item": [{"title": f"t{i}"} for i in range(n)]}}}})   # 쪽 번호 무시
+        with tempfile.TemporaryDirectory() as d:
+            r = self._run(get, d)
+            self.assertIn("안 먹음", r["판정"])
+            self.assertTrue(os.path.exists(os.path.join(d, "data", "_check", "kcisa_pagecheck", "540.json")))
+            self.assertNotIn("abcd1234", open(os.path.join(d, "data", "_check", "kcisa_pagecheck", "540.json"), encoding="utf-8").read())
+
+    def test_paging_ok_and_network_error_goes_on(self):
+        import tempfile
+        calls = {"n": 0}
+
+        def get(url, timeout=60):
+            calls["n"] += 1
+            p, n = self._page(url)
+            if p == 300 and calls["n"] == 8:
+                raise OSError("<urlopen error timed out>")   # 망 오류 한 번 — 그 칸만 실패로 적고 끝까지
+            return json.dumps({"response": {"body": {"items": {"item": [{"title": f"t{(p - 1) * n + i}"} for i in range(n)]}}}})
+        with tempfile.TemporaryDirectory() as d:
+            r = self._run(get, d)
+            self.assertEqual(r["비교"]["500줄 1쪽∩2쪽"], 0)
+            self.assertEqual(r["비교"]["100줄 1~5쪽 합∩500줄 1쪽"], 500)
+            self.assertIn("정상", r["판정"])
+            self.assertEqual(len(r["실패"]), 1)
+            self.assertIn("500줄 301쪽", r["쪽"])
+
+    def test_source_repeats_inside_page(self):
+        import tempfile
+
+        def get(url, timeout=60):
+            p, n = self._page(url)
+            return json.dumps({"response": {"body": {"items": {"item": [{"title": f"t{p}-{i % 20}"} for i in range(n)]}}}})
+        with tempfile.TemporaryDirectory() as d:
+            r = self._run(get, d)
+            self.assertIn("원천 되풀이", r["판정"])
