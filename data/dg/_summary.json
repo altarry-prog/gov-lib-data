@@ -4,9 +4,9 @@
  "기능별 상태": {
   "성공": 209,
   "호출 주소 없음": 24,
-  "실패": 131,
+  "실패": 136,
   "조건 필요": 45,
-  "일부": 10,
+  "일부": 5,
   "제외": 4
  },
  "실패 원인": {
@@ -14,7 +14,7 @@
   "빈 응답": 9,
   "원천 서버 오류": 36,
   "권한·신청": 2,
-  "요청 변수": 12,
+  "요청 변수": 17,
   "기타": 2
  },
  "못 받은 기능": [
@@ -47,6 +47,7 @@
   "15098174-3-detail 원천 서버 오류",
   "15099683-1-sportinginfo 요청 변수",
   "15099683-2-sportinginfo 원천 서버 오류",
+  "15101972-2-metcoRegnVisitrDDList 요청 변수",
   "15102967-1-getJnArtmuseumAtelierList 원천 서버 오류",
   "15102967-2-getJnArtmuseumAtelierList 원천 서버 오류",
   "15102968-1-getJnArtmuseumNewsList 원천 서버 오류",
@@ -71,10 +72,14 @@
   "15119489-2-getArtVRList 원천 서버 오류",
   "15127675-1-video 원천 서버 오류",
   "15127675-2-video-search-v2 원천 서버 오류",
+  "15128560-2-areaBasedList1 요청 변수",
   "15129361-2-getOworldEnergy 빈 응답",
   "15140200-1-getProgramInfo-do 기타",
   "15140200-2-getGroupInfo 원천 서버 오류",
   "15140200-3-getProgramInfo 원천 서버 오류",
+  "15151365-2-areaTouDivList 요청 변수",
+  "15151365-4-areaIntlDivList 요청 변수",
+  "15151868-2-areaTarSjrnDsList 요청 변수",
   "15158830-2-getEdrcntTourismStatsList 빈 응답",
   "15158830-4-getForeignTuristStatsList 빈 응답",
   "15158830-5-getForeignTuristAvrgList 빈 응답",
