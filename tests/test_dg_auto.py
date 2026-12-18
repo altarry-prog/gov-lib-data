@@ -188,3 +188,59 @@ class TFixed(unittest.TestCase):
         op = {"url": "https://x/y/T_OPD", "name": "T", "req": [{"이름": "bsnsyear", "구분": "필수"}, {"이름": "jrsd_nm", "구분": "필수"}]}
         setup, need = D.plan(op)
         self.assertEqual(sorted(need), ["bsnsyear", "jrsd_nm"])
+
+
+class TMobileAndErrorEnvelope(unittest.TestCase):
+    """2026-12-18: 관광공사 기능이 MobileOS 없이 불려 오류 봉투 50줄을 '일부'로 저장하던 것."""
+    KTO = {"pk": "9", "상태": "성공", "명세": [{"주소": "apis.data.go.kr/B551011/TarRlteTarService1", "경로": [{"경로": "/areaBasedList1", "방식": "GET", "요청": []}]}]}
+
+    def test_plan_fills_mobile_for_kto(self):
+        op = dg_auto.operations(self.KTO)[0]
+        setup, need = dg_auto.plan(op)
+        self.assertEqual(setup["params"].get("MobileOS"), "ETC")
+        self.assertEqual(setup["params"].get("MobileApp"), "govlibdata")
+        self.assertEqual(need, [])
+        other, _ = dg_auto.plan(dg_auto.operations(SPEC)[0])
+        self.assertNotIn("MobileOS", other["params"])       # 다른 기관 주소엔 넣지 않음
+
+    def test_plan_named_mobile_not_required_anymore(self):
+        op = {"url": "https://gwapi.visitkorea.or.kr/x/y", "req": [{"이름": "MobileOS", "구분": "필수"}, {"이름": "MobileApp", "구분": "필수"},
+                                                                    {"이름": "baseYm", "구분": "필수"}]}
+        setup, need = dg_auto.plan(op)
+        self.assertEqual(need, ["baseYm"])
+
+    def test_error_only(self):
+        env = [{"responseTime": "t", "resultCode": "11", "resultMsg": "NO_MANDATORY_REQUEST_PARAMETERS_ERROR1(MobileOS)"}] * 3
+        self.assertIn("MobileOS", dg_auto.error_only(env))
+        self.assertIsNone(dg_auto.error_only([{"resultCode": "00", "title": "가"}]))
+        self.assertIsNone(dg_auto.error_only([]))
+        self.assertEqual(dg_auto.cause(dg_auto.error_only(env)), "요청 변수")
+
+    def test_run_marks_envelope_failed_and_drops_old_junk(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "specs"))
+            json.dump(self.KTO, open(os.path.join(d, "specs", "9.json"), "w"))
+            json.dump({"목록": [{"pk": "9", "이름": "관광"}]}, open(os.path.join(d, "cat.json"), "w"))
+            junk = os.path.join(d, "out", "9-1-areaBasedList1")
+            os.makedirs(junk)
+            open(os.path.join(junk, "list.csv"), "w", encoding="utf-8-sig").write("responseTime,resultCode,resultMsg\nt,11,ERR\n")
+            real = os.path.join(d, "out", "8-1-real")
+            os.makedirs(real)
+            open(os.path.join(real, "list.csv"), "w", encoding="utf-8-sig").write("이름,시도\n가,경기\n")
+            seen = []
+            def get(url):
+                seen.append(url)
+                return json.dumps({"response": {"header": {"resultCode": "11"}, "body": {"items": {"item": [
+                    {"responseTime": "t", "resultCode": "11", "resultMsg": "NO_MANDATORY_REQUEST_PARAMETERS_ERROR1(baseYm)"}]}}}})
+            os.environ["DATA_GO_KR_KEY"] = "TESTKEY123"
+            try:
+                dg_auto.run(out=os.path.join(d, "out"), specs=os.path.join(d, "specs"), cat=os.path.join(d, "cat.json"),
+                            get=get, log=lambda *a: None, today=dt.date(2026, 12, 18), max_pages=3)
+            finally:
+                del os.environ["DATA_GO_KR_KEY"]
+            st = json.load(open(os.path.join(d, "out", "_state.json")))
+            self.assertEqual(st["9-1-areaBasedList1"]["상태"], "실패")
+            self.assertEqual(st["9-1-areaBasedList1"]["원인"], "요청 변수")
+            self.assertFalse(os.path.exists(junk))
+            self.assertTrue(os.path.exists(real))
+            self.assertTrue(seen and all("MobileOS=ETC" in u for u in seen))

@@ -15,6 +15,7 @@ import datetime as dt
 import json
 import os
 import re
+import shutil
 import sys
 import time
 
@@ -58,6 +59,11 @@ REFRESH_DAYS = 30
 KEYP = {"servicekey", "service_key", "authkey", "apikey"}
 PAGING = [("pageNo", "numOfRows"), ("page", "perPage"), ("pageIndex", "pageUnit"), ("page_no", "num_of_rows"), ("startPage", "pageSize")]
 TYPEP = {"resulttype": "json", "_type": "json", "type": "json", "returntype": "json", "datatype": "JSON", "responsetype": "json"}
+# 2026-12-18: 한국관광공사(B551011·visitkorea) 기능은 MobileOS·MobileApp 이 필수인데 스웨거 경로엔 요청 변수가 비어 있어
+# 넣지 않고 불렀다 → 12개 기능이 오류 봉투(NO_MANDATORY_REQUEST_PARAMETERS_ERROR1(MobileOS)) 50줄을 '일부'로 저장(12-05부터)
+MOBILE = {"mobileos": ("MobileOS", "ETC"), "mobileapp": ("MobileApp", "govlibdata")}
+MOBILE_HOST = re.compile(r"(?i)/B551011/|visitkorea\.or\.kr")
+ERR_KEYS = {"responsetime", "resultcode", "resultmsg"}
 
 
 def load_catalog(path=CAT):
@@ -127,6 +133,11 @@ def plan(op):
     for k, v in TYPEP.items():
         if k in low:
             params[low[k]] = v
+    for k, (name, v) in MOBILE.items():   # 관광공사 필수 변수: 명세에 있거나 관광공사 주소면 채운다
+        if k in low:
+            params[low[k]] = v
+        elif MOBILE_HOST.search(op.get("url", "")):
+            params[name] = v
     filled = {n.lower() for n in params} | {page[0].lower(), page[1].lower()} | KEYP
     need = [str(r.get("이름")).strip() for r in op["req"]
             if "필수" in str(r.get("구분", "")) and str(r.get("이름", "")).strip().lower() not in filled]
@@ -213,6 +224,30 @@ def merge(out=OUT, cat=CAT, today=None):
 
 
 FAIL_RETRY_DAYS = 3   # 2026-12-01: 실패한 기능은 며칠 뒤에만 다시(매번 시간 초과를 기다리며 앞을 막지 않게)
+
+
+def error_only(rows):
+    """원천이 자료 대신 오류 봉투(responseTime·resultCode·resultMsg)만 돌려줬으면 그 오류 문구를, 아니면 None.
+    2026-12-18: 이것을 자료 줄로 세어 '일부 50건'으로 저장했고, '일부'는 다시 받을 대상이라 실행마다 50쪽씩 헛돌았다."""
+    if not rows:
+        return None
+    if not all(isinstance(r, dict) and r and ({str(k).lower() for k in r} - {"기준연도"}) <= ERR_KEYS for r in rows):
+        return None
+    msgs = sorted({str(v) for r in rows for k, v in r.items() if str(k).lower() == "resultmsg" and v})
+    return ("원천 오류: " + " ".join(msgs))[:200] if msgs else "원천 오류(오류 봉투만, 문구 없음)"
+
+
+def drop_junk(folder):
+    """예전에 오류 봉투를 자료로 저장한 폴더(list.csv 머리줄이 오류 칸뿐)를 지운다. 진짜 자료 폴더는 건드리지 않는다."""
+    lp = os.path.join(folder, "list.csv")
+    if not os.path.exists(lp):
+        return False
+    with open(lp, encoding="utf-8-sig") as f:
+        head = [h.strip().lower() for h in f.readline().strip().split(",") if h.strip()]
+    if not head or not set(head) <= ERR_KEYS:
+        return False
+    shutil.rmtree(folder)
+    return True
 
 
 def cause(note):
@@ -308,6 +343,11 @@ def run(only=None, minutes=90, max_pages=50, out=OUT, specs=SPECS, cat=CAT, get=
                 continue
             else:
                 res = ca.run_job(job, get=get, log=log)
+            err = error_only(res.get("rows"))
+            if err:
+                res = {"상태": "실패", "rows": [], "비고": err}
+                if drop_junk(os.path.join(out, job["id"])):
+                    log(f"{job['id']}: 예전에 오류 봉투를 자료로 저장한 폴더를 지움")
             if res.get("상태") in ("성공", "일부") and res.get("rows"):
                 ca.save(job, res, root=out, today=today.isoformat())
                 apply_license(os.path.join(out, job["id"]), lic.get(pk, ""))
