@@ -48,6 +48,40 @@ class T(unittest.TestCase):
             self.assertEqual(sum("storageNo=3686" in u for u in calls), n)   # 받은 첨부는 다시 안 받음
             self.assertIn("3686", json.load(open(os.path.join(d, "_state.json"), encoding="utf-8"))["받은 첨부"])
 
+    def test_skip_done_posts_and_defer_failed_files(self):
+        calls = []
+        state = {"fail": True}
+        def get(u, timeout=90):
+            calls.append(u)
+            if "board/list" in u:
+                return LIST.encode() if "page=1" in u else b""
+            if "storageNo=3683" in u and state["fail"]:
+                raise RuntimeError("시간 초과")
+            if "download" in u:
+                return b"%PDF-1.4 fake"
+            return READ.encode()
+        board = [("시행계획", 9, "boardNo", "menuLevel=2&menuNo=12")]
+        import datetime as dt
+        d0 = dt.date(2026, 12, 18)
+        with tempfile.TemporaryDirectory() as d:
+            m = C.run(out=d, get=get, boards=board, log=lambda *a: None, wait=0, today=d0)
+            self.assertEqual(m["받은 첨부"], 1)
+            self.assertEqual(m["미룬 첨부(실패, 며칠 뒤 다시)"], 1)
+            calls.clear()
+            C.run(out=d, get=get, boards=board, log=lambda *a: None, wait=0, today=d0 + dt.timedelta(days=1))
+            self.assertFalse(any("storageNo=3683" in u for u in calls))   # 최근 실패한 첨부는 미룬다
+            state["fail"] = False
+            calls.clear()
+            m = C.run(out=d, get=get, boards=board, log=lambda *a: None, wait=0, today=d0 + dt.timedelta(days=4))
+            self.assertTrue(any("storageNo=3683" in u for u in calls))    # 며칠 뒤 다시 해 본다
+            self.assertEqual(m["받은 첨부"], 2)
+            calls.clear()
+            m = C.run(out=d, get=get, boards=board, log=lambda *a: None, wait=0, today=d0 + dt.timedelta(days=5))
+            self.assertFalse(any("board/read" in u for u in calls))   # 첨부를 다 받은 글은 다시 읽지 않는다
+            posts = list(csv.DictReader(open(os.path.join(d, "posts.csv"), encoding="utf-8-sig")))
+            self.assertEqual(len(posts), 2)   # 예전 줄은 남는다
+            self.assertEqual(m["받은 첨부"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()
