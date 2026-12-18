@@ -34,7 +34,7 @@ class TKinds(unittest.TestCase):
             if params["year"] == 2022 and params["city"]:
                 return {"result": {"list": []}}
             if params["year"] == 2023:
-                raise OSError("HTTP Error 400")
+                raise OSError("HTTP Error 502: Proxy Error")   # 망 오류(400 은 '원천이 안 주는 해'로 따로 봄 — 아래 TNoYear)
             return {"result": {"list": [{"도서관일련번호": params["city"] or "x"}]}} if params["page"] == 1 else {"result": {"list": []}}
         slept, L.time.sleep = L.time.sleep, lambda *a: None
         try:
@@ -155,3 +155,63 @@ class TBudget(unittest.TestCase):
                 self.assertIn("일부", m["상태"])
         finally:
             L.time.sleep, L.time.time = slept, tm
+
+
+class TNoYear(unittest.TestCase):
+    """2026-12-18: 작은도서관 2023·2025 가 시군구·시도 전체 모두 HTTP 400 이라 354/936 에서 이레 멈춤"""
+
+    def setUp(self):
+        import libsta_all as L
+        self.L = L
+        self.slept, L.time.sleep = L.time.sleep, (lambda *a: None)
+
+    def tearDown(self):
+        self.L.time.sleep = self.slept
+
+    def _get(self, calls, err):
+        def get(name, params):
+            calls.append((params["year"], params["region"], params["city"]))
+            if params["year"] == 2023:
+                raise OSError(err)
+            return {"result": {"list": [{"도서관일련번호": params["region"] + params["city"]}]}} if params["page"] == 1 else {"result": {"list": []}}
+        return get
+
+    def test_year_400_is_skipped_and_not_left(self):
+        import tempfile, datetime as _d
+        L, calls = self.L, []
+        with tempfile.TemporaryDirectory() as d:
+            kw = dict(root=d, get=self._get(calls, "HTTP Error 400: 400"), log=lambda *a: None, kind="small")
+            m = L.run([2022, 2023], today=_d.date(2026, 12, 18), **kw)
+            n = len(L.places(d))
+            self.assertEqual(sum(1 for y, _, _ in calls if y == 2023), 2)   # 시도 둘만 물어봄
+            self.assertEqual(m["남은 (연도,시군구)"], 0)
+            self.assertEqual(m["받은 (연도,시군구)"], n)
+            self.assertEqual(m["원천이 안 주는 해"]["해"], [2023])
+            self.assertIn("원천이 안 준 해 2023", m["상태"])
+            self.assertTrue(m["상태"].startswith("성공"))
+            calls.clear()
+            L.run([2022, 2023], today=_d.date(2026, 12, 19), **kw)
+            self.assertFalse(any(y == 2023 for y, _, _ in calls))   # 30일 안에는 묻지 않음
+            calls.clear()
+            L.run([2022, 2023], today=_d.date(2027, 1, 20), **kw)
+            self.assertEqual(sum(1 for y, _, _ in calls if y == 2023), 2)   # 30일 지나면 다시 확인
+
+    def test_network_error_is_not_no_year(self):
+        """망 오류(시간 초과)는 '원천이 안 주는 해'로 치지 않고 끝까지 간다"""
+        import tempfile, datetime as _d
+        L, calls = self.L, []
+        with tempfile.TemporaryDirectory() as d:
+            m = L.run([2022, 2023], root=d, get=self._get(calls, "<urlopen error timed out>"), today=_d.date(2026, 12, 18), log=lambda *a: None, kind="small")
+            self.assertEqual(m["원천이 안 주는 해"], {})
+            self.assertGreater(m["남은 (연도,시군구)"], 0)
+            self.assertIn("일부", m["상태"])
+
+    def test_year_with_some_files_is_not_probed(self):
+        import tempfile, datetime as _d, os as _o
+        L, calls = self.L, []
+        with tempfile.TemporaryDirectory() as d:
+            _o.makedirs(_o.path.join(d, "data", "libsta_small", "2023"))
+            s, g = L.places(d)[0]
+            open(_o.path.join(d, "data", "libsta_small", "2023", f"{s}-{g}.csv"), "w", encoding="utf-8-sig").write("도서관일련번호\n1\n")
+            m = L.run([2023], root=d, get=self._get(calls, "HTTP Error 400: 400"), today=_d.date(2026, 12, 18), log=lambda *a: None, kind="small")
+            self.assertEqual(m["원천이 안 주는 해"], {})
