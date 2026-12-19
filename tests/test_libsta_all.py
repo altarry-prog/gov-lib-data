@@ -215,3 +215,87 @@ class TNoYear(unittest.TestCase):
             open(_o.path.join(d, "data", "libsta_small", "2023", f"{s}-{g}.csv"), "w", encoding="utf-8-sig").write("도서관일련번호\n1\n")
             m = L.run([2023], root=d, get=self._get(calls, "HTTP Error 400: 400"), today=_d.date(2026, 12, 18), log=lambda *a: None, kind="small")
             self.assertEqual(m["원천이 안 주는 해"], {})
+
+
+class TLongRegion(unittest.TestCase):
+    """2026-12-19: 작은도서관 2024 '지역' 칸이 긴 이름(경상남도 등)이라 '경남' 으로는 0관 → 여섯 도가 '빈 곳'으로 닫힘"""
+
+    def setUp(self):
+        import libsta_all as L
+        self.L = L
+        self.slept, L.time.sleep = L.time.sleep, (lambda *a: None)
+
+    def tearDown(self):
+        self.L.time.sleep = self.slept
+
+    def _get(self, calls, long_ok=True, fail_probe=False):
+        def get(name, params):
+            calls.append((params["year"], params["region"], params["city"]))
+            if fail_probe and not params["city"]:
+                raise OSError("<urlopen error timed out>")
+            if params["page"] != 1:
+                return {"result": {"list": []}}
+            r = params["region"]
+            if params["year"] == 2024 and (r == "전남" or (r == "전라남도" and not long_ok)):
+                return {"result": {"list": []}}   # 짧은 이름으로는 0관
+            return {"result": {"list": [{"도서관일련번호": r + params["city"]}]}}
+        return get
+
+    def _stale(self, d, L):
+        import json as _j, os as _o
+        _o.makedirs(_o.path.join(d, "data", "libsta_small"), exist_ok=True)
+        t = {f"2024 전남 {g}": ["빈 곳", "2026-12-08"] for s, g in L.places(d) if s == "전남"}
+        _j.dump(t, open(_o.path.join(d, "data", "libsta_small", "_tried.json"), "w", encoding="utf-8"))
+
+    def test_stale_empty_province_retried_with_long_name(self):
+        import tempfile, datetime as _d, os as _o, json as _j
+        L, calls = self.L, []
+        with tempfile.TemporaryDirectory() as d:
+            self._stale(d, L)
+            m = L.run([2024], root=d, get=self._get(calls), today=_d.date(2026, 12, 19), log=lambda *a: None, kind="small")
+            jn = [g for s, g in L.places(d) if s == "전남"]
+            for g in jn:
+                self.assertTrue(_o.path.exists(_o.path.join(d, "data", "libsta_small", "2024", f"전남-{g}.csv")), g)
+            self.assertEqual(m["남은 (연도,시군구)"], 0)
+            self.assertEqual(m["빠진 도"], {})
+            self.assertEqual(m["기준일"], "2024년 실적")
+            self.assertEqual(m["연도별 받은 관 수(시도 전체 기준)"]["2024"]["전남"], 1)
+            t = _j.load(open(_o.path.join(d, "data", "libsta_small", "_tried.json"), encoding="utf-8"))
+            self.assertEqual(t["2024 전남 *"][:2], ["이름", "전라남도"])
+            # 이름이 정해진 뒤에는 짧은 이름으로 시군구를 다시 묻지 않음
+            self.assertEqual(sum(1 for y, r, c in calls if r == "전남" and c), 1)
+
+    def test_province_empty_is_left_not_closed(self):
+        import tempfile, datetime as _d, os as _o, json as _j
+        L, calls = self.L, []
+        with tempfile.TemporaryDirectory() as d:
+            self._stale(d, L)
+            kw = dict(root=d, get=self._get(calls, long_ok=False), log=lambda *a: None, kind="small")
+            m = L.run([2022, 2024], today=_d.date(2026, 12, 19), **kw)
+            nj = sum(1 for s, _ in L.places(d) if s == "전남")
+            self.assertEqual(m["남은 (연도,시군구)"], nj)
+            self.assertIn("일부", m["상태"])
+            self.assertIn("2024 빠진 도 전남", m["상태"])
+            self.assertEqual(m["빠진 도"], {"2024": ["전남"]})
+            self.assertIn("2024 빠진 도 전남", m["기준일"])
+            self.assertTrue(m["기준일"].startswith("2022·2024년 실적"))
+            t = _j.load(open(_o.path.join(d, "data", "libsta_small", "_tried.json"), encoding="utf-8"))
+            self.assertEqual(t["2024 전남 *"][0], "도 전체 빈")
+            # 시군구마다 다시 묻지 않음(첫 곳 한 번 + 시도 전체 물음)
+            self.assertEqual(sum(1 for y, r, c in calls if y == 2024 and r in ("전남", "전라남도") and c), 1)
+            calls.clear()
+            m = L.run([2022, 2024], today=_d.date(2026, 12, 20), **kw)   # 다음 날도 닫지 않고 다시 확인
+            self.assertTrue(any(y == 2024 and r == "전라남도" for y, r, c in calls))
+            self.assertEqual(m["남은 (연도,시군구)"], nj)
+
+    def test_probe_network_error_goes_to_end(self):
+        """시도 전체 물음이 망 오류여도 멈추지 않고 끝까지 간다(빈 곳으로 닫지도 않음)"""
+        import tempfile, datetime as _d
+        L, calls = self.L, []
+        with tempfile.TemporaryDirectory() as d:
+            self._stale(d, L)
+            m = L.run([2024], root=d, get=self._get(calls, fail_probe=True), today=_d.date(2026, 12, 19), log=lambda *a: None, kind="small")
+            self.assertIn("일부", m["상태"])
+            self.assertGreater(m["남은 (연도,시군구)"], 0)
+            self.assertTrue(any("전남" in f for f in m["실패"]))
+            self.assertTrue(any(c for y, r, c in calls if r == "광주"))   # 다른 도는 그대로 받음

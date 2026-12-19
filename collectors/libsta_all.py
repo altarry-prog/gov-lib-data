@@ -26,6 +26,18 @@ class OutOfTime(Exception):
     """시간 예산이 다 됨(실패로 치지 않고 멈춘다)."""
 
 
+class ProvinceEmpty(Exception):
+    """그 해 그 도를 짧은 이름·긴 이름 모두로 시도 전체를 물어도 0관(빈 곳으로 닫지 않고 남은 칸으로 둔다)."""
+
+
+# 2026-12-19: 작은도서관 2024 는 원천의 '지역' 칸이 긴 이름(경기도·서울특별시·강원도)이다. 원천이 지역을 앞글자로 찾는 듯해
+#   '경기'→'경기도'·'서울'→'서울특별시' 는 걸리지만 '경남' 은 '경상남도' 에 안 걸려, 경남·경북·전남·전북·충남·충북 2024 가
+#   시군구·시도 전체 모두 0관 → 12-08 '빈 곳'으로 닫혀 meta '성공'이 됐다(검증 12-18 큰 오류). 2022 는 '지역' 이 짧은 이름이라 받음.
+#   → 짧은 이름으로 빈 곳이 나오면 시도 전체를 짧은 이름 → 긴 이름 차례로 물어 그 해 그 도의 이름을 정한다.
+LONG = {"경남": ["경상남도"], "경북": ["경상북도"], "전남": ["전라남도"], "전북": ["전북특별자치도", "전라북도"],
+        "충남": ["충청남도"], "충북": ["충청북도"], "강원": ["강원특별자치도", "강원도"], "제주": ["제주특별자치도"]}
+
+
 def get_json(name, params, timeout=60):
     u = BASE + name + "?" + urllib.parse.urlencode(params)
     for i in range(3):   # 2026-12-17: 새 주소는 한 번에 30초쯤 걸리고 가끔 끊긴다 → 세 번(5·15초 쉬고)
@@ -122,6 +134,60 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
 
     def fresh_empty(t):
         return t and t[0] == "빈 곳" and (today - dt.date.fromisoformat(t[1])).days < 30
+    cities = {}
+    for s, g in pl:
+        cities.setdefault(s, []).append(g)
+
+    def has_file(y, s):
+        return any(os.path.exists(os.path.join(out, str(y), f"{s}-{g}.csv")) for g in cities[s])
+
+    # 2026-12-19: 한 도의 시군구가 모두 '빈 곳'이면 빈 곳을 믿지 않는다(원천이 그 도를 다른 이름으로 주는 것일 수 있음).
+    #   시도 전체로 이름을 확인했으면(tried '<해> <도> *' = ['이름', 이름, 날짜], 30일) 그때는 믿는다.
+    def prov_open(y, s):
+        t = tried.get(f"{y} {s} *") or [""]
+        if t[0] == "도 전체 빈":
+            return True
+        if s not in LONG or len(cities.get(s, ())) < 2 or has_file(y, s):
+            return False
+        if t[0] == "이름" and (today - dt.date.fromisoformat(t[2])).days < 30:
+            return False
+        return all((tried.get(f"{y} {s} {g}") or [""])[0] == "빈 곳" for g in cities[s])
+
+    names = {}   # (해, 도) → 원천이 쓰는 지역 이름(None 이면 도 전체 빈)
+
+    def probe(y, s):
+        for cand in [s] + LONG.get(s, []):
+            if rows_of(get("stat", {"year": y, "libGubun": gubun, "region": cand, "city": "", "page": 1, "size": 1})):
+                return cand
+        return None
+
+    def fetch(y, s, g):
+        if (y, s) in names and names[(y, s)] is None:
+            raise ProvinceEmpty()
+        nm = names.get((y, s), s)
+        rows = stat(y, nm, g, get=get, gubun=gubun)
+        if rows or (y, s) in names or s not in LONG:
+            if rows:
+                names[(y, s)] = nm
+            return rows
+        nm = probe(y, s)   # 짧은 이름으로 빈 곳 → 시도 전체로 이름 정하기
+        names[(y, s)] = nm
+        if nm is None:
+            tried[f"{y} {s} *"] = ["도 전체 빈", today.isoformat()]
+            raise ProvinceEmpty()
+        tried[f"{y} {s} *"] = ["이름", nm, today.isoformat()]
+        return rows if nm == s else stat(y, nm, g, get=get, gubun=gubun)
+
+    def prov_rows(y, s):
+        """시도 전체 목록(이름이 정해졌으면 그 이름, 아니면 짧은 이름 → 긴 이름)"""
+        if (y, s) in names:
+            return stat(y, names[(y, s)], "", get=get, gubun=gubun) if names[(y, s)] else []
+        rows = []
+        for cand in [s] + LONG.get(s, []):
+            rows = stat(y, cand, "", get=get, gubun=gubun)
+            if rows:
+                break
+        return rows
     # 2026-12-18: 작은도서관 2023·2025 는 시군구·시도 전체 모두 HTTP 400(이레 동안 354/936 멈춤, 같은 API 의 공공·장애인 2023·2025 는 받음).
     #   원천이 그 해 그 구분을 API 로 주지 않는 것으로 보고(미확인), 해마다 시도 둘(서울·경기) 전체를 한 번 물어 둘 다 400 이면
     #   그 해를 '원천 400' 으로 적고 30일 동안 묻지 않는다. 남은 칸에 넣지 않고 meta '원천이 안 주는 해' 에 따로 적는다.
@@ -153,13 +219,13 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
             p = os.path.join(out, str(y), f"{s}-{g}.csv")
             if os.path.exists(p) and y < today.year - 1:
                 continue
-            if fresh_empty(tried.get(k)):
+            if fresh_empty(tried.get(k)) and not prov_open(y, s):
                 continue
             # 2026-12-17: 이미 받은 최근 해(다시 받기)는 맨 뒤로 — 앞에 두면 다시 받기에 시간을 다 써 안 받은 곳이 밀렸다
             order[k] = (os.path.exists(p), tried[k][1] if (tried.get(k) or [""])[0] == "실패" else "")
             todo.append((y, s, g, k, p))
     todo.sort(key=lambda t: order[t[3]])   # 안 받은 곳(안 해 본 곳 → 오래전에 실패한 곳) → 다시 받을 곳
-    streak, blocked = {}, {}
+    streak, blocked, missing = {}, {}, {}
     for y, s, g, k, p in todo:
         if time.time() - t0 > minutes * 60:
             break
@@ -167,9 +233,12 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
             blocked[y] = blocked.get(y, 0) + 1
             continue
         try:
-            rows = stat(y, s, g, get=get, gubun=gubun)
+            rows = fetch(y, s, g)
         except OutOfTime:
             break
+        except ProvinceEmpty:
+            missing.setdefault(y, set()).add(s)   # 빈 곳으로 적지 않음(남은 칸)
+            continue
         except Exception as e:  # noqa: BLE001
             fails.append(f"{k}: {str(e)[:60]}")
             tried[k] = ["실패", today.isoformat()]
@@ -203,7 +272,7 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
             continue
         for s in sorted({a for a, _ in pl}):
             try:
-                allrows = stat(y, s, "", get=get, gubun=gubun)
+                allrows = prov_rows(y, s)
             except OutOfTime:
                 break
             except Exception as e:  # noqa: BLE001
@@ -253,16 +322,29 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
         for s, g in pl:
             if os.path.exists(os.path.join(out, str(y), f"{s}-{g}.csv")):
                 have += 1
-            elif fresh_empty(tried.get(f"{y} {s} {g}")):
+            elif fresh_empty(tried.get(f"{y} {s} {g}")) and not prov_open(y, s):
                 empty += 1
     gone_n = len(gone) * len(pl)
     left = total - have - empty - gone_n
+    # 2026-12-19: 받은 시군구가 하나도 없는 도(시군구 둘 이상)는 '빠진 도'로 meta 상태·기준일에 드러낸다
+    lack = {}
+    for y in years:
+        if y in gone:
+            continue
+        for s in sorted(cities):
+            if len(cities[s]) >= 2 and not has_file(y, s) and (prov_open(y, s) or s in missing.get(y, ())):
+                lack.setdefault(y, []).append(s)
+    have_years = [y for y in years if y not in gone]
+    basis = (f"{'·'.join(map(str, have_years))}년 실적" if have_years else "받은 해 없음") + "".join(
+        [f"(빈 해 {'·'.join(map(str, gone))} — 원천 미제공)"] if gone else []) + "".join(
+        f"({y} 빠진 도 {'·'.join(v)})" for y, v in sorted(lack.items()))
     meta = {"자료": f"국가도서관통계 {label} 통계(도서관별, 전국 시군구, 여러 해)", "도서관 구분 코드": gubun, "원천": "https://www.libsta.go.kr", "호출": BASE + "stat",
-            "수집일": today.isoformat(), "기준일": f"{min(years)}~{max(years)}년 실적", "이용조건": "국가도서관통계시스템 공개 통계(출처 표시: 국립중앙도서관 국가도서관통계시스템)",
+            "수집일": today.isoformat(), "기준일": basis, "이용조건": "국가도서관통계시스템 공개 통계(출처 표시: 국립중앙도서관 국가도서관통계시스템)",
             "받은 (연도,시군구)": have, "전체 (연도,시군구)": total, "이번에 받음": done, "이번에 새로 받음": done_new, "자료 없음": empty, "남은 (연도,시군구)": left, "실패": fails[:50],
             # 2026-12-17: 시도 전체 확인 한 번 실패로 '일부'가 되면 공공 다시 받기(80분)가 풀려 작은도서관이 밀렸다 → 남은 칸으로 정한다
-            "상태": "일부(이어서 받음)" if left > 0 else (("성공" if not fails else "성공(시도 전체 확인 일부 실패)")
+            "상태": ("일부(이어서 받음)" + "".join(f" — {y} 빠진 도 {'·'.join(v)}" for y, v in sorted(lack.items()))) if left > 0 else (("성공" if not fails else "성공(시도 전체 확인 일부 실패)")
                                                          + (f" — 원천이 안 준 해 {'·'.join(map(str, gone))}(HTTP 400)" if gone else "")),
+            "빠진 도": {str(y): v for y, v in sorted(lack.items())},
             "원천이 안 주는 해": {"해": gone, "(연도,시군구)": gone_n,
                             "까닭": "시군구·시도 전체 모두 HTTP 400(같은 API 의 공공·장애인은 그 해도 줌). 원천 미제공으로 보임(미확인), 30일마다 다시 확인"} if gone else {}, "뺀 칸": "사람 이름·전화 등(culture_api.DROP)",
             "연도별 받은 관 수(시도 전체 기준)": {y: {"합계": sum(v.values()), **v} for y, v in sorted(totals.items())},
