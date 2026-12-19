@@ -1,0 +1,16 @@
+{
+ "자료": "부천 공공도서관 둘레 열린 거리 사진 수(Mapillary)",
+ "원천": "https://graph.mapillary.com/images",
+ "원천 안내": "https://www.mapillary.com/developer/api-documentation",
+ "수집일": "2026-12-19",
+ "기준일": "수집 시점(2026-12-19)",
+ "이용조건": "사진은 CC BY-SA 4.0(Mapillary). 여기엔 관별 수만 남김(사진·찍은 사람·좌표 없음)",
+ "대상": "catalog/street_photo_libs.json 16관",
+ "반경(m)": [
+  100,
+  300
+ ],
+ "받은 관": 0,
+ "실패": [],
+ "상태": "키 없음(MAPILLARY_TOKEN)"
+}
