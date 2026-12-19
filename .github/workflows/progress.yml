@@ -24,5 +24,7 @@ jobs:
         run: |
           git config user.name "gov-lib-data bot"
           git config user.email "actions@users.noreply.github.com"
+          # 2026-12-19 H36: 시각 칸만 바뀌었으면 커밋하지 않는다(6시간 넘으면 커밋) — collectors/progress_changed.py
+          if [ "$(python3 collectors/progress_changed.py docs/progress.json 2>/dev/null || echo 1)" = 0 ]; then echo "숫자 그대로 — 커밋 안 함"; exit 0; fi
           git add docs/progress.json docs/progress_hist.json
           git diff --cached --quiet || { git commit -qm "progress: $(date +%F\ %H:%M) 진행률"; for i in $(seq 1 8); do git pull --rebase --autostash -q && git push -q && break; sleep $((RANDOM % 15 + i*5)); done; }
