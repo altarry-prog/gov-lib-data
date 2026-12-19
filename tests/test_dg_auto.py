@@ -244,3 +244,26 @@ class TMobileAndErrorEnvelope(unittest.TestCase):
             self.assertFalse(os.path.exists(junk))
             self.assertTrue(os.path.exists(real))
             self.assertTrue(seen and all("MobileOS=ETC" in u for u in seen))
+
+    def test_need_branch_drops_old_junk(self):
+        """2026-12-19: '조건 필요'로 남는 기능의 옛 오류 봉투 폴더도 지운다(부르지 않아도)."""
+        spec = {"pk": "7", "상태": "성공", "명세": [{"주소": "apis.data.go.kr/B551011/AreaTarService1", "경로": [
+            {"경로": "/areaTarExpDsList", "방식": "GET", "요청": [{"이름": "baseYm", "구분": "필수"}, {"이름": "areaCd", "구분": "필수"}]}]}]}
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "specs"))
+            json.dump(spec, open(os.path.join(d, "specs", "7.json"), "w"))
+            json.dump({"목록": [{"pk": "7", "이름": "관광"}]}, open(os.path.join(d, "cat.json"), "w"))
+            junk = os.path.join(d, "out", "7-1-areaTarExpDsList")
+            os.makedirs(junk)
+            open(os.path.join(junk, "list.csv"), "w", encoding="utf-8-sig").write("responseTime,resultCode,resultMsg\nt,11,ERR\n")
+            seen = []
+            os.environ["DATA_GO_KR_KEY"] = "TESTKEY123"
+            try:
+                dg_auto.run(out=os.path.join(d, "out"), specs=os.path.join(d, "specs"), cat=os.path.join(d, "cat.json"),
+                            get=lambda u: seen.append(u) or "{}", log=lambda *a: None, today=dt.date(2026, 12, 19), max_pages=3)
+            finally:
+                del os.environ["DATA_GO_KR_KEY"]
+            st = json.load(open(os.path.join(d, "out", "_state.json")))
+            self.assertEqual(st["7-1-areaTarExpDsList"]["상태"], "조건 필요")
+            self.assertFalse(os.path.exists(junk))
+            self.assertEqual(seen, [])

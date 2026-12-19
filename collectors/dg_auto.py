@@ -340,6 +340,10 @@ def run(only=None, minutes=90, max_pages=50, out=OUT, specs=SPECS, cat=CAT, get=
                 res = run_years(job, years[0], today, get=get, log=log)
             elif need:
                 state[job["id"]] = {"상태": "조건 필요", "필요한 변수": need, "수집일": today.isoformat(), "이름": job["name"]}
+                # 2026-12-19: MobileOS 를 채운 뒤 '조건 필요'로 바뀐 관광공사 기능 6개는 옛 오류 봉투 폴더가 그대로 남아
+                # 자료처럼 보였다(부르지 않으니 위 실패 갈래의 지우기를 못 탐) → 여기서도 지운다
+                if drop_junk(os.path.join(out, job["id"])):
+                    log(f"{job['id']}: 예전에 오류 봉투를 자료로 저장한 폴더를 지움(조건 필요)")
                 continue
             else:
                 res = ca.run_job(job, get=get, log=log)
