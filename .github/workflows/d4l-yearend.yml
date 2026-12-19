@@ -1,0 +1,54 @@
+name: d4l-yearend
+
+# 「부천이 읽은 <해>」 연말 결산용 정보나루 기간 인기대출(가공 9, gov-ax-lab [결정] #219 1안). collectors/d4l_yearend.py, 키 DATA4LIB_KEY.
+# 손 실행만(예약 없음): 12월에 1~11월판, 1월 중순 정보나루 갱신 뒤 1~12월판(year·last_month 입력). 한 번에 약 50~70번 호출.
+# 결과는 정보나루 집계라 비공개 culture-research Release from-public 으로 옮기고, 공개 쪽에는 meta.json·_state.json 만 둔다.
+
+on:
+  workflow_dispatch:
+    inputs:
+      year: { description: "해(비우면 지난달이 든 해)", required: false, default: "" }
+      last_month: { description: "끝달(비우면 지난달)", required: false, default: "" }
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: 시험
+        run: python3 -m unittest tests.test_d4l_yearend
+      - name: 비공개로 옮긴 앞선 결과 되돌리기(이어받기)
+        continue-on-error: true
+        env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}" }
+        run: bash collectors/move_private.sh restore data/d4l_yearend
+      - name: 수집
+        timeout-minutes: 25
+        env:
+          DATA4LIB_KEY: "${{ secrets.DATA4LIB_KEY }}"
+          Y: "${{ inputs.year }}"
+          M: "${{ inputs.last_month }}"
+        run: python3 -u collectors/d4l_yearend.py ${Y:+--year "$Y"} ${M:+--last-month "$M"} --calls 120
+      - name: 비공개로 옮기기
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}" }
+        run: bash collectors/move_private.sh data/d4l_yearend
+      - name: 반영(meta·이어받기 상태만 — 정보나루 집계 csv 는 공개 저장소에 넣지 않음)
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/d4l_yearend/meta.json data/d4l_yearend/_state.json 2>/dev/null || true
+          git diff --cached --quiet && { echo "바뀐 것 없음"; exit 0; }
+          git commit -q -m "d4l-yearend: 부천 연말 결산 기간 인기대출(meta)"
+          for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep $((i*15)); done

@@ -1,0 +1,86 @@
+import csv, datetime as dt, json, os, sys, tempfile, unittest, urllib.parse
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "collectors"))
+import d4l_yearend as Y
+
+
+def make_get(calls, broken=()):
+    def get(u, timeout=60):
+        name = urllib.parse.urlparse(u).path.rsplit("/", 1)[-1]
+        q = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(u).query))
+        calls.append((name, q))
+        if (name, q.get("age", ""), q.get("dtl_region", ""), q.get("libCode", "")) in broken:
+            raise OSError("timed out KEYX")
+        if name == "libSrch":
+            return json.dumps({"response": {"libs": [{"lib": {"libCode": "141001", "libName": "상동도서관", "address": "주소", "tel": "032", "latitude": "37"}},
+                                                      {"lib": {"libCode": "141002", "libName": "원미도서관", "tel": "032"}}]}})
+        return json.dumps({"response": {"docs": [{"doc": {"ranking": "1", "bookname": "책", "authors": "사람이름", "publisher": "출판", "isbn13": "978",
+                                                          "class_no": "813.6", "loan_count": "50", "publication_year": "2025"}}]}})
+    return get
+
+
+class T(unittest.TestCase):
+    def setUp(self):
+        self.slept, Y.time.sleep = Y.time.sleep, (lambda *a: None)
+
+    def tearDown(self):
+        Y.time.sleep = self.slept
+
+    def test_jobs(self):
+        jobs, s, e = Y.jobs_for(2026, 11)
+        self.assertEqual((s, e, len(jobs)), ("2026-01-01", "2026-11-30", 28))   # (전체+9 연령대 + 계절 4) × 부천·전국
+        self.assertIn(("loan|부천|겨울(1~2월)|", "loan", "부천", "겨울(1~2월)", "", "2026-01-01", "2026-02-28"), jobs)
+
+    def test_all_and_no_private_columns(self):
+        calls = []
+        with tempfile.TemporaryDirectory() as d:
+            m = Y.run(out=d, key="KEYX", year=2026, last_month=11, get=make_get(calls), log=lambda *a: None, wait=0)
+            self.assertEqual((m["조합"], m["받은 조합"], m["상태"]), (31, 31, "성공"))
+            self.assertNotIn("KEYX", json.dumps(m, ensure_ascii=False))
+            bu = [q for n, q in calls if n == "loanItemSrch" and q.get("dtl_region") == "31050"]
+            nat = [q for n, q in calls if n == "loanItemSrch" and "dtl_region" not in q and "region" not in q]
+            self.assertEqual((len(bu), len(nat)), (14, 14))
+            body = open(os.path.join(d, "loan_top.csv"), encoding="utf-8-sig").read() + open(os.path.join(d, "lib_top.csv"), encoding="utf-8-sig").read()
+            for bad in ("사람이름", "032", "주소"):
+                self.assertNotIn(bad, body + json.dumps(json.load(open(os.path.join(d, "_state.json"), encoding="utf-8")), ensure_ascii=False))
+            lib = list(csv.DictReader(open(os.path.join(d, "lib_top.csv"), encoding="utf-8-sig")))
+            self.assertEqual({r["도서관명"] for r in lib}, {"상동도서관", "원미도서관"})
+            calls.clear()
+            Y.run(out=d, key="KEYX", year=2026, last_month=11, get=make_get(calls), log=lambda *a: None, wait=0)
+            self.assertEqual(calls, [])   # 다 받았으면 다시 부르지 않음
+
+    def test_network_error_goes_to_end_and_resumes(self):
+        """한 조합이 망 오류여도 멈추지 않고 끝까지 가고, 다음 실행은 그 조합만 다시"""
+        calls = []
+        with tempfile.TemporaryDirectory() as d:
+            m = Y.run(out=d, key="KEYX", year=2026, last_month=11, get=make_get(calls, {("loanItemSrch", "20", "31050", ""), ("loanItemSrchByLib", "", "", "141001")}),
+                      log=lambda *a: None, wait=0)
+            self.assertEqual((m["받은 조합"], m["실패"], m["상태"]), (29, 2, "일부"))
+            self.assertNotIn("KEYX", json.dumps(m, ensure_ascii=False))
+            calls.clear()
+            m = Y.run(out=d, key="KEYX", year=2026, last_month=11, get=make_get(calls), log=lambda *a: None, wait=0)
+            self.assertEqual((m["받은 조합"], m["상태"], len(calls)), (31, "성공", 2))
+            rows = list(csv.DictReader(open(os.path.join(d, "loan_top.csv"), encoding="utf-8-sig")))
+            self.assertEqual(len(rows), 28)   # 앞서 받은 줄을 잃지 않고 겹치지도 않음
+
+    def test_ip_limit_stops(self):
+        n = [0]
+        base = make_get([])
+
+        def g(u, timeout=60):
+            n[0] += 1
+            if n[0] > 3:
+                return json.dumps({"response": {"error": "1일 500건 이상 요청 시 IP 등록이 필요합니다."}})
+            return base(u)
+        with tempfile.TemporaryDirectory() as d:
+            m = Y.run(out=d, key="KEYX", year=2026, last_month=11, get=g, log=lambda *a: None, wait=0)
+            self.assertEqual((m["이번 호출"], m["받은 조합"], m["실패"]), (4, 3, 0))
+
+    def test_call_cap_and_no_key(self):
+        with tempfile.TemporaryDirectory() as d:
+            m = Y.run(out=d, key="KEYX", year=2026, last_month=11, get=make_get([]), log=lambda *a: None, wait=0, calls=5)
+            self.assertEqual((m["이번 호출"], m["받은 조합"], m["상태"]), (5, 5, "일부"))
+            self.assertEqual(Y.run(out=d, key="", log=lambda *a: None)["상태"], "키 없음")
+
+
+if __name__ == "__main__":
+    unittest.main()
