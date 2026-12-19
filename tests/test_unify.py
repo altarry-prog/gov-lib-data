@@ -67,6 +67,37 @@ class TFieldRules(unittest.TestCase):
         self.assertNotIn("국가유산·기록", U.field_of("국가평생교육진흥원_학점은행제 교재사용기관정보"))
 
 
+class TCountFill(unittest.TestCase):
+    """2026-12-19 목록 세션: meta 에 건수가 없으면 meta_fill '건수 칸'(정수만)을 건수로 — 변경 기록이 크게 준 자료를 잡게."""
+    def test_count_from_fill_key(self):
+        with tempfile.TemporaryDirectory() as root:
+            w(os.path.join(root, "data/population/by_sigungu.csv"), "시도,시군구,행정기관코드,총인구\n경기도,부천시,4119000000,750000\n")
+            w(os.path.join(root, "data/population/meta.json"), json.dumps({"수집일": "2026-11-29"}))
+            w(os.path.join(root, "data/clip/meta.json"), json.dumps({"자료": "게시판", "받은 첨부": 255, "상태": "일부"}))
+            w(os.path.join(root, "data/kopis/meta.json"), json.dumps({"자료": "공연", "건수": 7, "받은 첨부": 3}))
+            w(os.path.join(root, "data/sgis/meta.json"), json.dumps({"자료": "격자", "연도별 줄": {"2024": 1}}))
+            w(os.path.join(root, "catalog/meta_fill.json"), json.dumps({"폴더": {
+                "clip": {"건수 칸": "받은 첨부"}, "kopis": {"건수 칸": "받은 첨부"}, "sgis": {"건수 칸": "연도별 줄"}}}))
+            U.run(root, today="2026-12-19", log=lambda *a: None)
+            idx = {r["폴더"]: r for r in json.load(open(os.path.join(root, "catalog/all_index.json"), encoding="utf-8"))["자료"]}
+            self.assertEqual(idx["data/clip"]["건수"], 255)
+            self.assertEqual(idx["data/kopis"]["건수"], 7)     # meta 건수가 먼저
+            self.assertEqual(idx["data/sgis"]["건수"], "")     # 표 모양은 쓰지 않음
+
+    def test_repo_fill_keys_exist(self):
+        """저장소 meta_fill 의 '건수 칸'이 그 폴더 meta 에 정수로 있다(수집기가 칸 이름을 바꾸면 알게)."""
+        fill = U.load_fill()
+        bad = []
+        for f, v in fill.items():
+            k = v.get("건수 칸")
+            p = os.path.join(U.ROOT, "data", f, "meta.json")
+            if k and os.path.exists(p):
+                m = json.load(open(p, encoding="utf-8-sig"))
+                if not isinstance(m.get(k), int):
+                    bad.append((f, k))
+        self.assertEqual(bad, [])
+
+
 if __name__ == "__main__":
     unittest.main()
 

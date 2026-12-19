@@ -258,7 +258,7 @@ FILL_PATH = os.path.join(ROOT, "catalog", "meta_fill.json")
 
 
 def load_fill(path=FILL_PATH):
-    """폴더(data/ 뒤, 묶음 하위는 'intl/estat') → {자료, 원천, 이용조건} (catalog/meta_fill.json). meta 값이 비었거나 글자가 아닐 때만 쓴다."""
+    """폴더(data/ 뒤, 묶음 하위는 'intl/estat') → {자료, 원천, 이용조건, 건수 칸} (catalog/meta_fill.json). meta 값이 비었거나 글자가 아닐 때만 쓴다."""
     try:
         return json.load(open(path, encoding="utf-8-sig")).get("폴더", {})
     except (OSError, ValueError):
@@ -316,6 +316,9 @@ def gather(sources, codes, today, refresh=None, now=None, fill=None):
             got = pick(m, "수집일", "date", "collected", "만든 날")   # 2026-12-18: 만든 자료(facility_link·indicators)는 '만든 날'
             basis = pick(m, "기준일", "기준연월", "기준월", "기준")   # 2026-12-15: d4l_region 은 기준월
             n = pick(m, "건수", "rows", "count", "시군구수")
+            if n == "" and fl.get("건수 칸"):   # 2026-12-19 목록 세션: 건수 칸이 없는 meta 는 meta_fill 의 '건수 칸'(정수만)
+                v = m.get(fl["건수 칸"])
+                n = v if isinstance(v, int) and not isinstance(v, bool) else ""
             bs = os.path.join(d, "by_sigungu.csv")
             has_bs = os.path.exists(bs)
             grade, nxt, _wf = refresh_of(repo, rfolder, refresh, now)
