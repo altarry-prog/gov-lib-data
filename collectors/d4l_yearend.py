@@ -145,7 +145,24 @@ def run(out=OUT, key=None, year=None, last_month=None, get=http_get, today=None,
         attempt(jid, f)
 
     def find_libs():
-        rows = call("libSrch", {"region": REGION, "dtl_region": DTL, "pageNo": 1, "pageSize": 100})
+        # 2026-12-19 첫 실행: libSrch 에 dtl_region 을 주니 JSON 이 아닌 응답(Expecting value)이 왔다(d4l-region readQt 의 부천 구 코드도 같음).
+        #   → dtl_region 으로 안 되면 경기(region 31) 전체를 쪽마다 받아 주소·이름에 '부천'이 든 도서관만 고른다(주소는 고를 때만 쓰고 남기지 않음).
+        try:
+            rows = call("libSrch", {"region": REGION, "dtl_region": DTL, "pageNo": 1, "pageSize": 100})
+        except StopIteration:
+            raise
+        except Exception as ex:  # noqa: BLE001
+            if stop[0]:
+                raise
+            st["실패"]["libSrch(dtl_region)"] = hide(str(ex), key)[:120]
+            rows = []
+        if not rows:
+            rows = []
+            for page in range(1, 6):
+                got = call("libSrch", {"region": REGION, "pageNo": page, "pageSize": 500})
+                rows += [r for r in got if PLACE[:2] in str(r.get("address", "")) or str(r.get("libName", "")).startswith(PLACE[:2])]
+                if len(got) < 500:
+                    break
         st["도서관"] = [[str(r.get("libCode", "")), str(r.get("libName", "")).strip()] for r in rows if r.get("libCode")][:libs]
     attempt("libSrch", find_libs)
     for code, name in st["도서관"]:

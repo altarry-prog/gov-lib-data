@@ -81,6 +81,28 @@ class T(unittest.TestCase):
             self.assertEqual((m["이번 호출"], m["받은 조합"], m["상태"]), (5, 5, "일부"))
             self.assertEqual(Y.run(out=d, key="", log=lambda *a: None)["상태"], "키 없음")
 
+    def test_libsrch_dtl_fails_falls_back_to_region(self):
+        """dtl_region 으로 libSrch 가 JSON 아닌 응답이면 경기 전체에서 부천만 고른다(주소는 남기지 않음)"""
+        calls = []
+
+        def get(u, timeout=60):
+            name = urllib.parse.urlparse(u).path.rsplit("/", 1)[-1]
+            q = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(u).query))
+            calls.append((name, q))
+            if name == "libSrch" and "dtl_region" in q:
+                return "<html>오류</html>"
+            if name == "libSrch":
+                return json.dumps({"response": {"libs": [{"lib": {"libCode": "141321", "libName": "상동도서관", "address": "경기도 부천시 원미구"}},
+                                                          {"lib": {"libCode": "141999", "libName": "광명도서관", "address": "경기도 광명시"}}]}})
+            return make_get([])(u)
+        with tempfile.TemporaryDirectory() as d:
+            m = Y.run(out=d, key="KEYX", year=2026, last_month=11, get=get, log=lambda *a: None, wait=0)
+            self.assertEqual((m["부천 도서관 수(정보나루 참여)"], m["상태"]), (1, "성공"))
+            body = open(os.path.join(d, "lib_top.csv"), encoding="utf-8-sig").read() + open(os.path.join(d, "_state.json"), encoding="utf-8").read()
+            self.assertIn("상동도서관", body)
+            self.assertNotIn("원미구", body)
+            self.assertNotIn("광명", body)
+
 
 if __name__ == "__main__":
     unittest.main()
