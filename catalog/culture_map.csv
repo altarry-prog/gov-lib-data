@@ -240,6 +240,7 @@
 데이터셋,gov-lib-data/data/sgis,SGIS 인구주택총조사 읍면동 인구(2020~2025),H4,2
 데이터셋,gov-lib-data/data/sports-facilities,공공체육시설(국민체육진흥공단),F1,1
 데이터셋,gov-lib-data/data/street_photos,부천 공공도서관 둘레 열린 거리 사진 수(Mapillary),A2 B1,1
+데이터셋,gov-lib-data/data/subway_timetable,부천을 지나는 1호선·7호선 역별 열차 시간표(서울 열린데이터광장),,1
 데이터셋,gov-lib-data/data/tour-culture-venues,관광정보 문화시설(TourAPI),B7 E1,1
 데이터셋,gov-lib-data/data/tour-festivals,관광정보 축제공연행사(TourAPI),A7 E1 H1,1 7
 데이터셋,gov-lib-data/data/tour-visitors,기초지자체 방문자 수(최근 30일 합),,2
