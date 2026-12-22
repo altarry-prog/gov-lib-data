@@ -1,57 +1,62 @@
 {
- "자료": "서울시 공공도서관",
- "수집일": "2026-12-15",
- "상태": "성공",
- "건수": 217,
- "받은건수": 217,
- "원천전체건수": 217,
- "앞선시도": [],
- "시군구수": 25,
- "원천": "https://data.seoul.go.kr",
- "호출주소": "http://openapi.seoul.go.kr:8088/{key}/json/SeoulPublicLibraryInfo/{start}/{end}/",
- "남긴칸": [
-  "ADRES",
-  "CODE_VALUE",
-  "FDRM_CLOSE_DATE",
-  "GU_CODE",
-  "HMPG_URL",
-  "LBRRY_NAME",
-  "LBRRY_SEQ_NO",
-  "LBRRY_SE_NAME",
-  "OP_TIME"
- ],
- "필드": [
-  "ADRES",
-  "CODE_VALUE",
-  "FDRM_CLOSE_DATE",
-  "GU_CODE",
-  "HMPG_URL",
-  "LBRRY_NAME",
-  "LBRRY_SEQ_NO",
-  "LBRRY_SE_NAME",
-  "OP_TIME",
-  "TEL_NO",
-  "XCNTS",
-  "YDNTS"
- ],
- "버린칸": [
-  "TEL_NO",
-  "XCNTS",
-  "YDNTS"
- ],
- "좌표 남긴 줄": 0,
- "저장방식": "공공시설 목록(전화·개인 칸 제외, 좌표는 catalog/coord_public.json 의 공공시설 줄만)+시군구 개수",
- "비고": "217/217건",
- "이용조건": "각 원천 기관 이용조건(공공데이터포털 이용허락범위·공공누리)을 따른다",
- "비공개로 옮김": {
-  "곳": "culture-research(비공개) Release from-public",
-  "파일": "data_seoul-libraries.tar.gz",
-  "날짜": "2026-12-15",
-  "뺀 파일": [
-   "by_sigungu.csv",
-   "list.csv"
+  "자료": "서울시 공공도서관",
+  "수집일": "2026-12-15",
+  "상태": "성공",
+  "건수": 217,
+  "받은건수": 217,
+  "원천전체건수": 217,
+  "앞선시도": [],
+  "시군구수": 25,
+  "원천": "https://data.seoul.go.kr",
+  "호출주소": "http://openapi.seoul.go.kr:8088/{key}/json/SeoulPublicLibraryInfo/{start}/{end}/",
+  "남긴칸": [
+    "ADRES",
+    "CODE_VALUE",
+    "FDRM_CLOSE_DATE",
+    "GU_CODE",
+    "HMPG_URL",
+    "LBRRY_NAME",
+    "LBRRY_SEQ_NO",
+    "LBRRY_SE_NAME",
+    "OP_TIME"
   ],
-  "남긴 파일": [],
-  "까닭": "이용조건이 애매해 공개 저장소에 두지 않음(2026-12-07 사용자 결정)"
- }
+  "필드": [
+    "ADRES",
+    "CODE_VALUE",
+    "FDRM_CLOSE_DATE",
+    "GU_CODE",
+    "HMPG_URL",
+    "LBRRY_NAME",
+    "LBRRY_SEQ_NO",
+    "LBRRY_SE_NAME",
+    "OP_TIME",
+    "TEL_NO",
+    "XCNTS",
+    "YDNTS"
+  ],
+  "버린칸": [
+    "TEL_NO",
+    "XCNTS",
+    "YDNTS"
+  ],
+  "좌표 남긴 줄": 0,
+  "저장방식": "공공시설 목록(전화·개인 칸 제외, 좌표는 catalog/coord_public.json 의 공공시설 줄만)+시군구 개수",
+  "비고": "217/217건",
+  "이용조건": "각 원천 기관 이용조건(공공데이터포털 이용허락범위·공공누리)을 따른다",
+  "비공개로 옮김": {
+    "곳": "culture-research(비공개) Release from-public",
+    "파일": "data_seoul-libraries.tar.gz",
+    "날짜": "2026-12-15",
+    "뺀 파일": [
+      "by_sigungu.csv",
+      "list.csv"
+    ],
+    "남긴 파일": [],
+    "까닭": "이용조건이 애매해 공개 저장소에 두지 않음(2026-12-07 사용자 결정)"
+  },
+  "마지막 실패": {
+    "날짜": "2026-12-22",
+    "상태": "실패",
+    "비고": "http://openapi.seoul.go.kr:8088/{key}/json/SeoulPublicLibraryInfo/{start}/{end}/: 1쪽에서 끊김: <urlopen error timed out>"
+  }
 }
