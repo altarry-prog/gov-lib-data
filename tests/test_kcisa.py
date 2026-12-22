@@ -129,7 +129,7 @@ class TBigMergeKeep(unittest.TestCase):
                               "380": {"상태": "일부(앞선 정리본 유지)", "비고": "페이지 한도 60쪽 도달"},
                               "56": {"상태": "일부", "비고": "666쪽에서 시간 한도로 멈춤"},
                               "92": {"상태": "성공", "비고": "끊김"}}}, open(chk, "w"))
-            self.assertEqual(K.big_targets(chk), ["380", "540"])
+            self.assertEqual(K.big_targets(chk), ["56", "380", "540"])   # 2026-12-22: 이어받기가 생겨 '시간 한도'도 대상
 
 
 class TKcisaSlow(unittest.TestCase):

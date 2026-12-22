@@ -104,15 +104,16 @@ def patient_get(url, timeout=60, tries=5, wait=30):
 
 
 def big_targets(check=None):
-    """지난 결과에서 '페이지 한도'·'429' 로 일부만 받은 API id 들."""
+    """지난 결과에서 '페이지 한도'·'429'·'끊김'·'시간 한도' 로 일부만 받은 API id 들."""
     check = check or os.path.join(ROOT, "data", "_check", "kcisa.json")
     try:
         res = json.load(open(check, encoding="utf-8"))["결과"]
     except (OSError, ValueError, KeyError):
         return []
     # 2026-12-17: '일부(앞선 정리본 유지)'(되돌린 결과)도 일부다. == 로 보면 540·380 이 대상에서 빠져 이어받기가 멈춘다
+    # 2026-12-22: '시간 한도로 멈춤'(55·56·131·182·580)은 이어받기가 없던 때 늘 같은 쪽에서 멈춰 뺐다. 지금은 멈춘 쪽부터 이어받으므로 넣는다
     return sorted((k for k, v in res.items() if str(v.get("상태", "")).startswith("일부")
-                   and re.search(r"페이지 한도|429|끊김", str(v.get("비고", "")))), key=lambda x: int(x) if x.isdigit() else 0)
+                   and re.search(r"페이지 한도|429|끊김|시간 한도", str(v.get("비고", "")))), key=lambda x: int(x) if x.isdigit() else 0)
 
 
 def run_big(aid, log=print, get=None, root=ROOT):
