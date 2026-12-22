@@ -1,13 +1,12 @@
 {
   "자료": "문화기반시설총람 문예회관",
-  "수집일": "2026-12-15",
+  "수집일": "2026-12-22",
   "상태": "성공",
-  "건수": 280,
-  "받은건수": 280,
-  "원천전체건수": 280,
+  "건수": 281,
+  "받은건수": 281,
+  "원천전체건수": 281,
   "앞선시도": [
-    "https://apis.data.go.kr/B553457/rgnCltrFcltExmnv1/clifClcnv1 pblshYr=2026: 빈 응답: { \"response\": {\"header\": {\"resultCode\": \"00\",\"resultMsg\": \"SUCCESS\"},\"body\": {\"data\": [],\"pageNo\": \"1\",\"numOfRows\": \"1000\",\"totalCount\": \"0\"}}}",
-    "https://apis.data.go.kr/B553457/rgnCltrFcltExmnv1/clifClcnv1 pblshYr=2025: 빈 응답: { \"response\": {\"header\": {\"resultCode\": \"00\",\"resultMsg\": \"SUCCESS\"},\"body\": {\"data\": [],\"pageNo\": \"1\",\"numOfRows\": \"1000\",\"totalCount\": \"0\"}}}"
+    "https://apis.data.go.kr/B553457/rgnCltrFcltExmnv1/clifClcnv1 pblshYr=2026: 빈 응답: { \"response\": {\"header\": {\"resultCode\": \"00\",\"resultMsg\": \"SUCCESS\"},\"body\": {\"data\": [],\"pageNo\": \"1\",\"numOfRows\": \"1000\",\"totalCount\": \"0\"}}}"
   ],
   "시군구수": 205,
   "원천": "https://www.data.go.kr/data/15125097/openapi.do",
@@ -104,6 +103,6 @@
   ],
   "좌표 남긴 줄": 0,
   "저장방식": "공공시설 목록(전화·개인 칸 제외, 좌표는 catalog/coord_public.json 의 공공시설 줄만)+시군구 개수",
-  "비고": "280/280건 / pblshYr=2024",
+  "비고": "281/281건 / pblshYr=2025",
   "이용조건": "각 원천 기관 이용조건(공공데이터포털 이용허락범위·공공누리)을 따른다"
 }
