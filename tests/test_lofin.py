@@ -49,6 +49,23 @@ class T(unittest.TestCase):
             self.assertEqual(m["상태"], "접속 안 됨")
             self.assertEqual(len(calls), 1)
 
+    def test_failure_keeps_good_meta(self):
+        # 2026-12-22: 12-20 예약의 접속 실패가 PC 로 받은 좋은 meta 를 덮었다 → 앞선 meta 는 두고 '마지막 실패'만
+        def get(u):
+            raise OSError("timed out")
+        good = {"상태": "성공", "수집일": "2026-12-03", "건수": 2152, "이용조건": "가", "세부사업 연도별 줄": {"2025": 4015}}
+        for key, want in (("K", "접속 안 됨"), ("", "키 없음")):
+            with tempfile.TemporaryDirectory() as d:
+                p = os.path.join(d, "meta.json")
+                with open(p, "w", encoding="utf-8") as f:
+                    json.dump(good, f, ensure_ascii=False)
+                m = L.run(out=d, key=key, get=get, today=dt.date(2026, 12, 21), log=lambda *a: None, wait=0)
+                self.assertEqual(m["상태"], want)           # 이번 실행의 결과는 그대로 알림
+                with open(p, encoding="utf-8") as f:
+                    saved = json.load(f)
+                self.assertEqual({k: saved[k] for k in good}, good)
+                self.assertEqual((saved["마지막 실패"]["날짜"], saved["마지막 실패"]["상태"]), ("2026-12-21", want))
+
     def test_no_key(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(L.run(out=d, key="", log=lambda *a: None)["상태"], "키 없음")

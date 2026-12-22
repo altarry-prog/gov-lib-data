@@ -90,13 +90,30 @@ def write(p, rows):
         w.writerows(rows)
 
 
+def keep_or_write(out, meta):
+    """한 줄도 못 받은 실행(접속 안 됨·키 없음)의 meta 쓰기.
+
+    2026-12-22: 12-20 예약이 해외 서버에서 접속이 안 되자, PC 로 받아 둔 좋은 meta(건수·연도별·이용조건)를 '접속 안 됨'으로 덮어
+    색인·현황판이 0% 가 됐다(자료 파일은 비공개 Release 에 그대로). → 앞서 받은 것이 있으면 그 meta 를 두고 '마지막 실패'만 더한다."""
+    p = os.path.join(out, "meta.json")
+    try:
+        old = json.load(open(p, encoding="utf-8"))
+    except (OSError, ValueError):
+        old = {}
+    if isinstance(old, dict) and str(old.get("상태", "")).startswith(("성공", "완료", "일부")):
+        meta = dict(old, **{"마지막 실패": {"날짜": meta["수집일"], "상태": meta["상태"], "비고": meta.get("비고", "")}})
+    with open(p, "w", encoding="utf-8") as f:
+        json.dump(meta, f, ensure_ascii=False, indent=1)
+    return meta
+
+
 def run(out=OUT, key=None, get=http_get, today=None, log=print, first_year=2016, wait=3):
     key = key or os.environ.get("LOFIN_KEY", "")
     today = today or dt.date.today()
     os.makedirs(out, exist_ok=True)
     if not key:
         log("LOFIN_KEY 없음")
-        json.dump({"상태": "키 없음", "수집일": today.isoformat()}, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False)
+        keep_or_write(out, {"상태": "키 없음", "수집일": today.isoformat()})
         return {"상태": "키 없음"}
     # 2026-12-02 첫 실행: GitHub(해외) 서버에서는 응답 없이 45분을 기다리다 끝남 → 먼저 한 번 짧게 찔러 보고 막혔으면 바로 끝낸다
     try:
@@ -104,7 +121,7 @@ def run(out=OUT, key=None, get=http_get, today=None, log=print, first_year=2016,
     except Exception as e:  # noqa: BLE001
         meta = {"원천": "지방재정365 OPEN API", "수집일": today.isoformat(), "상태": "접속 안 됨",
                 "비고": "지방재정365 가 이 서버(GitHub, 해외)의 접속에 답하지 않음 — 국내 PC 에서 돌려야 함. " + str(e)[:120].replace(key, "***")}
-        json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+        keep_or_write(out, meta)
         log(meta["비고"])
         return meta
     done, skipped, counts = [], [], {}
