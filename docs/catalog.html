@@ -29,6 +29,7 @@ button{font:inherit;font-size:13px;padding:6px 12px;border:1px solid var(--line)
 .mini{width:110px;height:6px;background:var(--line);border-radius:3px;display:inline-block;vertical-align:middle;margin-right:6px;overflow:hidden}.mini i{display:block;height:6px;background:var(--ok)}
 .pl{display:grid;grid-template-columns:minmax(120px,1.1fr) 2fr 56px;gap:6px 12px;align-items:center;margin-top:12px;font-size:14px}
 .pl .n{color:var(--mute);font-size:12px;grid-column:1/-1;margin:-4px 0 4px}
+td:nth-child(2){min-width:7em}
 </style>
 <style>
 .filters{display:grid;grid-template-columns:2fr repeat(3,1fr);gap:10px;margin-top:16px}
@@ -84,8 +85,8 @@ function draw(){
   const m=match();$("count").textContent=`${m.length.toLocaleString("ko-KR")}묶음 찾음 (전체 ${DATA.length.toLocaleString("ko-KR")}묶음)`;
   $("rows").innerHTML=m.slice(0,shown).map(r=>{
     const folder=`https://github.com/altarry-prog/${encodeURIComponent(r["저장소"])}/tree/main/${r["폴더"].split("/").map(encodeURIComponent).join("/")}`;
-    const src=safeUrl(r["원천"]);
-    return `<tr><td><a href="${esc(folder)}">${esc(r["자료"])}</a><br><small>${esc(r["저장소"])} · ${esc(r["폴더"])}${src?` · <a href="${esc(src)}" rel="noopener">원천</a>`:""}</small></td>`
+    const src=safeUrl((String(r["원천"]||"").match(/https?:\/\/[^\s)]+/)||[""])[0]);
+    return `<tr><td><a href="${esc(folder)}">${esc(r["자료"])}</a><br><small>${esc(r["저장소"])} · ${esc(r["폴더"])}${r["공간 단위"]&&r["공간 단위"]!=="미확인"?" · "+esc(r["공간 단위"]):""}${r["연도 범위"]?" · "+esc(r["연도 범위"])+"년":""}${r["비공개로 옮김"]?" · 본문 비공개":""}${src?` · <a href="${esc(src)}" rel="noopener">원천</a>`:""}</small></td>`
       +`<td>${esc(r["분야"])}</td><td>${esc(r["상태"])}</td><td class="n">${esc(fmt(r["건수"]))}</td><td>${esc(r["수집일"])}<br><small>${r["기준일"]?"기준 "+esc(r["기준일"]):""}${r["갱신 주기"]?`<br>${esc(r["갱신 주기"])}${r["다음 갱신"]?" · 다음 "+esc(r["다음 갱신"]):""}`:""}</small></td><td><small>${esc(r["이용조건"])}</small></td></tr>`}).join("")
     ||`<tr><td colspan="6">맞는 자료가 없습니다. 검색어를 줄이거나 분야를 "전체"로 바꿔 보세요.</td></tr>`;
   $("more").hidden=m.length<=shown;

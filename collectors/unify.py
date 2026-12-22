@@ -10,6 +10,9 @@
                                     갱신 주기·다음 갱신은 catalog/refresh_rules.json + 워크플로 cron 으로 셈(2026-12-16)
                                     묶음 폴더(meta.json 없이 하위 폴더마다 meta.json, 예: data/gg·intl·web_boards)는 하위 폴더마다 한 줄(2026-12-17)
                                     meta 에 자료 이름·원천·이용조건이 없거나 글자가 아니면 catalog/meta_fill.json 으로 채움(2026-12-17)
+                                    2026-12-23(H45): 공간 단위·연도 범위·코드 붙은 줄·비공개로 옮김 칸과 기준일 규칙은 collectors/index_cols.py
+                                    자기 meta.json 이 있는 폴더라도 하위 폴더에 meta.json 이 있으면(data/research/<기관>) 하위도 한 줄씩
+- catalog/candidates_status.csv   : 후보(catalog/candidates.json) ↔ 색인 대조표(받음·0줄·못 받음·후보만)
 - catalog/coverage.md             : 분야 × 자료 수·성공·시군구 자료 여부(분야 지도 채움 정도)
 """
 import argparse
@@ -21,6 +24,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import index_cols as X  # noqa: E402  색인 칸 넓히기·후보 대조표(H45)
 import research as R  # noqa: E402  분야 낱말
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -280,18 +284,17 @@ def text_or(v, *fills):
 
 
 def bundle_subs(d):
-    """meta.json 이 없고 하위 폴더에 meta.json 이 있으면 묶음 폴더: 그 하위 폴더 이름 목록. 아니면 []."""
-    if os.path.exists(os.path.join(d, "meta.json")):
-        return []
+    """하위 폴더에 meta.json 이 있으면 그 하위 폴더 이름 목록. 아니면 []. (2026-12-23: 윗 폴더에 meta.json 이 있어도 — data/research/<기관> 17곳이 색인에서 빠져 있었음)"""
     return sorted(s for s in os.listdir(d)
                   if not s.startswith(("_", ".")) and os.path.isfile(os.path.join(d, s, "meta.json")))
 
 
-def gather(sources, codes, today, refresh=None, now=None, fill=None):
-    long, index, unmatched = [], [], {}
+def gather(sources, codes, today, refresh=None, now=None, fill=None, root=ROOT):
+    long, index, unmatched, work, coded = [], [], {}, [], {}
     fill = load_fill() if fill is None else fill
     refresh = refresh if refresh is not None else {"규칙": [], "cron": {}}
     now = now or dt.datetime.now(dt.timezone.utc)
+    conf = X.load_conf(root)
     for repo, base in sources:
         if not os.path.isdir(base):
             continue
@@ -301,9 +304,9 @@ def gather(sources, codes, today, refresh=None, now=None, fill=None):
             if not os.path.isdir(d) or name.startswith(("_", ".")) or name in ("codes", "unified", "dg"):
                 continue
             subs = bundle_subs(d)
-            if subs:   # 2026-12-17: 묶음 폴더는 하위 폴더마다(갱신 주기는 묶음 폴더 규칙으로). 시군구 긴 표에는 아직 넣지 않음
-                items += [(os.path.join(d, s), s, f"data/{name}/{s}", f"data/{name}", True) for s in subs]
-            else:
+            if subs:   # 2026-12-17: 묶음 폴더는 하위 폴더마다(갱신 주기는 하위 이름 규칙 → 없으면 묶음 폴더 규칙). 시군구 긴 표에는 아직 넣지 않음
+                items += [(os.path.join(d, s), s, f"data/{name}/{s}", f"data/{name}/{s}", True) for s in subs]
+            if not subs or os.path.exists(os.path.join(d, "meta.json")):
                 folder = os.path.relpath(d, os.path.dirname(base)) if base.endswith(os.sep + "dg") else f"data/{name}"
                 items.append((d, name, folder, folder, False))
         for d, name, folder, rfolder, in_bundle in items:
@@ -322,9 +325,15 @@ def gather(sources, codes, today, refresh=None, now=None, fill=None):
             bs = os.path.join(d, "by_sigungu.csv")
             has_bs = os.path.exists(bs)
             grade, nxt, _wf = refresh_of(repo, rfolder, refresh, now)
-            index.append({"저장소": repo, "폴더": folder, "자료": title, "분야": " / ".join(field_of(f"{title} {name}")), "원천": src,
-                          "수집일": got, "기준일": basis, "이용조건": lic or "미확인", "상태": status, "건수": n, "시군구 자료": "있음" if has_bs else "없음",
-                          "갱신 주기": grade, "다음 갱신": nxt})
+            cols = X.columns(m, d)
+            basis_ix = X.basis_of(m, basis, got, cols, n, fl.get("기준일", ""), d)   # 색인에만. 긴 표의 기준일 칸은 그대로 둔다
+            addr = pick(m, "원천주소", "원천 주소")
+            src_ix = f"{src} ({addr})" if isinstance(addr, str) and addr.startswith("http") and "http" not in str(src) else src
+            index.append({"저장소": repo, "폴더": folder, "자료": title, "분야": " / ".join(field_of(f"{title} {name}")), "원천": src_ix,
+                          "수집일": got, "기준일": basis_ix, "이용조건": lic or "미확인", "상태": status, "건수": n, "시군구 자료": "있음" if has_bs else "없음",
+                          "갱신 주기": grade, "다음 갱신": nxt, "공간 단위": "", "연도 범위": X.year_range(m, title, basis_ix, cols, d),
+                          "코드 붙은 줄": 0, "비공개로 옮김": X.is_private(m, folder, conf)})
+            work.append((index[-1], m, cols, fl.get("공간 단위", ""), name))
             if not has_bs or name == "population" or in_bundle:
                 continue
             if re.search(r"제\s*[34]\s*유형|변경\s*금지", str(lic or "")):   # 2026-12-07 H27: 변경금지 자료는 합친 표(2차 저작물)에 넣지 않는다
@@ -335,11 +344,17 @@ def gather(sources, codes, today, refresh=None, now=None, fill=None):
                 if not sido or sido in ("(미상)",) or not r.get("값"):
                     continue
                 code = codes.code(sido, sgg)
-                if not code:
+                if code:
+                    coded[(repo, name)] = coded.get((repo, name), 0) + 1
+                else:
                     unmatched[(sido, sgg)] = unmatched.get((sido, sgg), 0) + 1
                 long.append({"저장소": repo, "자료id": name, "자료": title, "시도": sido, "시군구": sgg, "시군구코드": code,
                              "항목": r.get("항목") or title, "값": r.get("값"), "기준일": r.get("기준일") or r.get("연도") or basis,
                              "수집일": got, "이용조건": lic or "미확인", "원천": src})
+    for row, m, cols, unit, name in work:   # 코드 붙은 줄을 다 센 뒤 공간 단위를 정한다(묶음 하위는 한 표에 안 들어가 0)
+        in_table = row["폴더"].count("/") == 1
+        row["코드 붙은 줄"] = coded.get((row["저장소"], name), 0) if in_table else 0
+        row["공간 단위"] = X.space_unit(m, cols, row["코드 붙은 줄"], unit)
     return long, index, unmatched
 
 
@@ -394,8 +409,12 @@ def run(root=ROOT, others=(), today=None, log=print, now=None):
     codes = Codes(code_rows)
     sources = [("gov-lib-data", os.path.join(root, "data")), ("gov-lib-data", os.path.join(root, "data", "dg"))] + [(n, os.path.join(p, "data")) for n, p in others]
     refresh = load_refresh(os.path.join(root, "catalog", "refresh_rules.json"), os.path.join(root, ".github", "workflows"))
-    long, index, unmatched = gather(sources, codes, today, refresh, now, load_fill(os.path.join(root, "catalog", "meta_fill.json")))
-    long += population_long(root, codes)
+    long, index, unmatched = gather(sources, codes, today, refresh, now, load_fill(os.path.join(root, "catalog", "meta_fill.json")), root)
+    pop = population_long(root, codes)
+    for r in index:   # 인구는 넓은 표라 따로 넣으므로 줄 수도 따로 센다
+        if (r["저장소"], r["폴더"]) == ("gov-lib-data", "data/population"):
+            r["코드 붙은 줄"] = sum(1 for x in pop if x["시군구코드"])
+    long += pop
     fields = ["저장소", "자료id", "자료", "시도", "시군구", "시군구코드", "항목", "값", "기준일", "수집일", "이용조건", "원천"]
     write_csv(os.path.join(root, "data", "unified", "by_sigungu.csv"), long, fields)
     write_csv(os.path.join(root, "data", "unified", "unmatched.csv"),
@@ -403,6 +422,9 @@ def run(root=ROOT, others=(), today=None, log=print, now=None):
     os.makedirs(os.path.join(root, "catalog"), exist_ok=True)
     with open(os.path.join(root, "catalog", "all_index.json"), "w", encoding="utf-8") as f:
         json.dump({"갱신": today, "자료 수": len(index), "자료": index}, f, ensure_ascii=False, indent=1)
+    cand = X.write_candidates(root, index)
+    if cand:
+        log("후보 대조표: " + json.dumps(cand, ensure_ascii=False))
     with open(os.path.join(root, "catalog", "coverage.md"), "w", encoding="utf-8") as f:
         f.write(coverage_md(index, today))
     matched = sum(1 for r in long if r["시군구코드"])
