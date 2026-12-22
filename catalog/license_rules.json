@@ -7,6 +7,7 @@
   {"자료id": "^data/intl/(uk|eval)$", "판정": "출처 표시", "근거": "Open Government Licence v3.0", "근거 주소": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"},
   {"자료id": "^data/intl/uk-libraries-", "판정": "출처 표시", "근거": "Open Government Licence v3.0", "근거 주소": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"},
   {"자료id": "^data/intl/ca-ontario-", "판정": "출처 표시", "근거": "Open Government Licence – Ontario", "근거 주소": "https://www.ontario.ca/page/open-government-licence-ontario"},
+  {"자료id": "^data/intl/ca-quebec-", "판정": "출처 표시", "근거": "CC BY 4.0(Données Québec 자료 쪽 표시). 출처와 가공 표시", "근거 주소": "https://www.donneesquebec.ca/licence/#cc-by"},
   {"자료id": "^data/intl/jp-shakai-kyoiku-lib$", "판정": "출처 표시", "근거": "e-Stat 이용규약(CC BY 4.0 호환). 출처와 가공 표시", "근거 주소": "https://www.e-stat.go.jp/terms-of-use"},
   {"자료id": "^data/intl/au-public-libraries-", "판정": "출처 표시", "근거": "CC BY 4.0(사진 제외, 숫자 표만 저장). 출처와 가공 표시", "근거 주소": "https://creativecommons.org/licenses/by/4.0/"},
   {"자료id": "^data/intl/au-queensland-", "판정": "출처 표시", "근거": "CC BY 4.0(Queensland Open Data 자료 쪽 표시). 출처와 가공 표시", "근거 주소": "https://www.data.qld.gov.au/dataset/slq-qld-public-libraries-annual-statistics"},
