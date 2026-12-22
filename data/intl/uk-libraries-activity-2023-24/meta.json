@@ -1,0 +1,23 @@
+{
+ "자료": "잉글랜드 공공도서관 활동 통계 2023-24(지자체별·전국 추정)",
+ "원천": "영국 정부 DCMS 2차 분석(원자료: Arts Council England 공공도서관 활동 자료), gov.uk",
+ "원천주소": "https://www.gov.uk/government/publications/secondary-data-analysis-of-arts-council-englands-english-public-libraries-activity-dataset-2324",
+ "수집일": "2026-12-23",
+ "기준일": "2023-04~2024-03",
+ "이용조건": "Open Government Licence v3.0. 출처 표시 후 이용. Contains public sector information licensed under the Open Government Licence v3.0.",
+ "이용조건 주소": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+ "상태": "완료",
+ "시트": 5,
+ "가공함": "ods 시트마다 CSV로 바꿔 압축함(칸 값은 그대로). 칸에 글이 없는 표지 시트는 뺌",
+ "뺀 칸": "없음(표에 이메일·전화·개인 이름 칸 없음)",
+ "수집 방법": "gov.uk 파일 내려받기(인증키 없음, 손 수집)",
+ "주의": "전국 값은 추정치. 답한 지자체의 1인당 값에 잉글랜드 인구를 곱한 것. 지자체마다 답하지 않은 칸은 - 또는 빈칸이며 0이 아님",
+ "지문": {
+  "index.csv": "sha256:c71160a2fd944240e4c94499356543fe21acfd4f7506614c0c5cee5301b5f6ec",
+  "uk2324_1_Contents.csv.gz": "sha256:fc4a41839dbff893de6fa09d3a2fa38a3d0c8af8b24855cad8807cdaa51cc049",
+  "uk2324_2_Field_definitions_and_notes.csv.gz": "sha256:fe944c009ffccf359c4a9ebd422db5347c17f1445e6ee3932274e56b59672b87",
+  "uk2324_3_Activity_data_ACE_Dataset.csv.gz": "sha256:d71e5a0d76d6b54c4859235cd65854d3dda0cfc1311c19f92c36bfb5b4979ca7",
+  "uk2324_4_DCMS_Analysis_National_Estima.csv.gz": "sha256:1cf896c0f5186cb8d843ea2ee14f6a8647d931f5431ff4e2d6470d6323961f67",
+  "uk2324_5_DCMS_Analysis_By_Local_Author.csv.gz": "sha256:0db9a4f428a2d01733ea2ba9fe5c0267424be39713d195495efb85f39286cf50"
+ }
+}

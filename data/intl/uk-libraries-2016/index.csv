@@ -1,0 +1,3 @@
+﻿파일,원본 파일 이름,원본 sha256,연도,표 번호,제목,시트,줄 수,칸 수,원천 주소
+uk2016_ext.csv.gz,uk2016_ext.csv,bed743c5ff507a1047d09e54a830430fcf6e2db6f95e388dddf0c39c9b40de28,2016,,"Public libraries in England: extended dataset(2010-04-01~2016-07-01 변화, 닫은 곳 포함)",,3269,15,https://www.gov.uk/government/publications/public-libraries-in-england-basic-dataset
+uk2016_basic.csv.gz,uk2016_basic.csv,2479577e9e5549b8f8cf20fedcc6f3841193a9adca5ea2a7717e34523a96cbd6,2016,,Static Public Libraries (open at 1 July 2016),,3037,5,https://www.gov.uk/government/publications/public-libraries-in-england-basic-dataset

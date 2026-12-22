@@ -1,0 +1,19 @@
+{
+ "자료": "호주 공공도서관 통계 2023-24(전국 5년·주별 표)",
+ "원천": "ALIA(호주도서관정보협회)·NSLA, Australian Public Libraries Statistical Report 2023–24",
+ "원천주소": "https://read.alia.org.au/sites/default/files/documents/Australian%20Public%20Library%20Statistical%20Report%202023-2024.pdf",
+ "수집일": "2026-12-23",
+ "기준일": "2023-07-01~2024-06-30(전국 표는 2019-20부터)",
+ "이용조건": "CC BY 4.0(원본 PDF 2쪽에 적힘. 사진 제외, 사진은 싣지 않음). 출처 표시와 가공 표시",
+ "이용조건 주소": "https://creativecommons.org/licenses/by/4.0/",
+ "상태": "일부",
+ "가공함": "PDF 보고서의 숫자 표만 글자 뽑기로 CSV에 옮김. 줄 이름은 한 줄로 이어 적고 각주 번호를 뗌. 비고 칸은 수집자가 적음",
+ "뺀 칸": "본문 글·사례·그림·사진·연락처(3장)",
+ "수집 방법": "PDF 내려받기 뒤 글자 뽑기(인증키 없음, 손 수집)",
+ "주의": "보고서는 주끼리 정확히 견주는 데 쓰지 말라고 적음(7쪽). m 은 백만. 원문 안에서 숫자가 어긋나는 곳이 있어 그대로 두고 비고에 적음(예: 분관 수 전국 표 1,413, 주별 표 1,411). 표는 다 옮겼고 그림 속 숫자는 옮기지 않음",
+ "지문": {
+  "au2324_national_5yr.csv.gz": "sha256:f319b8a4625bcdbe55696018edac2f7aad3fd0535cc6c6b51df3cc7ffa486f89",
+  "au2324_states.csv.gz": "sha256:f3db3f55d92613cec99bc85943b45d1354ff359b6d44b832dad07ac1fdc3ed55",
+  "index.csv": "sha256:8c5652004e4e44249f942722c1a2ec4caf65af6106d45b7b602087d186519cb2"
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "자료": "캐나다 온타리오주 공공도서관 통계 2025 조사",
+ "원천": "캐나다 온타리오주 정부 Ontario Data Catalogue",
+ "원천주소": "https://data.ontario.ca/dataset/363fff31-6a07-41eb-9922-e9b64192b08b",
+ "수집일": "2026-12-23",
+ "기준일": "2025년 조사(Survey Year From = 2025)",
+ "이용조건": "Open Government Licence – Ontario. 출처 표시 후 이용. Contains information licensed under the Open Government Licence – Ontario.",
+ "이용조건 주소": "https://www.ontario.ca/page/open-government-licence-ontario",
+ "상태": "완료",
+ "줄 수": 354,
+ "가공함": "xlsx를 CSV로 바꿔 압축하고 주소 칸 3개와 누리집 칸 속 이메일을 뺌",
+ "뺀 칸": "A1.5 Mailing Address, A1.9 Street Address, A1.12 Postal Code, A1.13 칸 속 이메일 4건(빈칸으로 둠)",
+ "수집 방법": "data.ontario.ca 파일 내려받기(인증키 없음, 손 수집)",
+ "주의": "한 줄이 도서관 기관 하나(계약 지자체·원주민 도서관 포함)라 도서관 수가 아님. 칸 이름에 .W 가 붙은 대출·방문은 대표 주간 값으로 보임. 연간 값으로 쓰지 말 것",
+ "지문": {
+  "index.csv": "sha256:5fa5c7d8db397ec153ef4c7eacb7da579e440ae9a5dc7bfecd315bfc1c886afc",
+  "ontario2025_OpenData.csv.gz": "sha256:a28f7c745a11097b956d3f847ba27ceb5253dcfc396aedcdc6c41d1901fcc0be"
+ }
+}

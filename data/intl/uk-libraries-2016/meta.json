@@ -1,0 +1,24 @@
+{
+ "자료": "잉글랜드 공공도서관 명부 2016(기본·확장)",
+ "원천": "영국 정부 디지털·문화·미디어·체육부(DCMS), gov.uk",
+ "원천주소": "https://www.gov.uk/government/publications/public-libraries-in-england-basic-dataset",
+ "수집일": "2026-12-23",
+ "기준일": "2016-07-01",
+ "이용조건": "Open Government Licence v3.0. 출처 표시 후 이용. Contains public sector information licensed under the Open Government Licence v3.0.",
+ "이용조건 주소": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+ "상태": "완료",
+ "줄 수": {
+  "확장": 3267,
+  "기본": 3035
+ },
+ "기관 수": 152,
+ "가공함": "이메일 칸을 빼고 글자 깨짐(£, ’, é, 빈칸 등)을 바로잡아 utf-8 CSV로 압축함. 첫 두 줄은 머리글(묶음 이름, 칸 이름)",
+ "뺀 칸": "이메일(Contact email) 칸 전부, 주소 칸 속 전화번호",
+ "수집 방법": "gov.uk 파일 내려받기(인증키 없음, 손 수집)",
+ "주의": "확장판 3,267줄에는 2010년 4월 뒤 문 닫은 곳이 들어 있음. 도서관 유형이 적힌 줄은 3,034줄, 빈 줄은 233줄이니 \"도서관 3,267곳\"으로 옮기지 말 것. 기관(Library service)은 152곳. 유형 ICL·ICL+ 은 지자체 밖에서 꾸리는 독립 지역 도서관. 좌표 칸은 원본에도 없음. 원본의 글자 깨짐은 짐작으로 되돌린 것",
+ "지문": {
+  "index.csv": "sha256:34a02c5902552f7b99636ff1f537157e89ae6c05a837226323eeda3f3d151a26",
+  "uk2016_basic.csv.gz": "sha256:75c2a4b2606ca2c74c0eb4e7b679000a307f82deb4c35a919936f30e51a52bc7",
+  "uk2016_ext.csv.gz": "sha256:f68a32945f47666a34cfe23a953e3e84848a637279deb15fa95d46e5590b20ac"
+ }
+}
