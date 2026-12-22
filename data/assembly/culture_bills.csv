@@ -1,6 +1,8 @@
 ﻿AGE,BILL_ID,BILL_NO,BILL_NAME,COMMITTEE,COMMITTEE_ID,PROPOSE_DT,PROC_RESULT,PROC_DT,CMT_PROC_DT,CMT_PRESENT_DT,LAW_PROC_DT,DETAIL_LINK,판정
-22,PRC_5D298863C7154C90AA6D86E2348BEE,2224110,저작권법 일부개정법률안,,,2026-12-18,,,,,,http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_5D298863C7154C90AA6D86E2348BEE&ageFrom=22&ageTo=22,이름
-22,PRC_D89D2845DDD04E9FA79C171D00A6B3,2224079,국민체육진흥법 일부개정법률안,,,2026-12-18,,,,,,http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_D89D2845DDD04E9FA79C171D00A6B3&ageFrom=22&ageTo=22,이름
+22,PRC_B79638D2F7C14AC488C8AB6AC5B13F,2224131,자살예방 및 생명존중문화 조성을 위한 법률 일부개정법률안,,,2026-12-21,,,,,,http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_B79638D2F7C14AC488C8AB6AC5B13F&ageFrom=22&ageTo=22,이름
+22,PRC_67F16C125E4548938F07AD96AF784D,2224118,국회도서관법 일부개정법률안,,,2026-12-21,,,,,,http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_67F16C125E4548938F07AD96AF784D&ageFrom=22&ageTo=22,이름
+22,PRC_5D298863C7154C90AA6D86E2348BEE,2224110,저작권법 일부개정법률안,문화체육관광위원회,9700513,2026-12-18,,,,,,http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_5D298863C7154C90AA6D86E2348BEE&ageFrom=22&ageTo=22,문체위
+22,PRC_D89D2845DDD04E9FA79C171D00A6B3,2224079,국민체육진흥법 일부개정법률안,문화체육관광위원회,9700513,2026-12-18,,,,,,http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_D89D2845DDD04E9FA79C171D00A6B3&ageFrom=22&ageTo=22,문체위
 22,PRC_BA638EA70CAF4532A10D07D3F95BF3,2224072,언론중재 및 피해구제 등에 관한 법률 일부개정법률안,문화체육관광위원회,9700513,2026-12-17,,,,,,http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_BA638EA70CAF4532A10D07D3F95BF3&ageFrom=22&ageTo=22,문체위
 22,PRC_X2V6W0E9C1C6B1C8A2A2I2H0H6G2G5,2224065,예술인의 지위와 권리의 보장에 관한 법률 일부개정법률안,문화체육관광위원회,9700513,2026-12-17,,,,,,http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_X2V6W0E9C1C6B1C8A2A2I2H0H6G2G5&ageFrom=22&ageTo=22,문체위
 22,PRC_192740C437F64D918164309AB7281F,2224064,저작권법 일부개정법률안,문화체육관광위원회,9700513,2026-12-17,,,,,,http://likms.assembly.go.kr/bill/billDetail.do?billId=PRC_192740C437F64D918164309AB7281F&ageFrom=22&ageTo=22,문체위
