@@ -74,10 +74,14 @@ def stat(year, region, city, get=get_json, size=100, gubun="LIBTYPE000002001"):
     out = []
     for page in range(1, 30):
         rows = rows_of(get("stat", {"year": year, "libGubun": gubun, "region": region, "city": city, "page": page, "size": size}))
-        out += [r for r in rows if isinstance(r, dict)]
+        if any(not isinstance(r, dict) for r in rows):
+            raise ValueError("통계 행 형식 오류")
+        out.extend(rows)
         if len(rows) < size:
             break
         time.sleep(0.4)
+    else:
+        raise ValueError("29쪽까지 가득 차 마지막 쪽 확인 불가")
     return out
 
 
@@ -87,6 +91,84 @@ EXTRA = {"광주": ["동구", "서구", "남구", "북구", "광산구"],
          "인천": ["중구", "동구", "서구", "제물포구", "영종구", "검단구"], "세종": ["세종시"]}
 OTHER = "(시군구 미확인)"
 PUBLISHED = {"2025": 1328}   # 공표치(검증 대조용). 출처: H24 문서검증, 국가도서관통계 공표
+
+
+def code(row):
+    for key in ("libCode", "도서관일련번호"):
+        value = row.get(key)
+        if value is not None and str(value).strip():
+            return str(value).strip()
+    return ""
+
+
+def check_area(row, province, city):
+    aliases = {province, *LONG.get(province, [])}
+    aliases.update(k for k, v in SHORT.items() if v == province)
+    for key in ("지역", "시도", "시도명", "sidoNm", "region"):
+        value = str(row.get(key) or "").strip()
+        if value and not value.isdigit() and value not in aliases:
+            raise ValueError("시도 불일치")
+    if not city or city == OTHER:
+        return
+    for key in ("시군구", "시군구명", "sigunguNm", "signguNm", "city"):
+        parts = str(row.get(key) or "").split()
+        if parts and parts[0] in aliases:
+            parts.pop(0)
+        if parts and not parts[0].isdigit() and parts[0] != city:
+            if province == "세종" and parts[0] == "세종특별자치시":
+                continue
+            raise ValueError("시군구 불일치")
+
+
+def checked(rows, province, city):
+    seen, result = {}, []
+    for row in rows:
+        check_area(row, province, city)
+        key = code(row)
+        if not key:
+            raise ValueError("도서관 번호 없음")
+        if key in seen:
+            if seen[key] != row:
+                raise ValueError("같은 도서관 번호에 서로 다른 응답")
+            continue
+        seen[key] = row
+        result.append(row)
+    return result
+
+
+def counts(directory, year, warnings):
+    # 이전에 저장한 파일도 검사한다. 같은 시도 안에서 소속이 모호하면 한 번만 미확인으로 센다.
+    totals, locations = {}, {}
+    for fn in sorted(os.listdir(directory)):
+        if not fn.endswith(".csv") or "-" not in fn:
+            continue
+        s, g = fn[:-4].split("-", 1)
+        totals[s, g] = 0
+        with open(os.path.join(directory, fn), encoding="utf-8-sig") as f:
+            for row in csv.DictReader(f):
+                try:
+                    check_area(row, s, g)
+                except ValueError as e:
+                    raise ValueError(f"{year} {fn} 지역 재수집 필요") from e
+                key = code(row)
+                if not key:
+                    totals[s, g] += 1
+                    warnings["번호 없음"] += 1
+                    continue
+                places = locations.setdefault(key, set())
+                if places:
+                    warnings["중복 행"] += 1
+                places.add((s, g))
+    for places in locations.values():
+        if len({s for s, g in places}) > 1:
+            raise ValueError(f"{year} 같은 도서관 번호가 여러 시도에 있어 재확인 필요")
+        s = next(iter(places))[0]
+        cities = {g for _, g in places if g != OTHER}
+        g = next(iter(cities)) if len(cities) == 1 else OTHER
+        if len(cities) > 1:
+            warnings["시군구 충돌"] += 1
+        totals[s, g] = totals.get((s, g), 0) + 1
+    return sorted(totals.items())
 
 
 def places(root=ROOT):
@@ -233,7 +315,7 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
             blocked[y] = blocked.get(y, 0) + 1
             continue
         try:
-            rows = fetch(y, s, g)
+            rows = checked(fetch(y, s, g), s, g)
         except OutOfTime:
             break
         except ProvinceEmpty:
@@ -272,7 +354,7 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
             continue
         for s in sorted({a for a, _ in pl}):
             try:
-                allrows = prov_rows(y, s)
+                allrows = checked(prov_rows(y, s), s, "")
             except OutOfTime:
                 break
             except Exception as e:  # noqa: BLE001
@@ -283,9 +365,9 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
             if os.path.isdir(d):
                 for fn in os.listdir(d):
                     if fn.startswith(s + "-") and not fn.endswith(OTHER + ".csv"):
-                        have_codes |= {r.get("libCode") or r.get("도서관일련번호") for r in csv.DictReader(open(os.path.join(d, fn), encoding="utf-8-sig"))}
-            key = "libCode" if kind == "public" else "도서관일련번호"
-            rest = [clean(r) for r in allrows if r.get(key) not in have_codes]
+                        with open(os.path.join(d, fn), encoding="utf-8-sig") as f:
+                            have_codes.update(code(r) for r in csv.DictReader(f) if code(r))
+            rest = [clean(r) for r in allrows if code(r) not in have_codes]
             op = os.path.join(d, f"{s}-{OTHER}.csv")
             if rest:
                 cols = []
@@ -294,6 +376,9 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
                 os.makedirs(d, exist_ok=True)
                 with open(op, "w", encoding="utf-8-sig", newline="") as f:
                     w = csv.DictWriter(f, fieldnames=cols); w.writeheader(); w.writerows(rest)
+            elif not allrows and (have_codes or os.path.exists(op)):
+                fails.append(f"{y} {s} (시도 전체): 빈 응답, 기존 자료 유지")
+                continue
             elif os.path.exists(op):
                 os.remove(op)
             totals.setdefault(str(y), {})[s] = len(allrows)
@@ -308,14 +393,13 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
     with open(tp, "w", encoding="utf-8") as f:
         json.dump(tried, f, ensure_ascii=False, indent=0, sort_keys=True)
     # 집계: 연도·시군구별 도서관 수
+    warnings = {"번호 없음": 0, "중복 행": 0, "시군구 충돌": 0}
     agg = []
     for y in sorted(os.listdir(out)) if os.path.isdir(out) else []:
         d = os.path.join(out, y)
         if not (os.path.isdir(d) and y.isdigit()):
             continue
-        for fn in sorted(os.listdir(d)):
-            s, g = fn[:-4].split("-", 1)
-            n = sum(1 for _ in csv.DictReader(open(os.path.join(d, fn), encoding="utf-8-sig")))
+        for ((s, g), n) in counts(d, y, warnings):
             agg.append({"연도": y, "시도": s, "시군구": g, "항목": f"{label} 수(국가도서관통계)", "값": n, "기준일": f"{y}년 실적"})
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, "by_sigungu.csv"), "w", encoding="utf-8-sig", newline="") as f:
@@ -349,7 +433,7 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
     basis = (f"{'·'.join(map(str, have_years))}년 실적" if have_years else "받은 해 없음") + "".join(
         [f"(빈 해 {'·'.join(map(str, gone))} — 원천 미제공)"] if gone else []) + "".join(
         f"({y} 빠진 도 {'·'.join(v)})" for y, v in sorted(lack.items()))
-    meta = {"자료": f"국가도서관통계 {label} 통계(도서관별, 전국 시군구, 여러 해)", "도서관 구분 코드": gubun, "원천": "https://www.libsta.go.kr", "호출": BASE + "stat",
+    meta = {"집계 점검": warnings, "자료": f"국가도서관통계 {label} 통계(도서관별, 전국 시군구, 여러 해)", "도서관 구분 코드": gubun, "원천": "https://www.libsta.go.kr", "호출": BASE + "stat",
             "수집일": today.isoformat(), "기준일": basis, "이용조건": "국가도서관통계시스템 공개 통계(출처 표시: 국립중앙도서관 국가도서관통계시스템)",
             "받은 (연도,시군구)": have, "전체 (연도,시군구)": total, "이번에 받음": done, "이번에 새로 받음": done_new, "자료 없음": empty, "남은 (연도,시군구)": left, "실패": fails[:50],
             # 2026-12-17: 시도 전체 확인 한 번 실패로 '일부'가 되면 공공 다시 받기(80분)가 풀려 작은도서관이 밀렸다 → 남은 칸으로 정한다
@@ -373,3 +457,4 @@ if __name__ == "__main__":
     ap.add_argument("--kind", default="public", choices=list(KINDS)); a = ap.parse_args()
     ys = [int(x) for x in a.years.split(",")] if a.years else list(range(2022, dt.date.today().year))
     run(ys, minutes=a.minutes, kind=a.kind)
+
