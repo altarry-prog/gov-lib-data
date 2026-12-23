@@ -5,6 +5,7 @@
 쓰는 것:
 - data/codes/sigungu.csv          : 시도·시군구·시군구코드(5자리)·행정기관코드 (주민등록 인구 자료에서 만듦)
 - data/unified/by_sigungu.csv     : 저장소·자료·시도·시군구·시군구코드·항목·값·기준일·수집일·이용조건·원천 (긴 표, 한 줄 = 한 값)
+                                    비공개로 옮긴 자료(catalog/private_move.json, meta '비공개로 옮김')의 값은 넣지 않는다(2026-12-23 H42)
 - data/unified/unmatched.csv      : 코드를 못 붙인 지역 이름(고칠 목록)
 - catalog/all_index.json          : 모든 자료 한 줄씩(저장소·폴더·자료·원천·수집일·기준일·이용조건·상태·건수·분야·갱신 주기·다음 갱신)
                                     갱신 주기·다음 갱신은 catalog/refresh_rules.json + 워크플로 cron 으로 셈(2026-12-16)
@@ -24,6 +25,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import private_move as P  # noqa: E402  비공개로 옮길 자료 판정(H27)
 import index_cols as X  # noqa: E402  색인 칸 넓히기·후보 대조표(H45)
 import research as R  # noqa: E402  분야 낱말
 
@@ -289,12 +291,27 @@ def bundle_subs(d):
                   if not s.startswith(("_", ".")) and os.path.isfile(os.path.join(d, s, "meta.json")))
 
 
+def private_folders(root, conf):
+    """시군구 한 표(공개)에 값을 넣지 않을 우리 폴더: 이용조건 때문에 비공개로 옮겼거나 옮길 것(2026-12-23 H42).
+    unify 는 계산하려고 비공개 자료를 잠깐 되돌려 놓고 도므로, 폴더에 파일이 있다고 공개 자료가 아니다.
+    용량 때문에만 옮기는 자료(kosis 등)는 이용조건 문제가 아니라서 여기에 넣지 않는다."""
+    big = set(conf.get("용량으로 옮길 자료") or [])
+    return (set(conf.get("더 옮길 자료") or []) | set(P.targets(root))) - big
+
+
+def keep_out(repo, folder, meta, private, conf):
+    if repo == "gov-lib-data" and folder in private:
+        return True
+    return folder not in set(conf.get("용량으로 옮길 자료") or []) and bool(X.is_private(meta, folder if repo == "gov-lib-data" else "", conf))
+
+
 def gather(sources, codes, today, refresh=None, now=None, fill=None, root=ROOT):
-    long, index, unmatched, work, coded = [], [], {}, [], {}
+    long, index, unmatched, work, coded, hidden = [], [], {}, [], {}, {}
     fill = load_fill() if fill is None else fill
     refresh = refresh if refresh is not None else {"규칙": [], "cron": {}}
     now = now or dt.datetime.now(dt.timezone.utc)
     conf = X.load_conf(root)
+    private = private_folders(root, conf)
     for repo, base in sources:
         if not os.path.isdir(base):
             continue
@@ -338,12 +355,16 @@ def gather(sources, codes, today, refresh=None, now=None, fill=None, root=ROOT):
                 continue
             if re.search(r"제\s*[34]\s*유형|변경\s*금지", str(lic or "")):   # 2026-12-07 H27: 변경금지 자료는 합친 표(2차 저작물)에 넣지 않는다
                 continue
+            secret = keep_out(repo, folder, m, private, conf)
             for r in csv.DictReader(open(bs, encoding="utf-8-sig")):
                 sido = norm_sido(r.get("시도"))
                 sgg = norm_sgg(sido, r.get("시군구"))
                 if not sido or sido in ("(미상)",) or not r.get("값"):
                     continue
                 code = codes.code(sido, sgg)
+                if secret:   # 값은 안 싣고, 색인의 공간 단위를 정하는 데만 줄 수를 센다
+                    hidden[(repo, name)] = hidden.get((repo, name), 0) + (1 if code else 0)
+                    continue
                 if code:
                     coded[(repo, name)] = coded.get((repo, name), 0) + 1
                 else:
@@ -354,7 +375,7 @@ def gather(sources, codes, today, refresh=None, now=None, fill=None, root=ROOT):
     for row, m, cols, unit, name in work:   # 코드 붙은 줄을 다 센 뒤 공간 단위를 정한다(묶음 하위는 한 표에 안 들어가 0)
         in_table = row["폴더"].count("/") == 1
         row["코드 붙은 줄"] = coded.get((row["저장소"], name), 0) if in_table else 0
-        row["공간 단위"] = X.space_unit(m, cols, row["코드 붙은 줄"], unit)
+        row["공간 단위"] = X.space_unit(m, cols, row["코드 붙은 줄"] or (hidden.get((row["저장소"], name), 0) if in_table else 0), unit)
     return long, index, unmatched
 
 

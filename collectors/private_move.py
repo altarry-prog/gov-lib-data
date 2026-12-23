@@ -21,7 +21,7 @@ DATA_EXT = (".csv", ".csv.gz", ".json", ".jsonl", ".gz", ".md", ".txt")
 
 def conf(root=ROOT):
     try:
-        return json.load(open(os.path.join(root, "catalog", "private_move.json"), encoding="utf-8"))
+        return json.load(open(os.path.join(root, "catalog", "private_move.json"), encoding="utf-8-sig"))
     except (OSError, ValueError):
         return {}
 
@@ -55,7 +55,7 @@ def targets(root=ROOT, big=False):
         if not has_public(d, keep_files(rel, root)):
             continue
         try:
-            m = json.load(open(p, encoding="utf-8"))
+            m = json.load(open(p, encoding="utf-8-sig"))   # 2026-12-23: 앞에 BOM 이 붙은 meta 를 못 읽어 옮길 자료를 놓치지 않게(unify.read_meta 와 같게)
         except (OSError, ValueError):
             continue
         if not isinstance(m, dict) or m.get("비공개로 옮김", {}).get("그대로 둠"):
@@ -85,7 +85,7 @@ def prune(rel, root=ROOT, today=None, where="culture-research(비공개) Release
             shutil.rmtree(p)
             gone.append(f"{f}/ ({n}개)")
     mp = os.path.join(d, "meta.json")
-    m = json.load(open(mp, encoding="utf-8"))
+    m = json.load(open(mp, encoding="utf-8-sig"))
     big = rel in (conf(root).get("용량으로 옮길 자료") or [])
     m["비공개로 옮김"] = {"곳": where, "파일": rel.replace("/", "_") + ".tar.gz", "날짜": (today or dt.date.today()).isoformat(), "뺀 파일": gone,
                         "남긴 파일": sorted(keep),
