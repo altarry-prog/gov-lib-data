@@ -24,7 +24,7 @@ from assembly_bills import CULTURE, http_get  # noqa: E402
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "nabo")
 API = "https://www.nabo.go.kr/api/v1/report.do"
 COLS = ["제목", "게시일", "담당 부서", "문화", "주소"]
-DEPT = re.compile(r"(과|국|실|팀|처|센터)$")
+DEPT = re.compile(r"^\S.{2,}(과|국|실|팀|처|센터)$")   # 2026-12-23: 세 글자 이하는 부서가 아니라 사람 이름일 수 있어 비움(원천 옛 글에 실제로 있음)
 CODES = {"INVALID_KEY": "키가 맞지 않음", "NOT_APPROVED": "승인 대기", "NOT_YET_VALID": "사용 시작 전", "EXPIRED": "키 기간 끝남"}
 FIELDS = ("subj", "cdNm", "pubDt", "text", "detailUrl")
 
@@ -97,6 +97,11 @@ def line(r):
             "주소": urllib.parse.urljoin("https://www.nabo.go.kr/", url) if url else ""}
 
 
+def hide_names(r):
+    """앞서 받은 줄에 남은 '부서가 아닌 값'(사람 이름)을 비운다. 이어받을 때마다 지금 규칙으로 다시 본다."""
+    return {**r, "담당 부서": r["담당 부서"] if DEPT.search(r.get("담당 부서") or "") else ""}
+
+
 def ident(r):
     return r["주소"] or r["제목"] + r["게시일"]
 
@@ -145,7 +150,7 @@ def run(get=http_get, out=OUT, key=None, today=None, log=print, size=100, max_pa
             break
         time.sleep(0.5)
     have = {ident(r) for r in got}
-    kept = [r for r in old if ident(r) not in have]
+    kept = [hide_names(r) for r in old if ident(r) not in have]
     rows = sorted(got + kept, key=lambda r: (r["게시일"], r["제목"]), reverse=True)
     if got:
         with open(path, "w", encoding="utf-8-sig", newline="") as f:

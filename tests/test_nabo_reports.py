@@ -37,6 +37,18 @@ class T(unittest.TestCase):
         with open(os.path.join(d, "reports.csv"), encoding="utf-8-sig", newline="") as f:
             return list(csv.DictReader(f))
 
+    def test_name_that_ends_like_a_dept_is_blank(self):
+        """2026-12-23: '…실'로 끝나는 세 글자 사람 이름이 부서로 남았다. 새로 받은 줄도, 앞서 받은 줄도 비운다."""
+        name = "홍길" + "실"
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "reports.csv"), "w", encoding="utf-8-sig", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=N.COLS)
+                w.writeheader()
+                w.writerow({"제목": "옛 보고서", "게시일": "2008-01-01", "담당 부서": name, "문화": "", "주소": "https://www.nabo.go.kr/x?idx=9"})
+            self.go(d, server([dict(ITEMS[1], cdNm=name), ITEMS[0], dict(ITEMS[2], cdNm="사업평가국")], "json"))
+            got = {r["제목"]: r["담당 부서"] for r in self.rows(d)}
+        self.assertEqual(got, {"옛 보고서": "", ITEMS[1]["subj"]: "", ITEMS[0]["subj"]: "사회예산분석과", ITEMS[2]["subj"]: "사업평가국"})
+
     def test_json_and_xml(self):
         for style in ("json", "xml"):
             with tempfile.TemporaryDirectory() as d:
