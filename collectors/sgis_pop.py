@@ -52,6 +52,35 @@ def token(get, key, secret, wait=3):
     return tok
 
 
+def year_rows(out):
+    """폴더에 있는 연도별 표의 줄 수(앞선 meta 가 지워졌어도 파일에서 다시 센다)."""
+    c = {}
+    for f in sorted(os.listdir(out)):
+        if f.startswith("emd_") and f.endswith(".csv"):
+            with open(os.path.join(out, f), encoding="utf-8-sig") as h:
+                c[f[4:-4]] = sum(1 for _ in csv.DictReader(h))
+    return c
+
+
+def fail_meta(out, state, today, note=""):
+    """이번 실행이 인증도 못 하고 끝났을 때: 앞서 받은 표가 있으면 meta 를 지우지 않고 '마지막 실패'만 적는다
+    (2026-12-23: 시간 초과 한 번에 6년치 meta 가 '인증 실패' 한 줄로 덮여 현황판이 0년치로 셈)."""
+    p, old, have = os.path.join(out, "meta.json"), {}, year_rows(out)
+    try:
+        with open(p, encoding="utf-8") as f:
+            old = json.load(f)
+    except (OSError, ValueError):
+        pass
+    fail = {"상태": state, "날짜": today.isoformat(), "비고": note[:200]}
+    if have and old.get("원천"):
+        meta = {**old, "연도별 줄": {**old.get("연도별 줄", {}), **have}, "마지막 실패": fail}
+    else:
+        meta = {"상태": state, "수집일": today.isoformat(), "비고": note[:200]}
+    with open(p, "w", encoding="utf-8") as f:
+        json.dump(meta, f, ensure_ascii=False, indent=1)
+    return {**meta, "이번 상태": state}
+
+
 def run(out=OUT, key=None, secret=None, get=http_get, years=None, today=None, log=print, wait=3):
     key = key or os.environ.get("SGIS_KEY", "")
     secret = secret or os.environ.get("SGIS_SECRET", "")
@@ -59,17 +88,15 @@ def run(out=OUT, key=None, secret=None, get=http_get, years=None, today=None, lo
     os.makedirs(out, exist_ok=True)
     if not (key and secret):
         log("SGIS_KEY/SGIS_SECRET 없음")
-        json.dump({"상태": "키 없음", "수집일": today.isoformat()}, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False)
-        return {"상태": "키 없음"}
+        return fail_meta(out, "키 없음", today)
     years = years or list(range(2020, today.year))
     skipped, counts = [], {}
     try:
         tok = token(get, key, secret, wait=wait)
     except Exception as e:  # noqa: BLE001
-        meta = {"상태": "인증 실패", "수집일": today.isoformat(), "비고": str(e)[:200]}
-        json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-        log(meta["비고"])
-        return meta
+        state = "인증 실패" if str(e).startswith("인증 실패") else "접속 실패(망 오류)"   # 시간 초과는 키 문제가 아니다
+        log(f"{state}: {str(e)[:200]}")
+        return fail_meta(out, state, today, str(e))
     for y in sorted(years, reverse=True):
         p = os.path.join(out, f"emd_{y}.csv")
         if os.path.exists(p) and y != max(years):   # 지난 연도는 한 번만, 가장 최근 연도는 매번
@@ -142,8 +169,8 @@ def run(out=OUT, key=None, secret=None, get=http_get, years=None, today=None, lo
         pass
     meta = {"원천": "SGIS 통계지리정보서비스 OpenAPI(인구주택총조사)", "원천주소": "https://sgis.mods.go.kr/developer/html/newOpenApi/api/dataApi/census.html",
             "호출": [API + "stats/searchpopulation.json", API + "stats/household.json"], "수집일": today.isoformat(), "이용조건": LICENSE,
-            "단위": "읍면동", "연도별 줄": {**old.get("연도별 줄", {}), **counts}, "건너뜀": skipped[:40],
-            "주의": "행정구역코드는 SGIS 체계(행안부 코드와 다름). 시군구 이름은 SGIS 시군구 목록(가장 최근 연도)으로 붙임", "상태": "일부" if skipped else ("완료" if counts or old.get("연도별 줄") else "자료 없음")}
+            "단위": "읍면동", "연도별 줄": {**old.get("연도별 줄", {}), **year_rows(out)}, "건너뜀": skipped[:40],
+            "주의": "행정구역코드는 SGIS 체계(행안부 코드와 다름). 시군구 이름은 SGIS 시군구 목록(가장 최근 연도)으로 붙임", "상태": "일부" if skipped else ("완료" if year_rows(out) else "자료 없음")}
     json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     log(f"SGIS 읍면동 인구: {counts}, 건너뜀 {len(skipped)}")
     return meta

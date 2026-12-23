@@ -47,3 +47,11 @@ class TestLocaldataFromFolders(unittest.TestCase):
             self.assertEqual(sorted(r), ["a", "b", "c"])
             self.assertEqual(r["a"]["건수"], 5)
             self.assertEqual(r["c"]["상태"], "일부")
+
+
+class TGot(unittest.TestCase):
+    def test_kept_previous_counts_as_received(self):
+        self.assertTrue(P.has_rows({"상태": "실패(앞선 정리본 유지)", "건수": 247075}))
+        self.assertTrue(P.has_rows({"상태": "일부", "건수": 1}))
+        self.assertFalse(P.has_rows({"상태": "실패(앞선 정리본 유지)", "건수": 0}))
+        self.assertFalse(P.has_rows({"상태": "실패", "건수": 0}))

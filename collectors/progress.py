@@ -22,6 +22,12 @@ GONE_STANDARD = {"cinema", "sports-facility", "school-basic", "playground", "kin
 FILE_BULK_TOTAL = 9100   # 공공데이터포털 문화 분야 파일데이터 후보 수(대략, file_bulk.pick 기준)
 
 
+def has_rows(v):
+    """받아 둔 것으로 셀지. 이번 실행이 실패해도 '(앞선 정리본 유지)'면 자료는 그대로 있다(2026-12-23: kcisa 55·131 이 한 번 끊겨 81만 줄이 준 것처럼 보임)."""
+    s = str(v.get("상태", ""))
+    return s.startswith(("성공", "일부")) or ("앞선 정리본 유지" in s and int(v.get("건수") or 0) > 0)
+
+
 def jload(rel):
     p = os.path.join(ROOT, rel)
     try:
@@ -135,7 +141,7 @@ def received(get_text=None):
         out["mcst-reports"] = f"보고서 원문 PDF {len(rf):,}개(약 {mb:,.0f}MB, 비공개 저장소) — " + topics([r.get("제목", "") for r in rf])
     m = jload("data/_check/kcisa.json")
     if m and isinstance(m.get("결과"), dict):
-        ok = {k: v for k, v in m["결과"].items() if str(v.get("상태", "")).startswith(("성공", "일부"))}
+        ok = {k: v for k, v in m["결과"].items() if has_rows(v)}
         rows = sum(int(v.get("건수") or 0) for v in ok.values())
         out["kcisa"] = f"API 목록 {len(ok)}종 {rows:,}줄 — " + topics([v.get("자료", "") for v in ok.values()])
     pf = csv_rows("data/research/prism_files.csv")
@@ -255,7 +261,7 @@ def build(get_text=http_text, today=None):
     m = jload("data/_check/kcisa.json")
     if m and isinstance(m.get("결과"), dict):
         res = m["결과"]
-        ok = sum(1 for v in res.values() if str(v.get("상태", "")).startswith(("성공", "일부")))
+        ok = sum(1 for v in res.values() if has_rows(v))
         nokey = sum(1 for v in res.values() if str(v.get("상태", "")).startswith("맞는 키 없음"))
         rows.append(item("kcisa", ok, len(res), "API", f"키 {m.get('키수', '')}개" + (f" · 활용신청 필요 {nokey}종(문화데이터광장에서 신청하면 받음)" if nokey else "")))
 
@@ -375,7 +381,7 @@ def build(get_text=http_text, today=None):
 
     # 2026-12-03 현황 조정: 표에는 있는데 진행률·받은 것이 비던 워크플로
     def sumrows(res):
-        ok = {k: v for k, v in res.items() if str(v.get("상태", "")).startswith(("성공", "일부"))}
+        ok = {k: v for k, v in res.items() if has_rows(v)}
         return ok, sum(int(v.get("건수") or 0) for v in ok.values())
 
     m = jload("data/gg/_summary.json")
@@ -434,7 +440,7 @@ def build(get_text=http_text, today=None):
         ok = [v for v in (m.get("결과") or {}).values() if str(v.get("상태", "")).startswith(("성공", "일부"))]
         extra["gg"] = f"경기도 공공 API 표 {len(ok)}종 {sum(int(v.get('건수') or 0) for v in ok):,}줄 — " + topics([v.get("이름", "") for v in ok])
     if kb:
-        ok = [v for v in kb.values() if str(v.get("상태", "")).startswith(("성공", "일부"))]
+        ok = [v for v in kb.values() if has_rows(v)]
         extra["kcisa-big"] = f"문화데이터광장 큰 목록 {len(ok)}종 {sum(int(v.get('건수') or 0) for v in ok):,}줄 — " + topics([v.get("자료", "") for v in ok])
     try:
         res = (st or {}).get("결과") or {}
