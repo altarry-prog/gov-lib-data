@@ -336,9 +336,9 @@ def gather(sources, codes, today, refresh=None, now=None, fill=None, root=ROOT):
             got = pick(m, "수집일", "date", "collected", "만든 날")   # 2026-12-18: 만든 자료(facility_link·indicators)는 '만든 날'
             basis = pick(m, "기준일", "기준연월", "기준월", "기준")   # 2026-12-15: d4l_region 은 기준월
             n = pick(m, "건수", "rows", "count", "시군구수")
-            if n == "" and fl.get("건수 칸"):   # 2026-12-19 목록 세션: 건수 칸이 없는 meta 는 meta_fill 의 '건수 칸'(정수만)
-                v = m.get(fl["건수 칸"])
-                n = v if isinstance(v, int) and not isinstance(v, bool) else ""
+            if (n == "" or isinstance(n, dict)) and fl.get("건수 칸"):   # 2026-12-19 목록 세션: 건수 칸이 없는 meta 는 meta_fill 의 '건수 칸'(정수만). 2026-12-24: 건수가 표({이름: 수})인 meta 도
+                n = X.count_at(m, fl["건수 칸"])
+            n = X.count_of(n)
             bs = os.path.join(d, "by_sigungu.csv")
             has_bs = os.path.exists(bs)
             grade, nxt, _wf = refresh_of(repo, rfolder, refresh, now)
@@ -346,9 +346,9 @@ def gather(sources, codes, today, refresh=None, now=None, fill=None, root=ROOT):
             basis_ix = X.basis_of(m, basis, got, cols, n, fl.get("기준일", ""), d)   # 색인에만. 긴 표의 기준일 칸은 그대로 둔다
             addr = pick(m, "원천주소", "원천 주소")
             src_ix = f"{src} ({addr})" if isinstance(addr, str) and addr.startswith("http") and "http" not in str(src) else src
-            index.append({"저장소": repo, "폴더": folder, "자료": title, "분야": " / ".join(field_of(f"{title} {name}")), "원천": src_ix,
+            index.append({"저장소": repo, "폴더": folder, "자료": fl.get("색인 이름") or title, "분야": " / ".join(field_of(f"{title} {name}")), "원천": src_ix,
                           "수집일": got, "기준일": basis_ix, "이용조건": lic or "미확인", "상태": status, "건수": n, "시군구 자료": "있음" if has_bs else "없음",
-                          "갱신 주기": grade, "다음 갱신": nxt, "공간 단위": "", "연도 범위": X.year_range(m, title, basis_ix, cols, d),
+                          "갱신 주기": grade, "다음 갱신": nxt, "공간 단위": "", "연도 범위": fl.get("연도 범위") or X.year_range(m, title, basis_ix, cols, d),
                           "코드 붙은 줄": 0, "비공개로 옮김": X.is_private(m, folder, conf)})
             work.append((index[-1], m, cols, fl.get("공간 단위", ""), name))
             if not has_bs or name == "population" or in_bundle:
@@ -375,7 +375,7 @@ def gather(sources, codes, today, refresh=None, now=None, fill=None, root=ROOT):
     for row, m, cols, unit, name in work:   # 코드 붙은 줄을 다 센 뒤 공간 단위를 정한다(묶음 하위는 한 표에 안 들어가 0)
         in_table = row["폴더"].count("/") == 1
         row["코드 붙은 줄"] = coded.get((row["저장소"], name), 0) if in_table else 0
-        row["공간 단위"] = X.space_unit(m, cols, row["코드 붙은 줄"] or (hidden.get((row["저장소"], name), 0) if in_table else 0), unit)
+        row["공간 단위"] = X.space_unit(m, cols, row["코드 붙은 줄"] or (hidden.get((row["저장소"], name), 0) if in_table else 0), unit, row["자료"])
     return long, index, unmatched
 
 

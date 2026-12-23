@@ -1,5 +1,6 @@
 import csv, json, os, sys, tempfile, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "collectors"))
+import index_cols as X
 import unify as U
 
 
@@ -124,7 +125,7 @@ class TCountFill(unittest.TestCase):
             p = os.path.join(U.ROOT, "data", f, "meta.json")
             if k and os.path.exists(p):
                 m = json.load(open(p, encoding="utf-8-sig"))
-                if not isinstance(m.get(k), int):
+                if not isinstance(X.count_at(m, k), int):   # 2026-12-24: 안쪽 길·목록도
                     bad.append((f, k))
         self.assertEqual(bad, [])
 
