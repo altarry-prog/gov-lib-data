@@ -26,23 +26,12 @@
   "광주광역시",
   "전라남도"
  ],
- "기구표 남은 도서관": 345,
+ "기구표 남은 도서관": 246,
  "도서관": 645,
  "실패": [
-  "광주광역시 1쪽: <urlopen error timed out>",
-  "전라남도 1쪽: <urlopen error timed out>",
-  "기구표 4713011400-1-04480000: <urlopen error timed out>",
-  "기구표 4719010100-1-04680001: <urlopen error timed out>",
-  "기구표 4719010400-1-01970000: <urlopen error timed out>",
-  "기구표 4719011600-1-00690000: <urlopen error timed out>",
-  "기구표 4719012800-1-09080000: <urlopen error timed out>",
-  "기구표 4719010900-1-01420000: <urlopen error timed out>",
-  "기구표 4719025022-1-03180003: <urlopen error timed out>",
-  "기구표 4719010100-1-09640460: <urlopen error timed out>",
-  "기구표 4715010500-1-03740001: <urlopen error timed out>",
-  "기구표 4715012000-1-06570000: <urlopen error timed out>",
-  "기구표 4728010300-1-03480001: <urlopen error timed out>",
-  "시간 다 됨(기구표)"
+  "기구표 2626010200-1-04590004: Remote end closed connection without response",
+  "기구표 2623010300-1-03890025: 호출 한도(429)"
  ],
- "상태": "일부"
+ "상태": "일부",
+ "목록 응답 앞부분": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><facInfoList><totalCount>0</totalCount><resultCode>0</resultCode><resultMessage>SUCCESS</resultMessage></facInfoList>"
 }
