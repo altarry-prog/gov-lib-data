@@ -69,6 +69,48 @@ class T(unittest.TestCase):
             self.assertIn("보고서 파일", src["333"]["상태"])
             self.assertIn("오픈API", src["444"]["상태"])
 
+    def _read(self, d, name):
+        return list(csv.DictReader(open(os.path.join(d, R.OUT, name), encoding="utf-8-sig")))
+
+    def test_failed_source_keeps_old_rows(self):
+        """2026-12-23: 접속이 끊긴 원천의 앞선 줄이 남고, 이틀 이어 실패해도 처음 받은 날을 지키며, 다시 받히면 겹치지 않는다."""
+        quiet = lambda *a: None
+
+        def broken(url, timeout=0):
+            if "111" in url:
+                raise OSError("Remote end closed connection without response")
+            return fake(url)
+
+        def dead(url, timeout=0):
+            raise OSError("timed out")
+        with tempfile.TemporaryDirectory() as d:
+            R.run(d, get=fake, post=fpost, rows=LIST, today="2026-12-21", delay=0, log=quiet)
+            before = self._read(d, "projects.csv")
+            for day, get in (("2026-12-22", broken), ("2026-12-23", dead)):
+                m = R.run(d, get=get, post=fpost, rows=LIST, today=day, delay=0, log=quiet)
+                self.assertEqual((m["과제"], m["상태"]), (len(before), "일부"))
+                src = {r["원천pk"]: r for r in self._read(d, "sources.csv")}
+                self.assertEqual((src["111"]["상태"], src["111"]["받은 줄"]), ("앞서 받음(2026-12-21)", "2"))
+            self.assertEqual(src["222"]["상태"], "앞서 받음(2026-12-22)")
+            self.assertEqual(sorted(map(str, self._read(d, "projects.csv"))), sorted(map(str, before)))
+            m = R.run(d, get=fake, post=fpost, rows=LIST, today="2026-12-24", delay=0, log=quiet)
+            self.assertEqual((m["과제"], m["앞서 받은 자료"]), (len(before), 0))
+            m = R.run(d, get=fake, post=fpost, rows=[], today="2026-12-25", delay=0, log=quiet)   # 목록이 비어 와도 줄을 잃지 않는다
+            self.assertEqual((m["과제"], m["앞서 받은 자료"]), (len(before), 2))
+
+    def test_failed_source_asked_again(self):
+        seen = []
+
+        def flaky(url, timeout=0):
+            if url.endswith("/111/fileData.do"):
+                seen.append(url)
+                if len(seen) == 1:
+                    raise OSError("closed")
+            return fake(url)
+        with tempfile.TemporaryDirectory() as d:
+            m = R.run(d, get=flaky, post=fpost, rows=LIST, today="2026-12-23", delay=0, log=lambda *a: None)
+            self.assertEqual((m["받은 자료"], m["과제"], len(seen)), (2, 4, 2))
+
     def test_culture_no_false_policy(self):
         self.assertEqual(R.culture_axes("정책 효과 분석"), [])
 

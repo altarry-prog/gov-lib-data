@@ -9,6 +9,8 @@
 - projects.csv  : 받은 과제 전부(공통 칸)
 - culture.csv   : 그중 문화 분야(과제명·자료명 낱말로 고름, 분야 칸)
 - meta.json
+2026-12-23: 이번에 못 받은 원천(접속 실패 등)은 앞 판의 줄을 그대로 두고 sources.csv 에 '앞서 받음(날짜)'으로 적는다
+            (표를 처음부터 다시 써서 과제가 55,336 → 24,551 로 줄던 고장). 실패한 것은 맨 끝에 한 번 더 묻는다.
 """
 import argparse
 import csv
@@ -219,6 +221,59 @@ def kind_of(b):
     return "csv"
 
 
+# ---------- 앞서 받은 줄 지키기(2026-12-23, council_minutes 도 같이 씀) ----------
+SRC_COLS = ["원천pk", "발주기관", "목록명", "유형", "확장자", "수정일", "원천", "분야(자료명)", "받은 줄", "상태", "비고", "받은 날"]
+AGAIN_SEC = 600
+KEPT = "앞서 받음"
+KEPT_RE = re.compile(KEPT + r"\((\d{4}-\d{2}-\d{2})\)")
+
+
+def load_prev(folder, rows_file):
+    """앞 판: {pk: 원천 줄}, {pk: [자료 줄]}. 없거나 깨졌으면 빈 것."""
+    def rd(name):
+        try:
+            with open(os.path.join(folder, name), encoding="utf-8-sig", newline="") as f:
+                return list(csv.DictReader(f))
+        except (OSError, csv.Error, UnicodeDecodeError):
+            return []
+    try:
+        with open(os.path.join(folder, "meta.json"), encoding="utf-8") as f:
+            day = json.load(f).get("수집일", "")
+    except (OSError, ValueError, AttributeError):
+        day = ""
+    srcs, rows = {}, {}
+    for r in rd("sources.csv"):
+        m = KEPT_RE.match(r.get("상태") or "")
+        if r.get("원천pk") and (m or r.get("상태") == "성공"):
+            srcs[r["원천pk"]] = dict(r, **{"받은 날": m.group(1) if m else r.get("받은 날") or day})
+    for r in rd(rows_file):
+        rows.setdefault(r.get("원천pk"), []).append(r)
+    return srcs, rows
+
+
+def keep_prev(srcs, rows, prev, count_col, log=print):
+    """이번에 '성공'이 아닌 원천은 앞 판의 줄을 rows 에 되돌리고 상태를 '앞서 받음(날짜)'으로. 목록에서 빠진 원천도 같다. 지킨 원천 수를 돌려준다."""
+    psrcs, prows = prev
+    n, here = 0, {s["원천pk"] for s in srcs}
+    for pk, p in psrcs.items():
+        if pk not in here:
+            srcs.append({**{k: v for k, v in p.items()}, count_col: 0, "상태": "이번 목록에 없음", "비고": ""})
+    for s in srcs:
+        p = psrcs.get(s["원천pk"])
+        if s["상태"] == "성공" or not p:
+            continue
+        old = prows.get(s["원천pk"], [])
+        rows += old
+        s.update({count_col: len(old), "비고": f"이번: {s['상태']} {s['비고']}".strip()[:200], "상태": f"{KEPT}({p['받은 날']})", "받은 날": p["받은 날"]})
+        n += 1
+        log(f"{s['상태']} {len(old):>5}줄 지킴  {s['원천pk']}")
+    return n
+
+
+def is_kept(s):
+    return s["상태"].startswith(KEPT)
+
+
 # ---------- 실행 ----------
 def run(root=".", key=None, get=http_get, post=http_post, today=None, limit=None, delay=0.5, log=print, rows=None):
     today = today or datetime.date.today().isoformat()
@@ -228,33 +283,54 @@ def run(root=".", key=None, get=http_get, post=http_post, today=None, limit=None
         total = len(rows)
     found = [r for r in rows if NAME.search(ac.g(r, "목록명"))]
     log(f"후보 {len(found)} / 전체 {total}")
-    srcs, projects = [], []
+    prev = load_prev(os.path.join(root, OUT), "projects.csv")
+    srcs, projects, again = [], [], []
+
+    def one(st, org, url, pk):
+        """원천 하나 받기. 상태는 st 에 적고 줄을 돌려준다. 어떤 오류에도 멈추지 않는다."""
+        try:
+            b, how = fetch_file(url, get=get, post=post, log=log)
+            if b is None:
+                st.update({"상태": "실패", "비고": how})
+                return []
+            k = kind_of(b)
+            table = read_xlsx(b) if k == "xlsx" else read_csv(b) if k == "csv" else []
+            got, used = normalize(table, org, pk)
+            st.update({"받은 줄": len(got), "상태": "성공" if got else "칸 못 찾음", "비고": json.dumps(used, ensure_ascii=False)[:200]})
+            if got:
+                st["받은 날"] = today
+            return got
+        except Exception as e:  # noqa: BLE001
+            st.update({"상태": "실패", "비고": str(e)[:120]})
+            return []
+
     for r in found[:limit]:
         name, org, url, typ = ac.g(r, "목록명"), ac.g(r, "기관명", "제공기관"), ac.g(r, "목록 URL", "목록URL"), ac.g(r, "목록유형")
         pk = (re.search(r"/data/(\d+)/", url) or [None, ""])[1]
         ext = ac.g(r, "데이터 확장자").lower()
         st = {"원천pk": pk, "발주기관": org, "목록명": name, "유형": typ, "확장자": ext, "수정일": ac.g(r, "목록 수정일"),
-              "원천": url, "분야(자료명)": " / ".join(culture_axes(name)), "받은 줄": 0, "상태": "", "비고": ""}
+              "원천": url, "분야(자료명)": " / ".join(culture_axes(name)), "받은 줄": 0, "상태": "", "비고": "", "받은 날": ""}
         if typ != "FILE":
             st["상태"] = "목록만(오픈API, 활용신청 필요)"
         elif ext not in ("csv", "xlsx", "xls"):
             st["상태"] = "목록만(보고서 파일)"
         else:
-            try:
-                b, how = fetch_file(url, get=get, post=post, log=log)
-                if b is None:
-                    st.update({"상태": "실패", "비고": how})
-                else:
-                    k = kind_of(b)
-                    table = read_xlsx(b) if k == "xlsx" else read_csv(b) if k == "csv" else []
-                    got, used = normalize(table, org, pk)
-                    projects += got
-                    st.update({"받은 줄": len(got), "상태": "성공" if got else "칸 못 찾음", "비고": json.dumps(used, ensure_ascii=False)[:200]})
-            except Exception as e:  # noqa: BLE001
-                st.update({"상태": "실패", "비고": str(e)[:120]})
+            got = one(st, org, url, pk)
+            projects += got
+            if st["상태"] == "실패" and st["비고"] != EXTERNAL:
+                again.append((st, org, url, pk))
             time.sleep(delay)
         srcs.append(st)
         log(f"{st['상태']:<6} {st['받은 줄']:>5}  {org} | {name[:40]}")
+    t0 = time.time()
+    for st, org, url, pk in again:   # 포털이 연결을 끊는 일이 잦아 맨 끝에 한 번 더(시간 예산 안에서)
+        if time.time() - t0 > AGAIN_SEC:
+            log("다시 묻기 시간 예산 다 씀")
+            break
+        projects += one(st, org, url, pk)
+        log(f"다시 {st['상태']:<6} {st['받은 줄']:>5}  {org}")
+        time.sleep(delay)
+    kept = keep_prev(srcs, projects, prev, "받은 줄", log)
     CORG = re.compile(r"문화체육관광부|문화|예술|관광|체육|스포츠|박물관|미술관|도서관|콘텐츠|국가유산|문화재|출판|영화|국악|공예")
     for p in projects:
         src = next((s for s in srcs if s["원천pk"] == p["원천pk"]), {})
@@ -265,19 +341,19 @@ def run(root=".", key=None, get=http_get, post=http_post, today=None, limit=None
         p["원천"] = src.get("원천", "")
     culture = [p for p in projects if p["분야"]]
     os.makedirs(os.path.join(root, OUT), exist_ok=True)
-    write(os.path.join(root, OUT, "sources.csv"), srcs)
+    write(os.path.join(root, OUT, "sources.csv"), srcs, SRC_COLS)
     write(os.path.join(root, OUT, "projects.csv"), projects,
           ["원천pk", "발주기관", "발주부서", "과제명", "연도", "금액(원)", "수행기관", "분야", "원천"])
     write(os.path.join(root, OUT, "culture.csv"), culture,
           ["원천pk", "발주기관", "발주부서", "과제명", "연도", "금액(원)", "수행기관", "분야", "원천"])
     meta = {"자료": "공개된 정책연구용역 목록(공공데이터포털에 기관이 올린 연구용역 현황·연구보고서 자료)",
             "원천": ac.SRC, "찾는 법": "목록개방현황 목록명에 " + NAME.pattern, "수집일": today, "기준일": "자료마다 원천 수정일(sources.csv)",
-            "이용조건": "각 원천 자료 화면의 이용허락범위(공공데이터포털 목록 칸은 비어 있어 미확인)", "상태": "일부" if any(s["상태"] == "실패" for s in srcs) else "성공",
-            "찾은 자료": len(srcs), "받은 자료": sum(s["상태"] == "성공" for s in srcs), "과제": len(projects), "문화 분야 과제": len(culture),
+            "이용조건": "각 원천 자료 화면의 이용허락범위(공공데이터포털 목록 칸은 비어 있어 미확인)", "상태": "일부" if any(s["상태"] == "실패" or is_kept(s) for s in srcs) else "성공",
+            "찾은 자료": len(srcs), "받은 자료": sum(s["상태"] == "성공" for s in srcs), "앞서 받은 자료": kept, "과제": len(projects), "문화 분야 과제": len(culture),
             "뺀 칸": "책임연구원·저자·담당자 이름, 전화·이메일", "한계": "프리즘(중앙부처 정책연구)·지자체 누리집 공개분은 아직 포함 안 됨"}
     with open(os.path.join(root, OUT, "meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=1)
-    log(json.dumps({k: meta[k] for k in ("찾은 자료", "받은 자료", "과제", "문화 분야 과제", "상태")}, ensure_ascii=False))
+    log(json.dumps({k: meta[k] for k in ("찾은 자료", "받은 자료", "앞서 받은 자료", "과제", "문화 분야 과제", "상태")}, ensure_ascii=False))
     return meta
 
 
