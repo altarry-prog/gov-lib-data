@@ -35,7 +35,7 @@ class TKinds(unittest.TestCase):
                 return {"result": {"list": []}}
             if params["year"] == 2023:
                 raise OSError("HTTP Error 502: Proxy Error")   # 망 오류(400 은 '원천이 안 주는 해'로 따로 봄 — 아래 TNoYear)
-            return {"result": {"list": [{"도서관일련번호": params["city"] or "x"}]}} if params["page"] == 1 else {"result": {"list": []}}
+            return {"result": {"list": [{"도서관일련번호": params["region"] + (params["city"] or "x")}]}} if params["page"] == 1 else {"result": {"list": []}}
         slept, L.time.sleep = L.time.sleep, lambda *a: None
         try:
             with tempfile.TemporaryDirectory() as d:
@@ -103,7 +103,7 @@ class TCount(unittest.TestCase):
         def get(name, params):
             if params["city"]:
                 calls.append((params["year"], params["city"]))
-            return {"result": {"list": [{"도서관일련번호": f"{params['year']}{params['city']}"}]}} if params["page"] == 1 else {"result": {"list": []}}
+            return {"result": {"list": [{"도서관일련번호": f"{params['year']}{params['region']}{params['city']}"}]}} if params["page"] == 1 else {"result": {"list": []}}
         with tempfile.TemporaryDirectory() as d:
             kw = dict(root=d, log=lambda *a: None, kind="small", today=_d.date(2026, 12, 17))
             L.run([2025], get=get, **kw)          # 2025(최근 해) 모두 받음
@@ -339,3 +339,50 @@ class TEmptyYear(unittest.TestCase):
         self.assertEqual(m["원천이 안 주는 해"], {})
         self.assertGreater(m["남은 (연도,시군구)"], 0)
         self.assertGreater(m["받은 (연도,시군구)"], 0)
+
+
+
+class TArea(unittest.TestCase):
+    def test_alias_and_wrong_city(self):
+        import libsta_all as L
+        L.check_area({"지역": "경기도", "시군구": "부천시 원미구"}, "경기", "부천시")
+        L.check_area({"지역": "전라북도"}, "전북", "")
+        with self.assertRaises(ValueError):
+            L.check_area({"지역": "광주광역시"}, "경기", "광주시")
+        with self.assertRaises(ValueError):
+            L.check_area({"시군구": "부천시"}, "경기", "수원시")
+
+    def test_duplicates(self):
+        import libsta_all as L
+        row = {"libCode": 3}
+        self.assertEqual(L.checked([row, row], "경기", ""), [row])
+        self.assertEqual(L.code(row), L.code({"도서관일련번호": " 3 "}))
+        with self.assertRaises(ValueError):
+            L.checked([row, dict(row, 값=1)], "경기", "")
+
+    def test_cached(self):
+        import tempfile, libsta_all as L
+        from pathlib import Path
+        from collections import Counter
+        with tempfile.TemporaryDirectory() as d:
+            for city in ("부천시", "수원시", L.OTHER):
+                Path(d, f"경기-{city}.csv").write_text("libCode\n1\n", encoding="utf8")
+            stats = Counter()
+            numbers = dict(L.counts(d, 2025, stats))
+            self.assertEqual(sum(numbers.values()), 1)
+            self.assertEqual(numbers["경기", L.OTHER], 1)
+            self.assertEqual(stats["시군구 충돌"], 1)
+            Path(d, "서울-중구.csv").write_text("libCode\n1\n", encoding="utf8")
+            with self.assertRaises(ValueError):
+                L.counts(d, 2025, stats)
+
+    def test_page_limit(self):
+        import libsta_all as L
+        from unittest.mock import patch
+        with patch.object(L.time, "sleep"), self.assertRaises(ValueError):
+            L.stat(2025, "경기", "", get=lambda *_: [{"libCode": 1}], size=1)
+
+    def test_missing_code(self):
+        import libsta_all as L
+        with self.assertRaises(ValueError):
+            L.checked([{"libCode": " "}], "경기", "")
