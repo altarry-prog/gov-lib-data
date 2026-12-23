@@ -21,6 +21,7 @@
 데이터셋,gov-lib-data/data/d4l_kdc,전국 공공도서관 주제(KDC)·독자대상별 장서·대출 집계,B1,2
 데이터셋,gov-lib-data/data/d4l_region,"전국 시군구 × 연령대 인기대출 상위 100권, 시군구 독서량",B1,2
 데이터셋,gov-lib-data/data/d4l_yearend,"「부천이 읽은 2026」 연말 결산용 정보나루 기간 인기대출(부천·전국 × 연령대·계절, 부천 도서관별)",B1 H4,1 2 6
+데이터셋,gov-lib-data/data/ext-notes,도서관 정책 바깥 자료 주소·요약(국내외 보고서·논문·조사·안내),B1,3
 데이터셋,gov-lib-data/data/facility_link,공공도서관 시설 ID 잇기(국가도서관통계 결과표 기준),B1,1 8
 데이터셋,gov-lib-data/data/facility_space,문화기반시설 건립·공간 지표(연면적·부지·직원·이용자),B7,1 2 4 5 8
 데이터셋,gov-lib-data/data/g2b_culture,"나라장터 문화 분야 용역(입찰공고·사전규격·개찰결과·계약) — 계획·연구·조사·타당성·설계 용역만 + 공사 계약(works: 낱말 '도서관'만, 이름에 리모델링·증축·건립·공사 등). 계약(contract)과 공사 ",B1,1 3 4
@@ -59,7 +60,11 @@
 데이터셋,gov-lib-data/data/indicators,근거 숫자 표(시군구 × 지표),,8
 데이터셋,gov-lib-data/data/indie-bookstores,전국 독립서점,C1,1
 데이터셋,gov-lib-data/data/intl/au,호주 정부 공개자료(data.gov.au) 중 도서관·박물관·예술·문화유산 자료,B1 B3 D1,9
+데이터셋,gov-lib-data/data/intl/au-public-libraries-2023-24,호주 공공도서관 통계 2023-24(전국 5년·주별 표),B1,8 9
+데이터셋,gov-lib-data/data/intl/au-queensland-libraries-2010-2025,호주 퀸즐랜드주 공공도서관 연간 통계 2010-11~2024-25(지자체별·분관별),B1,8 9
 데이터셋,gov-lib-data/data/intl/ca,캐나다 정부 공개자료(open.canada.ca) 중 도서관·박물관·문화유산·예술 자료,B1 B3 D1,9
+데이터셋,gov-lib-data/data/intl/ca-ontario-2025,캐나다 온타리오주 공공도서관 통계 2025 조사,B1,8 9
+데이터셋,gov-lib-data/data/intl/ca-quebec-libraries-2007-2025,캐나다 퀘벡주 공공도서관 연간 통계 2007~2025(도서관별),B1,8 9
 데이터셋,gov-lib-data/data/intl/de,독일 정부 공개자료(GovData) 중 도서관·박물관·문화 자료,B1 B3,9
 데이터셋,gov-lib-data/data/intl/dk,덴마크 통계청 StatBank 도서관·박물관·문화 통계표,B1 B3,8 9
 데이터셋,gov-lib-data/data/intl/estat,일본 e-Stat 사회교육조사·학교도서관 현황 통계표(문부과학성),B1 B2,1 7 8 9
@@ -68,9 +73,12 @@
 데이터셋,gov-lib-data/data/intl/fi,핀란드 정부 공개자료(avoindata.fi) 중 도서관·박물관·문화 자료,B1 B3,9
 데이터셋,gov-lib-data/data/intl/fr,프랑스 문화부 공개자료(data.gouv.fr 문화부 기관),,9
 데이터셋,gov-lib-data/data/intl/imls,"미국 IMLS 공공도서관 조사(Public Libraries Survey, 주별·전국)",B1,9
+데이터셋,gov-lib-data/data/intl/jp-shakai-kyoiku-lib,일본 사회교육조사 도서관 표(2005·2018·2021·2024년도),B1,7 9
 데이터셋,gov-lib-data/data/intl/sg,싱가포르 data.gov.sg 문화·도서관·체육·관광 표(NLB·MCCY·STB·SportSG·NAC·NHB·IMDA + 통계청 문화 표),B1 E1 F1,8 9
 데이터셋,gov-lib-data/data/intl/uis,UNESCO UIS 문화 지표(문화 고용·영화관·문화유산 지출 등),C2 D1 H4,5 6 8 9
 데이터셋,gov-lib-data/data/intl/uk,영국 정부 공개자료(data.gov.uk) 중 문화·도서관·박물관·유산 기관 자료,B1 B3 D1,9
+데이터셋,gov-lib-data/data/intl/uk-libraries-2016,잉글랜드 공공도서관 명부 2016(기본·확장),B1,9
+데이터셋,gov-lib-data/data/intl/uk-libraries-activity-2023-24,잉글랜드 공공도서관 활동 통계 2023-24(지자체별·전국 추정),B1,8 9
 데이터셋,gov-lib-data/data/intl/us,미국 정부 공개자료(catalog.data.gov) 중 IMLS·NEA·NEH·의회도서관·스미스소니언 자료,B1,9
 데이터셋,gov-lib-data/data/intl/us_bea,"미국 문화예술 생산 위성계정(ACPSA, BEA·NEA) — 주별 부가가치·고용·보수·입지계수, 전국 연도별 표",H4,5 9
 데이터셋,gov-lib-data/data/isbn,국립중앙도서관 ISBN 신간 월별 통계(주제·형태·독자대상·가격별 권수),B1 C1,8
@@ -234,6 +242,23 @@
 데이터셋,gov-lib-data/data/ordinance,전국 지자체 도서관·독서 관련 자치법규 목록,B1 H4,1 3
 데이터셋,gov-lib-data/data/population,시군구 주민등록 인구(성·연령별),H4,2
 데이터셋,gov-lib-data/data/reading-rooms,공공도서관 열람실(전국 통합),B1,1
+데이터셋,gov-lib-data/data/research/bdi,부산연구원 연구보고서 목록(문화 분야 정책연구),,1 3
+데이터셋,gov-lib-data/data/research/cni,충남연구원 연구보고서 목록(문화 분야 정책연구),,1 3
+데이터셋,gov-lib-data/data/research/cri,충북연구원 연구보고서 목록(문화 분야 정책연구),,1 3
+데이터셋,gov-lib-data/data/research/dpi,대구정책연구원 연구보고서 목록(문화 분야 정책연구),,1 3
+데이터셋,gov-lib-data/data/research/gdi,경북연구원 연구보고서 목록(문화 분야 정책연구),,1 3
+데이터셋,gov-lib-data/data/research/gi,강원연구원 연구보고서 목록(문화 분야 정책연구),,1 3
+데이터셋,gov-lib-data/data/research/gni,경남연구원 연구보고서 목록(문화 분야 정책연구),,1 3
+데이터셋,gov-lib-data/data/research/gri,경기연구원 연구보고서 목록(문화 분야 정책연구),,1 3
+데이터셋,gov-lib-data/data/research/ii,인천연구원 연구보고서 목록(문화 분야 정책연구),,1 3
+데이터셋,gov-lib-data/data/research/jni,광주전남연구원 연구보고서 목록(문화 분야 정책연구),,1 3
+데이터셋,gov-lib-data/data/research/jri,제주연구원 연구보고서 목록(문화 분야 정책연구),,1 3
+데이터셋,gov-lib-data/data/research/jthink,전북연구원 연구보고서 목록(문화 분야 정책연구),,1 3
+데이터셋,gov-lib-data/data/research/mcst_audit,문화체육관광부 감사결과 공개 목록,E1 F1,1
+데이터셋,gov-lib-data/data/research/nl,국립중앙도서관 발간연구자료(도서관 조사·연구 용역 보고서) 목록,B1,1 3
+데이터셋,gov-lib-data/data/research/pimac,KDI 공공투자관리센터 보고서 중 문화·체육·관광·도서관·박물관·과학관 등(예비타당성조사·타당성재조사·조사지침·심층평가),B1 B3 E1 F1,3 8
+데이터셋,gov-lib-data/data/research/si,서울연구원 연구보고서 목록(문화 분야 정책연구),,1 3
+데이터셋,gov-lib-data/data/research/uri,울산연구원 연구보고서 목록(문화 분야 정책연구),,1 3
 데이터셋,gov-lib-data/data/research,공개된 정책연구용역 목록(공공데이터포털에 기관이 올린 연구용역 현황·연구보고서 자료),,1 3
 데이터셋,gov-lib-data/data/schoollib,"학교알리미 학교도서관 현황(자료보유·운영·이용, 2024~2026)",B1 B2,1 2 5
 데이터셋,gov-lib-data/data/seoul-libraries,서울시 공공도서관,B1,1
@@ -2314,6 +2339,7 @@
 데이터셋,culture-files/data/15072252,국가평생교육진흥원_학부모지원시스템_홈페이지관리정보_파일속성,H3,1 7
 데이터셋,culture-files/data/15072255,국가평생교육진흥원_학부모지원시스템_온라인교육프로그램_컨텐츠테이블,H3,7
 데이터셋,culture-files/data/15072257,국가평생교육진흥원_학부모지원시스템_강사풀_시도센터상담안내번호정보,H3,1 7
+데이터셋,culture-files/data/15072260,국가평생교육진흥원_온라인교육프로그램_학부모자녀교육정보 하위 정보 테이블,H3,1 7
 데이터셋,culture-files/data/15072264,국가평생교육진흥원_학부모지원시스템_온라인교육프로그램_학부모자녀교육정보,H3,1 7
 데이터셋,culture-files/data/15072271,국가평생교육진흥원_학부모지원시스템_온라인교육프로그램_온라인강좌기본,H3,7
 데이터셋,culture-files/data/15072274,국가평생교육진흥원_학부모지원시스템_강사풀_지역관리,H3,7
