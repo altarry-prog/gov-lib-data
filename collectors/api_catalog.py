@@ -102,13 +102,35 @@ def get_retry(get, url, tries=4, wait=(5, 15, 30), log=print):
 MUST = ("목록유형", "목록명", "기관명", "분류체계", "목록 URL", "목록 수정일", "데이터 확장자")   # 받는 프로그램들이 읽는 칸
 
 
+# 판마다 칸 이름이 다르다(2026-12-24: 새 판은 '수정일'·'제공기관'·'확장자(데이터포맷)' 로 적는다). 받는 프로그램들이 쓰는 이름으로 맞춘다
+SAME = {"목록 수정일": ("수정일", "목록수정일"), "목록 등록일": ("등록일", "목록등록일"), "기관명": ("제공기관", "제공기관명"), "기관코드": ("제공기관코드",),
+        "데이터 확장자": ("확장자(데이터포맷)", "확장자"), "목록 URL": ("목록URL",), "목록설명": ("설명",)}
+
+
+def same_names(rows):
+    """새 칸 이름의 값을 우리가 쓰는 이름으로도 넣는다(원래 칸은 그대로 둔다)."""
+    for r in rows:
+        for want, others in SAME.items():
+            if r.get(want) in (None, ""):
+                v = next((r[o] for o in others if r.get(o) not in (None, "")), None)
+                if v is not None:
+                    r[want] = v
+    return rows
+
+
+def lacking(rows):
+    """우리가 읽는 칸 가운데 이 판에 없거나 절반 넘게 빈 칸. 빈 채로 쓰면 모든 자료가 '바뀜'으로 보인다."""
+    return [c for c in MUST if sum(r.get(c) not in (None, "") for r in rows) < len(rows) * 0.5]
+
+
 def _iso(v):
     m = re.match(r"\s*(20\d\d|19\d\d)[-./]?(\d{2})[-./]?(\d{2})(?!\d)", str(v or ""))
     return "-".join(m.groups()) if m else v
 
 
 def fetch_rows(key, get=http_get, per=1000, delay=0.3, log=print):
-    """전체 목록을 가장 새 판에서 읽는다. 새 판의 첫 쪽이 안 열리거나 우리가 읽는 칸이 없으면 한 달 앞 판으로(세 판까지)."""
+    """전체 목록을 가장 새 판에서 읽는다. 판이 안 열리거나 우리가 읽는 칸이 없거나 비어 있으면 한 달 앞 판으로 물러난다.
+    맞는 판이 하나도 없으면 멈춘다(칸이 빈 목록으로 받으면 만 건을 헛되이 다시 받는다, 2026-12-24 에 겪음)."""
     raw = get_retry(get, SRC, log=log).decode("utf-8", "replace")   # 2026-12-13 file-bulk: 첫 화면 연결 시간 초과 한 번에 실행째 멈춤
     found = find_paths(raw)
     if not any(d for d, _ in found):  # 화면에서 판 날짜를 못 읽으면 파일데이터 자동 변환 API 의 명세(키 없이 열림)
@@ -127,25 +149,28 @@ def fetch_rows(key, get=http_get, per=1000, delay=0.3, log=print):
     def ask(path, page):
         q = urllib.parse.urlencode({"page": page, "perPage": per, "returnType": "JSON", "serviceKey": key})
         return json.loads(get_retry(get, f"https://api.odcloud.kr/api{path}?{q}", log=log).decode("utf-8", "replace"))
-    tries = found[:3]
-    for i, (day, path) in enumerate(tries):
-        last = i == len(tries) - 1
+    data, why = None, ""
+    for day, path in found:
         try:
             data = ask(path, 1)
         except Exception as e:  # noqa: BLE001
-            if last:
+            if len(found) == 1:
                 raise
-            log(f"목록 {day or path} 판을 못 읽어 앞 판으로: {type(e).__name__}")
-            continue
-        got = data.get("data") or []
-        miss = [c for c in MUST if got and not any(c in r for r in got)]
-        if last or (got and not miss):
-            break
-        log(f"목록 {day} 판에 {'칸이 없어(' + ', '.join(miss) + ')' if miss else '줄이 없어'} 앞 판으로")
+            why = f"못 읽음({type(e).__name__})"
+        else:
+            got = same_names(data.get("data") or [])
+            miss = lacking(got)
+            if got and not miss:
+                break
+            why = f"칸이 없거나 비어 있음({', '.join(miss)})" if miss else "줄이 없음"
+        log(f"::warning::목록개방현황 {day or path} 판을 쓰지 않음: {why}")
+        data = None
+    if data is None:
+        raise RuntimeError(f"쓸 수 있는 목록개방현황 판이 없음(마지막 까닭: {why})")
     rows, page, total = [], 1, None
     while True:
         total = data.get("totalCount", total)
-        got = data.get("data") or []
+        got = same_names(data.get("data") or [])
         rows += got
         if not got or (total and len(rows) >= total) or page > 400:
             break

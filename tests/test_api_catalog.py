@@ -9,7 +9,8 @@ PAGE = '<script>var s={"swagger":"2.0","paths":{"%s":{"get":{"parameters":[]}}}}
 
 def row(i, name, kw="", org="기관A", typ="오픈API", cat="문화관광 - 문화예술", used=10, lic="이용허락범위 제한 없음"):
     return {"목록키": str(15000000 + i), "목록유형": typ, "목록명": name, "키워드": kw, "설명": "", "분류체계": cat, "제공기관": org,
-            "관리부서 전화번호": "02-123-4567", "다운로드_활용신청건수": used, "조회수": 100, "이용허락범위": lic}
+            "관리부서 전화번호": "02-123-4567", "다운로드_활용신청건수": used, "조회수": 100, "이용허락범위": lic,
+            "수정일": "2026-10-06", "목록 URL": f"https://www.data.go.kr/data/{15000000 + i}/openapi.do", "확장자(데이터포맷)": "JSON"}
 
 
 ROWS = ([row(i, f"공연 정보 {i}", org=f"예술기관{i % 3}") for i in range(20)] +
@@ -49,6 +50,28 @@ class TCatalog(unittest.TestCase):
         for bad, want in (("", "3900"), ("3900", "a100")):
             rows, total, path = ac.fetch_rows("K", get=server(bad), delay=0, log=lambda *a: None)
             self.assertEqual((path, total, rows[0]["목록 수정일"]), (P(want), 1, "2026-10-29"))
+
+    def test_new_column_names_and_empty_editions(self):
+        """2026-12-24: 새 판은 칸 이름이 달라(수정일·제공기관·확장자(데이터포맷)) 수정일이 빈 채로 모든 자료를 다시 받기 시작했다."""
+        P = lambda x: f"/{ac.PK}/v1/uddi:{x}"
+        page = json.dumps({"paths": {P(k): {"get": {"summary": f"목록개방현황_{v}"}} for k, v in {"aa": "20261130", "bb": "20261031", "cc": "20260930", "dd": "20260831"}.items()}}, ensure_ascii=False)
+        good, seen = row(1, "공연"), []
+
+        def server(ok):
+            def get(u):
+                if u.startswith(ac.SRC):
+                    return page.encode()
+                k = u.split("uddi:")[1].split("?")[0]
+                seen.append(k)
+                r = good if k in ok else {**good, "수정일": ""}
+                return json.dumps({"totalCount": 1, "data": [r]}).encode()
+            return get
+        rows, _, path = ac.fetch_rows("K", get=server("aa"), delay=0, log=lambda *a: None)
+        self.assertEqual(path, P("aa"))
+        self.assertEqual((rows[0]["목록 수정일"], rows[0]["기관명"], rows[0]["데이터 확장자"]), ("2026-10-06", "기관A", "JSON"))
+        self.assertEqual(ac.fetch_rows("K", get=server("dd"), delay=0, log=lambda *a: None)[2], P("dd"))   # 넷째 판까지도 물러난다
+        with self.assertRaises(RuntimeError):   # 맞는 판이 없으면 빈 칸으로 받지 않고 멈춘다
+            ac.fetch_rows("K", get=server(""), delay=0, log=lambda *a: None)
 
     def test_fallback_to_infuser(self):
         def get(u):
@@ -151,7 +174,7 @@ class TFileKind(unittest.TestCase):
         rows = [row(1, "도서관 문화강좌", typ="파일데이터", org="부천시"), row(2, "공연 정보", org="예술기관")]
         api, scored, out = ac.pick(rows, top=5, kind="file")
         self.assertEqual([g["목록명"] for _, _, g in out], ["도서관 문화강좌"])
-        r = ac.to_row(1, 1.0, ["도서관·독서·출판"], rows[0], "file")
+        r = ac.to_row(1, 1.0, ["도서관·독서·출판"], {**rows[0], "목록 URL": ""}, "file")   # 주소가 비면 번호로 만든다
         self.assertTrue(r["목록 URL"].endswith("/fileData.do"))
 
 

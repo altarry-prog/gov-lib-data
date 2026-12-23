@@ -71,6 +71,23 @@ class T(unittest.TestCase):
             self.assertEqual(s2["이번에 본 것"], 0)
 
 
+class TSameFile(unittest.TestCase):
+    def test_same_file_only_updates_dates(self):
+        """2026-12-24: 수정일만 달라지고 속이 같은 파일은 원본을 또 쌓지 않는다. 칸이 빈 목록으로 받았던 것은 다시 만든다."""
+        with tempfile.TemporaryDirectory() as d:
+            out, go = os.path.join(d, "data"), dict(get=get, post=post, log=lambda *a: None, delay=0)
+            FB.run(out, os.path.join(d, "r1"), "K", rows=[{**LIST[0], "기관명": ""}, LIST[3]], today="2026-12-23", **go)
+            later = [{**r, "목록 수정일": "2026-11-20"} for r in LIST]
+            s = FB.run(out, os.path.join(d, "r2"), "K", rows=later, today="2026-12-24", **go)
+            self.assertEqual((s["받은 자료"], os.listdir(os.path.join(d, "r2"))), (2, ["1001.csv"]))
+            for pk, org in (("1001", "경기도 부천시"), ("1004", "어느시")):
+                m = json.load(open(os.path.join(out, pk, "meta.json"), encoding="utf-8"))
+                self.assertEqual((m["기준일"], m["제공기관"]), ("2026-11-20", org))
+            st = FB.load_state(os.path.join(out, "_state.csv"))
+            self.assertEqual((st["1001"]["건수"], st["1004"]["상태"]), ("2", "성공(원본만)"))
+            self.assertEqual(FB.run(out, os.path.join(d, "r3"), "K", rows=later, today="2026-12-25", **go)["이번에 본 것"], 0)
+
+
 class TBigToRelease(unittest.TestCase):
     def test_big_clean_file_goes_to_release(self):
         old = FB.BIG

@@ -289,6 +289,26 @@ def keep_success(out, st):
     return True
 
 
+def same_file(out, c, st, fp, today):
+    """앞서 받은 것과 지문이 같으면 정리본·원본을 다시 만들지 않고 날짜만 고친다(2026-12-24: 같은 원본이 Release 에 겹쳐 쌓이지 않게). 이용조건이 바뀌었으면 처음부터."""
+    mp = os.path.join(out, c["pk"], "meta.json")
+    try:
+        with open(mp, encoding="utf-8") as f:
+            m = json.load(f)
+    except (OSError, ValueError):
+        return False
+    lic = st["이용허락범위"] or "미확인"
+    if not m.get("제공기관"):   # 칸이 빈 목록으로 받았던 것(2026-12-23 밤 한 번)은 원본 확장자도 틀릴 수 있어 다시 만든다
+        return False
+    if m.get("지문") != fp or not str(m.get("상태", "")).startswith("성공") or not str(m.get("원본", "")).startswith("Release 첨부") or m.get("이용조건") != lic:
+        return False
+    m.update({"기준일": c["수정일"], "자료": c["목록명"], "제공기관": c["기관"] or m["제공기관"], "마지막 확인": today})
+    with open(mp, "w", encoding="utf-8") as f:
+        json.dump(m, f, ensure_ascii=False, indent=1)
+    st.update({"상태": m["상태"], "건수": m.get("건수", ""), "지문": fp})
+    return True
+
+
 ITEM_SECONDS = int(os.environ.get("FILE_BULK_ITEM_SECONDS", "600"))
 
 
@@ -483,7 +503,7 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
     today = today or datetime.date.today().isoformat()
     live = rows is None
     if live:
-        rows, _, _ = ac.fetch_rows(key, log=lambda *a: None)
+        rows, _, _ = ac.fetch_rows(key, log=log)   # 어느 판을 읽었는지 실행 기록에 남긴다
     cand = add_extra(pick(rows), extra_path) if (live or extra_path != EXTRA) else pick(rows)   # 손 목록은 실제 실행에서만(시험은 주어진 목록만)
     os.makedirs(out, exist_ok=True)
     os.makedirs(raw_dir, exist_ok=True)
@@ -521,6 +541,7 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
     by_pk = {c["pk"]: c for c in cand}
     redo = [by_pk[pk] for pk in refetch if pk in by_pk and by_pk[pk] not in fresh and by_pk[pk] not in again
             and state.get(pk, {}).get("수집일", "") < day]   # 2026-12-07: 원본이 Release 에 없는 자료 다시 받기(3·4유형 먼저)
+    forced = {c["pk"] for c in redo} | {c["pk"] for c in fresh if leaked(c["pk"])}   # 원본이나 정리본을 꼭 다시 만들어야 하는 것
     todo = fresh + redo + again   # 새로 받을 것 먼저, 원본 다시 받기, 실패 다시 하기는 맨 끝
     log(f"문화 파일데이터 {len(cand)} — 이번에 볼 것 {len(todo)} (원본 다시 받기 {len(redo)}, 이미 같은 판 {len(cand) - len(todo)})")
     t0, done = time.time(), 0
@@ -541,6 +562,12 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
                     st.update({"상태": "외부 링크" if how == R.EXTERNAL else "실패", "비고": how})
                 else:
                     fp = hashlib.sha256(b).hexdigest()[:16]
+                    if c["pk"] not in forced and same_file(out, c, st, fp, today):   # 날짜만 바뀌고 속은 같은 파일
+                        state[c["pk"]] = st
+                        done += 1
+                        log(f"그대로     {st['건수']!s:>6}  {c['기관'][:14]} | {c['목록명'][:40]}")
+                        time.sleep(delay)
+                        continue
                     kind = R.kind_of(b)
                     ext = {"xlsx": "xlsx", "pdf": "pdf", "ole": "xls_or_hwp"}.get(kind, c["확장자"] or "csv")
                     d = os.path.join(out, c["pk"])
