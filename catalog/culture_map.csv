@@ -21,6 +21,7 @@
 데이터셋,gov-lib-data/data/d4l_kdc,전국 공공도서관 주제(KDC)·독자대상별 장서·대출 집계,B1,2
 데이터셋,gov-lib-data/data/d4l_region,"전국 시군구 × 연령대 인기대출 상위 100권, 시군구 독서량",B1,2
 데이터셋,gov-lib-data/data/d4l_yearend,"「부천이 읽은 2026」 연말 결산용 정보나루 기간 인기대출(부천·전국 × 연령대·계절, 부천 도서관별)",B1 H4,1 2 6
+데이터셋,gov-lib-data/data/depopulation_area,인구감소지역·인구감소관심지역 지정 목록(2026 재지정),H4,1 2
 데이터셋,gov-lib-data/data/ext-notes,도서관 정책 바깥 자료 주소·요약(국내외 보고서·논문·조사·안내),B1,3
 데이터셋,gov-lib-data/data/facility_link,공공도서관 시설 ID 잇기(국가도서관통계 결과표 기준),B1,1 8
 데이터셋,gov-lib-data/data/facility_space,문화기반시설 건립·공간 지표(연면적·부지·직원·이용자),B7,1 2 4 5 8

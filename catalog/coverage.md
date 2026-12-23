@@ -16,7 +16,7 @@
 | 체육 | 1037 | 1031 | 928 | culture-files, culture-standard, gov-lib-data |
 | 평생학습·인문 | 616 | 612 | 582 | culture-files, culture-standard, gov-lib-data |
 | 재정·정책 | 280 | 244 | 166 | culture-files, gov-lib-data |
-| 대상 인구·지역 기초 | 129 | 124 | 106 | culture-files, gov-lib-data |
+| 대상 인구·지역 기초 | 130 | 125 | 107 | culture-files, gov-lib-data |
 | 콘텐츠·산업 | 687 | 678 | 447 | culture-files, gov-lib-data |
 | 종교·국어 | 254 | 253 | 207 | culture-files, gov-lib-data |
 | 문화 밖·기타 | 147 | 147 | 144 | culture-files, culture-standard, gov-lib-data |
