@@ -5,6 +5,7 @@
 - 안건명(없으면 본문)에 문화 낱말이 들면 남기고, 세분화 영역 꼬리표를 붙인다. 본문은 저장하지 않고 낱말이 몇 번 나왔는지만 센다.
 - 의원·발언자·참석의원 이름 칸은 읽지 않는다(공개 저장소, 개인 이름 금지).
 결과(data/council_minutes/): items.csv(문화 안건), sources.csv(찾은 회의록 자료와 상태), meta.json, by_sigungu.csv(의회별 문화 안건 수)
+2026-12-23: 이번에 못 받은 원천은 앞 판의 줄을 그대로 두고 '앞서 받음(날짜)'으로 적는다(research.keep_prev). 실패한 것은 맨 끝에 한 번 더 묻는다.
 사용: python3 collectors/council_minutes.py run [--limit N]
 """
 import argparse
@@ -110,39 +111,58 @@ def run(root=".", key=None, get=rs.http_get, post=rs.http_post, today=None, limi
         total = len(rows)
     found = [r for r in rows if NAME.search(ac.g(r, "목록명"))]
     log(f"회의록 후보 {len(found)} / 전체 {total}")
-    srcs, items = [], []
+    prev = rs.load_prev(os.path.join(root, OUT), "items.csv")
+    srcs, items, again = [], [], []
+
+    def one(st, org, url, pk):
+        """원천 하나 받기. 상태는 st 에 적고 줄을 돌려준다. 어떤 오류에도 멈추지 않는다."""
+        try:
+            b, how = rs.fetch_file(url, get=get, post=post, log=log)
+            if b is None:
+                st.update({"상태": "외부 링크" if how == rs.EXTERNAL else "실패", "비고": how})
+                return []
+            k = rs.kind_of(b)
+            table = rs.read_xlsx(b) if k == "xlsx" else rs.read_csv(b) if k == "csv" else []
+            got, used = normalize(table, org, pk)
+            for g_ in got:
+                g_["원천"] = url
+            ok = used.get("안건칸") or used.get("본문칸")
+            st.update({"문화 안건": len(got), "상태": "성공" if ok else "칸 못 찾음", "비고": json.dumps(used, ensure_ascii=False)[:200],
+                       "받은 날": today if ok else ""})
+            return got
+        except Exception as e:  # noqa: BLE001
+            st.update({"상태": "실패", "비고": str(e)[:120]})
+            return []
+
     for r in found[:limit]:
         name, org, url, typ = ac.g(r, "목록명"), ac.g(r, "기관명", "제공기관"), ac.g(r, "목록 URL", "목록URL"), ac.g(r, "목록유형")
         pk = (re.search(r"/data/(\d+)/", url) or [None, ""])[1]
         ext = ac.g(r, "데이터 확장자").lower()
         st = {"원천pk": pk, "의회": org, "목록명": name, "유형": typ, "확장자": ext, "수정일": ac.g(r, "목록 수정일"), "원천": url,
-              "문화 안건": 0, "상태": "", "비고": ""}
+              "문화 안건": 0, "상태": "", "비고": "", "받은 날": ""}
         if typ != "FILE":
             st["상태"] = "오픈API(활용신청 필요)"
         elif ext not in ("csv", "xlsx", "xls"):
             st["상태"] = "표가 아닌 파일"
         else:
-            try:
-                b, how = rs.fetch_file(url, get=get, post=post, log=log)
-                if b is None:
-                    st.update({"상태": "외부 링크" if how == rs.EXTERNAL else "실패", "비고": how})
-                else:
-                    k = rs.kind_of(b)
-                    table = rs.read_xlsx(b) if k == "xlsx" else rs.read_csv(b) if k == "csv" else []
-                    got, used = normalize(table, org, pk)
-                    for g_ in got:
-                        g_["원천"] = url
-                    items += got
-                    st.update({"문화 안건": len(got), "상태": "성공" if used.get("안건칸") or used.get("본문칸") else "칸 못 찾음",
-                               "비고": json.dumps(used, ensure_ascii=False)[:200]})
-            except Exception as e:  # noqa: BLE001
-                st.update({"상태": "실패", "비고": str(e)[:120]})
+            items += one(st, org, url, pk)
+            if st["상태"] == "실패":
+                again.append((st, org, url, pk))
             time.sleep(delay)
         srcs.append(st)
         log(f"{st['상태']:<8} {st['문화 안건']:>5}  {org} | {name[:40]}")
+    t0 = time.time()
+    for st, org, url, pk in again:   # 포털이 연결을 끊는 일이 잦아 맨 끝에 한 번 더(시간 예산 안에서)
+        if time.time() - t0 > rs.AGAIN_SEC:
+            log("다시 묻기 시간 예산 다 씀")
+            break
+        items += one(st, org, url, pk)
+        log(f"다시 {st['상태']:<8} {st['문화 안건']:>5}  {org}")
+        time.sleep(delay)
+    kept = rs.keep_prev(srcs, items, prev, "문화 안건", log)
     out = os.path.join(root, OUT)
     os.makedirs(out, exist_ok=True)
-    write(os.path.join(out, "sources.csv"), srcs, ["원천pk", "의회", "목록명", "유형", "확장자", "수정일", "원천", "문화 안건", "상태", "비고"])
+    write(os.path.join(out, "sources.csv"), srcs, ["원천pk", "의회", "목록명", "유형", "확장자", "수정일", "원천", "문화 안건", "상태", "비고", "받은 날"])
     write(os.path.join(out, "items.csv"), items, ["원천pk", "의회", "회의일", "회의명", "안건명", "세분화 영역", "문화 낱말 수", "원천"])
     cnt = {}
     for it in items:
@@ -155,11 +175,11 @@ def run(root=".", key=None, get=rs.http_get, post=rs.http_post, today=None, limi
     meta = {"자료": "지방의회 회의록·안건 중 문화 안건(안건명·회의일·위원회, 영역 꼬리표)", "세분화 칸": "모든 영역 3(계획·정책)",
             "원천": ac.SRC, "찾는 법": "목록개방현황 목록명에 " + NAME.pattern, "수집일": today,
             "이용조건": "각 원천 자료 화면의 이용허락범위(공공데이터포털)", "찾은 자료": len(srcs),
-            "받은 자료": sum(s["상태"] == "성공" for s in srcs), "문화 안건": len(items),
+            "받은 자료": sum(s["상태"] == "성공" for s in srcs), "앞서 받은 자료": kept, "문화 안건": len(items),
             "뺀 칸": "의원·발언자·참석의원·제안자 이름, 회의록 본문(낱말 수만 셈)",
-            "상태": "일부" if any(s["상태"] == "실패" for s in srcs) else ("성공" if srcs else "자료 없음")}
+            "상태": "일부" if any(s["상태"] == "실패" or rs.is_kept(s) for s in srcs) else ("성공" if srcs else "자료 없음")}
     json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    log(json.dumps({k: meta[k] for k in ("찾은 자료", "받은 자료", "문화 안건", "상태")}, ensure_ascii=False))
+    log(json.dumps({k: meta[k] for k in ("찾은 자료", "받은 자료", "앞서 받은 자료", "문화 안건", "상태")}, ensure_ascii=False))
     return meta
 
 

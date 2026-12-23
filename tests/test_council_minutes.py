@@ -47,3 +47,28 @@ class T(unittest.TestCase):
                         self.assertNotIn("운영시간을 연장", t)
         finally:
             C.rs.fetch_file = old
+
+    def test_failed_source_keeps_old_rows(self):
+        rows = [{"목록명": "경기도 부천시의회_회의록", "제공기관": "경기도 부천시의회", "목록 URL": "https://www.data.go.kr/data/123/fileData.do", "목록유형": "FILE", "데이터 확장자": "CSV"}]
+        body = "\n".join(",".join(r) for r in TABLE).encode("utf-8")
+        state = {"ok": True}
+
+        def fetch(url, get=None, post=None, log=None):
+            if not state["ok"]:
+                raise OSError("connection reset")
+            return body, "ok"
+        old = C.rs.fetch_file
+        C.rs.fetch_file = fetch
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                C.run(root=d, rows=rows, delay=0, log=lambda *a: None, today="2026-12-21")
+                state["ok"] = False
+                for day in ("2026-12-22", "2026-12-23"):
+                    m = C.run(root=d, rows=rows, delay=0, log=lambda *a: None, today=day)
+                    self.assertEqual((m["문화 안건"], m["받은 자료"], m["앞서 받은 자료"], m["상태"]), (1, 0, 1, "일부"))
+                src = list(csv.DictReader(open(os.path.join(d, C.OUT, "sources.csv"), encoding="utf-8-sig")))
+                self.assertEqual((src[0]["상태"], src[0]["문화 안건"]), ("앞서 받음(2026-12-21)", "1"))
+                by = list(csv.DictReader(open(os.path.join(d, C.OUT, "by_council.csv"), encoding="utf-8-sig")))
+                self.assertEqual(by[0]["문화 안건 수"], "1")
+        finally:
+            C.rs.fetch_file = old
