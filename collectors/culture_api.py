@@ -31,7 +31,7 @@ TODAY = dt.date.today()
 _CONTACT = r"tel|tlphn|tlno|phone|fax|전화|팩스|연락처|contact|mail|이메일"
 _COORD = (r"lat|lon|lng|위도|경도|mapx|mapy|좌표|crd|wgs84|logt$|_x$|_y$|^x$|^y$|lot$|_lat$|^lat$|geo_|coordinat|adresl[ao]$|lttd|lgtd|logitude|gps_?[xy]$|^[xy](cnts|dnts)$|_la$|_lo$|^la$|^lo$")
 _PERSON = (r"rprsv|re?prsntv|delegatee|reprsntcoach|head_officer|ins_officer|teacherNm|staffnm|^nttCn1$|대표자|ceo|owner|담당자|관리자명|소유자|보유자|ledr_nm|leader|설립자|관장명|"
-           r"^\ufeff?\s*이름\s*$|인명|instrctr|강사|성명|작성자|등록자|신청자|기안자|저자명|^author|writer|personNm|psnNm|chrgr|charger")   # 사람 이름 칸(ledr_nm·설립자: 12-06 점검, 경기 작은도서관 TBGGIBLLBR 설립자 이름 323줄)
+           r"^\ufeff?\s*이름\s*$|인명|instrctr|강사|성명|작성자|등록자|신청자|기안자|저자명|^author|writer|personNm|psnNm|chrgr|charger|cttpc")   # 사람 이름 칸(ledr_nm·설립자: 12-06 점검, 경기 작은도서관 TBGGIBLLBR 설립자 이름 323줄)
 DROP = re.compile(f"({_CONTACT}|{_COORD}|{_PERSON})", re.I)
 COORD_COL = re.compile(f"({_COORD})", re.I)
 PERSONAL = re.compile(f"({_CONTACT}|{_PERSON})", re.I)   # 좌표를 남겨도 늘 빼는 칸
@@ -141,14 +141,94 @@ def redact(text, key):
     return text.replace(key, "***").replace(urllib.parse.quote(key, safe=""), "***")
 
 
-def xml_items(text):
-    root = ET.fromstring(text)
+# 응답 봉투(자료가 아닌 머리·몸통) 칸. 칸이 이것뿐인 묶음은 자료 줄이 아니다(소문자로 비교)
+ENVELOPE = {"items", "item", "numofrows", "pageno", "resultcode", "resultmsg", "totalcount", "header", "body",
+            # 2026-12-23: 기관마다 다른 쪽·전체 건수 이름(괴산 totCnt, 계룡 totalRows, 문화정보원 reseultCode …)
+            "reseultcode", "pageindex", "firstindex", "pageunit", "perpage", "currentpage", "startpage", "pagesize", "page",
+            "totcnt", "totalcnt", "totalrows", "totalpage", "totalpages", "datatype", "responsetime"}
+# 오류 봉투 칸. 2026-12-23: DATABASE ERROR·인증실패 같은 오류 답을 자료 1건으로 세고 '성공'으로 남긴 기능이 17개 있었다
+ERROR_KEYS = {"errmsg", "returnauthmsg", "returnreasoncode", "returncode", "resultmessage", "errorcode", "errormsg", "errormessage"}
+OKMSG = re.compile(r"^(?:ok|success|정상.*|normal.*|성공.*)\W*$", re.I)
+NODATA = re.compile(r"NO_?\s?DATA|데이터\s*없|자료\s*없|결과가?\s*없", re.I)
+HARD_ERROR = re.compile(r"LIMIT|EXCEED|초과|DATABASE.ERROR|HTTP_ERROR|SERVICE_KEY|SERVICETIME|인증", re.I)
+
+
+def filled_keys(row):
+    """값이 있는 칸 이름(소문자)."""
+    return {str(k).lower() for k, v in row.items() if v not in (None, "", [], {}) and str(v).strip()}
+
+
+def envelope_only(row):
+    """자료 없이 봉투(머리글·쪽 정보·오류) 칸만 있는 묶음인가. 값이 하나도 없는 줄도 자료로 치지 않는다."""
+    return isinstance(row, dict) and filled_keys(row) <= ENVELOPE | ERROR_KEYS
+
+
+def error_text(rows):
+    """봉투에 적힌 오류 문구(정상이면 빈 글)."""
     out = []
+    for r in rows:
+        low = {str(k).lower(): str(v).strip() for k, v in r.items() if v not in (None, "")}
+        msg = [low[k] for k in ("errmsg", "returnauthmsg", "resultmsg", "resultmessage", "errormsg", "errormessage") if low.get(k)]
+        code = [low[k] for k in ("returnreasoncode", "resultcode", "reseultcode", "returncode", "errorcode") if low.get(k)]
+        if msg and not all(OKMSG.match(m) for m in msg):
+            out += [x for x in code + msg if x not in out]
+    return " ".join(out)[:200]
+
+
+def _nested_item(el):
+    """<item> 안에 사진 목록처럼 겹친 칸이 있는 줄(2026-12-23 충주: 본문은 버려지고 안쪽 imgUrl 만 줄이 됐다). 아니면 None."""
+    kids = list(el)
+    leaf = {k.tag: (k.text or "").strip() for k in kids if len(k) == 0}
+    if str(el.tag).lower() not in ("item", "row") or len(leaf) < 2 or len(leaf) == len(kids) or envelope_only(leaf):
+        return None
+    if any(str(x.tag).lower() in ("item", "row") for x in el.iter() if x is not el):
+        return None
+    return {**leaf, **{k.tag: " | ".join(t.strip() for t in k.itertext() if t.strip()) for k in kids if len(k)}}
+
+
+def xml_items(text):
+    """XML 안의 줄. 머리글(resultCode …)·쪽 정보 묶음은 자료 줄이 있으면 뺀다(2026-12-23: 104개 폴더에 512줄이 섞여 있었다).
+    자료가 없으면 봉투를 그대로 돌려준다(부르는 쪽이 오류 문구를 읽게)."""
+    root = ET.fromstring(text)
+    out, inside = [], set()
     for el in root.iter():
+        if el in inside:
+            continue
         kids = list(el)
-        if kids and all(len(list(k)) == 0 for k in kids) and len(kids) >= 2:
+        if kids and all(len(k) == 0 for k in kids) and len(kids) >= 2:
             out.append({k.tag: (k.text or "").strip() for k in kids})
-    return out
+        elif kids and (row := _nested_item(el)):
+            out.append(row)
+            inside.update(x for x in el.iter() if x is not el)
+    return [r for r in out if not envelope_only(r)] or out
+
+
+TOTAL_TAGS = {"totalcount", "total_count", "list_total_count", "totalcnt", "totcnt", "totalrows"}
+
+
+def xml_total(text):
+    """XML 봉투에 적힌 전체 건수. 자료 줄 속 칸은 보지 않는다. 없거나 0이면 None."""
+    for el in ET.fromstring(text).iter():
+        leaf = {k.tag: (k.text or "").strip() for k in el if len(k) == 0}
+        for k, v in leaf.items():
+            if str(k).lower() in TOTAL_TAGS and v.isdigit() and (envelope_only(leaf) or len(leaf) < len(el)):
+                return int(v) or None
+    return None
+
+
+def real_rows(items):
+    """[{"item": {...}}] 처럼 한 겹 싸인 줄은 풀고, 쪽 전체가 빈 줄이면 자료 없음([])으로 본다."""
+    out = []
+    for it in items:
+        if isinstance(it, dict) and len(it) == 1 and str(next(iter(it))).lower() in ("item", "row"):
+            v = next(iter(it.values()))
+            if isinstance(v, dict):
+                it = v
+            elif isinstance(v, list):
+                out += [x for x in v if isinstance(x, dict)]
+                continue
+        out.append(it)
+    return out if any(filled_keys(x) for x in out) else []
 
 
 def find_items(obj):
@@ -189,7 +269,15 @@ def find_items(obj):
 
 def total_count(obj):
     m = re.search(r'"(?:totalCount|total_count|list_total_count|totalCnt)"\s*:\s*"?(\d+)', json.dumps(obj, ensure_ascii=False))
-    return int(m.group(1)) if m else None
+    if m:
+        return int(m.group(1))
+
+    def outside(o):   # 2026-12-23: totCnt·totalRows(괴산·계룡). 자료 칸 이름일 수도 있어 목록 바깥(봉투)에서만 찾는다
+        for k, v in o.items():
+            if str(k).lower() in ("totcnt", "totalrows") and str(v).isdigit():
+                return int(v) or None
+        return next((n for n in (outside(v) for k, v in o.items() if isinstance(v, dict) and k not in ("item", "row")) if n), None)
+    return outside(obj) if isinstance(obj, dict) else None
 
 
 SIDO_SHORT = {"서울": "서울특별시", "부산": "부산광역시", "대구": "대구광역시", "인천": "인천광역시", "광주": "광주광역시",
@@ -336,7 +424,8 @@ def build_url(job, url, key, extra):
     return url + ("&" if "?" in url else "?") + q
 
 
-ENVELOPE = {"items", "item", "numofrows", "pageno", "resultcode", "resultmsg", "totalcount", "header", "body"}
+# 쪽이 안 넘어가는 원천의 비고. 전체 건수로 다 받은 것이 확인되지 않으면 '일부'다(2026-12-23: 첫 쪽만 받고 '성공'이던 기능 33개)
+STUCK = "쪽 넘김이 안 되는 원천(같은 쪽 반복)"
 
 
 def run_job(job, get=http_get, max_pages=None, log=print):
@@ -369,6 +458,7 @@ def run_job(job, get=http_get, max_pages=None, log=print):
             rows, fields, note, total, partial, first_len = [], set(), "", None, False, None
             reached_end, prev_sig, page_cap = False, None, cap
             skipped, bad_run = [], 0
+            got, prev_items = 0, []   # got: 원천이 준 줄 수
             # 2026-12-15: 이어받기(resume) — 앞 실행이 멈춘 쪽부터. 다음 실행이 받을 쪽은 next_page 로 돌려준다(끝까지 받았으면 None)
             start = max(1, int(job.get("start_page") or 1))
             if start > 1:
@@ -388,7 +478,7 @@ def run_job(job, get=http_get, max_pages=None, log=print):
                 if job.get("seoul"):
                     full = url.format(key=urllib.parse.quote(key, safe=""), start=(page - 1) * size + 1, end=page * size)
                 else:
-                    extra = {pname: page, sname: size}
+                    extra = {pname: page - 1 + int(job.get("page_base", 1)), sname: size}   # page_base 0: 첫 쪽이 0인 원천
                     if yr:
                         extra[job["year_param"]] = yr
                     full = build_url(job, url, key, extra)
@@ -410,8 +500,8 @@ def run_job(job, get=http_get, max_pages=None, log=print):
                 is_xml = job.get("xml") or text.lstrip().startswith("<")
                 try:
                     items = xml_items(text) if is_xml else find_items(json.loads(text))
-                    if total is None and not is_xml:
-                        total = total_count(json.loads(text))
+                    if total is None:
+                        total = xml_total(text) if is_xml else total_count(json.loads(text))
                 except Exception:  # noqa: BLE001
                     note = f"{page}쪽 응답 해석 실패: " + redact(text, key)[:180].replace("\n", " ")
                     partial = bool(rows)
@@ -421,31 +511,53 @@ def run_job(job, get=http_get, max_pages=None, log=print):
                     note = "원천 오류: " + str(items[0].get("errmsg", ""))[:120]
                     rows, partial = [], False
                     break
-                if items and all({str(k).lower() for k in it} <= ENVELOPE for it in items):
+                items, err = real_rows(items), ""
+                if items and all(envelope_only(it) for it in items):
                     # 2026-12-03: 자료 없이 머리·몸통 칸만 온 응답(필수 변수 누락 등)을 자료로 세던 문제 — 빈 응답으로 본다
-                    items = []
+                    err, items = redact(error_text(items), key), []
                 if not items:
+                    if page > 1 and HARD_ERROR.search(err) and not NODATA.search(err) and not (total and got >= total):
+                        note, partial, next_page = f"{page}쪽에서 원천 오류: {err}", True, page   # 하루 한도 초과 따위를 '끝'으로 보지 않는다
+                        break
                     if page == 1:
-                        note = "빈 응답: " + redact(text, key)[:200].replace("\n", " ")
+                        note = "빈 응답: " + (f"원천 오류 {err} / " if err else "") + redact(text, key)[:200].replace("\n", " ")
                     reached_end = True
                     break
                 sig = json.dumps(items, ensure_ascii=False, sort_keys=True, default=str)
-                if sig == prev_sig:   # 2026-12-01: 쪽 번호를 무시하고 같은 쪽을 계속 주는 원천(같은 줄이 50번 쌓이던 문제)
-                    note = "쪽 넘김이 안 되는 원천(같은 쪽 반복) — 한 쪽만 남김"
+                # 쪽 번호 변수가 사실은 '시작 줄 번호'라 한 줄씩만 밀려 오는 것도 되풀이다(이름만 보면 firstIndex 가 그럴 수 있다)
+                slid = len(prev_items) >= 3 and len(items) >= len(prev_items) - 1 and items[:len(prev_items) - 1] == prev_items[1:]
+                if sig == prev_sig and page == 2 and job.get("page_base") == 0:
+                    continue   # 0쪽과 1쪽을 같은 것으로 주는 원천: 다음 쪽을 한 번 더 본다
+                if sig == prev_sig or slid:   # 2026-12-01: 쪽 번호를 무시하고 같은 쪽을 계속 주는 원천(같은 줄이 50번 쌓이던 문제)
+                    # 2026-12-23: '성공'으로 남겨 첫 쪽만 받은 것이 숨었다 → 전체 건수를 다 받은 것이 확인될 때만 성공
+                    if total and got >= total:
+                        note = "같은 쪽 반복이지만 전체 건수는 다 받음"
+                    else:
+                        note = STUCK + (" — 한 줄씩 밀려 옴(쪽 번호가 아니라 줄 번호로 보임)" if slid else f" — {page - 1}쪽까지만 남김") + ", 더 있을 수 있음"
+                        partial = True
                     reached_end = True
                     break
-                prev_sig = sig
-                rows += items
+                prev_sig, prev_items = sig, items
+                got += len(items)
+                rows += [x for x in items if not isinstance(x, dict) or filled_keys(x)]
                 for it in items:
                     fields.update(it.keys())
                 if first_len is None:
                     first_len = len(items)
-                    if job.get("grow") and not max_pages and total and first_len:   # 전체 건수를 알면 필요한 쪽 수만큼 한도를 늘린다(최대 2,000쪽)
+                    # XML 은 2026-12-23 부터 전체 건수를 읽는다. 갑자기 수십만 줄을 받지 않게, 쪽 크기를 다 채우면 한도 안에 드는 자료만 늘린다
+                    if job.get("grow") and not max_pages and total and first_len and is_xml and total <= cap * size:
+                        page_cap = max(page_cap, min(500, -(-total // first_len) + 1))
+                    if job.get("grow") and not max_pages and total and first_len and not is_xml:   # 전체 건수를 알면 필요한 쪽 수만큼 한도를 늘린다(최대 2,000쪽)
                         page_cap = max(page_cap, min(max(2000, start - 1 + cap), -(-total // first_len) + 1))
-                if total is not None and (len(rows) >= total or (start > 1 and page * len(items) >= total and len(items) == first_len)):
+                if is_xml:
+                    # 전체 건수 칸에 그 쪽의 줄 수를 적는 원천이 있어, 쪽이 꽉 찼거나 첫 쪽이 딱 떨어지면 한 쪽 더 본다
+                    if total and got >= total and len(items) < size and not (page == 1 and total % 10 == 0):
+                        reached_end = True
+                        break
+                elif total is not None and (got >= total or (start > 1 and page * len(items) >= total and len(items) == first_len)):
                     reached_end = True
                     break
-                if total is None and len(items) < first_len:
+                if len(items) < first_len and (total is None or (is_xml and got >= total)):
                     reached_end = True
                     break
                 time.sleep(0.3)
@@ -456,7 +568,7 @@ def run_job(job, get=http_get, max_pages=None, log=print):
                 next_page = page + 1
             if skipped:
                 note = (note + " / " if note else "") + "건너뛴 쪽 " + ",".join(map(str, skipped[:20]))
-            if rows and total is not None and len(rows) < total and not partial:
+            if rows and total is not None and got < total and not partial:
                 note = (note + " / " if note else "") + "전체 건수보다 적음"
                 partial = True
             label = (f"{url.split('?')[0].replace(key, '***')}" + (f" {job['year_param']}={yr}" if yr else ""))
@@ -576,7 +688,8 @@ def run_resumable(job, root=None, get=None, max_pages=None, log=print, today=Non
     res["rows"] = merged
     if old:
         res["앞선표서로다른줄"] = old_uniq   # save: 앞선 표를 모두 품은 합본이면, 겹친 줄을 뺀 만큼 줄어도 앞선 정리본을 지키지 않는다
-    res["상태"] = "성공" if done and (not total or len(merged) >= total) else "일부"
+    stuck = STUCK in str(res.get("비고") or "") and not total
+    res["상태"] = "성공" if done and not stuck and (not total or len(merged) >= total) else "일부"
     res["fields"] = sorted(set(res.get("fields") or []) | {k for r in old[:1] for k in r})
     bits = [f"이어받기 {start}쪽부터 새로 {len(rows)}건(그중 서로 다른 줄 {fresh_uniq})",
             f"합친 {len(merged)}" + (f"/{total}건" if total else "건"),
