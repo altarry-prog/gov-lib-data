@@ -18,7 +18,6 @@
     "pageNo",
     "resultCode",
     "resultMsg",
-    "rprsTlphnNo",
     "sn",
     "totalCount"
   ],
@@ -39,7 +38,8 @@
   ],
   "버린칸": [
     "lat",
-    "lot"
+    "lot",
+    "rprsTlphnNo"
   ],
   "저장방식": "공공시설 목록(전화·좌표·개인 칸 제외)+시군구 개수",
   "비고": "",

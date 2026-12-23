@@ -5,12 +5,15 @@
 - 저장: <out>/<slug>/latest.csv.gz(정리본), <slug>/meta.json, <slug>/by_sigungu.csv(시군구 개수)
   전화·팩스·대표자 같은 칸은 빼고(gov-lib-data 와 같은 원칙), 나머지는 원천 칸 그대로 둔다.
   좌표는 catalog/coord_public.json(standard)에 적은 자료의 공공시설 줄만 남긴다(2026-12-15 사용자 결정).
+- 개인정보(2026-12-23 사용자 결정): 사람을 가리키는 칸·이름은 뺀다(collectors/personal.py). 그런 자료의 온전한 표는 --raw 폴더에 두고
+  워크플로가 비공개 culture-research Release(standard-full)로 올린다.
 - 저장소 크기를 늘리지 않게, 매달 원본 묶음은 Release 첨부파일로 올리고(워크플로가 함), 저장소 본문에는 최신 정리본만 둔다.
 """
 import argparse, csv, gzip, io, json, os, re, sys, time, urllib.parse, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import culture_api as ca  # noqa: E402
+import personal  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 CAT = os.path.join(ROOT, "catalog", "standard_sets.json")
@@ -99,16 +102,27 @@ def fetch_file(pk, get=get_json, per=10000, log=print):
     return {"rows": rows, "total": total, "note": note, "status": status, "how": f"{FILE_BASE}standard.json?publicDataPk={pk}"}
 
 
-def write(s, res, out, today):
+def write(s, res, out, today, raw=None):
     d = os.path.join(out, s["slug"])
     os.makedirs(d, exist_ok=True)
     clean, n_coord = ca.clean_rows(res["rows"], ca.coord_rule("standard", s["slug"]))   # 공공시설 줄만 좌표 남김(2026-12-15)
+    before = clean
+    clean, _, why = personal.apply("standard", s["slug"], clean)   # 개인정보(2026-12-23)
+    if raw and (why or clean is not before):
+        os.makedirs(raw, exist_ok=True)
+        full = list(dict.fromkeys(k for r in res["rows"] for k in r))
+        with gzip.open(os.path.join(raw, f"standard-{s['slug']}.csv.gz"), "wt", encoding="utf-8-sig", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=full); w.writeheader(); w.writerows(res["rows"])
     cols = sorted({k for r in clean for k in r})
     dropped = sorted({k for r in res["rows"] for k in r} - set(cols))
     buf = io.StringIO()
     w = csv.DictWriter(buf, fieldnames=cols); w.writeheader(); w.writerows(clean)
-    with gzip.open(os.path.join(d, "latest.csv.gz"), "wt", encoding="utf-8-sig", newline="") as f:
-        f.write(buf.getvalue())
+    lp = os.path.join(d, "latest.csv.gz")
+    if not why:
+        with gzip.open(lp, "wt", encoding="utf-8-sig", newline="") as f:
+            f.write(buf.getvalue())
+    elif os.path.exists(lp):
+        os.remove(lp)
     counts = {}
     for r in res["rows"]:
         k = ca.region_of(r)
@@ -121,11 +135,13 @@ def write(s, res, out, today):
             "상태": res["status"], "건수": len(res["rows"]), "원천전체건수": res["total"], "비고": res["note"],
             "남긴칸": cols, "버린칸": dropped, "좌표 남긴 줄": n_coord, "시군구수": len([k for k in counts if k[1]]),
             "저장방식": "최신 정리본(latest.csv.gz) + 시군구 개수. 원본 월별 묶음은 Release 첨부", "이용조건": LICENSE}
+    if why:
+        personal.private_meta(meta, why, "culture-research(비공개) Release standard-full")
     json.dump(meta, open(os.path.join(d, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=2)
     return meta
 
 
-def run(out, only=None, log=print):
+def run(out, only=None, log=print, raw=None):
     key = os.environ.get("DATA_GO_KR_KEY", "")
     sets = json.load(open(CAT, encoding="utf-8"))["sets"]
     if only:
@@ -138,7 +154,7 @@ def run(out, only=None, log=print):
             api = fetch(s["tn"], key, log=log)
             if len(api["rows"]) > len(res["rows"]):
                 res = api
-        m = write(s, res, out, today) if res["rows"] else {"자료": s["name"], "상태": res["status"], "비고": res["note"]}
+        m = write(s, res, out, today, raw) if res["rows"] else {"자료": s["name"], "상태": res["status"], "비고": res["note"]}
         summary[s["slug"]] = {k: m.get(k) for k in ("자료", "상태", "건수", "시군구수", "비고")}
         log(f"{s['slug']}: {m.get('상태')} {m.get('건수', '')} {m.get('비고', '')}")
     os.makedirs(out, exist_ok=True)
@@ -151,5 +167,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     ap.add_argument("--only")
+    ap.add_argument("--raw", help="개인정보 때문에 덜 공개하는 자료의 온전한 표를 둘 폴더(비공개 Release 로 올림)")
     a = ap.parse_args()
-    run(a.out, a.only)
+    run(a.out, a.only, raw=a.raw)

@@ -87,9 +87,11 @@ def prune(rel, root=ROOT, today=None, where="culture-research(비공개) Release
     mp = os.path.join(d, "meta.json")
     m = json.load(open(mp, encoding="utf-8-sig"))
     big = rel in (conf(root).get("용량으로 옮길 자료") or [])
+    who = (conf(root).get("개인정보로 옮길 자료") or {}).get(rel)   # 2026-12-23 사용자 결정: 개인정보는 비공개 자료에만
     m["비공개로 옮김"] = {"곳": where, "파일": rel.replace("/", "_") + ".tar.gz", "날짜": (today or dt.date.today()).isoformat(), "뺀 파일": gone,
                         "남긴 파일": sorted(keep),
                         "까닭": ("용량 아끼기 — 공개 데이터 저장소는 작은 색인·집계만 두고 원본·큰 표는 비공개 Release 로(2026-12-07 사용자 결정)" if big
+                               else f"개인정보는 공개 저장소에 두지 않음(2026-12-23 사용자 결정): {who}" if who
                                else "이용조건이 애매해 공개 저장소에 두지 않음(2026-12-07 사용자 결정)")}
     json.dump(m, open(mp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     return gone
