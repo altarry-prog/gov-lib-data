@@ -1,0 +1,19 @@
+name: pr-tests
+# PR 마다 전체 시험을 돌린다(2026-12-23). 총괄 팀장이 병합 전에 이 결과(check-runs)를 API 로 본다(병합 조건 8).
+# 인증키를 쓰지 않고, 읽기 권한만 갖고, 바깥으로 아무것도 보내지 않는다. 수집은 하지 않는다.
+on:
+  pull_request:
+permissions:
+  contents: read
+concurrency: { group: "${{ github.workflow }}-${{ github.ref }}", cancel-in-progress: true }   # PR 마다 한 줄. 새 커밋이 오면 앞 시험은 그만둔다
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: 시험
+        run: python3 -m unittest discover -s tests
