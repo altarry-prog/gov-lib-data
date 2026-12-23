@@ -57,13 +57,33 @@ def http_get(url, timeout=60):
         return r.read()
 
 
-def find_path(raw):
-    """파일데이터 화면에 박힌 swagger 에서 odcloud 경로(/15062804/v1/uddi:...)를 찾는다. 가장 최근 것(마지막)."""
+def _day_of(text):
+    """'…목록개방현황_20261130' 의 날짜(yyyymmdd). '_10/31/2021' 처럼 적힌 것도 읽는다. 없으면 빈 글."""
+    m = re.search(r"(20\d\d)[-./]?(0[1-9]|1[0-2])[-./]?([0-3]\d)\s*$", text or "")
+    if m:
+        return "".join(m.groups())
+    m = re.search(r"(\d{1,2})/(\d{1,2})/(20\d\d)\s*$", text or "")
+    return f"{m[3]}{int(m[1]):02d}{int(m[2]):02d}" if m else ""
+
+
+def find_paths(raw):
+    """화면(또는 명세)에 적힌 목록개방현황 odcloud 경로를 새 판부터: [(날짜, 경로)]. 날짜를 모르면 빈 글.
+    2026-12-23: 경로 이름(uddi)은 무작위 글자라 줄 세워 마지막 것을 고르면 늘 2025-04-30 판이 나왔다 → 기능 이름 끝의 날짜로 고른다."""
     specs, _ = spec_fetch.embedded_specs(raw)
-    paths = [p for s in specs for p in (s.get("paths") or {}) if PK in p]
-    if not paths:
-        paths = re.findall(r"/" + PK + r"/v1/uddi:[0-9a-f-]+", raw)
-    return sorted(set(paths))[-1] if paths else None
+    out = {}
+    for s in specs:
+        for p, ops in (s.get("paths") or {}).items():
+            if PK in p:
+                out[p] = max([out.get(p, "")] + [_day_of(str((o or {}).get("summary") or "")) for o in (ops or {}).values() if isinstance(o, dict)])
+    if not out:
+        out = {p: "" for p in re.findall(r"/" + PK + r"/v1/uddi:[0-9a-f-]+", raw)}
+    return sorted(((d, p) for p, d in out.items()), reverse=True)
+
+
+def find_path(raw):
+    """가장 새 판의 경로. 없으면 None."""
+    found = find_paths(raw)
+    return found[0][1] if found else None
 
 
 def get_retry(get, url, tries=4, wait=(5, 15, 30), log=print):
@@ -79,23 +99,51 @@ def get_retry(get, url, tries=4, wait=(5, 15, 30), log=print):
             time.sleep(wait[min(i, len(wait) - 1)])
 
 
+MUST = ("목록유형", "목록명", "기관명", "분류체계", "목록 URL", "목록 수정일", "데이터 확장자")   # 받는 프로그램들이 읽는 칸
+
+
+def _iso(v):
+    m = re.match(r"\s*(20\d\d|19\d\d)[-./]?(\d{2})[-./]?(\d{2})(?!\d)", str(v or ""))
+    return "-".join(m.groups()) if m else v
+
+
 def fetch_rows(key, get=http_get, per=1000, delay=0.3, log=print):
+    """전체 목록을 가장 새 판에서 읽는다. 새 판의 첫 쪽이 안 열리거나 우리가 읽는 칸이 없으면 한 달 앞 판으로(세 판까지)."""
     raw = get_retry(get, SRC, log=log).decode("utf-8", "replace")   # 2026-12-13 file-bulk: 첫 화면 연결 시간 초과 한 번에 실행째 멈춤
-    path = find_path(raw)
-    if not path:  # 파일데이터 자동 변환 API 의 명세(키 없이 열림)
+    found = find_paths(raw)
+    if not any(d for d, _ in found):  # 화면에서 판 날짜를 못 읽으면 파일데이터 자동 변환 API 의 명세(키 없이 열림)
         for u in (f"https://infuser.odcloud.kr/oas/docs?namespace={PK}/v1", f"https://www.data.go.kr/data/{PK}/openapi.do"):
             try:
-                path = find_path(get(u).decode("utf-8", "replace"))
+                more = find_paths(get(u).decode("utf-8", "replace"))
             except Exception as e:  # noqa: BLE001
                 log(f"명세 못 읽음 {u}: {str(e)[:80]}")
-            if path:
+                continue
+            if more and (not found or more[0][0]):
+                found = more
                 break
-    if not path:
+    if not found:
         raise RuntimeError("목록개방현황 API 경로를 화면에서 못 찾음")
+
+    def ask(path, page):
+        q = urllib.parse.urlencode({"page": page, "perPage": per, "returnType": "JSON", "serviceKey": key})
+        return json.loads(get_retry(get, f"https://api.odcloud.kr/api{path}?{q}", log=log).decode("utf-8", "replace"))
+    tries = found[:3]
+    for i, (day, path) in enumerate(tries):
+        last = i == len(tries) - 1
+        try:
+            data = ask(path, 1)
+        except Exception as e:  # noqa: BLE001
+            if last:
+                raise
+            log(f"목록 {day or path} 판을 못 읽어 앞 판으로: {type(e).__name__}")
+            continue
+        got = data.get("data") or []
+        miss = [c for c in MUST if got and not any(c in r for r in got)]
+        if last or (got and not miss):
+            break
+        log(f"목록 {day} 판에 {'칸이 없어(' + ', '.join(miss) + ')' if miss else '줄이 없어'} 앞 판으로")
     rows, page, total = [], 1, None
     while True:
-        q = urllib.parse.urlencode({"page": page, "perPage": per, "returnType": "JSON", "serviceKey": key})
-        data = json.loads(get_retry(get, f"https://api.odcloud.kr/api{path}?{q}", log=log).decode("utf-8", "replace"))
         total = data.get("totalCount", total)
         got = data.get("data") or []
         rows += got
@@ -103,7 +151,11 @@ def fetch_rows(key, get=http_get, per=1000, delay=0.3, log=print):
             break
         page += 1
         time.sleep(delay)
-    log(f"목록 {len(rows)}/{total}건 ({path})")
+        data = ask(path, page)
+    for r in rows:
+        if r.get("목록 수정일"):
+            r["목록 수정일"] = _iso(r["목록 수정일"])   # 날짜 적는 꼴이 판마다 달라도 같은 자료를 다시 받지 않게
+    log(f"목록 {len(rows)}/{total}건 (판 {day or '날짜 모름'}, {path})")
     return rows, total, path
 
 

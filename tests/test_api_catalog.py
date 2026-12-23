@@ -29,6 +29,27 @@ class TCatalog(unittest.TestCase):
     def test_find_path(self):
         self.assertEqual(ac.find_path(PAGE), PATH)
 
+    def test_newest_edition_by_date_not_by_id(self):
+        """2026-12-23: 경로 이름 차례로 고르면 옛 판(2025-04-30)이 뽑혔다. 이름 끝 날짜로 고르고, 칸이 모자란 판은 건너뛴다."""
+        P = lambda x: f"/{ac.PK}/v1/uddi:{x}"
+        spec = lambda d: {"swagger": "2.0", "paths": {P(k): {"get": {"summary": f"공공데이터포털 목록개방현황_{v}"}} for k, v in d.items()}}
+        page = json.dumps(spec({"fe00": "20250430", "a100": "20261031", "3900": "20261130", "ff00": "10/31/2021"}), ensure_ascii=False)
+        self.assertEqual([d for d, _ in ac.find_paths(page)], ["20261130", "20261031", "20250430", "20211031"])
+        self.assertEqual(ac.find_path(page), P("3900"))
+        full = dict.fromkeys(ac.MUST, "가") | {"목록 수정일": "20261029"}
+
+        def server(bad):
+            def get(u):
+                if u.startswith(ac.SRC):
+                    return page.encode()
+                k = u.split("uddi:")[1].split("?")[0]
+                r = {"목록명": "나"} if k == bad else full
+                return json.dumps({"totalCount": 1, "data": [r]}).encode()
+            return get
+        for bad, want in (("", "3900"), ("3900", "a100")):
+            rows, total, path = ac.fetch_rows("K", get=server(bad), delay=0, log=lambda *a: None)
+            self.assertEqual((path, total, rows[0]["목록 수정일"]), (P(want), 1, "2026-10-29"))
+
     def test_fallback_to_infuser(self):
         def get(u):
             if "infuser" in u:
