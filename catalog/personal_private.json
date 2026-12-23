@@ -102,7 +102,14 @@
    "lifelong-facility": {"뺄 칸": ["FNDR_NM"]}
   },
   "culture_api": {
-   "15034022-1-getTblClthrtStusInfo": {"이름만 지울 칸": ["organManage"]}
+   "15034022-1-getTblClthrtStusInfo": {"이름만 지울 칸": ["organManage"]},
+   "15080982-1-getCulturalHeritageInfo": {"뺄 칸": ["OWNR", "MNGR_NM", "ownr", "mngrNm"]},
+   "15085519-1-getLearningCourseInfo": {"뺄 칸": ["instrNm"], "제목 속 이름 지울 칸": ["crseNm"]},
+   "15096037-1-getctlsttBizplcEventInfo": {"뺄 칸": ["REFRNC"]},
+   "15096060-1-getplscmpnPrntofcSttus": {"뺄 칸": ["RDNMADR", "ZIP"]},
+   "15098452-1-sj-00000730": {"뺄 칸": ["roadNmAddr"]},
+   "15108502-1-getHadongTeaMuseumArtifact": {"뺄 칸": ["collection_reason"]},
+   "15108502-2-getHadongTeaMuseumArtifact": {"뺄 칸": ["collection_reason"]}
   }
  }
 }

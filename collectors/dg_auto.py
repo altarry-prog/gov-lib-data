@@ -11,6 +11,7 @@
       python3 collectors/dg_auto.py missing-specs   # 명세가 아직 없는 pk 를 쉼표로
 """
 import argparse
+import csv
 import datetime as dt
 import json
 import os
@@ -21,12 +22,15 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import culture_api as ca  # noqa: E402
+import personal  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 CAT = os.path.join(ROOT, "catalog", "dg_apis.json")
 SPECS = os.path.join(ROOT, "catalog", "specs")
 OUT = os.path.join(ROOT, "data", "dg")
 LICENSES = os.path.join(ROOT, "catalog", "license_portal.json")   # 2026-12-07 H27: collectors/license_check.py 가 포털 화면에서 읽은 이용허락범위
+RETRY = os.path.join(ROOT, "catalog", "dg_retry.json")   # 2026-12-23: 한 번 다시 받을 기능(첫 쪽만 받은 것 등)
+PRIVATE = os.path.join(ROOT, "catalog", "private_move.json")
 NO_DERIV = re.compile(r"제\s*[34]\s*유형|변경\s*금지")
 
 
@@ -46,7 +50,7 @@ def apply_license(folder, lic):
     meta["이용조건"] = f"공공데이터포털 이용허락범위: {lic}"
     gone = []
     if NO_DERIV.search(lic):
-        gone = [x for x in ("list.csv", "by_sigungu.csv", "latest.csv.gz") if os.path.exists(os.path.join(folder, x))]
+        gone = [x for x in ("list.csv", "list.csv.gz", "by_sigungu.csv", "latest.csv.gz") if os.path.exists(os.path.join(folder, x))]
         for x in gone:
             os.remove(os.path.join(folder, x))
         meta.update({"정리본": "공개 안 함", "정리본 안 둔 이유": "이용조건이 변경금지(공공누리 3·4유형)라 목록·시군구 집계를 공개하지 않음. 원천에서 직접 받아 쓴다"})
@@ -57,13 +61,18 @@ KEY = "DATA_GO_KR_KEY"
 REFRESH_DAYS = 30
 
 KEYP = {"servicekey", "service_key", "authkey", "apikey"}
-PAGING = [("pageNo", "numOfRows"), ("page", "perPage"), ("pageIndex", "pageUnit"), ("page_no", "num_of_rows"), ("startPage", "pageSize")]
+PAGING = [("pageNo", "numOfRows"), ("page", "perPage"), ("pageIndex", "pageUnit"), ("page_no", "num_of_rows"), ("startPage", "pageSize"),
+          # 2026-12-23: 명세에 적힌 이름이 여기 없으면 pageNo·numOfRows 를 보내 첫 쪽만 받았다(계룡·보령·괴산·충주 등)
+          ("currentPage", "perPage"), ("pageIndex", "perPage"), ("pageno", "displaylines")]
+# 보령·괴산·충주는 이름과 뜻이 거꾸로다: pageIndex 가 '한 페이지 결과 수', firstIndex 가 '페이지 번호'. 명세 설명이 그렇게 적힌 때만 쓴다
+SIZE_DESC = re.compile(r"(?:한\s*)?페이지\s*(?:당|결과)|결과\s*수|표출")
+ZERO_BASE = re.compile(r"기본\s*(?:값)?\s*:?\s*0")
 TYPEP = {"resulttype": "json", "_type": "json", "type": "json", "returntype": "json", "datatype": "JSON", "responsetype": "json"}
 # 2026-12-18: 한국관광공사(B551011·visitkorea) 기능은 MobileOS·MobileApp 이 필수인데 스웨거 경로엔 요청 변수가 비어 있어
 # 넣지 않고 불렀다 → 12개 기능이 오류 봉투(NO_MANDATORY_REQUEST_PARAMETERS_ERROR1(MobileOS)) 50줄을 '일부'로 저장(12-05부터)
 MOBILE = {"mobileos": ("MobileOS", "ETC"), "mobileapp": ("MobileApp", "govlibdata")}
 MOBILE_HOST = re.compile(r"(?i)/B551011/|visitkorea\.or\.kr")
-ERR_KEYS = {"responsetime", "resultcode", "resultmsg"}
+ERR_KEYS = ca.ENVELOPE | ca.ERROR_KEYS   # 이 칸뿐이면 자료가 아니다(2026-12-23 넓힘: DATABASE ERROR·인증실패도 1건으로 세던 것)
 
 
 def load_catalog(path=CAT):
@@ -103,6 +112,7 @@ def operations(spec):
             if u not in seen:
                 seen.add(u)
                 ops.append({"url": u, "name": p.get("요약") or u.rsplit("/", 1)[-1], "req": p.get("요청", []) or []})
+    hints = page_hints(spec, ops)   # 요청 변수가 빈 기능의 쪽 변수(빌려 오기 전에 본다)
     # 2026-12-03: 명세(스웨거) 경로는 요청 변수가 비어 있는데 화면의 '기능' 표에는 같은 기능의 필수 변수(YY 등)가 있는 경우가 있다.
     # 끝 이름이 같은 기능의 요청 변수를 빌려 온다(필수 변수를 몰라 빈 응답을 자료로 세던 문제).
     by_tail = {o["url"].rsplit("/", 1)[-1].lower(): o["req"] for o in ops if o["req"]}
@@ -117,18 +127,65 @@ def operations(spec):
             if u not in seen and u.count("/") >= 4:
                 seen.add(u)
                 ops.append({"url": u, "name": u.rsplit("/", 1)[-1], "req": []})
+        hints = page_hints(spec, ops)
+    for o in ops:
+        if not o["req"] and o["url"] in hints:
+            o["page"] = hints[o["url"]]
     return ops
+
+
+def find_page(fields):
+    """[(이름, 설명)] 에서 쪽 번호·쪽 크기 변수. (쪽 번호, 쪽 크기, 첫 쪽 번호) 또는 None. 이름은 명세에 적힌 대소문자 그대로."""
+    low = {}
+    for n, d in fields:
+        low.setdefault(str(n).lower(), (str(n), str(d or "")))
+    pairs = [(a, b) for a, b in PAGING if a.lower() in low and b.lower() in low]
+    if not pairs and "pageindex" in low and "firstindex" in low and SIZE_DESC.search(low["pageindex"][1]):
+        pairs = [("firstIndex", "pageIndex")]
+    if not pairs:
+        return None
+    (a, d), (b, _) = low[pairs[0][0].lower()], low[pairs[0][1].lower()]
+    return a, b, 0 if ZERO_BASE.search(d) else 1
+
+
+def table_fields(spec):
+    """화면 '표' 중 요청 변수 표(인증키 줄이 있는 표)의 [(영문 이름, 설명)]. 2026-12-23: 화면에 표만 있는 API 가 많은데 읽지 않았다."""
+    for t in spec.get("표", []) or []:
+        head = t.get("머리") or []
+        if "항목명(영문)" not in head:
+            continue
+        i = head.index("항목명(영문)")
+        rows = [r for r in t.get("줄") or [] if len(r) == len(head) and r[i]]
+        if any(r[i].lower() in KEYP for r in rows):
+            return [(r[i], r[0] + " " + r[-1]) for r in rows]
+    return []
+
+
+def page_hints(spec, ops):
+    """요청 변수가 비어 있는 기능의 쪽 변수를 명세의 다른 곳에서 찾는다: {주소: (쪽 번호, 쪽 크기, 첫 쪽)}.
+    1) 화면의 요청 변수 표  2) 같은 API 다른 기능의 요청 변수 — 이 기능의 응답 항목에도 그 이름이 있을 때만(근거 없이 옮기지 않는다)."""
+    out = {}
+    table = find_page(table_fields(spec))
+    near = [x for x in (find_page([(r.get("이름"), r.get("설명")) for r in o["req"] if r.get("이름")]) for o in ops) if x]
+    answers = {}
+    for m in spec.get("명세", []) or []:
+        for p in m.get("경로", []) or []:
+            answers[_url(m.get("주소")) + "/" + str(p.get("경로", "")).lstrip("/")] = {str(r.get("이름")) for r in p.get("응답", []) or []}
+    for o in ops:
+        if o["req"]:
+            continue
+        hit = next((x for x in near if {x[0], x[1]} <= answers.get(o["url"], set())), None) or table
+        if hit:
+            out[o["url"]] = hit
+    return out
 
 
 def plan(op):
     """요청 변수를 보고 쪽 넘김·형식 변수를 정한다. 못 채우는 필수 변수가 있으면 그 이름들을 돌려준다."""
     names = [str(r.get("이름", "")).strip() for r in op["req"] if r.get("이름")]
     low = {n.lower(): n for n in names}
-    page = ("pageNo", "numOfRows", 1000)
-    for a, b in PAGING:
-        if a.lower() in low and b.lower() in low:
-            page = (low[a.lower()], low[b.lower()], 1000)
-            break
+    found = find_page([(r.get("이름"), r.get("설명")) for r in op["req"] if r.get("이름")]) or op.get("page") or ("pageNo", "numOfRows", 1)
+    page = (found[0], found[1], 1000)
     params = {}
     for k, v in TYPEP.items():
         if k in low:
@@ -142,7 +199,7 @@ def plan(op):
     need = [str(r.get("이름")).strip() for r in op["req"]
             if "필수" in str(r.get("구분", "")) and str(r.get("이름", "")).strip().lower() not in filled]
     keyparam = next((low[k] for k in KEYP if k in low), "serviceKey")
-    return {"params": params, "page": page, "keyparam": keyparam}, need
+    return {"params": params, "page": page, "page_base": found[2], "keyparam": keyparam}, need
 
 
 def slug(text):
@@ -153,7 +210,7 @@ def slug(text):
 def job_for(item, op, i, setup, max_pages):
     pk = str(item["pk"])
     return {"id": f"{pk}-{i + 1}-{slug(op['url'].rsplit('/', 1)[-1])}", "name": f"{item.get('이름') or pk} · {op['name']}"[:120],
-            "kind": "facility", "key": KEY, "url": op["url"], "params": setup["params"], "page": setup["page"],
+            "kind": "facility", "key": KEY, "url": op["url"], "params": setup["params"], "page": setup["page"], "page_base": setup.get("page_base", 1),
             "keyparam": setup["keyparam"], "max_pages": max_pages, "grow": True, "src": f"https://www.data.go.kr/data/{pk}/openapi.do"}
 
 
@@ -174,6 +231,8 @@ def run_years(job, name, today, get=ca.http_get, log=print, back=YEAR_BACK):
                 it.setdefault("기준연도", str(y))
             rows += got
             fields.update(r.get("fields") or [])
+            if ca.STUCK in str(r.get("비고")):
+                notes.append(f"{y}: {ca.STUCK}")
         elif r.get("상태") == "실패" and "빈 응답" not in str(r.get("비고")):
             notes.append(f"{y}: {str(r.get('비고'))[:60]}")
     fields.add("기준연도")
@@ -212,6 +271,7 @@ def save_state(state, out=OUT, shard=None, keys=None):
 def merge(out=OUT, cat=CAT, today=None):
     """조각을 _state.json 하나로 합치고 조각 파일을 지운 뒤 요약을 쓴다(나눠 돌린 작업이 다 끝난 뒤 한 번)."""
     state = load_state(out)
+    sweep(state, out, (today or dt.date.today()).isoformat())
     save_state(state, out)
     more = False
     for fn in os.listdir(out):
@@ -227,35 +287,160 @@ FAIL_RETRY_DAYS = 3   # 2026-12-01: 실패한 기능은 며칠 뒤에만 다시(
 
 
 def error_only(rows):
-    """원천이 자료 대신 오류 봉투(responseTime·resultCode·resultMsg)만 돌려줬으면 그 오류 문구를, 아니면 None.
-    2026-12-18: 이것을 자료 줄로 세어 '일부 50건'으로 저장했고, '일부'는 다시 받을 대상이라 실행마다 50쪽씩 헛돌았다."""
-    if not rows:
+    """원천이 자료 대신 오류 봉투(resultCode·resultMsg·errMsg …)만 돌려줬으면 그 오류 문구를, 아니면 None.
+    2026-12-18: 이것을 자료 줄로 세어 '일부 50건'으로 저장했고, '일부'는 다시 받을 대상이라 실행마다 50쪽씩 헛돌았다.
+    2026-12-23: errMsg·returnAuthMsg·resultMessage·totalCount 등도 봉투로 본다. 값이 모두 빈 줄도 자료가 아니다."""
+    if not rows or not all(isinstance(r, dict) for r in rows):
         return None
-    if not all(isinstance(r, dict) and r and ({str(k).lower() for k in r} - {"기준연도"}) <= ERR_KEYS for r in rows):
+    rows = [{k: v for k, v in r.items() if k != "기준연도"} for r in rows]
+    if not all(r and ca.envelope_only(r) for r in rows):
         return None
-    msgs = sorted({str(v) for r in rows for k, v in r.items() if str(k).lower() == "resultmsg" and v})
-    return ("원천 오류: " + " ".join(msgs))[:200] if msgs else "원천 오류(오류 봉투만, 문구 없음)"
+    msg = ca.error_text(rows)
+    return ("원천 오류: " + msg)[:200] if msg else "원천 오류(오류 봉투만, 문구 없음)"
+
+
+def _meta(folder):
+    try:
+        with open(os.path.join(folder, "meta.json"), encoding="utf-8-sig") as f:
+            m = json.load(f)
+        return m if isinstance(m, dict) else {}
+    except (OSError, ValueError):
+        return {}
 
 
 def drop_junk(folder):
-    """예전에 오류 봉투를 자료로 저장한 폴더(list.csv 머리줄이 오류 칸뿐)를 지운다. 진짜 자료 폴더는 건드리지 않는다."""
+    """예전에 오류 봉투나 빈 줄을 자료로 저장한 폴더를 지운다. 진짜 자료가 한 줄이라도 있거나, 목록을 일부러 뺀 폴더는 건드리지 않는다."""
     lp = os.path.join(folder, "list.csv")
     if not os.path.exists(lp):
         return False
     with open(lp, encoding="utf-8-sig") as f:
-        head = [h.strip().lower() for h in f.readline().strip().split(",") if h.strip()]
-    if not head or not set(head) <= ERR_KEYS:
+        head = [h.strip().strip('"').lower() for h in f.readline().strip().split(",") if h.strip()]
+    if head and not set(head) - {"기준연도"} <= ERR_KEYS:
         return False
+    if head:
+        rows = ca.load_rows(folder)
+        if rows is None or (rows and error_only(rows) is None):
+            return False
+    else:   # 칸이 하나도 없는 목록({"item": ""} 한 줄을 1건으로 센 것)
+        m = _meta(folder)
+        if m.get("정리본") or m.get("비공개로 옮김") or int(m.get("받은건수") or 0) > 1 or {str(x).lower() for x in m.get("필드") or []} - ERR_KEYS:
+            return False
     shutil.rmtree(folder)
     return True
+
+
+HEADER_COLS = {"resultcode", "resultmsg", "resultmessage", "reseultcode", "pageno", "numofrows", "totalcount"}
+
+
+def private_folders(path=PRIVATE):
+    """비공개로 옮기기로 한 폴더 이름(옮기는 쪽이 다루므로 여기서 손대지 않는다)."""
+    try:
+        with open(path, encoding="utf-8-sig") as f:
+            return {x.rsplit("/", 1)[-1] for x in json.load(f).get("더 옮길 자료") or []}
+    except (OSError, ValueError):
+        return set()
+
+
+def tidy(folder, today):
+    """이미 저장한 목록에서 응답 머리글 줄(resultCode … 만 찬 줄)을 빼고 개인정보 규칙을 다시 댄다. 바꿨으면 뺀 줄 수, 아니면 None.
+    2026-12-23: 104개 폴더에 머리글 512줄이 자료로 섞여 있었다. 다시 부르지 않고 고치며, 여러 번 돌려도 같다."""
+    name = next((n for n in ("list.csv", "list.csv.gz") if os.path.exists(os.path.join(folder, n))), None)
+    meta, sid = _meta(folder), os.path.basename(folder.rstrip("/"))
+    if not name or not meta:
+        return None
+    opener = ca.gzip.open if name.endswith(".gz") else open
+    lp = os.path.join(folder, name)
+    with opener(lp, "rt", encoding="utf-8-sig", newline="") as f:
+        head = next(csv.reader(f), [])
+    if not ({h.lower() for h in head} & HEADER_COLS or personal.worth_reading("culture_api", sid, head) or any(not ca.keep_col(h, True) for h in head)):
+        return None
+    old = ca.load_rows(folder)
+    if not old:
+        return None
+    rows = [r for r in old if not (ca.filled_keys(r) and ca.envelope_only(r))]
+    gone = len(old) - len(rows)
+    if not rows:   # 오류 봉투뿐인 폴더는 drop_junk 몫
+        return None
+    empty = {c for c in head if c.lower() in ca.ENVELOPE | ca.ERROR_KEYS and not any((r.get(c) or "").strip() for r in rows)} if gone else set()
+    rows = [{k: v for k, v in r.items() if k not in empty and ca.keep_col(k, True)} for r in rows]
+    rows, _, why = personal.apply("culture_api", sid, rows)
+    if why:
+        os.remove(lp)
+        meta.update({"정리본": "공개 안 함", "정리본 안 둔 이유": f"{personal.WHY}({why})", "남긴칸": []})
+    else:
+        cols = [c for c in head if any(c in r for r in rows)]
+        if not gone and cols == head and rows == old:
+            return None
+        with opener(lp, "wt", encoding="utf-8-sig", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=cols)
+            w.writeheader()
+            w.writerows(rows)
+        meta["남긴칸"] = cols
+        meta["버린칸"] = sorted(set(meta.get("필드") or []) - set(cols) - empty)
+    if gone:
+        meta["필드"] = [x for x in meta.get("필드") or [] if x not in empty]
+        for k in ("건수", "받은건수"):
+            if isinstance(meta.get(k), int):
+                meta[k] = max(0, meta[k] - gone)
+        meta["머리글 줄 뺌"] = {"날짜": today, "줄": gone}
+        less_blank(os.path.join(folder, "by_sigungu.csv"), gone, meta)
+    with open(os.path.join(folder, "meta.json"), "w", encoding="utf-8") as f:
+        json.dump(meta, f, ensure_ascii=False, indent=2)
+    return gone
+
+
+def less_blank(path, n, meta):
+    """시군구 개수에서 지역이 빈 줄(머리글 줄이 여기 세어졌다)을 n 만큼 줄인다."""
+    if not os.path.exists(path):
+        return
+    with open(path, encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.reader(f))
+    out = []
+    for r in rows:
+        if len(r) == 3 and not r[0] and not r[1] and r[2].isdigit():
+            left = int(r[2]) - n
+            if left <= 0:
+                meta["시군구수"] = max(0, int(meta.get("시군구수") or 1) - 1)
+                continue
+            r = ["", "", str(left)]
+        out.append(r)
+    with open(path, "w", encoding="utf-8-sig", newline="") as f:
+        csv.writer(f).writerows(out)
+
+
+def sweep(state, out, today, mine=None, log=print):
+    """저장된 폴더 정리: 오류만 든 폴더는 지우고 상태를 '실패'로, 머리글이 섞인 목록은 그 줄만 뺀다. 나눠 돌릴 때는 자기 몫(mine)만."""
+    skip, n_junk, n_tidy = private_folders(), 0, 0
+    for name in sorted(os.listdir(out)) if os.path.isdir(out) else []:
+        folder = os.path.join(out, name)
+        if not os.path.isdir(folder) or name in skip or (mine is not None and name.split("-")[0] not in mine):
+            continue
+        rec = state.get(name)
+        if drop_junk(folder):
+            n_junk += 1
+            if rec and rec.get("상태") in ("성공", "일부"):
+                rec.update({"상태": "실패", "건수": 0, "비고": "오류 답이나 빈 줄을 자료로 셌던 것(폴더 지움): " + str(rec.get("비고", ""))[:120], "원인": "빈 응답"})
+            continue
+        try:
+            gone = tidy(folder, today)
+        except (OSError, ValueError, csv.Error) as e:   # 한 폴더 때문에 전체가 멈추지 않게
+            log(f"{name}: 정리 못 함 {type(e).__name__}")
+            continue
+        if gone is not None:
+            n_tidy += 1
+            if gone and rec and rec.get("상태") in ("성공", "일부") and isinstance(rec.get("건수"), int):
+                rec["건수"] = max(0, rec["건수"] - gone)
+    if n_junk or n_tidy:
+        log(f"저장된 자료 정리: 오류만 든 폴더 {n_junk}개 지움, 머리글 줄·개인정보 칸 뺀 목록 {n_tidy}개")
+    return n_junk, n_tidy
 
 
 def cause(note):
     """실패 비고를 원인 갈래로. 원천 쪽 문제인지 우리가 고칠 것인지 나눈다."""
     n = str(note or "")
-    if re.search(r"HTTP_ERROR|HTTP Error 5\d\d|timed out|read operation|<!DOCTYPE|WRONG_APPROACH", n):
+    if re.search(r"HTTP_ERROR|DATABASE.ERROR|HTTP Error 5\d\d|timed out|read operation|<!DOCTYPE|WRONG_APPROACH", n):
         return "원천 서버 오류"
-    if re.search(r"SIGNUP_REQUIRED|ACCESS_DENIED|접근이 거절|SERVICE_KEY|HTTP Error 40[13]", n):
+    if re.search(r"SIGNUP_REQUIRED|ACCESS_DENIED|접근이 거절|SERVICE_KEY|인증\s?실패|인증이 실패|HTTP Error 40[13]", n):
         return "권한·신청"
     if re.search(r"INVALID_REQUEST|요청이 잘못|값이 없습니다|PARAMETER|HTTP Error 40[046]", n):
         return "요청 변수"
@@ -264,11 +449,27 @@ def cause(note):
     return "기타"
 
 
-def fresh(rec, today):
-    if not rec:
+def load_retry(path=RETRY):
+    """catalog/dg_retry.json → {기능: 묶음 이름}. 묶음마다 기능을 한 번씩만 다시 받는다(받으면 상태에 '다시' = 묶음 이름)."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            return {k: b["이름"] for b in json.load(f)["묶음"] for k in b["기능"]}
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
+
+
+# 원천이 더 주지 않아 '일부'인 것(끊긴 것이 아님)은 실행마다(6시간) 다시 부르지 않고 실패처럼 며칠 뒤에
+SETTLED = re.compile(r"같은 쪽 반복|전체 건수보다 적음|앞선 것보다 적음")
+CUT = re.compile(r"끊김|한도|건너뛴|원천 오류|해석 실패")
+
+
+def fresh(rec, today, again=""):
+    """아직 다시 받을 때가 아닌가. again: 이 기능을 한 번 다시 받으라는 묶음 이름."""
+    if not rec or (again and rec.get("다시") != again):
         return False
-    st = str(rec.get("상태", ""))
-    days = REFRESH_DAYS if st.startswith("성공") else FAIL_RETRY_DAYS if st == "실패" else None
+    st, note = str(rec.get("상태", "")), str(rec.get("비고", ""))
+    days = REFRESH_DAYS if st.startswith("성공") else FAIL_RETRY_DAYS if st == "실패" or (
+        st.startswith("일부") and SETTLED.search(note) and not CUT.search(note)) else None
     if days is None:
         return False
     try:
@@ -277,7 +478,7 @@ def fresh(rec, today):
         return False
 
 
-def run(only=None, minutes=90, max_pages=50, out=OUT, specs=SPECS, cat=CAT, get=ca.http_get, log=print, today=None, shard=None, licenses=None):
+def run(only=None, minutes=90, max_pages=50, out=OUT, specs=SPECS, cat=CAT, get=ca.http_get, log=print, today=None, shard=None, licenses=None, retry=None):
     """shard=(i, n): 목록의 i번째 몫(순번 % n == i)만 맡는다. 결과 폴더는 API 마다 달라 서로 부딪히지 않는다."""
     today = today or dt.date.today()
     all_items = load_catalog(cat)
@@ -307,6 +508,8 @@ def run(only=None, minutes=90, max_pages=50, out=OUT, specs=SPECS, cat=CAT, get=
             purged += apply_license(os.path.join(out, name), lic[name.split("-")[0]])
     if purged:
         log(f"이용조건(변경금지) 때문에 공개 목록을 뺀 기능 {purged}개")
+    sweep(state, out, today.isoformat(), mine, log)
+    again = load_retry() if retry is None else retry
     t0, done = time.time(), 0
     for item in items:
         pk = str(item["pk"])
@@ -331,15 +534,21 @@ def run(only=None, minutes=90, max_pages=50, out=OUT, specs=SPECS, cat=CAT, get=
                 setup = dict(setup, params=dict(setup["params"], **fixed))
                 need = [n for n in need if n not in fixed]
             job = job_for(item, op, i, setup, max_pages)
-            if fresh(state.get(job["id"]), today):
+            batch = again.get(job["id"], "")
+            if fresh(state.get(job["id"]), today, batch):
                 continue
             if time.time() - t0 > minutes * 60:
                 return finish(True)
+            if not need and op["url"].startswith("http://") and (state.get(job["id"]) or {}).get("상태") == "조건 필요" and any(
+                    o["url"].startswith("https://apis.data.go.kr/") and o["url"].rsplit("/", 1)[-1] == op["url"].rsplit("/", 1)[-1] for o in ops):
+                need = ["(같은 기능을 apis.data.go.kr 로 받음)"]   # 2026-12-23: 쪽 변수를 알게 돼 부를 수 있게 됐지만, 같은 자료를 암호화 안 된 주소로 또 받지 않는다
             years = [n for n in need if YEARP.fullmatch(n)]
             if need and len(years) == len(need) == 1:
                 res = run_years(job, years[0], today, get=get, log=log)
             elif need:
                 state[job["id"]] = {"상태": "조건 필요", "필요한 변수": need, "수집일": today.isoformat(), "이름": job["name"]}
+                if batch:
+                    state[job["id"]]["다시"] = batch
                 # 2026-12-19: MobileOS 를 채운 뒤 '조건 필요'로 바뀐 관광공사 기능 6개는 옛 오류 봉투 폴더가 그대로 남아
                 # 자료처럼 보였다(부르지 않으니 위 실패 갈래의 지우기를 못 탐) → 여기서도 지운다
                 if drop_junk(os.path.join(out, job["id"])):
@@ -347,16 +556,31 @@ def run(only=None, minutes=90, max_pages=50, out=OUT, specs=SPECS, cat=CAT, get=
                 continue
             else:
                 res = ca.run_job(job, get=get, log=log)
+                if res.get("상태") == "실패" and job["page"][0] != "pageNo" and cause(res.get("비고")) in ("요청 변수", "빈 응답", "기타"):
+                    # 2026-12-23: 새로 쓰는 쪽 변수는 한 쪽에 1,000 을 못 주는 원천이나 첫 쪽이 0인 원천(startPage)일 수 있어 한 번씩 더
+                    for alt in [{"page": (*job["page"][:2], 100)}] + ([{"page_base": 1 - job["page_base"]}] if job["page"][0] == "startPage" else []):
+                        r2 = ca.run_job(dict(job, **alt), get=get, log=log)
+                        if r2.get("rows"):
+                            res = r2
+                            break
             err = error_only(res.get("rows"))
             if err:
                 res = {"상태": "실패", "rows": [], "비고": err}
-                if drop_junk(os.path.join(out, job["id"])):
-                    log(f"{job['id']}: 예전에 오류 봉투를 자료로 저장한 폴더를 지움")
+            folder = os.path.join(out, job["id"])
+            if res.get("상태") == "실패" and drop_junk(folder):
+                log(f"{job['id']}: 예전에 오류 봉투를 자료로 저장한 폴더를 지움")
+            if batch and res.get("상태") == "성공":
+                # 다시 받은 것이 앞선 것보다 적고 전체 건수로 확인도 안 되면 '일부'로 낮춰, save 가 앞선 정리본을 지키게 한다
+                before, total = len(ca.load_rows(folder) or []), res.get("전체건수")
+                if before > len(res.get("rows") or []) and not (total and len(res["rows"]) >= total):
+                    res = dict(res, 상태="일부", 비고=(str(res.get("비고") or "") + f" / 앞선 것보다 적음({before}줄)").strip(" /"))
             if res.get("상태") in ("성공", "일부") and res.get("rows"):
                 ca.save(job, res, root=out, today=today.isoformat())
-                apply_license(os.path.join(out, job["id"]), lic.get(pk, ""))
+                apply_license(folder, lic.get(pk, ""))
             state[job["id"]] = {"상태": res.get("상태"), "건수": len(res.get("rows", []) or []), "수집일": today.isoformat(),
                                 "이름": job["name"], "비고": str(res.get("비고", ""))[:200]}
+            if batch:
+                state[job["id"]]["다시"] = batch
             if res.get("상태") == "실패":
                 state[job["id"]]["원인"] = cause(res.get("비고"))
             done += 1
