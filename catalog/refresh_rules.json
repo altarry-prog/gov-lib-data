@@ -9,6 +9,7 @@
   {"폴더": "^kcisa-\\d+$", "워크플로": "kcisa", "주의": "큰 자료는 kcisa-big(매월 11일)"},
   {"폴더": "^localdata-", "워크플로": "localdata"},
   {"폴더": "^(access_facility|building|schoollib|sgis)$", "워크플로": "area-stats"},
+  {"폴더": "^store_reading$", "워크플로": "area-stats", "주의": "매월 보되 원천(분기)의 수정일이 그대로면 받지 않음"},
   {"폴더": "^clip$", "워크플로": "clip-boards"},
   {"폴더": "^collection_policy(_docs)?$", "워크플로": "collection-policy"},
   {"폴더": "^d4l_kdc$", "워크플로": "d4l-kdc"},
