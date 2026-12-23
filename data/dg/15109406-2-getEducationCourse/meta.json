@@ -11,7 +11,6 @@
   "호출주소": "https://apis.data.go.kr/5050000/educationCourseService/getEducationCourse",
   "남긴칸": [
     "ATNLC_DE",
-    "CTTPC",
     "ECLST",
     "EDC_GARDEN",
     "EDC_PLACE",
@@ -37,7 +36,9 @@
     "RCEPT_BGNDE",
     "RCEPT_ENDDE"
   ],
-  "버린칸": [],
+  "버린칸": [
+    "CTTPC"
+  ],
   "저장방식": "공공시설 목록(전화·좌표·개인 칸 제외)+시군구 개수",
   "비고": "4/4건",
   "이용조건": "공공데이터포털 이용허락범위: 이용허락범위 제한 없음"
