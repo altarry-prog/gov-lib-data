@@ -25,7 +25,7 @@ FREE = ("제한 없음", "0", "1", "2", "출처 표시", "보호 안 됨", "목�
 def load_rules(path=None):
     path = path or os.path.join(ROOT, "catalog", "license_rules.json")
     try:
-        return [dict(r, _re=re.compile(r["자료id"])) for r in json.load(open(path, encoding="utf-8")).get("규칙", [])]
+        return [dict(r, _re=re.compile(r["자료id"])) for r in json.load(open(path, encoding="utf-8-sig")).get("규칙", [])]
     except (OSError, ValueError, KeyError):
         return []
 

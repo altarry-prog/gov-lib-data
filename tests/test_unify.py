@@ -33,6 +33,37 @@ class T(unittest.TestCase):
             self.assertIn("도서관·독서", open(os.path.join(root, "catalog/coverage.md"), encoding="utf-8").read())
 
 
+class TPrivate(unittest.TestCase):
+    """2026-12-23 H42: 비공개 판정 자료의 값은 공개 시군구 표에 들어가지 않는다(값은 지어낸 것)."""
+
+    def test_private_values_left_out(self):
+        head = "시도,시군구,항목,값\n"
+        with tempfile.TemporaryDirectory() as root, tempfile.TemporaryDirectory() as other:
+            w(os.path.join(root, "data/population/by_sigungu.csv"), "시도,시군구,행정기관코드,총인구\n경기도,부천시,4119000000,5\n")
+            w(os.path.join(root, "data/population/meta.json"), json.dumps({"기준연월": "202609"}))
+            w(os.path.join(root, "catalog/private_move.json"), json.dumps(
+                {"옮길 판정": ["협의 필요"], "더 옮길 자료": ["data/listed"], "용량으로 옮길 자료": ["data/bigone"]}))
+            w(os.path.join(root, "catalog/license_rules.json"), json.dumps({"규칙": [{"자료id": "^data/judged$", "판정": "협의 필요"}]}))
+            metas = {"open": {"자료": "공개"}, "listed": {"자료": "목록에 든 것"}, "judged": {"자료": "판정된 것"},
+                     "moved": {"자료": "옮긴 것", "비공개로 옮김": {"곳": "x"}},
+                     "stays": {"자료": "그대로 두는 것", "비공개로 옮김": {"그대로 둠": "사용자 결정"}},
+                     "bigone": {"자료": "용량만", "비공개로 옮김": {"까닭": "용량"}}}
+            for name, m in metas.items():
+                w(os.path.join(root, f"data/{name}/by_sigungu.csv"), head + f"경기도,부천시,SECRET-{name},7\n")
+                w(os.path.join(root, f"data/{name}/meta.json"), json.dumps(m))
+            w(os.path.join(other, "data/listed/by_sigungu.csv"), head + "경기도,부천시,other,7\n")   # 다른 저장소의 같은 이름은 상관없음
+            w(os.path.join(other, "data/listed/meta.json"), json.dumps({"자료": "다른 저장소"}))
+            U.run(root, others=[("culture-files", other)], today="2026-12-23", log=lambda *a: None)
+            text = open(os.path.join(root, "data/unified/by_sigungu.csv"), encoding="utf-8-sig").read()
+            rows = list(csv.DictReader(text.splitlines()))
+            self.assertEqual({(r["저장소"], r["자료id"]) for r in rows},
+                             {("gov-lib-data", n) for n in ("open", "stays", "bigone", "population")} | {("culture-files", "listed")})
+            idx = {(r["저장소"], r["폴더"]): r for r in json.load(open(os.path.join(root, "catalog/all_index.json"), encoding="utf-8"))["자료"]}
+            row = idx[("gov-lib-data", "data/listed")]     # 색인에는 남는다
+            self.assertEqual((row["코드 붙은 줄"], row["공간 단위"]), (0, idx[("gov-lib-data", "data/open")]["공간 단위"]))
+            self.assertEqual(idx[("gov-lib-data", "data/moved")]["비공개로 옮김"], "예")
+
+
 class TSidoDash(unittest.TestCase):
     def test_dash_and_short_names(self):
         import unify as U
