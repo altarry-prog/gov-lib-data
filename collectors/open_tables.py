@@ -669,7 +669,7 @@ def clean_group(g, pk, path, rules_path=None):
         if coord:
             clean, _ = ca.clean_rows(rows, coord)
             seen |= {k for r in clean for k in r}
-    plan = personal.plan("file_bulk", pk, base, [{c: v} for c in maybe for v in vals[c]], rules_path)
+    plan = personal.plan("file_bulk", pk, base, [{c: v} for c in maybe for v in vals[c]], rules_path, sample=next(iter(_dicts(g)), []))
     keep = [c for c in g.out_cols if (c in base or c in seen) and c not in plan["뺄"]]
     n_coord, mask = 0, _dict_mask(g.cols, pk, rules_path)
     with open(path, "wb") as raw, gzip.GzipFile(fileobj=raw, mode="wb", mtime=0, compresslevel=6) as z, io.TextIOWrapper(z, encoding="utf-8-sig", newline="") as f:

@@ -26,6 +26,7 @@ COLS = re.compile(
     r"(?:수정자|수정지|확정|(?:입소|퇴소)?승인자)아이디|(?:최종|최초)?(?:수정자|등록자)ID|(?:최초)?처리직원번호|"
     r"이수자(?:명)?|전승자(?:명)?|(?:접속|답변|등록|작성|수정|방문)?(?:자)?(?:아이피|IP)(?:주소)?|(?:.*_)?ip(?:_?addr(?:ess)?)?|"
     r"(?:최종|최초)?(?:수정|등록|승인|작성|생성)자?(?:ID|아이디|식별자)|.*고객관리번호|비밀번호|비번|passw(?:or)?d|pwd|차(?:량)?번호\d*|"
+    r"(?:연구|과제)책임(?:자)?(?:명)?|(?:ftr|att|reg|upd|ent)_?usr|"
     r"(?:.*_)?user_?id|(?:lec_)?tch_name|owNm|FNDR_NM|(?:rsvt?|rsrvt?|mber|mbr|usr)_?(?:nm|name|id)"
     r")" + _TAIL, re.I)
 MAYBE = re.compile(r"^(?:관리(?:자|처|인|단체|의무자|주체|책임자)|기증(?:자|처)|입수처|수집처|발행인|편집인|생산자|운영자|소장자|점유자|제공자|대관(?:사|기업명|자))" + _TAIL)
@@ -134,6 +135,29 @@ _AGE = re.compile(r"^(?:열람자|이용자|응답자|신청자|대출자|회원
 _COUNT = re.compile(r"(?:수|건수|인원|인원\(명\)|\(명\)|비율|율|점수|매수|횟수|합계|계|값|금액|평균|천회\)|열량|\d+대이상|\d+세이상)$|^명$|조회|발급|키워드")
 
 
+# 값이 대부분 사람 이름 모양이어도 그대로 두는 칸: 지은이·출연·수상·강연처럼 이름을 알리는 칸과 땅 이름·갈래 이름 칸
+_PUBLIC_WORD = re.compile(
+    r"저자|작가|지은이|글쓴이|그린이|엮은이|옮긴이|역자|필자|집필|저작자|작사|작곡|편곡|연주|지휘|안무|연출|감독|각색|^작(?:$|[/(])|출연|배우|가수|영화인|수상|발제|강연|인물|위인|작명|한글명|"
+    r"읍면동|행정동|법정동|동명|동별|리명|리$|지명|지역|소재지|도로명|구역|마을|장소|공원|시장|노선|"
+    r"명칭|품명|자료명|시설명|상호|전시|문양|분류|구분|유형|종류|종목|종단|종파|업종|업태|장르|용도|재료|재질|언어|매체|부서|학과|요일|단위|상태|비고|내용|"
+    r"aut|auhr|dire|prodc|artist|actor|composer|title|addr|emd|dong|_ri$|sect|kind|_se_|div|biz|sort|type|cate|rmrk", re.I)
+
+
+def guess_people(cols, rows, look=5000):
+    """이름만으로는 모르는 칸 가운데 값이 거의 다 사람 이름인 칸(2026-12-23). 규칙에 없는 새 자료가 와도 이름이 공개되지 않게 하는 그물.
+    기준: 앞 look 줄에서 값의 60% 넘게 이름 모양이고 서로 다른 이름이 8개 이상. 기관 이름 칸은 네 글자를 넘어 걸리지 않는다."""
+    seen = {c: [0, 0, set()] for c in cols if not _PUBLIC_WORD.search(norm(c))}
+    for r in rows[:look]:
+        for c, t in seen.items():
+            v = str(r.get(c) or "").strip()
+            if v:
+                t[0] += 1
+                if len(v) <= 4 and is_name(v):
+                    t[1] += 1
+                    t[2].add(v)
+    return [c for c, (n, k, names) in seen.items() if len(names) >= 8 and k > n * 0.6]
+
+
 def person_rows(cols):
     """성별과 나이가 줄마다 있고 세는 칸이 없으면 사람(또는 이용 한 건)마다 한 줄인 표로 본다."""
     n = [norm(c) for c in cols]
@@ -198,12 +222,15 @@ def needs_values(col):
     return any(MAYBE.search(n) for n in names_of(col))
 
 
-def plan(section, key, cols, rows, path=None):
-    """칸마다 할 일을 정한다. rows 는 MAYBE 칸의 값만 있어도 된다(큰 표를 두 번 나눠 읽을 때, open_tables)."""
+def plan(section, key, cols, rows, path=None, sample=None):
+    """칸마다 할 일을 정한다. rows 는 MAYBE 칸의 값만 있어도 된다(큰 표를 두 번 나눠 읽을 때, open_tables).
+    그때 온전한 앞줄은 sample 로 준다(guess_people)."""
     r = rules(section, key, path)
     want, only, title, phone = ({norm(c) for c in r[k]} for k in ("뺄 칸", "이름만", "제목", "번호"))
     auto_drop, auto_mask = split_mixed(rows)
     drop = {c for c in cols if norm(c) in want or ((is_person_col(c) or c in auto_drop) and norm(c) not in only)}
+    fine = only | title | phone                      # 사람이 보고 정한 칸은 짐작으로 빼지 않는다
+    drop |= {c for c in guess_people([c for c in cols if c not in drop], rows if sample is None else sample) if norm(c) not in fine}
     left = [c for c in cols if c not in drop]
     return {"뺄": drop, "이름": {c for c in left if norm(c) in only or c in auto_mask},
             "제목": {c for c in left if norm(c) in title}, "번호": {c for c in left if norm(c) in phone}}

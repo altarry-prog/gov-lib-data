@@ -77,6 +77,16 @@ class TApply(unittest.TestCase):
         self.assertEqual(P.apply("file_bulk", "0", [{"성별": "여", "생년": "1990", "대출일": "2025-01-01"}])[0], [])
         self.assertEqual(len(P.apply("file_bulk", "0", [{"성별": "여", "연령대": "20대", "인원수": "30"}])[0]), 1)   # 집계표는 그대로
 
+    def test_guess_people_and_ids(self):
+        """규칙에 없는 새 칸이라도 값이 거의 다 사람 이름이면 뺀다. 지은이·땅 이름·기관 이름 칸은 둔다. 주민번호 꼴은 글 속에서도 지운다."""
+        names = [a + b for a in ("김", "이", "박", "최") for b in ("가람", "나래", "다온")]
+        rows = [{"맡은이": n, "저자": n, "행정동": n, "기관": f"{n[1:]}도서관", "FTR_USR": n, "제목": "책"} for n in names]
+        out, gone, why = P.apply("file_bulk", "없는번호", rows)
+        self.assertEqual((sorted(gone), why, sorted(out[0])), (["FTR_USR", "맡은이"], "", ["기관", "저자", "제목", "행정동"]))
+        self.assertEqual(P.guess_people(["맡은이"], rows[:7]), [])        # 이름이 몇 안 되면 짐작하지 않는다
+        self.assertEqual(ca.scrub("글쓴이 6401" + "15-1234567 씀"), "글쓴이 [번호 지움] 씀")
+        self.assertEqual(ca.scrub("법인 1101" + "11-1234567"), "법인 1101" + "11-1234567")
+
     def test_catalog_file(self):
         d = json.load(open(P.RULES, encoding="utf-8"))
         for sec, items in d["자료"].items():
