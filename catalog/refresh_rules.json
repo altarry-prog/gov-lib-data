@@ -20,7 +20,7 @@
   {"폴더": "^intl$", "워크플로": "intl-stats"},
   {"폴더": "^(isbn|nl_saseo)$", "워크플로": "isbn-stats"},
   {"폴더": "^(kopis|libsta|libsta_disabled|libsta_small)$", "워크플로": "culture-stats", "주기": "연 1회", "다음": false, "주의": "원천(국가도서관통계·KOPIS 연간)이 해마다 발표. 수집기는 6시간마다 돌며 남은 해만 받음"},
-  {"폴더": "^(assembly|kobis|kosis)$", "워크플로": "keyed-stats"},
+  {"폴더": "^(assembly|kobis|kosis|nabo)$", "워크플로": "keyed-stats"},
   {"폴더": "^(libsta_ref|library_facility)$", "워크플로": "libsta-ref"},
   {"폴더": "^lofin$", "워크플로": "lofin"},
   {"폴더": "^mcst$", "워크플로": "mcst-stat"},

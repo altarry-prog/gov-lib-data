@@ -14,6 +14,7 @@
   {"자료id": "^data/intl/ca$", "판정": "출처 표시", "근거": "Open Government Licence – Canada", "근거 주소": "https://open.canada.ca/en/open-government-licence-canada"},
   {"자료id": "^data/intl/(us|us_bea|imls)$", "판정": "출처 표시", "근거": "미국 연방정부 저작물(공공 영역)·IMLS public-use", "근거 주소": "https://www.usa.gov/government-copyright"},
   {"자료id": "^data/intl/(au|de|fi|fr|sg|dk|estat|eurostat|uis)$", "판정": "출처 표시", "근거": "각국 공개 라이선스(CC BY·dl-de/by·Licence Ouverte·SODL 등, 자료마다 catalog 이용조건 칸). 출처 표시 후 재사용", "근거 주소": ""},
+  {"자료id": "^data/nabo$", "판정": "목록만", "근거": "보고서 제목·게시일·주소만 둠. 본문은 저작물마다 붙은 공공누리 유형을 따름", "근거 주소": "https://www.nabo.go.kr/ko/content.do?key=2509260003"},
   {"자료id": "^data/(assembly|kobis|kopis|kosis|sgis|schoollib|isbn|nl_saseo|heritage|heritage-events)$", "판정": "출처 표시", "근거": "공공기관 오픈API 이용약관: 출처 표시 후 이용(통계·목록 사실 정보)", "근거 주소": ""},
   {"자료id": "^data/(facility_link|facility_space|unified|indicators|library_facility)$", "판정": "파생", "근거": "다른 자료를 합친 결과. 각 줄·각 원천 이용조건을 따른다", "근거 주소": ""},
   {"자료id": "^data/kcisa-", "판정": "협의 필요", "근거": "문화공공데이터광장 저작권정책: 공공누리 제1유형을 붙인 자료만 자유이용, 붙지 않은 자료는 담당자와 사전 협의. API 화면에 유형 표시가 없음", "근거 주소": "https://www.culture.go.kr/data/page/guide/terms.do"},
