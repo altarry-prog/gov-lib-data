@@ -8,6 +8,8 @@
 - 연도 범위 : '2019', '2016~2025', 사이가 비면 '2022·2024'. meta 글자·연도 칸 값·칸 이름·자료 이름에서 연도가 읽힐 때만, 아니면 빈칸
 - 코드 붙은 줄 : 시군구 한 표(data/unified/by_sigungu.csv)에 시군구코드가 붙어 들어간 줄 수
 - 비공개로 옮김 : '예' 면 본문은 비공개 Release 에 있고 공개 쪽에는 meta 만
+건수(2026-12-24): meta 의 건수가 {이름: 수} 표여도 색인에는 수 하나로 적는다(count_of·count_at). 표로 두면 변경 기록이 크게 준 자료를 못 잡는다.
+과제 후보 대조(2026-12-24): catalog/candidates_tasks.json(과제 H14·H21 의 후보와 받은 폴더)을 같은 대조표 뒤에 붙인다.
 후보 대조표: catalog/candidates_status.csv — catalog/candidates.json 줄마다 받음/0줄/못 받음/후보만.
 """
 import csv
@@ -24,7 +26,10 @@ RANGE = re.compile(r"(?<!\d)(\d{4})(?:-\d\d){0,2}\s*년?\s*~\s*(?:FY)?(\d{4})(?!
 YEAR_COL = re.compile(r"^(연도|년도|기준\s*(연도|년도)|회계\s*(연도|년도)|통계\s*(연도|년도)|조사\s*(연도|년도)|crtrYr|추천연도)$")
 BASE_YEAR = re.compile(r"^(기준\s*(연도|년도)|crtrYr)$")
 ROW_DATE = re.compile(r"^(데이터\s*기준\s*일자|데이터기준일|기준일자?|referenceDate|crtrYmd|infoCrtrYmd|dataCrtrYmd|totCrtrYmd|DATA_STD_DE|DATA_STDR_DE)$", re.I)
-FACILITY = re.compile(r"주소|소재지|^(시설|도서관|박물관|미술관|공연장|사업장|업소|상호|기관)명$|addr|adres|rdnm|LOTNO|ROAD_?NM|BPLC_NM|BIZPLC_NM|place_nm|fcltyNm|FCLTY_NM|lbrryNm|LBRRY_NM", re.I)
+FACILITY = re.compile(r"주소|소재지|^(시설|도서관|박물관|미술관|공연장|사업장|업소|상호|기관)명$|addr|adres|rdnm|LOTNO|ROAD_?NM|BPLC_NM|BIZPLC_NM|place_nm|fcltyNm|FCLTY_NM|lbrryNm|LBRRY_NM|^fcltsNm$|^culName$|^pblibNm$|^LIBRARY_ID$|^(LC|locplc|FCLTY_LC)$", re.I)
+# 물건·글·작품을 한 줄씩 적은 목록(2026-12-24). 곳을 가리키는 칸이 하나도 없을 때만 자료 이름으로 가린다. 통계·현황·신청처럼 수를 세는 자료 이름이면 쓰지 않는다
+ITEMS = re.compile(r"문화유산\(|소장품|소장유물|소장자료|유물|추천도서|권장도서|읽을만한책|세종도서|새로들어온책|신간|희망도서|도서정보|도서 현황|_도서\(|전자책|출판물|보고서|정책연구|평가통계연구|논총|정책동향|보도자료|시정뉴스|저작물|사진|영상 정보|비디오물 등급분류|음원|구술|해설서|향토지|생물도감|사서의 책장|이미지")
+COUNTED = re.compile(r"통계 정보|통계정보|집계|건수|이용현황|대출현황")
 DONG = re.compile(r"읍면동|행정동|법정동|^동\s*명$|^dongNm$|admmCd|^emd", re.I)
 SGG = re.compile(r"시군구|시군\s*명|자치구|구군|^sgg|signgu|sigungu|^SIGUN_", re.I)
 SIDO = re.compile(r"^시도|^지역$|ctpv|^sido|^지역명$", re.I)
@@ -124,7 +129,32 @@ def year_range(meta, title, basis, cols, d):
     return span(ys)
 
 
-def space_unit(meta, cols, coded, fill=""):
+def count_of(n):
+    """건수 하나로. {파일.csv: 줄 수} 표는 더한다. 그 밖의 표는 겹쳐 센 수가 섞일 수 있어(예: '그중 문화') 더하지 않고 빈칸 — meta_fill '건수 칸'으로 정한다."""
+    if not isinstance(n, dict):
+        return n
+    vs = list(n.values())
+    ok = vs and all(isinstance(v, int) and not isinstance(v, bool) for v in vs) and all(re.search(r"\.(csv|json)(\.gz)?$", str(k)) for k in n)
+    return sum(vs) if ok else ""
+
+
+def count_at(meta, spec):
+    """meta_fill '건수 칸'이 가리키는 수. 칸 이름 그대로, 또는 '결과/*/줄'처럼 안쪽 길(* 는 모두 더함). 목록이면 저마다 읽어 더한다. 하나라도 정수가 아니면 빈칸."""
+    if isinstance(spec, list):
+        vs = [count_at(meta, x) for x in spec]
+        return sum(vs) if vs and all(isinstance(v, int) for v in vs) else ""
+    if spec in meta:
+        v = meta[spec]
+        return v if isinstance(v, int) and not isinstance(v, bool) else ""
+    now = [meta]
+    for k in str(spec).split("/"):
+        if not now or not all(isinstance(x, dict) and (k == "*" or k in x) for x in now):
+            return ""
+        now = [v for x in now for v in (x.values() if k == "*" else [x[k]])]
+    return sum(now) if now and all(isinstance(v, int) and not isinstance(v, bool) for v in now) else ""
+
+
+def space_unit(meta, cols, coded, fill="", title=""):
     if fill:
         return fill
     if any(FACILITY.search(c) for c in cols):
@@ -135,6 +165,8 @@ def space_unit(meta, cols, coded, fill=""):
         return "시군구"
     if any(SIDO.search(c) for c in cols):
         return "시도·전국"
+    if cols and ITEMS.search(str(title)) and not COUNTED.search(str(title)):
+        return "해당 없음"
     return "미확인"
 
 
@@ -213,12 +245,52 @@ def candidate_rows(cands, index):
     return out
 
 
+def task_rows(tasks, index, kosis=()):
+    """과제 문서의 후보(목록번호가 없는 것) ↔ 받은 폴더. 폴더는 사람이 색인에서 찾아 적은 것이고, 판정·건수·상태는 그때그때 색인에서 읽는다.
+    'KOSIS 낱말'이 있으면 KOSIS 통계명·표 이름에서 그 낱말이 든 표를 세어 메모에 적는다."""
+    by = {f"{r.get('저장소')}/{r.get('폴더')}": r for r in index}
+    out = []
+    for t in tasks:
+        want = t.get("폴더") or []
+        rs = [by[f] for f in want if f in by]
+        nums = [r["건수"] for r in rs if isinstance(r.get("건수"), int)]
+        word = t.get("KOSIS 낱말", "")
+        k = sum(1 for x in kosis if word in x) if word else 0
+        if not rs:
+            v = "KOSIS 표 있음" if k else ("색인에 없음" if want else "후보만")
+        elif t.get("일부만"):
+            v = "일부만"
+        elif sum(nums) > 0:
+            v = "받음"
+        else:
+            v = "받음(건수 모름)" if len(nums) < len(rs) else "0줄"
+        note = " / ".join(x for x in (t.get("메모", ""), f"KOSIS 통계명·표 이름에 '{word}' {k}개" if word else "") if x)
+        out.append({"pk": "", "이름": t.get("이름", ""), "판정": v, "폴더": " · ".join(want[:3]) + (f" 외 {len(want) - 3}" if len(want) > 3 else ""),
+                    "건수": sum(nums) if rs else "", "상태": " / ".join(sorted({str(r.get("상태", "")) for r in rs})),
+                    "쓰는 곳": f"과제 {t.get('과제', '')}", "메모": note})
+    return out
+
+
+def load_tasks(root):
+    try:
+        tasks = json.load(open(os.path.join(root, "catalog", "candidates_tasks.json"), encoding="utf-8-sig"))["후보"]
+    except (OSError, ValueError, KeyError):
+        return [], []
+    try:
+        with open(os.path.join(root, "data", "kosis", "tables.csv"), encoding="utf-8-sig", newline="") as f:
+            names = [f"{r.get('통계명') or ''} {r.get('표이름') or ''}" for r in csv.DictReader(f)]
+    except (OSError, ValueError, csv.Error):
+        names = []
+    return tasks, names
+
+
 def write_candidates(root, index):
     try:
         cands = json.load(open(os.path.join(root, "catalog", "candidates.json"), encoding="utf-8-sig"))["candidates"]
     except (OSError, ValueError, KeyError):
         return {}
-    rows = candidate_rows(cands, index)
+    tasks, names = load_tasks(root)
+    rows = candidate_rows(cands, index) + task_rows(tasks, index, names)
     with open(os.path.join(root, "catalog", "candidates_status.csv"), "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=CAND_COLS)
         w.writeheader()

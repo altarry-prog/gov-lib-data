@@ -77,7 +77,66 @@ class TCandidates(unittest.TestCase):
         self.assertEqual(r["15000001"]["건수"], 7)
 
 
+class TCount(unittest.TestCase):
+    """2026-12-24: 건수가 표인 meta 도 색인에는 수 하나로."""
+    def test_count_of(self):
+        self.assertEqual(X.count_of({"a.csv.gz": 54, "b.csv": 55}), 109)
+        self.assertEqual(X.count_of({"보고서": 10, "그중 문화": 3}), "")     # 겹쳐 센 수가 섞일 수 있음
+        self.assertEqual([X.count_of(7), X.count_of(""), X.count_of({})], [7, "", ""])
+
+    def test_count_at(self):
+        m = {"결과": {"a": {"줄": 3}, "b": {"줄": 4}}, "건수": {"글": 10, "그중 문화": 3, "표": 2}, "받은 (주,지역)": 5}
+        self.assertEqual([X.count_at(m, k) for k in ("결과/*/줄", "건수/글", ["건수/글", "건수/표"], "받은 (주,지역)")], [7, 10, 12, 5])
+        self.assertEqual([X.count_at(m, k) for k in ("없음", "결과/*", "결과/*/없음", ["건수/글", "건수/없음"], "건수")], [""] * 5)
+
+
+class TUnitByTitle(unittest.TestCase):
+    def test_item_lists(self):
+        self.assertEqual(X.space_unit({}, ["title", "creator"], 0, "", "국립중앙박물관_문화유산(문화데이터광장 id 54)"), "해당 없음")
+        self.assertEqual(X.space_unit({}, ["BOOK_NM"], 0, "", "중앙도서관희망도서구입목록 조회"), "해당 없음")
+        self.assertEqual(X.space_unit({}, [], 0, "", "소장유물"), "미확인")                       # 칸을 모르면 어림하지 않음
+        self.assertEqual(X.space_unit({}, ["신청수"], 0, "", "소장품 관람 신청 집계"), "미확인")
+        self.assertEqual(X.space_unit({}, ["시군구명", "제목"], 0, "", "소장유물"), "시군구")         # 곳을 가리키는 칸이 먼저
+        self.assertEqual(X.space_unit({}, ["culName", "seq"], 0, "", "도서관정보목록조회"), "시설")
+
+
+class TTasks(unittest.TestCase):
+    IDX = [{"저장소": "gov-lib-data", "폴더": "data/a", "건수": 7, "상태": "성공"}, {"저장소": "gov-lib-data", "폴더": "data/b", "건수": "", "상태": "완료"}]
+
+    def test_task_rows(self):
+        f = lambda *n: [f"gov-lib-data/data/{x}" for x in n]
+        rows = X.task_rows([{"이름": "가", "폴더": f("a")}, {"이름": "나", "폴더": f("a"), "일부만": True}, {"이름": "다", "폴더": f("b")},
+                            {"이름": "라", "폴더": f("z")}, {"이름": "마"}, {"이름": "바", "KOSIS 낱말": "격차"}], self.IDX, ["디지털격차", "인구"])
+        self.assertEqual([r["판정"] for r in rows], ["받음", "일부만", "받음(건수 모름)", "색인에 없음", "후보만", "KOSIS 표 있음"])
+        self.assertEqual((rows[0]["건수"], rows[5]["메모"]), (7, "KOSIS 통계명·표 이름에 '격차' 1개"))
+
+    def test_repo_task_folders_exist(self):
+        """우리 저장소 폴더를 적은 후보는 그 폴더가 실제로 있다(폴더 이름이 바뀌면 알게)."""
+        tasks, _ = X.load_tasks(U.ROOT)
+        fs = [p for t in tasks for p in t.get("폴더", []) if p.startswith("gov-lib-data/")]
+        self.assertTrue(fs)
+        miss = [p for p in fs if not os.path.isdir(os.path.join(U.ROOT, p[13:] if p[13:].startswith("data/") else "data/" + p[13:]))]
+        self.assertEqual(miss, [])
+
+
 class TRun(unittest.TestCase):
+    def test_short_name_keeps_fields(self):
+        """'색인 이름'으로 짧게 적어도 분야는 원래 이름으로 정한다. 건수 표는 수 하나로."""
+        with tempfile.TemporaryDirectory() as root:
+            w(os.path.join(root, "data/population/by_sigungu.csv"), "시도,시군구,행정기관코드,총인구\n경기도,부천시,4119000000,750000\n")
+            w(os.path.join(root, "data/population/meta.json"), json.dumps({"수집일": "2026-11-29"}))
+            w(os.path.join(root, "data/kosis/meta.json"), json.dumps({"자료": "통계표(찾은 낱말: 공공도서관, 박물관)", "건수": {"가": 3, "나": 4}}))
+            w(os.path.join(root, "catalog/meta_fill.json"), json.dumps({"폴더": {"kosis": {"색인 이름": "통계표", "건수 칸": "건수/*", "연도 범위": "2026"}}}))
+            old, U.FILL_PATH = U.FILL_PATH, os.path.join(root, "catalog/meta_fill.json")
+            try:
+                U.run(root, today="2026-12-24", log=lambda *a: None)
+            finally:
+                U.FILL_PATH = old
+            with open(os.path.join(root, "catalog/all_index.json"), encoding="utf-8") as f:
+                r = {x["폴더"]: x for x in json.load(f)["자료"]}["data/kosis"]
+            self.assertEqual((r["자료"], r["건수"], r["연도 범위"]), ("통계표", 7, "2026"))
+            self.assertIn("도서관", r["분야"])
+
     def test_index_has_new_columns(self):
         with tempfile.TemporaryDirectory() as root:
             w(os.path.join(root, "data/population/by_sigungu.csv"), "시도,시군구,행정기관코드,총인구\n경기도,부천시,4119000000,750000\n")
