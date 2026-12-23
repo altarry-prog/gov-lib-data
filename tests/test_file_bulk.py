@@ -110,6 +110,17 @@ class TFailedLast(unittest.TestCase):
             FB.run(out, raw, "K", get=get, post=post, rows=rows, today="2026-12-08", log=lambda *a: seen.append(a[0]), delay=0)
             self.assertTrue(any("1008" in x or "박물관" in x for x in seen))   # 7일 지나면 다시 함
 
+    def test_cut_connection_is_retried_next_day(self):
+        """2026-12-23: 원천이 잠깐 끊은 자료는 한 주가 아니라 하루 뒤에 다시. 같은 날에는 다시 안 한다."""
+        rows = [{"목록명": "어느시_박물관 유물", "목록유형": "FILE", "기관명": "어느시", "분류체계": "문화관광", "데이터 확장자": "CSV",
+                 "목록 수정일": "2026-10-01", "목록 URL": "https://www.data.go.kr/data/1008/fileData.do"}]
+
+        def cut(u, *a, **k):
+            raise OSError("Remote end closed connection without response")
+        with tempfile.TemporaryDirectory() as d:
+            go = lambda day: FB.run(os.path.join(d, "data"), os.path.join(d, "raw"), "K", get=cut, post=post, rows=rows, today=day, log=lambda *a: None, delay=0)["이번에 본 것"]
+            self.assertEqual([go("2026-12-01"), go("2026-12-01"), go("2026-12-02")], [1, 0, 1])
+
     def test_external_link_is_not_failure(self):
         rows = LIST + [{"목록명": "어느시_관광업 현황", "목록유형": "FILE", "기관명": "어느시", "분류체계": "문화관광", "데이터 확장자": "CSV",
                         "목록 수정일": "2026-10-01", "다운로드_활용신청건수": "999", "목록 URL": "https://www.data.go.kr/data/1009/fileData.do"}]

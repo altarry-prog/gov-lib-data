@@ -127,6 +127,7 @@ def table_rows(b):
 
 
 RETRY_DAYS = 7
+CUT = re.compile(r"closed connection|timed out|UNEXPECTED_EOF|reset by peer|IncompleteRead", re.I)   # 원천이 잠깐 끊은 것은 하루 뒤 다시(2026-12-23: 새 자료 18종 중 6종이 이래서 한 주를 기다렸다)
 BIG = int(os.environ.get("FILE_BULK_BIG_MB", "20")) * 1024 * 1024   # 이보다 큰 정리본은 본문에 두지 않고 Release 로만(2026-11-30 사용자 결정)
 
 
@@ -511,7 +512,7 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
         return any(not ca.keep_col(k, coord) for k in keep)
     def retry_due(st):   # 실패는 7일 지나야 다시(2026-11-30: 같은 실패 200건만 계속 다시 해서 수집이 멈췄음)
         try:
-            return (datetime.date.fromisoformat(today) - datetime.date.fromisoformat(st.get("수집일", ""))).days >= RETRY_DAYS
+            return (datetime.date.fromisoformat(today) - datetime.date.fromisoformat(st.get("수집일", ""))).days >= (1 if CUT.search(str(st.get("비고") or "")) and not str(st.get("비고")).startswith(KEPT) else RETRY_DAYS)
         except ValueError:
             return True
     fresh = [c for c in cand if state.get(c["pk"], {}).get("수정일") != c["수정일"] or leaked(c["pk"])]
