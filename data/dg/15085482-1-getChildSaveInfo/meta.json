@@ -1,10 +1,10 @@
 {
   "자료": "충청북도 괴산군_어린이보호구역 · getChildSaveInfo",
-  "수집일": "2026-12-09",
+  "수집일": "2026-12-23",
   "상태": "성공",
-  "건수": 2,
-  "받은건수": 2,
-  "원천전체건수": null,
+  "건수": 33,
+  "받은건수": 33,
+  "원천전체건수": 33,
   "앞선시도": [],
   "시군구수": 1,
   "원천": "https://www.data.go.kr/data/15085482/openapi.do",
@@ -17,8 +17,6 @@
     "lotnoAddr",
     "managementAgency",
     "polStatNm",
-    "resultCode",
-    "resultMsg",
     "roadNmAddr",
     "roadWid",
     "tagFaciyNm"
@@ -33,8 +31,6 @@
     "lotnoAddr",
     "managementAgency",
     "polStatNm",
-    "resultCode",
-    "resultMsg",
     "roadNmAddr",
     "roadWid",
     "tagFaciyNm"
@@ -43,7 +39,8 @@
     "lat",
     "lot"
   ],
-  "저장방식": "공공시설 목록(전화·좌표·개인 칸 제외)+시군구 개수",
-  "비고": "쪽 넘김이 안 되는 원천(같은 쪽 반복) — 한 쪽만 남김",
+  "좌표 남긴 줄": 0,
+  "저장방식": "공공시설 목록(전화·개인 칸 제외, 좌표는 catalog/coord_public.json 의 공공시설 줄만)+시군구 개수",
+  "비고": "33/33건",
   "이용조건": "공공데이터포털 이용허락범위: 이용허락범위 제한 없음"
 }

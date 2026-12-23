@@ -1,12 +1,418 @@
-﻿culGrpName,culHomeUrl,culName,resultCode,resultMsg,seq
-,,,00,정상입니다.,
-문화/복지/시군구회관,https://www.bcf.or.kr/base/contents/view?contentsNo=54&menuLevel=2&menuNo=26,복사골문화센터,,,1244
-문화/복지/시군구회관,https://phcf.or.kr/,포항문화예술회관,,,165
-문화/복지/시군구회관,http://www.gpc.or.kr/,가평문화예술회관,,,2868
-문화/복지/시군구회관,http://cafe.daum.net/jinanmunhwa/,진안문화의집,,,536
-문화/복지/시군구회관,https://www.cwcf.or.kr/facility/facility_jhcc.asp,진해문화센터(진해구민회관),,,541
-문화/복지/시군구회관,"https://map.naver.com/v5/search/%EB%8F%99%EB%8C%80%EB%AC%B8%EA%B5%AC%EB%AF%BC%ED%9A%8C%EA%B4%80/place/13341351?c=14144811.1287095,4518470.2256700,15,0,0,0,dh&placePath=%3Fentry%253Dbmp",동대문구민회관,,,1138
-문화/복지/시군구회관,http://www.hacc.or.kr/,함안문화원,,,1223
-문화/복지/시군구회관,http://www.gangseo.seoul.kr/site/munhwa/c3/page1_7.jsp,강서구민회관,,,1028
-문화/복지/시군구회관,https://www.muan.go.kr/culture,무안승달문화예술회관,,,5755
-문화/복지/시군구회관,https://ggc.ggcf.kr/p/5f2c3943e3d2f456a195f8d9,문산행복센터,,,6276
+﻿culGrpName,culHomeUrl,culName,seq
+문화/복지/시군구회관,https://www.bcf.or.kr/base/contents/view?contentsNo=54&menuLevel=2&menuNo=26,복사골문화센터,1244
+문화/복지/시군구회관,https://phcf.or.kr/,포항문화예술회관,165
+문화/복지/시군구회관,http://www.gpc.or.kr/,가평문화예술회관,2868
+문화/복지/시군구회관,http://cafe.daum.net/jinanmunhwa/,진안문화의집,536
+문화/복지/시군구회관,https://www.cwcf.or.kr/facility/facility_jhcc.asp,진해문화센터(진해구민회관),541
+문화/복지/시군구회관,"https://map.naver.com/v5/search/%EB%8F%99%EB%8C%80%EB%AC%B8%EA%B5%AC%EB%AF%BC%ED%9A%8C%EA%B4%80/place/13341351?c=14144811.1287095,4518470.2256700,15,0,0,0,dh&placePath=%3Fentry%253Dbmp",동대문구민회관,1138
+문화/복지/시군구회관,http://www.hacc.or.kr/,함안문화원,1223
+문화/복지/시군구회관,http://www.gangseo.seoul.kr/site/munhwa/c3/page1_7.jsp,강서구민회관,1028
+문화/복지/시군구회관,https://www.muan.go.kr/culture,무안승달문화예술회관,5755
+문화/복지/시군구회관,https://ggc.ggcf.kr/p/5f2c3943e3d2f456a195f8d9,문산행복센터,6276
+문화/복지/시군구회관,http://www.gncc.or.kr/,강릉문화원,1026
+문화/복지/시군구회관,http://www.yeojucc.co.kr/,여주시 평생학습센터(여성회관),1053
+문화/복지/시군구회관,http://www.gccf.or.kr/,거창문화센터,2343
+문화/복지/시군구회관,http://www.tongyeong.go.kr/citizen/citizen.web,통영시민문화회관,164
+문화/복지/시군구회관,https://www.gwangsan.go.kr/art/index.do,광산문화예술회관,1078
+문화/복지/시군구회관,http://www.gmcc.or.kr/,광명문화원,1068
+문화/복지/시군구회관,http://www.sgcc.or.kr/,대전서구문화원,1150
+문화/복지/시군구회관,https://www.brcn.go.kr/art.do,보령문화예술회관,1235
+문화/복지/시군구회관,https://www.bpcf.or.kr/bpcf/main/main.do,부평아트센터,1287
+문화/복지/시군구회관,http://www.djcc.or.kr/,대전중구문화원,1134
+문화/복지/시군구회관,http://guide.gyeongju.go.kr/gj_guide/n_enjoy/04/04_12/04_12_01/1192150_10371.html,서라벌문화회관,74
+문화/복지/시군구회관,http://art.geumjeong.go.kr/,금정문화회관,1104
+문화/복지/시군구회관,http://www.bongsanart.org/,봉산문화회관,1127
+문화/복지/시군구회관,http://www.gshiyouth.co.kr/,광산구청소년수련관,1118
+문화/복지/시군구회관,http://www.uiyouth.or.kr/,의정부청소년수련관,1187
+문화/복지/시군구회관,http://www.wawa.or.kr/,목동청소년수련관,1188
+문화/복지/시군구회관,http://www.geojeart.or.kr,거제문화예술회관,1042
+문화/복지/시군구회관,https://www.gjcf.or.kr/cf/space/citizen.do,빛고을시민문화관,1080
+문화/복지/시군구회관,http://www.miryouth.net/,밀양시청소년수련관,1220
+문화/복지/시군구회관,http://www.khcc.or.kr/,김해문화원,1067
+문화/복지/시군구회관,http://www.songpawoman.org/,송파여성문화회관,2492
+문화/복지/시군구회관,http://women.cheonan.go.kr/,천안시시민문화여성회관 신부분관(신부문화회관),1628
+문화/복지/시군구회관,https://www.pajucf.or.kr/rent/03.php,파주시민회관,1406
+문화/복지/시군구회관,http://www.yuseong.or.kr/,유성문화원,1452
+문화/복지/시군구회관,https://www.gbmg.go.kr/portal/contents.do?mId=0602040101,문경문화예술회관,1201
+문화/복지/시군구회관,https://www.sangju.go.kr/culture/main.tc,상주문화회관,1421
+문화/복지/시군구회관,http://culture.uiryeong.go.kr/,의령군민문화회관,55
+문화/복지/시군구회관,http://yaculture.org/,영암문화원,1687
+문화/복지/시군구회관,http://www.yangsanart.net/,양산문화예술회관,1459
+문화/복지/시군구회관,https://www.suwonudc.co.kr/jacc/mainPage.do,장안구민회관 한누리아트홀,1519
+문화/복지/시군구회관,http://www.syf.or.kr/web/page.do?menuIdx=358,수원청소년문화센터,1327
+문화/복지/시군구회관,https://hs.cnkccf.or.kr/hsm/kor/main.do,홍성문화원,1468
+문화/복지/시군구회관,,강남구민회관,1582
+문화/복지/시군구회관,http://lib.gen.go.kr/gecs/,광주학생교육문화회관,1866
+문화/복지/시군구회관,https://www.culture.go.kr/space/facilityView.do?seq=1752&prfplcSn=0&sido=,선산문화회관,1752
+문화/복지/시군구회관,http://learning.gimpo.go.kr/learning/main.do,김포시 평생학습센터 (여성회관),2057
+문화/복지/시군구회관,https://cscenter.icdonggu.go.kr/,인천동구문화체육센터,1569
+문화/복지/시군구회관,https://culture.wanju.go.kr/,완주향토예술문화회관,1880
+문화/복지/시군구회관,http://tour.yeosu.go.kr/tour/travel/info_each_area?mode=view&idx=258,진남운동장(진남실내체육관),2095
+문화/복지/시군구회관,https://blog.naver.com/hadongart,하동문화예술회관,1567
+문화/복지/시군구회관,https://www.iecs.go.kr/index.do,인천학생교육문화회관,1571
+문화/복지/시군구회관,http://www.hhiarts.co.kr/main.jsp,한마음회관,1603
+문화/복지/시군구회관,http://chilgok.kccf.or.kr/,칠곡군민회관(칠곡문화원),548
+문화/복지/시군구회관,https://www.kdac.or.kr/contents/view?contentsNo=53&amp;level=2&amp;menuNo=63,대학로 이음센터,3545
+문화/복지/시군구회관,http://www.dobongsiseol.or.kr/index_hall.html,도봉구민회관,2313
+문화/복지/시군구회관,http://www.bukguyouth.net/,광주북구청소년수련관,2067
+문화/복지/시군구회관,http://www.icjg.go.kr/artcenter/index,인천중구문화회관,2188
+문화/복지/시군구회관,http://fmayouth.co.kr/,광주광역시 청소년수련원,1807
+문화/복지/시군구회관,https://www.sbculture.or.kr/culture/main/main.do,성북구민회관,1824
+문화/복지/시군구회관,http://www.samcheok.go.kr/specialty/00468/00815.web,삼척문화예술회관,1351
+문화/복지/시군구회관,http://www.issi.or.kr/welfare/design/index.asp,검단복지회관,1559
+문화/복지/시군구회관,https://www.yanggu.go.kr/,양구문화복지센터,1546
+문화/복지/시군구회관,http://www.wjmunwha.or.kr/,원주문화원,6493
+문화/복지/시군구회관,http://www.jpcc.or.kr/,증평문화원,533
+문화/복지/시군구회관,http://www.gimhae.go.kr/00954/01200/01379.web?amode=view&idx=445,진영문화의집,537
+문화/복지/시군구회관,http://www.yangcheon.go.kr/dong/mok02/main.do,목2동 문화의집 (목2동 주민센터),511
+문화/복지/시군구회관,http://www.jung.daegu.kr/new/youth/pages/main/,중구문화의집,529
+문화/복지/시군구회관,http://www.jjculture.or.kr/,남양주시 문화의집,538
+문화/복지/시군구회관,http://www.gccc.or.kr/,과천문화원,1066
+문화/복지/시군구회관,http://yeongdong.kccf.or.kr/,영동문화원,452
+문화/복지/시군구회관,http://www.grandculture.net/yeongam/toc/GC04401359,영암삼호문화의집,453
+문화/복지/시군구회관,http://www.kjcc.or.kr/,광진문화원,1038
+문화/복지/시군구회관,https://lll.paju.go.kr/user/lll/main/index.do,파주시 교육문화회관 (파주여성회관),1407
+문화/복지/시군구회관,http://gjdonggu.kccf.or.kr/,광주동구문화원,1034
+문화/복지/시군구회관,http://gjbukgu.kccf.or.kr/,광주북구문화원,1036
+문화/복지/시군구회관,https://kopis.or.kr/por/db/prfplc/prfplcView.do?menuId=MNU_00021&mt10Id=FC001279,원주중앙청소년문화의집,6551
+문화/복지/시군구회관,http://cafe.daum.net/munzip2004/,진천문화의집,540
+문화/복지/시군구회관,https://www.culture.go.kr/space/facilityView.do?seq=549&prfplcSn=0&sido=,태백문화의집,549
+문화/복지/시군구회관,https://www.ptmunhwa.or.kr/,평택문화원,551
+문화/복지/시군구회관,"https://map.naver.com/v5/search/%EA%B2%BD%EB%B6%81%20%ED%8F%AC%ED%95%AD%EC%8B%9C%20%EB%82%A8%EA%B5%AC%20%EB%8F%99%ED%95%B4%EB%A9%B4%20%EC%9D%BC%EC%9B%94%EB%A1%9C41%EB%B2%88%EA%B8%B8%2021/place/15698817?c=14408947.3538262,4299381.7510045,18,0,0,0,dh&isCorrectAnswer=true",동해문화의집,552
+문화/복지/시군구회관,http://www.goyouth.or.kr/,관악청소년회관,1114
+문화/복지/시군구회관,https://www.arko.or.kr/arthouse/content/518,예술가의 집,4719
+문화/복지/시군구회관,https://www.culture.go.kr/space/facilityView.do?seq=454&prfplcSn=0&sido=,영양문화의집,454
+문화/복지/시군구회관,http://wooa.jjcp.or.kr/,우아문화의집,458
+문화/복지/시군구회관,http://jjcp.or.kr/korean/SubPage.php?CID=pages/int01.php,삼천문화의집,427
+문화/복지/시군구회관,http://dong.jungnang.seoul.kr/dong/main.do?dong=07,상봉1동주민자치센터,428
+문화/복지/시군구회관,https://www.culture.go.kr/space/facilityView.do?seq=435&prfplcSn=0&sido=,성산일출문화의집,435
+문화/복지/시군구회관,,신정2동문화의집,442
+문화/복지/시군구회관,http://www.munhwawon.com/,동두천문화원,1139
+문화/복지/시군구회관,http://www.gbrc.or.kr/main,경북장애인종합복지관,1092
+문화/복지/시군구회관,http://www.gijangcc.or.kr/,기장문화원,1107
+문화/복지/시군구회관,https://www.gcuc.or.kr/,과천시시설관리공단,1113
+문화/복지/시군구회관,http://www.relife.or.kr/,전남장애인문화의집,473
+문화/복지/시군구회관,http://www.muju.go.kr/index.9is,무주군청,474
+문화/복지/시군구회관,http://www.gy5welfare.or.kr/gnu/,가양5종합사회복지관,1011
+문화/복지/시군구회관,http://www.gs-culture.or.kr/,곡성문화원,1018
+문화/복지/시군구회관,https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=75199085-f066-4bd6-b10e-41b9704703b5,산청문화의집,425
+문화/복지/시군구회관,http://www.junggucc.or.kr,서울중구문화원,1262
+문화/복지/시군구회관,http://www.enjoyhelp.or.kr/index.php,강원재활원,1031
+문화/복지/시군구회관,http://www.dongkwangwon.or.kr/,동광모자원,1136
+문화/복지/시군구회관,"https://map.naver.com/v5/entry/place/17305258?c=14119958.9271443,4241404.4649881,15,0,0,0,dh",정읍문화의집,475
+문화/복지/시군구회관,https://www.nyj.go.kr/www/contents.do?key=4833,호평평내행정복지센터,6834
+문화/복지/시군구회관,https://www.siheung.go.kr/main.do,시흥시청 늠내홀,6835
+문화/복지/시군구회관,http://www.munhwahouse.or.kr/,광주북구문화의집,489
+문화/복지/시군구회관,http://www.kcc2000.or.kr/,강서문화원,2871
+문화/복지/시군구회관,http://www.dh.go.kr/dong/main.htm?site_code=balhan,발한문화의집,517
+문화/복지/시군구회관,http://tour.gimhae.go.kr/03square/03_02_04.jsp,안동문화의집,447
+문화/복지/시군구회관,http://dongbuk.womenlink.or.kr/,서울동북여성민우회,1141
+문화/복지/시군구회관,http://www.cnkccf.or.kr/dangjin.do,당진문화원,504
+문화/복지/시군구회관,http://ghyouth.or.kr/main/,김해문화의집,494
+문화/복지/시군구회관,https://www.namhae.go.kr/tour/00917/00615/00617.web,남해문화의집,495
+문화/복지/시군구회관,https://www.culture.go.kr/space/facilityView.do?seq=498&prfplcSn=0&sido=,노원문화의집,498
+문화/복지/시군구회관,http://nsmunhwa.or.kr/,농성문화의집,499
+문화/복지/시군구회관,http://www.gjucc.or.kr/web/,경주문화원,2870
+문화/복지/시군구회관,https://www.bukgu.ulsan.kr/nongso3/index.do,농소3동문화의집,501
+문화/복지/시군구회관,http://seogwipo.grandculture.net/seogwipo/multimedia/GC046P01061,중문문화의집,531
+문화/복지/시군구회관,https://dong.jungnang.go.kr/dong/main.do?dong=10,중화2동주민자치센터,532
+문화/복지/시군구회관,https://knbokjiwon.modoo.at/,강릉시립복지원,1977
+문화/복지/시군구회관,http://www.nwcc.or.kr/,노원문화원,1124
+문화/복지/시군구회관,http://blog.naver.com/pinegn/220612436712,주문진문화의집,528
+문화/복지/시군구회관,http://www.kkotgp.or.kr/main.php,가평꽃동네,1013
+문화/복지/시군구회관,http://www.nyj.or.kr/,남양주문화원,1091
+문화/복지/시군구회관,https://blog.naver.com/bcnanumhouse,봉천동 나눔의 집,1245
+문화/복지/시군구회관,https://www.guriyouth.go.kr/youth/200,(재)구리시청소년수련관,6814
+문화/복지/시군구회관,https://www.dgyouth.net/main/index.do,대구청소년수련원,6816
+문화/복지/시군구회관,https://www.danyang.go.kr/dyyouth/%EB%A9%94%EC%9D%B8,단양청소년문화의집,502
+문화/복지/시군구회관,https://www.internet.or.kr/,서울시립북부장애인종합복지관,1291
+문화/복지/시군구회관,https://www.gn.go.kr/artscenter/index.do,강릉아트센터,6511
+문화/복지/시군구회관,https://www.seogwipo.go.kr/local/daeryun/main.htm,대륜문화의집,505
+문화/복지/시군구회관,https://www.sancheong.go.kr/www/contents.do?key=231,덕산문화의집,506
+문화/복지/시군구회관,https://www.dsnfilmart.or.kr/,답십리영화미디어아트센터,509
+문화/복지/시군구회관,https://www.cnbre.go.kr/board/read.do?boNo=4055&mId=118&boBaNo=47,주산문화의집,519
+문화/복지/시군구회관,http://seogwipo.grandculture.net/seogwipo/multimedia/GC046P00616,보목문화의집,520
+문화/복지/시군구회관,https://damoa.jeju.kr/map/map.htm?code=_JEJU00000000381,봉개동문화의집,521
+문화/복지/시군구회관,http://cafe.daum.net/cul-house/,봉담문화의집,522
+문화/복지/시군구회관,http://www.gumicc.or.kr/,구미선산문화의집,490
+문화/복지/시군구회관,https://www.gimhae.go.kr/yes/05560/05648/05651.web,내외문화의집,497
+문화/복지/시군구회관,http://www.nowonblind.or.kr/Home/Index,서울특별시립 노원시각장애인복지관(맹인점자복지회관도서관),854
+문화/복지/시군구회관,http://geochang.kccf.or.kr/,거창문화원,4550
+문화/복지/시군구회관,https://www.changwon.go.kr/cwportal/gu/11101/12371/12655.web,웅동문화의집,461
+문화/복지/시군구회관,http://www.ha-an.com/,하안문화의집,559
+문화/복지/시군구회관,http://www.damyang.go.kr/index.damyang?contentsSid=1,담양문화회관,1640
+문화/복지/시군구회관,http://www.jeongnip.or.kr/,정립회관,2543
+문화/복지/시군구회관,http://www.ulju.ulsan.kr/,울주군청,6045
+문화/복지/시군구회관,http://www.4000cc.or.kr/,사천문화원,1307
+문화/복지/시군구회관,https://ujbcc.or.kr/,의정부문화원,6700
+문화/복지/시군구회관,https://www.gumi.go.kr/artsgd/main.do,강동문화복지회관,4880
+문화/복지/시군구회관,http://www.cnkccf.or.kr/seosan.do,서산문화원,4668
+문화/복지/시군구회관,http://www.cwcf.or.kr/main/main.asp,진해구민회관,2558
+문화/복지/시군구회관,http://www.burak21.or.kr/,부락종합사회복지관,1246
+문화/복지/시군구회관,https://www.nyj.go.kr/rent/service/searchroad/1/NYJ02,화도수동행정복지센터,6804
+문화/복지/시군구회관,https://www.chilgok.go.kr/portal/contents.do?mId=0410060301,칠곡군교육문화회관,6810
+문화/복지/시군구회관,https://www.jejusi.go.kr/vill/yeon.do,연동문화의집,451
+문화/복지/시군구회관,https://www.dangjin.go.kr/dj1388/sub03_00.do,당진청소년문화의집,2885
+문화/복지/시군구회관,http://www.ds1.or.kr/,동심원,1145
+문화/복지/시군구회관,http://www.jjcc.or.kr/,진주문화원,1255
+문화/복지/시군구회관,https://www.rehabcenter.or.kr:450/,부산광역시장애인종합복지관,1259
+문화/복지/시군구회관,http://www.sgnc.or.kr/,강남문화원,1022
+문화/복지/시군구회관,https://www.gn.go.kr/www/contents.do?key=2365,강릉문화의집,1065
+문화/복지/시군구회관,https://www.seogwipo.go.kr/youths/pyoseon/index.htm,표선청소년문화의집,555
+문화/복지/시군구회관,http://cafe.daum.net/7393547/,풍기문화의집,556
+문화/복지/시군구회관,https://www.culture.go.kr/space/facilityView.do?seq=486&prfplcSn=0&sido=,관촌문화의집,486
+문화/복지/시군구회관,http://www.afa.ac.kr/user/indexSub.action?codyMenuSeq=46639&siteId=afa&menuUIType=top,성무문화관,1508
+문화/복지/시군구회관,http://www.iccw.or.kr/,인천아동복지종합센터,1525
+문화/복지/시군구회관,https://www.culture.go.kr/space/facilityView.do?seq=1527&prfplcSn=0&sido=,이천시민회관,1527
+문화/복지/시군구회관,https://blog.naver.com/inhoo8800,인후문화의집,467
+문화/복지/시군구회관,http://www.ilgokycc.kr/,일곡청소년문화의집,468
+문화/복지/시군구회관,https://lll.gm.go.kr/lll/index.do,광명시평생학습원,6498
+문화/복지/시군구회관,https://www.crezone.net/?resource=%ED%95%98%EA%B7%80-%EB%AC%B8%ED%99%94%EC%9D%98%EC%A7%91,하귀문화의집,557
+문화/복지/시군구회관,https://lib.haenam.go.kr/main/sub.php?mno=18,해남문화의집,563
+문화/복지/시군구회관,https://www.changwon.go.kr/cwportal/gu/11100/12102/12174.web,내서문화의집,496
+문화/복지/시군구회관,https://www.gg.go.kr/woman/main.do,경기도북부여성비전센터,1052
+문화/복지/시군구회관,https://www.jincheon.go.kr/site/welfare/sub.do?menukey=1017,진천종합사회복지관,6539
+문화/복지/시군구회관,https://sm.seongnam.go.kr:10020/main/index.asp,성남문화의집,432
+문화/복지/시군구회관,https://www.yangyang.go.kr/gw/portal/yyc_partinfo_facilities_center,양양문화복지회관,4548
+문화/복지/시군구회관,http://culture.uljusiseol.co.kr/,울주문화의집,460
+문화/복지/시군구회관,http://www.yjcc.or.kr/,영주문화원,1685
+문화/복지/시군구회관,http://www.cjculturehouse.or.kr/,청주문화의집,544
+문화/복지/시군구회관,"https://map.naver.com/v5/entry/place/13437649?c=14075719.5150999,3928201.4496640,15,0,0,0,dh",자광원,1580
+문화/복지/시군구회관,http://www.jumong.or.kr/,주몽재활원,1749
+문화/복지/시군구회관,http://www.uswc4u.or.kr/,의정부노인복지관,1671
+문화/복지/시군구회관,http://www.galsan.or.kr/,갈산종합사회복지관,1654
+문화/복지/시군구회관,http://www.ep-silver.org/,은평노인종합복지관,1551
+문화/복지/시군구회관,http://www.geochang.go.kr/gcyouth/Index.do,거창청소년문화의집,1751
+문화/복지/시군구회관,https://www.okcc.or.kr/,옥천문화원,1548
+문화/복지/시군구회관,https://blog.naver.com/ygmunhwa,역곡문화의집,6401
+문화/복지/시군구회관,http://www.culturehouse.kr/%ec%a0%84%ea%b5%ad-%eb%ac%b8%ed%99%94%ec%9d%98%ec%a7%91-%ed%98%84%ed%99%a9/,일도1동문화의집,6402
+문화/복지/시군구회관,http://www.culturehouse.kr/%ec%a0%84%ea%b5%ad-%eb%ac%b8%ed%99%94%ec%9d%98%ec%a7%91-%ed%98%84%ed%99%a9/,해안동문화의집,6403
+문화/복지/시군구회관,https://www.gyeyang.go.kr/open_content/dong/?dong=32,계양2동 생활문화센터,7693
+문화/복지/시군구회관,http://raphael1004.co.kr/index,여주 라파엘의집,1913
+문화/복지/시군구회관,http://www.jeonju1318.or.kr/,전주청소년문화의 집,1613
+문화/복지/시군구회관,http://www.ascc.or.kr/,안성문화원,4660
+문화/복지/시군구회관,http://www.myculturecenter.or.kr/,밀양청소년문화의집,515
+문화/복지/시군구회관,http://www.shinmok.or.kr/,신목종합사회복지관,1937
+문화/복지/시군구회관,http://www.sokcho-culture.com,속초문화원,1920
+문화/복지/시군구회관,https://www.ilec.go.kr/,인천광역시교육청평생학습관,6014
+문화/복지/시군구회관,https://www.culture.go.kr/space/facilityView.do?seq=457&prfplcSn=0&sido=,용담2동문화의집,457
+문화/복지/시군구회관,http://www.hs-culture.or.kr/,횡성문화원,1212
+문화/복지/시군구회관,http://www.heymyung.org/,혜명보육원,1474
+문화/복지/시군구회관,https://www.jejusi.go.kr/vill/ido2.do,이도2동문화의집,465
+문화/복지/시군구회관,http://senior.bucheon4u.kr/senior/seniorWelfareAgency/seniorWelfareAgency03/seniorWelfareAgency03_1.jsp,부천시오정노인복지관,1676
+문화/복지/시군구회관,https://www.silverwelfare.or.kr/,영등포노인종합복지관,1906
+문화/복지/시군구회관,http://www.yurak.or.kr/kor/main/,유락종합사회복지관,1689
+문화/복지/시군구회관,http://www.gongju.go.kr/,공주시청,1108
+문화/복지/시군구회관,http://www.namwoncc.org/,남원문화원,1110
+문화/복지/시군구회관,http://www.ssswc.or.kr/,산성종합사회복지관,1839
+문화/복지/시군구회관,http://www.homelesshot.or.kr/,인천내일을여는집,1652
+문화/복지/시군구회관,http://www.phw.or.kr/,평화원,1050
+문화/복지/시군구회관,https://lib.jbe.go.kr/necc,남원교육문화회관,924
+문화/복지/시군구회관,http://www.hyojason.or.kr/,부산동구노인복지관,1247
+문화/복지/시군구회관,https://cccc.or.kr/,춘천문화원,1297
+문화/복지/시군구회관,https://www.bwyf.or.kr/woman/index.do,부천시여성회관,1281
+문화/복지/시군구회관,http://www.suwonsarang.com/,수원문화원,1266
+문화/복지/시군구회관,http://www.socc.or.kr/,서초문화원,2869
+문화/복지/시군구회관,http://www.dosolyouth.com/,도솔청소년문화센터,1633
+문화/복지/시군구회관,http://www.nlh.or.kr/,새생명의집,1425
+문화/복지/시군구회관,https://www.lifelineseoul.or.kr/,생명의전화종합사회복지관,1432
+문화/복지/시군구회관,http://www.hssamo.or.kr/,혜성원,1472
+문화/복지/시군구회관,http://www.bwc.ac.kr/sch/index.asp,부산여자대학 다촌문화관,1264
+문화/복지/시군구회관,http://www.shcc.or.kr/,시흥문화원,1233
+문화/복지/시군구회관,http://www.jcyouth.kr/,제천청소년문화의집,539
+문화/복지/시군구회관,https://www.haelim.or.kr/,부천혜림원,1475
+문화/복지/시군구회관,http://www.jongno.or.kr/,종로종합사회복지관,1484
+문화/복지/시군구회관,https://geonhome.or.kr/,지온보육원,1748
+문화/복지/시군구회관,http://www.salesio.or.kr/,살레시오의집,1344
+문화/복지/시군구회관,http://jjcp.or.kr/korean/SubPage.php?CID=pages/int01.php,삼천문화의집 전시실,1353
+문화/복지/시군구회관,http://www.mwyouth.org/,망원청소년문화센터(마포아동복지관),1171
+문화/복지/시군구회관,http://www.song-pa.or.kr,송파노인종합복지관 대강당,2862
+문화/복지/시군구회관,http://bukbu.seoulwomanup.or.kr/,서울시북부여성발전센터,1290
+문화/복지/시군구회관,http://culture.wanju.go.kr/index.wanju,완주문화의집,455
+문화/복지/시군구회관,http://wp.incheon.go.kr,인천여성의광장,2069
+문화/복지/시군구회관,http://www.daeduknoin.com/,대덕노인종합복지회관,1967
+문화/복지/시군구회관,http://www.haksanculture.or.kr/,남구학산문화원,1655
+문화/복지/시군구회관,http://www.holtilsan.or.kr/,홀트일산복지타운,1469
+문화/복지/시군구회관,http://www.sungsim1.or.kr/,성심원,1341
+문화/복지/시군구회관,http://www.yusw.or.kr/,용운종합사회복지관,1152
+문화/복지/시군구회관,http://www.xn--q20b93roljctocfb.kr/,하남문화원,558
+문화/복지/시군구회관,https://www.dongnae.go.kr/culture/index.dongnae,동래문화회관 전시실,5370
+문화/복지/시군구회관,https://sm.seongnam.go.kr:10020/house2/sub06.asp,서현문화의집,433
+문화/복지/시군구회관,https://www.daedeok.go.kr/dpt/goContents.do?link=/dpt/dpt05/DPT05010402_05&menuId=DPT0501040205,송촌문화의집,436
+문화/복지/시군구회관,https://www.grandculture.net/sunchang/toc/GC05901388,순창문화의집,437
+문화/복지/시군구회관,http://lifestudy.yangcheon.go.kr/,양천구평생학습관,449
+문화/복지/시군구회관,https://www.hscc.or.kr/,화성문화원,1210
+문화/복지/시군구회관,http://www.gpmunhwa.or.kr/,군포문화원,1111
+문화/복지/시군구회관,http://www.gcculture.or.kr/,김천문화원,1056
+문화/복지/시군구회관,http://gto.or.kr/,경기관광공사,1047
+문화/복지/시군구회관,http://www.cnkccf.or.kr/gongju.do,공주문화원,1060
+문화/복지/시군구회관,http://www.seoulraphayel.org/,라파엘의 집,1162
+문화/복지/시군구회관,https://hnjumin.com/,향남문화의집,564
+문화/복지/시군구회관,http://www.ddcc.or.kr/,대덕문화원,1154
+문화/복지/시군구회관,https://www.dobong.or.kr/main/index.php,도봉문화원,1155
+문화/복지/시군구회관,http://www.wflower.or.kr/,들꽃마을,1158
+문화/복지/시군구회관,http://cafe.daum.net/cbdo,추부문화의집,546
+문화/복지/시군구회관,http://www.becc.or.kr/,보은문화원,1242
+문화/복지/시군구회관,http://www.gmculture.net/,광명문화의집,487
+문화/복지/시군구회관,https://www.bwyf.or.kr/bwycenter/index.do,부천여성청소년센터,1285
+문화/복지/시군구회관,https://www.sosabon.or.kr/,부천종합사회복지관,1286
+문화/복지/시군구회관,http://www.3dukwon.com/,삼덕원,1347
+문화/복지/시군구회관,http://blog.daum.net/_blog/BlogTypeMain.do?blogid=0gFJa&btype=0&navi=0,삼정원,1350
+문화/복지/시군구회관,http://masanculture.or.kr,마산문화원,1169
+문화/복지/시군구회관,http://seobu.seoulwomanup.or.kr/index.jsp,서부 여성발전센터,1443
+문화/복지/시군구회관,https://www.ep.go.kr/www/contents.do?key=3663,서부장애인복지관,1444
+문화/복지/시군구회관,http://www.fdca.or.kr/,사단법인 한국장애인문화예술단체총연합회,6454
+문화/복지/시군구회관,http://www.cc2000.or.kr/,이천문화원,1192
+문화/복지/시군구회관,http://www.hansolwelfare.or.kr/,한솔종합복지관,1311
+문화/복지/시군구회관,http://www.ssoul.org/,영등포청소년문화의 집,1476
+문화/복지/시군구회관,http://www.skjsenior.org/,성가정노인종합복지관,1695
+문화/복지/시군구회관,http://www.johncwc.or.kr/,춘천시립복지관,1619
+문화/복지/시군구회관,http://www.ept.or.kr/,에바다장애인종합복지관,1942
+문화/복지/시군구회관,https://cafe.daum.net/gsc3377,광산생활문화센터,7698
+문화/복지/시군구회관,https://ifac.or.kr/7tong/,인천생활문화센터 칠통마당,7697
+문화/복지/시군구회관,https://cafe.naver.com/solmarusms,솔마루생활문화센터,7694
+문화/복지/시군구회관,https://www.jejusi.go.kr/vill/samdo2.do,삼도2동문화의집,426
+문화/복지/시군구회관,http://www.westrc.or.kr/,충청남도서부장애인종합복지관,1660
+문화/복지/시군구회관,https://band.us/band/69447857,계곡생활문화센터,7750
+문화/복지/시군구회관,https://www.culture.go.kr/space/facilityView.do?seq=7749&prfplcSn=0&sido=,문내면생활문화센타,7749
+문화/복지/시군구회관,https://blog.naver.com/cfsc2019,생활문화센터 영동1번지,7748
+문화/복지/시군구회관,https://www.culture.go.kr/space/facilityView.do?seq=7746&prfplcSn=0&sido=,생활문화센터,7746
+문화/복지/시군구회관,https://www.culture.go.kr/space/facilityView.do?seq=7744&prfplcSn=0&sido=,정읍시생활문화센터,7744
+문화/복지/시군구회관,http://www.jeonjuculture.or.kr/ua/main/,우아생활문화센터,7743
+문화/복지/시군구회관,http://i-shalom.or.kr/,안산 평화의집,1740
+문화/복지/시군구회관,https://www.geumsan.go.kr/gsc/,금산문화의집,491
+문화/복지/시군구회관,http://sharejeju.net/resources/cate014.htm?act=view&seq=225,하북문화의집 전기차충전소,7939
+문화/복지/시군구회관,http://www.cnkccf.or.kr/seocheon.do,서천문화원,1850
+문화/복지/시군구회관,http://www.seoulrehab.or.kr/,서울장애인종합복지관,1853
+문화/복지/시군구회관,http://www.gnwelfare.org/,평안의 집,1736
+문화/복지/시군구회관,http://www.9ro.or.kr/,구로종합사회복지관,1808
+문화/복지/시군구회관,http://www.hssenior.or.kr/,화성남부노인복지관,1464
+문화/복지/시군구회관,http://www.josephmaul.org/,전의요셉의집,1828
+문화/복지/시군구회관,http://plays.or.kr/xe/,한국연극인복지재단,2671
+문화/복지/시군구회관,https://www.pcy.or.kr/pyc/main.php,문산청소년문화의 집,1522
+문화/복지/시군구회관,http://www.csbl.or.kr/,충청남도서부평생학습관,621
+문화/복지/시군구회관,https://www.culture.go.kr/space/facilityView.do?seq=7943&prfplcSn=0&sido=,남원청소년문화의집,7943
+문화/복지/시군구회관,https://www.nojiculture.kr/introduce/culture/share.do,무릉농어촌문화의집,7942
+문화/복지/시군구회관,https://www.culture.go.kr/space/facilityView.do?seq=7941&prfplcSn=0&sido=,신촌문화의집,7941
+문화/복지/시군구회관,http://www.changsenior.org/,창동노인복지센터,1659
+문화/복지/시군구회관,https://www.ilsansenior.org/,일산노인종합복지관,1389
+문화/복지/시군구회관,http://www.ilec.go.kr/,갤러리나무,6274
+문화/복지/시군구회관,https://www.gymadang.or.kr/index.php,고양생활문화센터 아람마당,7706
+문화/복지/시군구회관,https://www.ucf.or.kr:478/uljulife/,울주생활문화센터,7704
+문화/복지/시군구회관,https://ublcc.com/,울산북구생활문화센터,7703
+문화/복지/시군구회관,https://www.daejeon.go.kr/dma/dmaContentsHtmlView.do?menuSeq=6072,대전시립미술관 생활문화센터,7701
+문화/복지/시군구회관,http://jccc.kr/,전일생활문화센터,7699
+문화/복지/시군구회관,https://www.smalllibrary.org/main/index,우도작은도서관,7766
+문화/복지/시군구회관,https://www.jinju.go.kr/00135/01110/03690.web,갤러리 진심 1949,6380
+문화/복지/시군구회관,https://culture.gys.or.kr/,고양문화의집,6400
+문화/복지/시군구회관,https://cafe.naver.com/oedoculturalcenter,외도동생활문화센터,7765
+문화/복지/시군구회관,https://blog.naver.com/hadongblog/222674123616,악양생활문화센터,7764
+문화/복지/시군구회관,https://blog.naver.com/seongho2020/222712928130,성호생활문화센터,7763
+문화/복지/시군구회관,https://www.namhae.go.kr/sports/facility/List.do?category=culture&section=lifecenter&pageCd=RE0305000000&siteGubun=reserve,남해생활문화센터,7760
+문화/복지/시군구회관,http://www.grandculture.net/daegu/toc/GC40005721,대명생활문화센터,7691
+문화/복지/시군구회관,https://www.bsjunggu.go.kr/tour/index.junggu?menuCd=DOM_000000208001001000&link=success&cpath=%2Ftour,40계단문화관 생활문화센터,7690
+문화/복지/시군구회관,http://kangkangee.com/index.php/culturecenter/,깡깡이생활문화센터,7689
+문화/복지/시군구회관,https://www.suyeong.go.kr/tour/index.suyeong?menuCd=DOM_000001105003003000,구락생활문화센터,7688
+문화/복지/시군구회관,https://www.bsseogu.go.kr/index.bsseogu?menuCd=DOM_000000104007003001,동대신3동생활문화센터,7687
+문화/복지/시군구회관,https://blog.naver.com/doosong59,두송생활문화센터,7685
+문화/복지/시군구회관,https://www.culture.go.kr/space/facilityView.do?seq=7722&prfplcSn=0&sido=,한반도생활문화센터,7722
+문화/복지/시군구회관,https://www.gbgs.go.kr/open_content/sportslife/page.do?mnu_uid=5619&,경산생활문화센터,7753
+문화/복지/시군구회관,https://bitown.or.kr/bitown/index.do,빛고을노인건강타운 문화관 2층 공연장,6674
+문화/복지/시군구회관,https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=a8fccef0-4440-4ebf-befd-79815d4deeda,구룡포생활문화센터 아라예술촌,7758
+문화/복지/시군구회관,https://www.gitle.or.kr/main/organInfo/view.do?menu_idx=77&ord_cd=2019032800000379,영덕생활문화센터,7757
+문화/복지/시군구회관,http://www.artgeumsu.or.kr/,성주생활문화센터,7756
+문화/복지/시군구회관,https://www.culture.go.kr/space/facilityView.do?seq=7755&prfplcSn=0&sido=,상주시생활문화센터,7755
+문화/복지/시군구회관,https://blog.naver.com/gw8700/223026011446,군위군생활문화센터,7754
+문화/복지/시군구회관,https://hwasunex.clickn.co.kr/,화순군생활문화센터,7751
+문화/복지/시군구회관,https://blog.naver.com/taeanblog/221497904507,태안생활문화센터,7734
+문화/복지/시군구회관,http://www.lifebaebang.com/main/,배방생활문화센터,7733
+문화/복지/시군구회관,https://www.cnkccf.or.kr/buyeo/kor/main.do,부여생활문화센터,7731
+문화/복지/시군구회관,https://cnc.cacf.or.kr/main/html/sub01/01.html?mode=V&mng_no=2128,웅천생활문화센터,7730
+문화/복지/시군구회관,https://cafe.naver.com/cjlife,충주생활문화센터,7729
+문화/복지/시군구회관,https://blog.naver.com/jidongcreation,창룡마을 창작센터,7712
+문화/복지/시군구회관,https://www.bcf.or.kr/bcc/main/view,소사생활문화센터,7711
+문화/복지/시군구회관,https://www.bcf.or.kr/bcc/main/view,오정생활문화센터,7710
+문화/복지/시군구회관,https://www.facebook.com/ddcliving,동두천생활문화센터,7709
+문화/복지/시군구회관,https://www.gcf.or.kr/main/content/view.do?sn=46,월곶생활문화센터,7708
+문화/복지/시군구회관,https://www.gymadang.or.kr/bbs/hosu.php,고양생활문화센터 호수마당,7707
+문화/복지/시군구회관,http://www.jeonjuculture.or.kr/samcheon/main/,삼천생활문화센터,7739
+문화/복지/시군구회관,https://culture.wanju.go.kr/index.wanju?menuCd=DOM_000000101005000000,구이생활문화센터,7738
+문화/복지/시군구회관,https://www.youtube.com/channel/UCeviNw0P6cZ-Oy2MC5Liyig,부안생활문화센터,7737
+문화/복지/시군구회관,https://blog.naver.com/culturegimje,김제생활문화센터 김제점,7736
+문화/복지/시군구회관,https://www.dbchangko.org/,청주생활문화센터,7728
+문화/복지/시군구회관,https://blog.naver.com/lifenculture/220601100319,괴산생활문화센터,7727
+문화/복지/시군구회관,https://blog.naver.com/pc_happy700/222588926779,달빛생활문화센터,7726
+문화/복지/시군구회관,https://www.cccf.or.kr/Home/H20000/H20200/H20203/html,아르숲 생활문화센터,7725
+문화/복지/시군구회관,http://wjccc.or.kr/,원주생활문화센터,7724
+문화/복지/시군구회관,https://blog.naver.com/topgochang/223031228294,고창생활문화센터,7735
+문화/복지/시군구회관,https://www.culture.go.kr/space/facilityView.do?seq=7715&prfplcSn=0&sido=,현덕생활문화센터,7715
+문화/복지/시군구회관,http://www.yicf.or.kr/bojung,보정역 생활문화센터,7714
+문화/복지/시군구회관,https://www.culture.go.kr/space/facilityView.do?seq=7721&prfplcSn=0&sido=,방산면 생활문화센터,7721
+문화/복지/시군구회관,https://www.culture.go.kr/space/facilityView.do?seq=7720&prfplcSn=0&sido=,동면생활문화센터,7720
+문화/복지/시군구회관,https://blog.naver.com/dhlcc,한국예총 동해시지부,7718
+문화/복지/시군구회관,https://www.gncaf.or.kr/contents.asp?page=346,임당생활문화센터,7717
+문화/복지/시군구회관,https://living.hcf.or.kr/,화성시생활문화센터,7716
+문화/복지/시군구회관,https://www.seogucc.or.kr/,서구문화원,4531
+문화/복지/시군구회관,https://ypcf.or.kr/,양평문화재단,8110
+문화/복지/시군구회관,http://www.bgable.kr/munhwa.php,각화문화의집,4688
+문화/복지/시군구회관,http://lib.eplib.or.kr/small_lib/gh06.asp,갈현1동문화의집문고,7924
+문화/복지/시군구회관,https://www.epyouth.org/,은평구청소년문화의집,7923
+문화/복지/시군구회관,https://www.busanjin.go.kr/jeonpo1/index.busanjin,전포생활문화센터,7681
+문화/복지/시군구회관,http://1918.bscf.or.kr/,한성1918 부산생활문화센터,7680
+문화/복지/시군구회관,https://www.geumjeong.go.kr/dong/index.geumj?menuCd=DOM_000001003001003000,섯골생활문화센터,7676
+문화/복지/시군구회관,http://www.ccasc.or.kr/,서울생활문화센터 체부,7674
+문화/복지/시군구회관,https://epccc.efac.or.kr/,은평생활문화센터 모여락,7673
+문화/복지/시군구회관,http://www.grandculture.net/yangsan/toc/GC01400469,삼성 문화의집,7938
+문화/복지/시군구회관,https://jingyomoonjib.modoo.at/,진교청소년문화의집,7937
+문화/복지/시군구회관,http://tyyc.or.kr,통영시청소년문화의집,7936
+문화/복지/시군구회관,http://dong.jungnang.seoul.kr/dong/main.do?dong=02,면목2동주민자치센터,530
+문화/복지/시군구회관,http://www.hdmunhwa.org/,흥덕문화의집,574
+문화/복지/시군구회관,https://www.culture.go.kr/space/facilityView.do?seq=7672&prfplcSn=0&sido=,가산생활문화센터,7672
+문화/복지/시군구회관,https://www.songpa.go.kr/culture/detailInfo.do?resrceCd=TR0175-1036005&sc1=TR0175&key=3819,잠실생활문화지원센터,7671
+문화/복지/시군구회관,http://www.jeonjuculture.or.kr/inhoo/main/,인후생활문화센터,7742
+문화/복지/시군구회관,http://www.jeonjuculture.or.kr/hyoja/main/,효자생활문화센터,7741
+문화/복지/시군구회관,http://www.jeonjuculture.or.kr/jinbuk/main/,진북생활문화센터,7740
+문화/복지/시군구회관,http://songwonart.org,송원아트센터,5038
+문화/복지/시군구회관,https://xn--cs0bw61c.com/,대구시청소년문화의집 꼼지락발전소,8163
+문화/복지/시군구회관,https://www.jfac.or.kr/site/main/content/changsin01,창신소통공작소,8176
+문화/복지/시군구회관,https://www.gangnam.go.kr/office/longlearn/contents/longlearn_academy/1/view.do?mid=longlearn_academy,일원평생학습센터 1층 갤러리,8159
+문화/복지/시군구회관,http://www.munhwahouse.or.kr/,북구문화의집,7927
+문화/복지/시군구회관,https://www.culture.go.kr/space/facilityView.do?seq=7932&prfplcSn=0&sido=,유구문화의집,7932
+문화/복지/시군구회관,https://www.facebook.com/jr6428380/?locale=ko_KR,장락청소년문화의집,7930
+문화/복지/시군구회관,https://www.ilcp.or.kr/user/space/view.php?sq=63,북도면사무소 생활문화센터,7696
+문화/복지/시군구회관,https://www.haman.go.kr/art.web,함안문화예술회관,1530
+문화/복지/시군구회관,https://www.culture.go.kr/space/facilityView.do?seq=7759&prfplcSn=0&sido=,하성단노을생활문화센터,7759
+문화/복지/시군구회관,https://www.sasang.go.kr/dong/index.sasang?menuCd=DOM_000001307001001000,감전생활문화센터,7684
+문화/복지/시군구회관,https://glife.ggcf.kr/,경기생활문화센터,7683
+문화/복지/시군구회관,https://blog.naver.com/bsdonggublog/222149773520,범일생활문화센터,7677
+문화/복지/시군구회관,https://blog.naver.com/sdmstory/222489985559,천연어울림 생활문화센터,7675
+문화/복지/시군구회관,,연일복지회관,11355
+문화/복지/시군구회관,,기린면종합복지회관,11396
+문화/복지/시군구회관,,서면종합복지회관,11491
+문화/복지/시군구회관,,방림면사무소 계촌출장소,11496
+문화/복지/시군구회관,https://www.usc.go.kr/facility/page.do;jsessionid=3B95FCBBD9B8F8BB194FD15DC6F2564F.tomcat01?mnu_uid=1964&,의성군종합복지관,11182
+문화/복지/시군구회관,https://gw8700.modoo.at/,군위군생활문화센터 2동,11403
+문화/복지/시군구회관,https://gw8700.modoo.at/,군위군생활문화센터 1동,11411
+문화/복지/시군구회관,,낭성면 복지회관,11269
+문화/복지/시군구회관,,표선리 마을복합문화센터,11518
+문화/복지/시군구회관,https://www.jeongeup.go.kr/index.jeongeup?menuCd=DOM_000000103006004000,정읍시여성문화관,11304
+문화/복지/시군구회관,http://www.xn--zb0byfp90b0wf9vhzsag56f2ma.kr/,선운교육문화회관,11218
+문화/복지/시군구회관,,진부문화복지센터,11667
+문화/복지/시군구회관,https://www.eshare.go.kr/UserPortal/Upv/UprResrcFacl/index.do?rsrc_no=CD22Q1408207,간동종합문화센터,11670
+문화/복지/시군구회관,http://www.yechong.or.kr/fo/main,대한민국예술인센터,12982
+문화/복지/시군구회관,https://www.shindang.or.kr/,신당종합사회복지관,10989
+문화/복지/시군구회관,https://www.hadong.go.kr/yeyak/01001/01014/01021.web,하동1970관,11698
+문화/복지/시군구회관,https://bike.bucheon.go.kr/site/main/index154,부천시자전거문화센터,11699
+문화/복지/시군구회관,https://www.taean.go.kr/kor/sub05_01_09_01.do,이원면종합복지회관,11336
+문화/복지/시군구회관,https://blog.naver.com/urcbusan/222483293281,좌천생활문화센터,7679
+문화/복지/시군구회관,http://www.hahoestay.com,감나무집,7934
+문화/복지/시군구회관,https://culture.wanju.go.kr/index.wanju?menuCd=DOM_000000101004000000,이서문화의집,7933
+문화/복지/시군구회관,https://www.facebook.com/people/%EC%A6%9D%ED%8F%89%EA%B5%B0%EC%B2%AD%EC%86%8C%EB%85%84%EB%AC%B8%ED%99%94%EC%9D%98%EC%A7%91/100082993387879/,증평청소년문화의집,7931
+문화/복지/시군구회관,http://www.panbu.kr/,판부문화의집,7929
+문화/복지/시군구회관,http://www.usn1318.com/,성남청소년문화의집,7928
+문화/복지/시군구회관,http://www.ysycc.kr,연수청소년문화의집,7926
+문화/복지/시군구회관,http://www.ysfac.or.kr/user/contents.php?sq=104,진달래생활문화센터,7695
+문화/복지/시군구회관,https://www.jnwelfare.or.kr/,동네생활연구소 한평,11776
+문화/복지/시군구회관,https://sslc.modoo.at/,서산생활문화센터,7732
+문화/복지/시군구회관,,임동종합복지회관,11569
+문화/복지/시군구회관,https://www.dbwc2017.or.kr/,도봉장애인종합복지관,13559

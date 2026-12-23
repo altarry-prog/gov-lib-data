@@ -1,12 +1,3489 @@
-﻿culGrpName,culHomeUrl,culName,resultCode,resultMsg,seq
-,,,00,정상입니다.,
-공연장,https://www.ntok.go.kr/ntok/main.do,국립극장,,,131
-공연장,,포스코건설 충주기술연구소 근처,,,13298
-공연장,,더같음,,,13302
-공연장,https://www.instagram.com/indie_jeju_zero,인디 [제주],,,13305
-공연장,,세운홀,,,13306
-공연장,,예술공간 찌펜타,,,13307
-공연장,https://www.pyeongtaek.go.kr/alrimi/contents.do?mid=0205000000,평택서부문화예술회관,,,6254
-공연장,https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e80d11ea-b4f2-499f-98e2-c25205334f38,덕진예술회관,,,23
-공연장,https://access.visitkorea.or.kr/ms/detail.do?cotId=40c54cd4-b88c-499c-ba51-0ebcf2fd0ed5,안동시청 대동관(구 안동시민회관),,,35
-공연장,https://www.oc.go.kr/www/contents.do?key=323&,옥천관성회관,,,48
+﻿culGrpName,culHomeUrl,culName,seq
+공연장,https://www.ntok.go.kr/ntok/main.do,국립극장,131
+공연장,,포스코건설 충주기술연구소 근처,13298
+공연장,,더같음,13302
+공연장,https://www.instagram.com/indie_jeju_zero,인디 [제주],13305
+공연장,,세운홀,13306
+공연장,,예술공간 찌펜타,13307
+공연장,https://www.pyeongtaek.go.kr/alrimi/contents.do?mid=0205000000,평택서부문화예술회관,6254
+공연장,https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e80d11ea-b4f2-499f-98e2-c25205334f38,덕진예술회관,23
+공연장,https://access.visitkorea.or.kr/ms/detail.do?cotId=40c54cd4-b88c-499c-ba51-0ebcf2fd0ed5,안동시청 대동관(구 안동시민회관),35
+공연장,https://www.oc.go.kr/www/contents.do?key=323&,옥천관성회관,48
+공연장,https://www.efac.or.kr/sub07/sub08.php,은평문화예술회관,54
+공연장,https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=8f5ba11c-36b6-40a5-bcd7-79ef43af8cc4,제천시문화회관,65
+공연장,https://tour.chungbuk.go.kr/www/selectTourCntnts.do?key=56&tourNo=343&searchMainSe=ATTR,보은문화예술회관,67
+공연장,"https://map.naver.com/v5/entry/place/38483157?c=14140656.8634241,4512898.1678410,15,0,0,0,dh",640아트타워,6031
+공연장,http://www.ewha.ac.kr,이화여자대학교 김영의홀,2339
+공연장,http://www.kopis.or.kr/por/db/prfplc/prfplcView.do?menuId=MNU_00021&mt10Id=FC001132,올림아트센터(구 스튜디오76),960
+공연장,https://www.facebook.com/pages/%EC%97%AC%EC%A3%BC%EC%84%B8%EC%A2%85%EA%B5%AD%EC%95%85%EB%8B%B9/282956701768141?fref=ts,세종국악당,79
+공연장,https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=f28d4a62-4775-4a90-aeb9-3e9c41d6aea1,진도향토문화회관,93
+공연장,https://www.smalltheater.or.kr/2025-%EC%84%9C%EC%9A%B8%ED%98%95-%EC%B0%BD%EC%9E%91%EA%B7%B9%EC%9E%A5/view/5416468,업스테이지(UP Stage),5794
+공연장,https://jiwooprojects.com/,루미나아트홀,5819
+공연장,https://dcaf.or.kr/web/index.do,대전예술가의집,4834
+공연장,http://ulsan.kbs.co.kr/,KBS홀 [울산],119
+공연장,http://changwon.kbs.co.kr/,KBS홀 [창원],120
+공연장,http://gongjuacc.or.kr,공주문예회관,8
+공연장,https://www.gimje.go.kr/art/index.gimje,김제문화예술회관,17
+공연장,https://blog.naver.com/sillaguy,초록마술극장,6036
+공연장,http://www.ktchamberhall.com/index.asp,KT체임버홀,5085
+공연장,https://www.snart.or.kr/main/content/view.do?sn=185,성남시 야외공연장,155
+공연장,https://www.yjfmc.or.kr/sub/content.asp?cIdx=49,양주문화예술회관,38
+공연장,https://osan.go.kr/arts/main.do,오산문화예술회관,931
+공연장,https://kopis.or.kr/mob/db/prfplcView.do?mt10Id=FC001814,북극곰소극장,5051
+공연장,https://www.facebook.com/pages/%EB%8F%99%ED%95%B4%EB%AC%B8%ED%99%94%EC%98%88%EC%88%A0%ED%9A%8C%EA%B4%80/516522335039320,동해문화예술회관,1146
+공연장,http://www.cphall.org/,세라믹팔레스홀,976
+공연장,http://www.smarts.or.kr/,상명아트센터,972
+공연장,https://blog.naver.com/theater0you,소극장공유(구. 키작은소나무극장),1010
+공연장,http://www.yemackarthall.com,예맥아트홀,961
+공연장,http://www.whoplus.net,열린극장,2302
+공연장,https://www.cccf.or.kr/home/reservation/space/art_center,춘천문화예술회관,1252
+공연장,https://www.instagram.com/hansung_arthall/,한성아트홀(구. 인켈아트홀),2335
+공연장,https://www.facebook.com/pages/%EB%8D%94%EC%94%A8%EC%96%B4%ED%84%B0/160642077410253,더 씨어터,2547
+공연장,http://www.jeongdong.or.kr/,국립정동극장,999
+공연장,https://www.cwcf.or.kr/facility/facility_315art.asp,3.15아트센터,1002
+공연장,http://www.pianosocietykorea.com/,이원아트홀,2461
+공연장,https://www.sangsangmadang.com/main/DC,KT&G 상상마당 대치아트홀,964
+공연장,http://globalplaza.knu.ac.kr/gp/#,경북대학교,1090
+공연장,http://www.sjbboys.com,SJ비보이극장(구. 비보이전용극장),4918
+공연장,http://www.yeosu.go.kr/contentsView.do?menuId=yeosu0355090000,진남문예회관,41
+공연장,https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0141104e-9703-4b86-8976-af6e45551b6a,예산문예회관,46
+공연장,https://alivehall.com/,얼라이브홀(구. 크랙홀),6051
+공연장,https://comedymaker.modoo.at/,정태호소극장 comedy maker,4930
+공연장,https://www.ntck.or.kr/ko/information/facilities,국립극단 [명동],941
+공연장,http://www.guroartsvalley.or.kr/,구로아트밸리,936
+공연장,http://hnu.kr/kor/main/,한남대학교 성지관,167
+공연장,https://culture.seoul.go.kr/culture/culture/cultureSpace/view.do?facCode=102208&menuNo=200119,공간 222,4974
+공연장,http://www.thezoom.kr/index.php,더 줌 아트센터,6049
+공연장,https://www.anseong.go.kr/tourPortal/namsadang/main.do,안성남사당공연장,6050
+공연장,https://culture.seoul.go.kr/culture/culture/cultureSpace/view.do?facCode=102193&menuNo=200119,엠스테이지(인사아트 프라자 갤러리),4822
+공연장,http://www.confucianland.com/,안동유교랜드 원형극장,4907
+공연장,http://www.charlottetheater.co.kr/,샤롯데씨어터,981
+공연장,http://www.mtheater.co.kr/,M극장,4805
+공연장,https://www.ks.ac.kr,경성대학교 콘서트홀,4
+공연장,http://ac.gyeryong.go.kr/html/kr/index.html,계룡문화예술의전당,2388
+공연장,http://www.veloso.co.kr/,벨로주 [홍대] (구. 왓에버),2484
+공연장,http://www.instagram.com/jongnotheatre,종로예술극장,5822
+공연장,https://www.gwnu.ac.kr/kr/7887/subview.do,강릉원주대학교 해람문화관,122
+공연장,"https://map.naver.com/v5/entry/place/21341996?c=14215558.8813232,4594803.0926685,15,0,0,0,dh",화천문화예술회관,116
+공연장,https://blog.naver.com/citizen_hall_kwj,광주시민회관,129
+공연장,http://www.songpa.go.kr/user.kdf?a=songpa.culture.play.CultureApp&c=1001&cul_title=1&cate_id=AM0302001000,서울놀이마당,153
+공연장,http://www.daeguoperahouse.org/,대구오페라하우스,1131
+공연장,http://www.youngsanarthall.com/rb/,영산아트홀,1007
+공연장,https://www.sdfac.or.kr/,소월아트홀(성동문화회관),986
+공연장,http://www.uac.or.kr,의정부예술의전당,995
+공연장,https://www.sjac.or.kr/culture/main/view,세종문화예술회관,3295
+공연장,https://www.facebook.com/primearthall,프라임아트홀,1237
+공연장,https://www.mfac.or.kr/,마포아트센터,1172
+공연장,http://insight.kbinsure.co.kr/brand/kb-art-hall/,KB아트홀,1180
+공연장,https://www.junggu.seoul.kr/tour/content.do?cmsid=4869&contentId=3792,이화여고 100주년 기념관,6130
+공연장,https://www.instagram.com/ensemblian/,앙상블리안,6134
+공연장,https://artistgroup.modoo.at/,동서울아트홀,6136
+공연장,https://www.sfac.or.kr/site/SFAC_KOR/09/10911010000002021111611.jsp,서울문화재단 대학로극장 쿼드,13067
+공연장,,DOT [수원],13068
+공연장,https://www.instagram.com/imagineatre.company,상상만발극장,13069
+공연장,,레드포인트,13073
+공연장,https://www.yicf.or.kr/,죽전야외음악당,6145
+공연장,https://blog.naver.com/daham2116/221922893692,작은극장 다함,5797
+공연장,http://www.baek.co/,백지장 [신도림 지하철],6260
+공연장,https://busanmbc.co.kr/,MBC드림홀 [부산] (구. MBC삼주아트홀),6261
+공연장,,문화영토 소극장판 [전주],2340
+공연장,https://www.artgy.or.kr/oulim/location.aspx,고양어울림누리,1064
+공연장,https://blog.naver.com/pepe519,소나무예술극장,1074
+공연장,http://art.cng.go.kr,창녕문화예술회관,2172
+공연장,http://www.snart.or.kr,성남아트센터,1045
+공연장,https://www.ihyunjang.com/,현장아트홀,1054
+공연장,http://www.yedam.or.kr/Page/Index/90,예담아트홀,1076
+공연장,https://www.jeju.go.kr/culture/art/cultureFacilities/facilitiesData/facilitiesData01.htm,제주 탑동해변공연장,160
+공연장,http://www.kaist.ac.kr/kr/,한국과학기술원,166
+공연장,http://bezzang-e.com/,베짱이홀,4911
+공연장,https://naver.me/5fnv65AM,레미어린이극장 [울산진장],6052
+공연장,http://gbgs.go.kr/special/civic/index.do,경산시민회관,2466
+공연장,http://www.gysiseol.or.kr/culturebuilding/main/index.php,계양문화회관,5
+공연장,http://blog.naver.com/youtheater,봉평달빛극장,982
+공연장,http://art.hcf.or.kr/,유앤아이센터,1077
+공연장,http://www.kopis.or.kr/por/db/prfplc/prfplcView.do?menuId=MNU_00021&mt10Id=FC000741,윈씨어터(구. 대학로갈갈이홀),1016
+공연장,http://www.seocho.go.kr/site/seocho/04/10404021401002015070703.jsp,서초문화예술회관(구. 서초구민회관),5482
+공연장,http://www.linkartscenter.com/,링크아트센터,5155
+공연장,http://www.weneart.com/,건국대학교 새천년관,1072
+공연장,http://www.nonsan.go.kr/arthall/,논산아트센터(구. 논산문화예술회관),1178
+공연장,http://kontentz.kr/,콘텐츠박스(구. 르메이에르 씨어터),2195
+공연장,http://www.hnart.or.kr/,하남문화예술회관,1226
+공연장,https://www.pcfac.or.kr/,포천반월아트홀,1228
+공연장,https://theater.arko.or.kr/customerservice/notice/236587,아르코꿈밭극장,1313
+공연장,https://blog.naver.com/mcc1612,해피씨어터,1378
+공연장,http://art.haenam.go.kr/,해남문화예술회관,1296
+공연장,https://www.hygn.go.kr/art.web,함양문화예술회관,2170
+공연장,http://www.sori21.co.kr/,한국소리문화의전당,1295
+공연장,http://www.ibhotel.com/,호텔 인터불고 엑스코,9469
+공연장,http://www.chu.ac.kr/organization/02organization/main/index.php,한라아트홀,1224
+공연장,https://www.facebook.com/acen2000,하늘바람소극장,2324
+공연장,https://www.ucf.or.kr:478/uljuart/index.html,울주문화예술회관,2038
+공연장,https://naver.me/5U1pc22s,레미어린이극장 [광주수완],6054
+공연장,https://magiccompany.modoo.at/,드림팩토리,6057
+공연장,http://www.artdragon.co.kr/,공연예술소극장 용(오거리소극장),6059
+공연장,https://www.searts.co.kr/,성음아트센터,6060
+공연장,http://cafe.daum.net/backunarthall,포스코광양백운아트홀,86
+공연장,http://www.ssartpia.kr/,수성아트피아,1126
+공연장,https://woosongart.wsu.ac.kr/main/index.jsp,우송예술회관,1133
+공연장,https://www.instagram.com/yoondang_arthall/,윤당아트홀,1184
+공연장,https://www.semyung.ac.kr/act/sub01_05_01.do,민송아트홀 (구. 브로드웨이아트홀),4788
+공연장,https://blog.naver.com/dramaplant,문화예술전용극장CT,1205
+공연장,https://www.gangjin.go.kr/arthall/index.php,강진아트홀,92
+공연장,http://www.bccenter.or.kr/,부산가톨릭센터,1012
+공연장,https://kdjcenter.gjto.or.kr/,김대중컨벤션센터,2035
+공연장,https://www.namwon.go.kr/index.do?menuCd=DOM_000000203001006023,지리산소극장,3373
+공연장,https://gjart.gwangju.go.kr/,광주예술의전당,1083
+공연장,http://www.rollinghall.co.kr,롤링홀,2107
+공연장,http://www.bexco.co.kr/,벡스코 (BEXCO),1256
+공연장,http://www.inartplatform.kr/,인천아트플랫폼,2375
+공연장,https://www.mokwon.ac.kr/site/view/html/sub05/0517.html#subnav,목원대학교,1190
+공연장,http://home.kepco.co.kr/kepco/AR/main.do?menuCd=FN10,한전아트센터,1215
+공연장,https://www.museum.go.kr/site/main/home,국립중앙박물관 극장 용,3567
+공연장,http://www.gochanggut.kr/,고창농악전수관,5480
+공연장,https://www.ansan.go.kr/tourinfo/common/cntnts/selectContents.do?cntnts_id=C0002025,안산문화예술의전당,1239
+공연장,https://hursootheater.modoo.at/,허수아비소극장,5022
+공연장,http://busan.kbs.co.kr/index.html,KBS홀 [부산],118
+공연장,https://www.gcuc.or.kr/fmcs/29,과천시민회관,3299
+공연장,https://www.facebook.com/pages/%EB%8C%80%ED%95%99%EB%A1%9C%EA%B3%B5%EA%B0%84%EC%95%84%EC%9A%B8/110742659044139,공간아울,2272
+공연장,http://www.smu.ac.kr/,상명아트홀,1361
+공연장,"https://map.naver.com/v5/search/%EB%AC%B8%ED%99%94%EC%9D%BC%EB%B3%B4%ED%99%80/place/12984846?c=14133620.6339159,4518436.0000814,15,0,0,0,dh&placePath=%3Fentry%253Dbmp",문화일보홀,1206
+공연장,http://www.yangcheon.go.kr/art/art/main.do,양천문화회관,1272
+공연장,https://buamart.com/,부암아트홀,1275
+공연장,https://www.cheongju.go.kr/ktour/selectClturCntnts2019View.do?key=20401&clturCntntsNo=2064,소명아트홀,4897
+공연장,https://www.instagram.com/pinetree_theater/,파인트리 시어터,5055
+공연장,https://e-archive.bscf.or.kr/23_db/db_view.php?part=f&idx=35,일터 소극장,1388
+공연장,https://jiwooprojects.com/,올웨이즈씨어터,1391
+공연장,http://www.playdb.co.kr/placedb/PlacedbInfo.asp?PlacecCD=263,틴틴홀,1404
+공연장,https://daeguartscenter.or.kr/index.do?menu_id=00001544,대구문화예술회관,2310
+공연장,https://www.nowonarts.kr/html/,노원문화예술회관,2166
+공연장,http://ycac.yonsei.ac.kr/,연세대학교 백주년기념관,43
+공연장,,부전교회,13536
+공연장,https://www.instagram.com/t_t_c_c_/,ttcc room(테이크 더 커튼콜),13537
+공연장,https://www.mokpo.go.kr/art/,목포문화예술회관,29
+공연장,https://kart2017.modoo.at/?link=aiuu1xku,케이아트 디딤홀,5720
+공연장,https://blog.naver.com/spacebaum,스페이스바움,5685
+공연장,https://www.high1.com/www/contents.do?key=1813,하이원 그랜드호텔(강원랜드),6151
+공연장,https://blog.naver.com/nadatheater,나다소극장,6139
+공연장,https://ansanart1.modoo.at/,NC소극장 [안산고잔],6152
+공연장,http://ilchiarthall.com,일지아트홀,2495
+공연장,https://www.scc.or.kr/,수원컨벤션센터,6056
+공연장,https://saintconvention.com/,세인트컨벤션웨딩홀,9009
+공연장,http://blog.naver.com/enter_pf,호원아트홀,9468
+공연장,http://hotelsquare.co.kr/,호텔스퀘어,9470
+공연장,https://www.instagram.com/stay.round.gee/,홍대 stay.round.GEE,9471
+공연장,http://www.hccc.co.kr/,홍천문화센터(홍천문화원),9472
+공연장,http://www.nsac.or.kr/Home/Perf/PerfSeason.aspx,남산예술센터 드라마센터,1148
+공연장,https://www.instagram.com/dreamarthall,드림아트홀 [대전],1149
+공연장,https://www.nowonsc.kr/fmcs/102,노원구민의전당(구. 노원구민회관),5182
+공연장,https://mbcgn.kr/,창원MBC홀,1168
+공연장,https://www.kobacohall.co.kr/,한국방송회관 코바코홀 (구. 브로드홀),1185
+공연장,http://www.seouliteum.com/,더 서울라이티움 (갤러리아포레),4931
+공연장,https://www.themusical.co.kr/Theater/Detail?num=1046,브릭스씨어터 (구. 콘텐츠 그라운드 구. 브로드웨이아트홀 [3관]),4943
+공연장,https://blog.naver.com/timplay01,마루아트홀,4944
+공연장,https://blog.naver.com/changwoo3809,북촌창우극장,1293
+공연장,https://store.naver.com/attractions/detail?entry=plt&id=13090901&query=%EB%B9%88%ED%8B%B0%EC%A7%80,빈티지소극장,4939
+공연장,https://lunatic.modoo.at/?link=8f8mvizi,"대학로 극장가게 (구. 문씨어터, 지구인씨어터)",4941
+공연장,http://sohyangtheater.co.kr/,소향씨어터,2226
+공연장,https://www.instagram.com/explore/tags/%EB%A1%9C%EC%A6%88%EC%95%84%ED%8A%B8%ED%99%80/,로즈아트홀,5057
+공연장,http://www.yeinarts.com/,예술의전당 [서울],5096
+공연장,http://www.ggac.or.kr/,경기아트센터,5103
+공연장,http://ccacenter.kr/,창조문화활력센터 소극장 624,4999
+공연장,https://www.sj.go.kr/scac/main.do,성주문화예술회관,1373
+공연장,https://www.daejeon.go.kr/djac/index.do,대전예술의전당,1338
+공연장,https://www.saha.go.kr/eulsukdo/main.do,을숙도문화회관,1454
+공연장,http://ilshinhall.com/,일신홀,2457
+공연장,http://www.taean.go.kr/tour/sub04_03_01.do,태안군문화예술회관,1521
+공연장,https://www.dongnae.go.kr/culture/index.dongnae,동래문화회관,5369
+공연장,https://blog.naver.com/mullaejazz,문래재즈IN,5719
+공연장,http://club.cyworld.com/ClubV1/Home.cy/52632090,청운예술극장(구. 글로브극장),1489
+공연장,https://www.swcf.or.kr/?p=138,수원제1야외음악당,5680
+공연장,http://art.cheongyang.go.kr/art.do,청양문예회관,1491
+공연장,https://www.facebook.com/hhdlab,연극실험실 혜화동1번지,1471
+공연장,http://cafe.daum.net/sabyuk/,문화공간 새벽(구. 연극창고 새벽),1418
+공연장,https://www.haji.co.kr/,성산아트홀,1428
+공연장,https://miari-cooptheater.co.kr/,미아리고개예술극장(구 미아리예술극장),1325
+공연장,http://www.dangjinart.kr/,당진문예의전당,1339
+공연장,https://www.dcaf.or.kr/web/page.do?menuIdx=570,소극장 고도,1333
+공연장,https://www.facebook.com/pages/%EC%84%A0%EB%8F%8C%EA%B7%B9%EC%9E%A5/346232245413258,선돌극장,1336
+공연장,https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=5a17be85-dad5-42b3-96ff-a86a19c214d0&utm_campaign=share&utm_source=url_share&utm_content=ms,아트포레스트,4708
+공연장,https://www.ayangarts.or.kr/,아양아트센터,1318
+공연장,http://blog.naver.com/factory2013,성균소극장,1319
+공연장,https://www.instagram.com/artplustheater_daegu/?hl=ko,아트플러스씨어터,2487
+공연장,http://cafe.daum.net/ejotto,에저또소극장 [부산],1542
+공연장,https://cafe.daum.net/actorsplay,액터스소극장,1543
+공연장,https://blog.naver.com/magicjsm73,씨어터조이 (구. 마당세실극장),1691
+공연장,https://blog.naver.com/mcc1612,컬쳐씨어터(구. 휴먼시어터),6030
+공연장,http://www.sangsangmadang.com,KT&G 상상마당 라이브홀 [마포],2158
+공연장,http://www.playonnuri.co.kr/,예술극장 온,1642
+공연장,https://www.jeongdong.or.kr/portal/main/main.do,국립정동극장 세실 (구.세실극장),2271
+공연장,https://www.yicf.or.kr/main/mainPage.do#,용인포은아트홀,2149
+공연장,http://www.gcart.go.kr/,김천시문화예술회관,18
+공연장,https://samilro.com/,삼일로창고극장,1349
+공연장,http://www.samcheonggak.or.kr/,삼청각,1354
+공연장,https://www.sejongpac.or.kr/dfac/main/main.do,꿈의숲아트센터,2047
+공연장,https://www.bukgu.ulsan.kr/art/main.mo,울산북구문화예술회관,1413
+공연장,http://www.ggad.or.kr,경기국악원,4900
+공연장,https://soorimcf.or.kr/,김희수아트센터,5021
+공연장,,페리지홀,5024
+공연장,https://www.aci.or.kr/,아트센터 인천,5671
+공연장,http://artshall.hallym.ac.kr/,한림대학교 일송아트홀,1524
+공연장,https://www.facebook.com/tomatotheater,토마토소극장,1401
+공연장,https://www.parangsaeth.co.kr/,파랑새극장(구. 샘터파랑새극장),1405
+공연장,https://www.lgart.com/home/ko/main,LG아트센터 서울,1375
+공연장,https://haneol.modoo.at/,한얼소극장,1379
+공연장,http://stadium.seoul.go.kr/,잠실종합운동장,5333
+공연장,http://scc-hall.com,"SCC홀(구. DS홀, 서울바로크챔버홀)",2183
+공연장,http://www.kamagol.co.kr,가마골소극장,4804
+공연장,http://cafe.daum.net/yongcheon48,용천지랄소극장,1367
+공연장,http://www.magict.co.kr,소극장 마술여행,6037
+공연장,http://www.mpmg.co.kr/,엠피엠지,6039
+공연장,http://artspace52.com/,예술공간 오이,4947
+공연장,https://www.tomatoclassic.com/tomatohall/intro,토마토홀,2284
+공연장,https://blog.naver.com/dpas17125/221505670048,창작공간 기차,6153
+공연장,http://www.seoulcinema.com/,페인터즈 히어로 종로전용관(서울극장),1369
+공연장,https://www.facebook.com/%EC%B0%BD%EC%9E%91%EC%86%8C%EA%B7%B9%EC%9E%A5-375729442615468/,창작소극장,1497
+공연장,https://www.brcn.go.kr/culture/,보령문화의전당,3556
+공연장,http://cafe.daum.net/theatrej/,씨어터 제이,1513
+공연장,http://www.yeosu.go.kr/contentsView.do?menuId=yeosu0355100000,여수시민회관,2041
+공연장,https://program.kbs.co.kr/online/office/hall/pc/index.html,KBS홀,2267
+공연장,https://www.namdongcf.or.kr/user/index.php,남동소래아트홀,2470
+공연장,http://traumwelt.daekyo.com/center/center01.do,대교 트라움벨트,4970
+공연장,https://www.daejeon.go.kr/fvu/FvuEventPlaceView.do?placeCd=C0206100&menuSeq=509,이음아트홀 [대전],5734
+공연장,http://www.everland.com/web/everland/main.html,에버랜드,9477
+공연장,https://www.ncuc.or.kr/hd/451,화도체육문화센터,9473
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9474&prfplcSn=0&sido=,아진홀,9474
+공연장,https://enakwon.com/,아트라운지멋진하늘,9475
+공연장,https://www.artbproject.com/,아트비프로젝트,9476
+공연장,http://www.hhiarts.co.kr/main.jsp,현대예술관,2262
+공연장,https://blog.naver.com/yemunarthall,예문아트홀,6423
+공연장,https://jp.go.kr/kor/sub05_03_03_05.do,증평문화회관,66
+공연장,https://www.bcf.or.kr/base/rental/select?menuLevel=2&menuNo=60,부천시민회관,68
+공연장,http://citizen.suwonsarang.com/,수원시민회관,87
+공연장,https://www.uac.co.kr/,유니버설아트센터,144
+공연장,http://www.bscc.or.kr/main/,부산문화회관,149
+공연장,https://busan.grandculture.net/Contents?local=busan&dataType=01&contents_id=GC04214138,경성대학교 예노소극장,3
+공연장,https://www.goheung.go.kr/culture/,고흥문화회관,7
+공연장,https://www.sdfac.or.kr/,성수아트홀(성수문화복지회관),2142
+공연장,https://www.hongseong.go.kr/hjart/art/index.do,홍주문화회관,114
+공연장,https://www.hccf.or.kr/Home/H30000/H30100/spaceList#spaceArea_8,홍천문화예술회관,115
+공연장,http://www.ycg.kr/open.content/ko/organization/facility.guidance/cultural.hall/,예천군문화회관,47
+공연장,https://www.facebook.com/woljangseokfriends/,성북정보도서관,6010
+공연장,http://www.mozarthall.co.kr,모차르트홀,2609
+공연장,https://www.facebook.com/pages/%EC%B6%98%ED%96%A5%EC%98%88%EC%88%A0%ED%9A%8C%EA%B4%80/230337837075568?fref=ts,춘향문화예술회관,97
+공연장,http://www.grandculture.net/gwangju/toc/GC60005009,궁동예술극장,1636
+공연장,http://nanta.i-pmc.co.kr/Nanta/kr/About/nantaTheater02.aspx,명동난타극장,2299
+공연장,http://www.yes24livehall.com/,예스24 라이브홀 (구. 악스코리아),2152
+공연장,http://www.baekamhall.com/,백암아트홀,2082
+공연장,https://www.yicf.or.kr/main/mainPage.do,용인문화예술원,2184
+공연장,"https://map.naver.com/v5/search/%ED%9B%84%EC%95%94%EC%94%A8%EC%96%B4%ED%84%B0/place/1741020830?c=15,0,0,0,dh&isCorrectAnswer=true",후암씨어터(콘텐츠룸),4844
+공연장,http://blog.naver.com/sevenpipe,세븐파이프홀,4855
+공연장,https://www.posco.co.kr/homepage/docs/kor7/jsp/common/posco/s91a1000013c.jsp,효자아트홀,117
+공연장,http://cafe.daum.net/gyeongbokgungarthall,경복궁아트홀,6009
+공연장,http://www.ydpcf.or.kr,영등포아트홀,6011
+공연장,http://www.groove.kr,재즈클럽 그루브,6013
+공연장,https://sites.google.com/view/theater-nolter/,놀터예술공방,6028
+공연장,https://www.facebook.com/studioQDA,스튜디오 QDA(구. 춤공장),6029
+공연장,http://www.woojin.or.kr/,우진문화공간,2542
+공연장,https://www.facebook.com/bom2011/?fref=ts,극장 봄 (봄소극장),2544
+공연장,https://www.facebook.com/pages/%EB%8C%80%ED%95%99%EB%A1%9C%EC%98%AC%EB%9E%98%ED%99%80/200986933415811,올래홀,2228
+공연장,http://www.theatresong.com/main/main.php,씨어터 송,2249
+공연장,http://cafe.daum.net/sase11,사람세상 소극장,1855
+공연장,https://kbsarena.com/,KBS스포츠월드(아레나),2822
+공연장,https://www.koreahouse.or.kr/ko/main,한국의집,1678
+공연장,http://nglcc.kr/bbs/content.php?co_id=0202,광주남구문화예술회관,1865
+공연장,http://www.workshall.co.kr/,폼텍웍스홀,2541
+공연장,"https://map.naver.com/v5/entry/place/35623774?c=14125875.8681058,4504881.2580659,17,0,0,0,dh",레미어린이극장 [금천],6124
+공연장,https://cafe.daum.net/gogostage,열린아트홀,1785
+공연장,http://cafe.daum.net/artspaceseoul,예술공간 서울,1788
+공연장,http://gjmusic.kr/,피크뮤직홀,4802
+공연장,http://namwon.gugak.go.kr/,국립민속국악원,2007
+공연장,http://www.mpot.co.kr/,엠팟홀(삼익문화재단),6120
+공연장,https://www.facebook.com/bukhangangshow/,북한강야외공연장,1813
+공연장,http://www.esart.go.kr/www/index.do,음성문화예술회관,1579
+공연장,http://blog.naver.com/artbomne/176852194,봄내극장,1581
+공연장,https://www.yeonggwang.go.kr/subpage/?mn=9210,영광예술의전당,3393
+공연장,http://www.amculture.co.kr/default/,예림당아트홀,1538
+공연장,https://dpas.kr/new/front/index.php?g_page=performance&m_page=performance03&bb_code=10rp0ak00r5a90c&view=read,우전소극장,1541
+공연장,https://www.facebook.com/pages/%ED%99%8D%EB%8C%80-%EB%A0%88%EB%93%9C%EB%B9%85%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%8A%A4/1670429393227199,레드빅스페이스,2881
+공연장,http://cafe.naver.com/samsungarthall,"삼성아트홀(구. 로빈아트홀, 구. 인산아트홀)",1634
+공연장,http://ycac.yc.go.kr/,영천시민회관,3398
+공연장,http://www.ehyundai.com/newCulture/CW/CW000001_V.do,현대백화점 문화홀 [킨텍스],5736
+공연장,http://www.audioguyrecords.com,오디오가이스튜디오,6168
+공연장,http://www.andong.go.kr/arts/main.do,안동문화예술의전당,2410
+공연장,http://www.jeongeup.go.kr/culture/index.jeongeup?menuCd=DOM_000000608004001001,정읍 연지아트홀,6110
+공연장,https://goorigoal.modoo.at/,소극장 소금창고,6111
+공연장,http://cafe.daum.net/gumire,소극장 공터 다,2569
+공연장,https://blog.naver.com/hmhall111,하모니아 아트홀,1680
+공연장,https://www.bsbukgu.go.kr/tour/index.bsbukgu?menuCd=DOM_000000407002000000,부산북구문화예술회관 (구.북구문화빙상센터),3240
+공연장,https://subong.or.kr/,인천수봉문화회관,3252
+공연장,http://lib.gimhae.go.kr/jangyu.web,김해 장유문화센터,1892
+공연장,https://www.artic.or.kr/base/contents/view?contentsNo=5&menuLevel=3&menuNo=11,이천아트홀,1556
+공연장,https://www.jcf.or.kr/main/space/museum1.jsp,한중문화관,1560
+공연장,http://cafe.daum.net/hwl97,한울림소극장,1564
+공연장,https://blog.naver.com/gagehall,에이치씨어터,2617
+공연장,https://arts.iksan.go.kr/,익산예술의전당,4775
+공연장,https://kopis.or.kr/mob/db/prfplcView.do?mt10Id=FC001250,보라아트홀,1623
+공연장,https://www.facebook.com/pages/%EB%8C%80%ED%95%99%EB%A1%9C-%EC%84%B8%EC%9A%B0%EC%95%84%ED%8A%B8%EC%84%BC%ED%84%B0/1415012685402576?fref=ts,세우아트센터,1711
+공연장,http://www.suncheon.go.kr/scart/,순천문화예술회관,31
+공연장,https://ticket.interpark.com/TPPlace/Main/TPPlace_Detail.asp?PlaceCode=17000300,댕로홀,1930
+공연장,http://www.clownmime.co.kr/dolce/index.php,작은극장 돌체,1836
+공연장,https://artscenter.hongik.ac.kr/artcenter/index.do,홍익대 대학로 아트센터,2157
+공연장,http://blog.naver.com/dreamartcenter,대학로 드림아트센터,2887
+공연장,http://www.gugak.go.kr/,국립국악원,1889
+공연장,https://www.facebook.com/actorstory,엑터스토리,1891
+공연장,https://www.cjazit.org/cjazit,CJ아지트 대학로 (구. SM아트홀),1770
+공연장,http://art.jangheung.go.kr/,장흥문화예술회관,1554
+공연장,http://arts.iksan.go.kr/index.iksan,솜리문화예술회관,1555
+공연장,http://www.yeongdo.go.kr/culture.web,영도문화예술회관,3243
+공연장,http://www.towntom.com,티오엠씨어터(구. 문화공간필링),2537
+공연장,https://www.goryeong.go.kr/art/index.do,경북고령대가야문화누리 (구. 대가야국악당),3596
+공연장,https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b92c48a9-66d4-441a-81d2-d4ad22fb7d71,바탕골소극장,2128
+공연장,https://theater.arko.or.kr/home/display/region/content/JSVFN3luaDVVVnlXT2pxZzQ3MDZTTjIrQTNodGdWdU9ObVBzeXFyUzg2TTYxOD0=,대학로예술극장,2015
+공연장,https://www.grandculture.net/seongnam/toc/GC00101172,성남아트리움,1841
+공연장,http://arttreetheatre.creatorlink.net/,예술나무씨어터(구. 상상나눔씨어터),1701
+공연장,http://www.jejusi.go.kr/acenter/index.do,제주아트센터,2029
+공연장,http://www.iccjeju.co.kr/,ICC제주국제컨벤션센터,2037
+공연장,http://www.yonsei.ac.kr/,연세대학교 대강당,1912
+공연장,https://www.mapo.go.kr/site/main/home,마포구청,6154
+공연장,https://www.uljin.go.kr/art/index.uljin,울진문화예술회관,1867
+공연장,https://ydct.org/yeju/show,예주문화예술회관,1869
+공연장,https://www.facebook.com/sharthall,SH아트홀,2088
+공연장,http://art.yongsan.go.kr,용산아트홀,2094
+공연장,https://www.thepainters.co.kr/,경향아트힐,2097
+공연장,https://jsh.cnu.ac.kr/smain.html,충남대학교 정심화국제문화회관,1663
+공연장,https://blog.naver.com/naontheatre,나온씨어터,1592
+공연장,https://blog.naver.com/mj_38,명작극장 (구 아츠플레이씨어터),6129
+공연장,https://www.facebook.com/%EB%82%A8%EB%AC%B8%EB%A1%9C%EB%8D%B0%EC%98%A4%EC%95%84%ED%8A%B8%ED%99%80-643757809136281,남문로데오아트홀,2883
+공연장,https://ssac.jbnu.ac.kr/main/,전북대학교 삼성문화회관,158
+공연장,https://www.yeulmaru.org,예울마루,2169
+공연장,http://www.bscc.or.kr/citizen/06_intro/?mcode=1006010000,부산시민회관,150
+공연장,https://www.themusical.co.kr/Theater/Detail?num=1058,NH아트홀,2150
+공연장,https://culture.seocho.go.kr/place/place-detail/CS241210202029508,흰물결아트센터,2241
+공연장,http://www.cspwc.co.kr,청심평화월드센터,2280
+공연장,http://www.cnac.or.kr/,천안예술의전당,2261
+공연장,https://www.garts.kr/index.do?menuId=00000580,경주예술의전당,2084
+공연장,https://www.wcf.or.kr/culture/culture_art_1.php?tsort=2&msort=12,원주치악예술관,52
+공연장,http://cafe.daum.net/culturemeca,대덕구문예회관(구. 대덕구평생학습센터),1966
+공연장,https://www.yd21.go.kr/tour/html/sub02/020801.html,난계국악당,64
+공연장,https://www.facebook.com/hanbbyumsai,서연아트홀(구. 인아소극장),1719
+공연장,http://picassotheater.modoo.at/,피카소소극장,1721
+공연장,https://www.ucf.or.kr:478/wucc/index.html,서울주문화센터,6215
+공연장,http://khugpp.khu.ac.kr/,경희대학교 평화의전당,1755
+공연장,http://www.geeklivehouse.co.kr/,긱라이브하우스,1758
+공연장,http://www.a-sin.co.kr,아신극장,2312
+공연장,http://www.namdosori.or.kr,남도소리울림터,3546
+공연장,"https://map.naver.com/v5/entry/place/11639893?c=14138061.3738727,4520728.2947586,15,0,0,0,dh&placePath=%3Fentry=plt%26from=nx",대학로단막극장,1707
+공연장,http://cafe.naver.com/teum2013,삼형제극장(환상극장),2649
+공연장,http://ocac.go.kr/2012/index.do,옥천문화예술회관,2382
+공연장,http://cafe.daum.net/PrismHall/,프리즘홀(프리즘플러스),2282
+공연장,http://www.grandculture.net/jincheon/dir/GC02701058,진천화랑관,1573
+공연장,https://hac.hcf.or.kr/content.do?key=2511190028,모두누림센터,4866
+공연장,https://www.facebook.com/pages/%EC%98%88%EC%88%A0%EA%B3%B5%EA%B0%84-%ED%98%9C%ED%99%94/1374920099397116,예술공간 혜화,2391
+공연장,https://blog.naver.com/mac1986,소극장 6번출구,2399
+공연장,https://www.nplug.kr/,엔플러그,5747
+공연장,https://www.daejeon.go.kr/kmusic/,대전시립연정국악원,3225
+공연장,http://www.naruart.or.kr/,나루아트센터,1588
+공연장,https://www.naju.go.kr/najuart,나주문화예술회관,1594
+공연장,https://www.instagram.com/plus_theater,플러스씨어터(구. 컬처스페이스 엔유 구. 쁘티첼 씨어터),2019
+공연장,https://blog.naver.com/arutto,아루또소극장,2761
+공연장,https://blog.naver.com/factory2013,스튜디오SK,2768
+공연장,https://www.instagram.com/mb.culture_official/,명보아트홀,2036
+공연장,http://muvhall.co.kr/,무브홀,2315
+공연장,https://www.cheonan.go.kr/kor.do,천안시청 봉서홀,1626
+공연장,https://www.bcf.or.kr/base/contents/view?contentsNo=56&menuLevel=2&menuNo=26,오정아트홀,2063
+공연장,https://terms.naver.com/entry.naver?docId=1304504&cid=40942&categoryId=34645,정선문화예술회관,62
+공연장,https://www.jeongeup.go.kr/culture/index.jeongeup?menuCd=DOM_000000608003000000,정읍사예술회관,63
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=1939&prfplcSn=0&sido=,문화공간 엘림홀,1939
+공연장,http://cafe.naver.com/sungmisantheater.cafe,성미산마을극장 향,1607
+공연장,https://www.facebook.com/pages/신연아트홀/193935900683420?fref=ts,대학로 A아트홀(구. 신연아트홀),1608
+공연장,http://cafe.naver.com/dsstage,동숭무대소극장,1610
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=1611&prfplcSn=2&sido=,대학로스타시티,1611
+공연장,https://blog.naver.com/jautheater,대학로 자유극장 (자유문화발전소),2058
+공연장,http://www.bsart.or.kr/html/main/index.asp,부산예술회관,3231
+공연장,http://hanmaeum.ulleung.go.kr,울릉한마음회관,3407
+공연장,http://www.ob-scene.com/,옵신 스페이스(구. 서촌공간 서로),2619
+공연장,http://www.changmu.co.kr/,포스트극장,1563
+공연장,http://samsunghall.ticketlink.co.kr,이화여자대학교 삼성홀,1649
+공연장,https://program.kbs.co.kr/online/office/suwonarthall/pc/index.html,KBS 수원아트홀,2786
+공연장,http://www.vkart.co.kr/shopinfo/facility.html,VK아트홀,2875
+공연장,https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6e6fd247-355b-4dde-be3d-ad0c05cd420e,소극장 창덕궁,1797
+공연장,https://www.daehakroticket.com/ticket.do?command=hall_view&tht_code=01038,대학로 마로니에소극장(플레이더씨어터),1709
+공연장,http://www.kopis.or.kr/por/db/prfplc/prfplcView.do?menuId=MNU_00021&mt10Id=FC001142,R&J씨어터(구. 연진아트홀),2374
+공연장,http://www.hamsesang.com/,소극장 함세상,6277
+공연장,https://www.seoulwomen.or.kr/sfwf/contents/sfwf-rentalFacilit02.do,아트홀 봄,1852
+공연장,https://www.cjfmc.or.kr/sports/fmcs/63?center=CJFMC06,호암예술관,2827
+공연장,http://www.sanwoollim.kr/,산울림소극장,1899
+공연장,https://convention.sejong.ac.kr/convention/rental/dae-yang-hall.do,세종대학교 대양홀,1900
+공연장,http://isu4325.cusmore.com/,이수아트홀 [대전],2723
+공연장,http://www.wooripp.co.kr/,암사어린이극장,1437
+공연장,https://ayac.or.kr/base/main/view,평촌아트홀,1410
+공연장,https://culture.seocho.go.kr/place/place-detail/CS220621181810988,서초아트센터,1854
+공연장,http://www.playdb.co.kr/placedb/PlacedbInfo.asp?PlacecCD=1560,제이원씨어터,1756
+공연장,https://gcfac.or.kr/mpage,금나래아트홀,1757
+공연장,http://eggnuc.modoo.at/,지인시어터(구. 알과핵소극장),1767
+공연장,https://openhall.modoo.at/,가나의집열림홀,2749
+공연장,http://sadarimovementlab.org/,사다리움직임연구소,2788
+공연장,https://www.wonju.go.kr/baekunart/index.do,원주백운아트홀,5313
+공연장,https://www.kumhoarthall.com:448/,금호아트홀 연세,2795
+공연장,http://www.sejongpac.or.kr/,세종문화회관,136
+공연장,http://maryhall.sogang.ac.kr/,서강대 메리홀,2054
+공연장,"https://map.naver.com/v5/search/%EB%A7%88%EB%A5%B4%EB%96%BC/place/1781157082?c=14346876.7739220,4195721.5882247,15,0,0,0,dh&placePath=%3Fentry%253Dbmp",마르떼,5780
+공연장,https://korean.visitseoul.net/attractions/%EC%A0%95%EB%B3%B4%EC%86%8C%EA%B7%B9%EC%9E%A5_/2256,정보소극장,1386
+공연장,https://venture.ckl.or.kr/event/cklStageEvent.do,한국콘텐츠진흥원 CKL스테이지,2851
+공연장,http://www.kmuartcenter.kr/,계명아트센터,2039
+공연장,http://cafe.naver.com/extremeplay2010,초록씨어터,2613
+공연장,https://www.facebook.com/susanghanstreet/,수상한거리 워십센터,6248
+공연장,https://www.gunpocf.or.kr/art,군포문화예술회관,1798
+공연장,https://gasc.ghct.or.kr/home/main,김해문화의전당,1714
+공연장,http://hall.skku.edu/,성균관대학교 새천년홀,1616
+공연장,https://www.ga-jok.com/,아름다운극장,1712
+공연장,http://www.circusdc.com/index.php,동춘서커스 빅탑극장,2348
+공연장,http://www.spacei.kr/,스페이스 아이,5527
+공연장,https://www.kh.or.kr/cms/content/view/1085,한국문화의집 KOUS,5542
+공연장,"https://map.naver.com/v5/entry/place/35125225?c=14185486.04472759,4345602.081014797,13,0,0,0,dh&placePath=%2Fhome&entry=plt",대전 믹스페이스,2612
+공연장,http://www.timf.org/kr/,통영국제음악당,2615
+공연장,http://sdtt.or.kr/,서울돈화문국악당,2817
+공연장,https://www.instagram.com/bara_16007047/?hl=ko,해바라기소극장(구. 훈아트홀),2775
+공연장,http://www.mcallashall.co.kr,마리아칼라스홀,2688
+공연장,https://www.gunwiart.go.kr:6451/,군위 삼국유사교육문화회관,4025
+공연장,https://naver.me/5IS9vvBw,굿씨어터,2667
+공연장,https://movie.naver.com/movie/bi/ti/basic.nhn?code=598,낭만극장,2747
+공연장,https://life.asan.go.kr/_kor/index.asp,아산시 평생학습관(여성회관 아산아트홀),32
+공연장,https://flexlounge2015.modoo.at/,"플렉스라운지 (구. 스테이라운지, 인디팍)",6033
+공연장,http://www.choongdong.com/,충동소극장,6034
+공연장,https://www.iscf.kr/_new/html/index/,인천서해구문화회관,3280
+공연장,https://www.facebook.com/PalyDongGuk,극장 동국,2734
+공연장,http://www.karts.ac.kr/,한국예술종합학교 대학로캠퍼스,2663
+공연장,https://cafe.naver.com/ggtheater,공간소극장 [수영구],1754
+공연장,https://naver.me/F0KVbzB4,안똔체홉극장,2393
+공연장,http://www.ligarthall.kr/,LIG아트홀 [합정],2640
+공연장,http://www.gnu.ac.kr/main/,경상대학교 GNU 국제문화회관,2845
+공연장,http://www.guriart.or.kr,구리아트홀,2206
+공연장,https://www.facebook.com/pages/%EB%8C%80%ED%95%99%EB%A1%9C-%EC%98%88%EC%88%A0%EA%B3%B5%EA%B0%84-%EC%98%A4%EB%A5%B4%EB%8B%A4/730289077064829,예술공간 오르다(구. 우석레파토리극장),2773
+공연장,https://www.koreajobworld.or.kr/,한국잡월드,2238
+공연장,https://www.namhae.go.kr/sports/facility/List.do?category=culture&section=maskplay&pageCd=RE0303000000&siteGubun=reserve&_csrf_parameterName=CSRFToken&_csrf_token=b504ac32-06da-4ae2-b156-3b1ece8ad727,남해탈공연박물관,1800
+공연장,https://classic9119.modoo.at/?link=uyqq88ma,통의동클래식,5744
+공연장,https://www.shinsegae.com/culture/culturehall/show/list.do?schStoreCd=SC00008,신세계 문화홀 [센텀시티],3522
+공연장,https://www.shinsegae.com/store/main.do?storeCd=SC00009,신세계 문화홀 [충청],3531
+공연장,http://store.enter6.co.kr/,엔터식스 메두사 아트홀,2751
+공연장,https://www.yehall.com/,압구정예홀(압구정클럽),2783
+공연장,http://www.company-ghost.com/,JS아트홀 (구. 고스트씨어터 구.다소니씨어터),6023
+공연장,http://www.hyrtheatre.com/theater/photo.php,한양레퍼토리씨어터,1741
+공연장,http://culture.seogwipo.go.kr/artcenter/,서귀포예술의전당,3430
+공연장,https://pf.kakao.com/_WGIxcxl,해바라기소극장 [부산],6304
+공연장,"https://map.naver.com/v5/entry/place/1794334022?c=14137861.2437259,4520589.1158073,13,0,0,0,dh&placePath=%2Fhome%3Fentry=plt",룸어씨어터,6306
+공연장,http://arts.kpu.ac.kr,KPU 아트센터,2322
+공연장,https://www.taebaek.go.kr/www/contents.do?key=496,태백문화예술회관,2383
+공연장,http://blog.naver.com/arttutbat,문화공간 예술텃밭,2807
+공연장,http://www.mycf.or.kr/main/,밀양아리랑아트센터,3602
+공연장,https://www.sfac.or.kr/artspace/artspace/sfac_daehakro_main.do,서울문화재단 대학로센터,6710
+공연장,,이화 시네마떼끄,12831
+공연장,,박연문화관,12832
+공연장,,찬우물농장,12833
+공연장,,한화손해보험 한남사옥,12834
+공연장,,블레이홀,12864
+공연장,https://www.instagram.com/changwon.__/,만수아트홀,4962
+공연장,,"파랑씨어터 (구. 도향아트홀, 뮤디스홀)",4972
+공연장,https://www.siheung.go.kr/,시흥ABC행복학습센터,4976
+공연장,http://www.instagram.com/42love_is_story,사랑하니까 이야기다,4983
+공연장,https://culture.nyj.go.kr/home/,다산아트홀,4987
+공연장,https://www.yeonsu.go.kr/culture/,연수아트홀,6355
+공연장,http://www.jacf.or.kr/,정선아리랑센터,6363
+공연장,https://m.blog.naver.com/peachblossom2020,예술공간도화,6373
+공연장,https://naver.me/GQ4YnfQQ,생기 스튜디오,6084
+공연장,https://gbfmc.or.kr/bcc/,광주북구문화센터,6772
+공연장,https://cafe.naver.com/sejongthesoul,세종대학교 충무관,6517
+공연장,http://www.tliart.co.kr/main/main.do,티엘아이(TLI) 아트센터,4888
+공연장,https://garamarthall.modoo.at/,가람아트홀,6389
+공연장,"https://map.naver.com/v5/entry/place/1021375191?c=14137970.0140003,4520400.4098926,13,0,0,0,dh&placePath=%2Fhome%3Fentry=plt",연극플레이스 혜화,6727
+공연장,https://www.gcf.or.kr/main/?mc_code=141010,김포아트홀 갤러리,2327
+공연장,https://ipac.or.kr/,IPAC홀(인터내셔널퍼포밍아트센터),6406
+공연장,https://blog.naver.com/kgtart/223817836921,강북솔밭국악당,6412
+공연장,http://www.gitct.kr/sub.php?PID=020302,광주콘텐츠산업지원센터,2358
+공연장,http://www.ehyundai.com/newPortal/outlet/DP/DP000000_V.do?branchCd=B00173000,동대문 현대시티 아울렛,4975
+공연장,http://www.sejong.go.kr/lake/sub03_02_01.do,호수공원 무대섬,3298
+공연장,http://cocoonhall.com,코쿤홀,5076
+공연장,http://gurumare.co.kr,구름아래소극장,5977
+공연장,https://blog.naver.com/edutheater,청석에듀씨어터,6381
+공연장,https://www.guroartsvalley.or.kr/user/overall/overallArt4.do,구로구민회관,6774
+공연장,http://dctschool.creatorlink.net/,꿈이룸 학교 소극장,6251
+공연장,https://theatremuguek.modoo.at/,소극장 무극,6820
+공연장,https://www.gn.go.kr/dano/selectMoonhwainList.do?key=5850&searchMoon_p_team=dano,강릉단오제전수교육관(구. 단오문화관),6435
+공연장,https://www.sfac.or.kr/artspace/artspace/geumcheon_main.do,금천예술공장,5845
+공연장,https://hall.modoo.at/,슈피겐홀,6440
+공연장,https://lucidart.modoo.at/,루시드아트홀,8075
+공연장,https://pf.kakao.com/_uRrDK,한홀 소극장,6545
+공연장,https://www.cachildren.kr/kor/index.do,천안어린이꿈누리터(구. 천안시 어린이 회관),6776
+공연장,http://www.yicf.or.kr,용인시문화예술회관,7771
+공연장,http://www.tribowl.kr/,트라이보울,7767
+공연장,https://www.instagram.com/local_book_club/,동네극장,6602
+공연장,https://www.geoam.co.kr/,거암아트홀,6842
+공연장,http://bmill.xyz/,지식방앗간 B밀,6467
+공연장,"https://map.naver.com/v5/search/%EA%B0%80%ED%86%A8%EB%A6%AD%EB%AC%B8%ED%99%94%ED%9A%8C%EA%B4%80/place/16064752?placePath=%3Fentry=pll%26from=nx%26fromNxList=true&c=14184102.2892006,4345713.3125376,15,0,0,0,dh",가톨릭문화회관,102
+공연장,https://www.facebook.com/pages/Jtbc-%ED%98%B8%EC%95%94%EC%95%84%ED%8A%B8%ED%99%80/322271547864088?fref=ts,호암아트홀,113
+공연장,https://www.instagram.com/foxstararthall,여우별아트홀,2803
+공연장,https://blog.naver.com/theater_byulbyul,별별극장,6350
+공연장,http://art.incheon.go.kr/,인천광역시종합문화예술회관,156
+공연장,https://theclassicarthall.modoo.at/,더클래식아트홀,8115
+공연장,http://www.cocobau.com/,춘천인형극장,6731
+공연장,"https://map.naver.com/v5/entry/place/1615451763?c=14137890.6765992,4520648.7736557,13,0,0,0,dh&placePath=%2Fhome%3Fentry=plt",스타스테이지,6497
+공연장,https://blog.naver.com/elent0801,제이엘 씨어터,6848
+공연장,http://www.artdomo.co.kr/36,아트팩토리 봄,6560
+공연장,http://www.ehyundai.com/newCulture/CW/CW000001_V.do,현대백화점 문화홀 [미아],6579
+공연장,http://radiogaga.kr/public/,라디오가가홀,6437
+공연장,"https://map.naver.com/v5/search/%EC%8A%A4%ED%8E%98%EC%9D%B4%EC%8A%A4%20%EB%B8%8C%EB%A6%AD/place/1030152864?c=14128637.5667536,4516226.4886442,13,0,0,0,dh&placePath=%2Fhome%3Fentry=pll",SPACE BRICK (스페이스브릭),6482
+공연장,https://20magic.modoo.at/,더 퍼포머,6562
+공연장,https://shinyoungchamberhall.com/,신영체임버홀,6616
+공연장,http://cafe.daum.net/theatre-dalak,떼아뜨르 다락 소극장,6102
+공연장,"https://map.naver.com/v5/entry/place/1470639686?c=14137862.7910668,4520778.3448761,13,0,0,0,dh&placePath=%2Fhome%3Fentry=plt",아스가르드 씨어터(구. 낙산씨어터),6623
+공연장,https://blog.naver.com/PostList.naver?blogId=nestnada&categoryNo=27,네스트나다,6513
+공연장,https://www.instagram.com/monsterscraftbeer/,몬스터즈 크래프트 비어,6507
+공연장,"https://map.naver.com/v5/search/%ED%95%A8%EB%8D%95%EB%A9%94%EB%A6%AC%EA%B5%BF/place/1336982501?c=14101046.4854949,3967486.3541809,18,0,0,0,dh",함덕 메리굿,6471
+공연장,https://place.map.kakao.com/876578394,라이트 하우스,6494
+공연장,"https://map.naver.com/v5/entry/place/75843190?c=14134565.3296383,4518949.6063406,13,0,0,0,dh&placePath=%2Fhome%3Fentry=plt",문호아트홀,979
+공연장,http://www.cs.go.kr/countyOffice/culture/00003360.web,청송문화예술회관,3410
+공연장,http://www.galleryam.com/html/index.html,갤러리AM,2077
+공연장,https://yeonheeart.com/,연희예술극장,5077
+공연장,http://www.jt.or.kr/,전주한벽문화관,4761
+공연장,https://culture.lotteshopping.com/information/branch/list.do,롯데문화홀 [수원],6530
+공연장,https://www.coex.co.kr/,코엑스,1253
+공연장,https://busandabom.net/placeinfo/view.nm?menuCd=51&skey=63,성원아트홀,6547
+공연장,https://www.pajucf.or.kr/rent/03_4.php,솔가람아트홀,6662
+공연장,https://app.donggu.kr/cultureContents.es?mid=a90306010100&act=view&srh_category=CUTR005&list_no=4&nPage=3,광주아트홀,6531
+공연장,https://www.pccf.or.kr/page.do;jsessionid=E1CB6F45B338EF2EA1D569E8489975A5?PAGE=sub02_01_p6,한국소리터,3539
+공연장,http://www.xn--zb0b47z38e8nd9yejx0a.kr/,영주시민회관,6764
+공연장,https://www.boseong.go.kr/art,보성군문화예술회관,6767
+공연장,https://chamberhall.yonsei.ac.kr/chamberhall/index.do,연세대학교 음악대학 체임버홀,6768
+공연장,https://www.daeguconcerthouse.or.kr/index.do,대구콘서트하우스,4707
+공연장,http://www.usquareculture.co.kr/Pages/Main/Main.aspx?IdTheater=2,유스퀘어 문화관,1453
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=19&prfplcSn=0&sido=,김해시립공연장,19
+공연장,https://www.sfac.or.kr/artspace/artspace/mullae_main.do,문래예술공장,2306
+공연장,http://thek-arthall.co.kr/,서울교육문화회관,152
+공연장,http://cafe.naver.com/kaghall,카그아트 예당홀,2032
+공연장,http://isinfonietta.wixsite.com/conhahyun,콘서트하우스 현,2799
+공연장,https://www.uljusiseol.or.kr/portal/facility/facilityTab1.do?classId=SPORTS&itemId=T0000018,범서생활체육공원 특설무대,5621
+공연장,https://naver.me/Gz5AMxDH,음악플러스 아트홀,6845
+공연장,http://www.sureul.co.kr/sisul/sisul_01_1/,연천수레울아트홀,6640
+공연장,http://www.sisul.or.kr/open_content/worldcup/,서울월드컵경기장,1943
+공연장,http://cafe.naver.com/machanetheater2013,소극장 울림터(극단 메카네),4814
+공연장,https://tour.jb.go.kr/travel/info/view.do?menuCd=DOM_000000103005000000&contentsSid=30&ctnt_id=20971,춘향테마파크 관아(동헌),5007
+공연장,https://nam.daegu.kr/musiclab/index.do%3Bjsessionid=B82EA4EDFA89309F5968321C3FC84B0F.tomcat1?menu_id=00110087,대구음악창작소,6595
+공연장,http://haenyeokitchen.com/,해녀의부엌,6597
+공연장,https://blog.naver.com/energyworld10000,KEA아트센터 에너지월드,6638
+공연장,https://booking.naver.com/booking/12/bizes/205605/items/4265872,에피소드 서초 393,6634
+공연장,https://cs.sscmc.or.kr/bahcs/81,북아현아트홀,6702
+공연장,http://www.kbt.sbculture.or.kr/index.php,성북미디어문화마루 꿈빛극장,6509
+공연장,https://www.cheongju.go.kr/ac/contents.do?key=16274,청주예술의전당,6425
+공연장,https://serlem.modoo.at/,설렘아트홀,6420
+공연장,https://www.facebook.com/pages/%EB%AE%A4%EC%A7%80%EC%BB%AC-%ED%95%98%EC%9A%B0%EC%8A%A4-%ED%98%B8%EC%97%B0%EC%9E%AC/119199831515808?fref=ts,뮤지컬하우스호연재,1208
+공연장,http://www.busan.go.kr/health/complexmain,부산아시아드 경기장,5019
+공연장,https://linktr.ee/wukumchi1990,별별마당 우금치,6819
+공연장,https://blog.naver.com/macguffin_theater,맥거핀 서교,6453
+공연장,https://www.jnu.ac.kr/MainUniLife/Welfare/Minjumaru,전남대학교 민주마루홀,6811
+공연장,https://tour.gb.go.kr/travel/cultureView.do?idx=14905,안동 문화관광단지,6503
+공연장,http://www.jusbank.co.kr/,J아트홀,6449
+공연장,"https://map.naver.com/v5/search/%EB%8C%80%ED%95%99%EB%A1%9C%20%EC%9A%B0%EB%A6%AC%EC%86%8C%EA%B7%B9%EC%9E%A5/place/1832023734?placePath=%3Fentry=pll%26from=nx%26fromNxList=true&c=14137218.9835902,4520152.6841169,15,0,0,0,dh",우리소극장 [대학로],6426
+공연장,http://vkart.co.kr/,경상오페라센터,6755
+공연장,https://pyoungsong.com/,대전평송청소년문화센터,6620
+공연장,"https://map.naver.com/v5/entry/place/1039271541?c=14137889.8639669,4520489.6353109,13,0,0,0,dh&placePath=%2Fhome%3Fentry=plt",룸씨어터,6760
+공연장,https://www.instagram.com/giniarthall/,지니아트홀,6761
+공연장,https://blog.naver.com/dukhoart,덕호아트홀,6762
+공연장,http://www.uniplex.co.kr/,유니플렉스,2274
+공연장,https://larts.dongguk.edu/,동국대학교,2237
+공연장,https://culture.seoul.go.kr/culture/culture/cultureSpace/view.do?facCode=102578&menuNo=200025,미마지아트센터,1677
+공연장,https://www.facebook.com/artcenterdyu,동양예술극장(구. 아트센터K),2629
+공연장,https://blog.naver.com/musicspacegf,음악공간 중력장,6822
+공연장,https://www.epsd.co.kr/,에피소드 성수 101,6823
+공연장,http://www.be-in.kr/Home/Main,BeIN(비인),6825
+공연장,https://www.gunsan.go.kr/arts,군산어린이공연장,6417
+공연장,http://www.aftf.or.kr/,안동탈춤공연장,6419
+공연장,https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=8cd70b82-5320-4ea0-b13f-7ccc59c7c660,연우소극장,6611
+공연장,http://www.klarts.kr/,광림아트센터,4762
+공연장,https://blog.naver.com/theebonyhall,에보니홀,9478
+공연장,https://adventure.lotteworld.com/kor/enjoy/performance/garden-stage/index.do,롯데월드 가든스테이지,1164
+공연장,http://puleundal.blog.me,푸른달극장,2323
+공연장,https://blog.naver.com/broadwayhall,브로드웨이아트홀,2146
+공연장,https://blog.naver.com/janggu_b,흥부놀부,5177
+공연장,https://changnc.modoo.at/?pc=1,뉴코아소극장 [창원],6600
+공연장,https://www.ninejin.com/contact/,나인진홀,6614
+공연장,http://www.buyeo.go.kr/html/kr/intro/intro_05110201.html,부여군국악의전당,2201
+공연장,http://www.youngsanhall.co.kr/,영산양재홀,6002
+공연장,https://sites.google.com/dhc.ac.kr/indangart/,대구보건대 인당아트홀,6392
+공연장,http://dopani.kr/board_lcZm79,도파니아트홀,6542
+공연장,https://www.instagram.com/gcmc.kr/,금천뮤지컬센터,6771
+공연장,https://www.dgs.go.kr/music/main.do,비원뮤직홀,6769
+공연장,https://www.asan.go.kr/tour/develop/m_facility_list/?m_mode=view&pds_no=2019121010122952899&PageNo=2&req_no=5,아산시청 시민홀,6775
+공연장,http://www.ptu.ac.kr/,평택대학교 90주년기념관,1738
+공연장,https://m.booking.naver.com/booking/5/bizes/601161,서울숲 스튜디오301,6639
+공연장,https://blog.naver.com/lsstudio,주말극장,6812
+공연장,https://www.sokcho.go.kr/culture,속초문화예술회관,6456
+공연장,https://www.instagram.com/meg_arthall/,MEG아트홀,6621
+공연장,http://nanta.i-pmc.co.kr/Nanta/kr/Intro.aspx,홍대난타극장(구. 뮤직쇼웨딩 전용관),3453
+공연장,https://www.hc.go.kr/05756/06120/06125.web,합천문예회관,109
+공연장,https://www.west-bridge.co.kr/,웨스트브릿지 라이브홀,6083
+공연장,https://ssangbyeoklu.ycf.or.kr/,쌍벽루아트홀,6500
+공연장,https://www.instagram.com/unplugged_sinchon/?hl=ko,언플러그드 [신촌],6557
+공연장,http://k-arthall.com/sa/,선릉아트홀,6613
+공연장,https://www.rayularthall.com/,라율아트홀,6647
+공연장,https://booking.naver.com/booking/10/bizes/296257,스튜디오 까에,6443
+공연장,https://blog.naver.com/ccart2012,아트팩토리 청춘,6828
+공연장,https://www.gc.go.kr/gcart/contents.do?mId=0200000000,김천시립문화회관,6502
+공연장,https://cafe.daum.net/art1broadway/_rec,공연일번지,6505
+공연장,http://www.lotteconcerthall.com,롯데콘서트홀,3553
+공연장,https://blog.naver.com/yaegitheatre,소극장 극예술공간,5079
+공연장,https://www.instagram.com/red_theater_,소극장 빨간객석,6554
+공연장,https://www.facebook.com/yparthall,YP아트홀,6555
+공연장,https://blog.naver.com/greentheater,씨어터연바람,6532
+공연장,,한내소극장,6778
+공연장,https://www.anseong.go.kr/arthall/main.do,안성맞춤아트홀,4960
+공연장,"https://map.naver.com/v5/entry/place/493817364?c=14313340.5638966,4280785.7267879,15,0,0,0,dh",아트벙커,4961
+공연장,https://yes24stage.com/ko/about/yes24stage.php,예스24아트원,4357
+공연장,http://aramusehall.jejunu.ac.kr/,제주대학교 아라뮤즈홀,1750
+공연장,https://gwanjeoart.co.kr/,대전 서구 관저문예회관,3262
+공연장,https://stgwangya-mo.imweb.me,광야아트센터,4829
+공연장,https://www.chungju.go.kr/culture/,충주시문화회관,3335
+공연장,https://2001gurohall.modoo.at/,2001 아울렛키즈홀 [구로],6088
+공연장,http://www.kopis.or.kr/por/db/prfplc/prfplcView.do?menuId=MNU_00021&mt10Id=FC001539,큐씨어터(구. 수상한흥신소전용관),6116
+공연장,https://culture.seoul.go.kr/culture/culture/cultureSpace/view.do?facCode=102380&menuNo=200025,대학로 스카이씨어터,5267
+공연장,http://prugioarthall.daewooenc.com/,푸르지오아트홀,5754
+공연장,http://www.kkumter.co.kr,꿈꾸는씨어터,2590
+공연장,"https://map.naver.com/v5/entry/place/11611690?c=14137940.7592895,4520774.4117837,13,0,0,0,dh&placePath=%2Fhome&entry=plt",동덕여대공연예술센터,4984
+공연장,http://withhc.co.kr/,효천아트센터 그라운드씬,5690
+공연장,https://blog.naver.com/itmusical,창조소극장 (구. 민아트홀),4752
+공연장,http://www.alr.co.kr/,판타지아드림,6284
+공연장,https://www.shinsegae.com/culture/culturehall/about.do,신세계 문화홀 8층 [대구],5741
+공연장,https://blog.naver.com/dsr1996,골목실험극장,6287
+공연장,https://www.instagram.com/playgain1/,작은무대 극단가인,6288
+공연장,https://www.artgy.or.kr/aram/location.aspx,고양아람누리,4735
+공연장,https://cmac.yu.ac.kr/cmac/index.do,천마아트센터,2017
+공연장,https://www.facebook.com/2012whoau,호은아트홀(구 키득키득아트홀),5282
+공연장,http://www.daegu.go.kr/Childhall/,대구어린이회관 꾀꼬리극장,1641
+공연장,https://yes24stage.com/index.php,예스24 스테이지,5564
+공연장,https://chili2012.modoo.at/,여기는 극장입니다,6342
+공연장,https://blog.naver.com/urbanri,카페 어반리st [동탄],6344
+공연장,https://www.bsnamgu.go.kr/index.namgu?menuCd=DOM_000000102012001002,청년창조발전소 고고씽 JOB,6359
+공연장,https://www.chugye.ac.kr/mbs/concert/,추계예술대학교,5906
+공연장,https://gabin-arthall.com/,가빈아트홀,5904
+공연장,https://www.facebook.com/club.MODECi,클럽 MODECi(모데시),6351
+공연장,http://www.stradeum.com/,스트라디움 스튜디오,4725
+공연장,https://www.ghettoalive.com/,게토얼라이브,6415
+공연장,https://cafe.naver.com/dreamlivehall,드림홀,6416
+공연장,https://m.blog.naver.com/sodamarthall/222569250551,소담아트홀,6721
+공연장,https://www.hermannarthall.com/,헤르만아트홀,6763
+공연장,https://www.daehakroticket.com/ticket.do?command=hall_view&tht_code=20200304001,씨어터 쿰,6041
+공연장,https://www.cheongju.go.kr/ac/index.do,청주아트홀 (구. 청주시민회관),1510
+공연장,"https://map.naver.com/v5/search/%EB%8F%99%EC%9E%90%EC%95%84%ED%8A%B8%ED%99%80/place/1849610002?c=14134089.8121735,4516278.4551049,15,0,0,0,dh&isCorrectAnswer=true",동자아트홀,5808
+공연장,https://www.ganghwa.go.kr/open_content/main/part/culture/welfare.jsp,강화문예회관,1
+공연장,http://blog.naver.com/dnghall2,디엔지홀(DNG HALL),4674
+공연장,https://www.facebook.com/people/%EA%B7%B9%EB%8B%A8%ED%95%98%EB%A3%A8/100063472876112/?ref=bookmarks,소극장 길,4955
+공연장,https://lemontreetheatre.modoo.at/,레몬트리소극장,4959
+공연장,https://blog.naver.com/woodmge,한옥마을아트홀,4964
+공연장,https://www.instagram.com/codellarthall_official/,코델아트홀,4978
+공연장,https://www.ansanart.com//lay1/S1T106C391/contents.do,보노마루,6703
+공연장,https://blog.naver.com/wandoartscenter,완도문화예술의전당,7788
+공연장,https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=9511aaab-c9ca-4549-bc7c-e5ddd873f35d,장수한누리전당,7785
+공연장,https://culture.wanju.go.kr/index.wanju,완주문화예술회관,7784
+공연장,http://ccsh.or.kr,천안시시민문화여성회관 성환분관(성환문화회관),7781
+공연장,https://www.goesan.go.kr/edu/contents.do?key=383,괴산문화예술회관,7780
+공연장,http://mhtheater.kr/,문학시어터,6407
+공연장,https://www.sangsangmadang.com/main/BS,KT&G 상상마당 [부산],6414
+공연장,https://gjart.gwangju.go.kr/gjgugak/cmd.do,광주공연마루,6046
+공연장,https://www.haeundae.go.kr/culture/index.do,해운대문화회관,1213
+공연장,https://www.very-company.com/,VERY(베리컴퍼니),5029
+공연장,http://cafe.daum.net/sangsanghall,상상아트홀 [대전],5781
+공연장,http://studioblue.kr/,스튜디오 블루,3481
+공연장,https://gcwcf.or.kr/,철원군 화강문화센터,3328
+공연장,https://www.jungnangimc.or.kr/,중랑구민회관,4851
+공연장,https://attihall.modoo.ro/,아띠홀,5334
+공연장,https://www.facebook.com/hanArthall,한해랑아트홀,4732
+공연장,"https://map.naver.com/v5/entry/place/1961219962?c=14129747.7543992,4517296.9955115,16,0,0,0,dh",몽향라이브홀,6150
+공연장,https://school.busanedu.net/isabelle-m/main.do,무궁화관,145
+공연장,https://www.snu.ac.kr/,서울대학교문화관,154
+공연장,http://www.yookyoung.org/site/facility/page/RentInfo.jsp,어린이회관무지개극장,39
+공연장,https://www.dobongsiseol.or.kr/contents/culture8.html?menu1=3&menu2=1&menu3=0,다락원체육공원,6491
+공연장,https://www.bac.or.kr/Home/ko/Main,부천아트센터,8081
+공연장,https://indiespace.kr/,인디스페이스,6065
+공연장,https://cafe.naver.com/awoollimtheater.cafe,어울림소극장 [원주],6071
+공연장,http://www.caci.or.kr/,충무아트센터,169
+공연장,https://theater.arko.or.kr/home/display/region/content/JSVFN3luaDVVVnlXT2pxZzQ3MDZTTjIrQTNodGdWdU9ObVBzeXFyUzg2TTYxOD0=,아르코예술극장,970
+공연장,http://www.doosanartcenter.com/,두산아트센터,968
+공연장,http://www.gp-gp.co.kr,BNK부산은행 조은극장,2588
+공연장,https://hscf.or.kr/,횡성문화예술회관,3332
+공연장,https://www.instagram.com/seoul_gag/?hl=ko,윤형빈소극장 [홍대],3475
+공연장,http://www.artnanum.com/,예술나눔 터,5708
+공연장,http://department.shinsegae.com/store/main.jsp?storeCode=D08,신세계 문화홀 [경기],3511
+공연장,http://www.cccf.or.kr/,축제극장 몸짓,5918
+공연장,https://www.wecancenter.kr/content/125,대전청소년위캔센터,5853
+공연장,http://www.yellowbasket.net/,수유문화공간 옐로우바스켓,4744
+공연장,https://www.duritheatre.com/,두리춤터,4747
+공연장,http://www.cecil.co.kr/,세실아트홀,4737
+공연장,https://home.pen.go.kr/bacs/main.do,부산학생예술문화회관,6340
+공연장,http://altspaceloop.com/,대안공간 루프,6345
+공연장,https://www.instagram.com/startheatre601/,별빛극장 [남양주],6805
+공연장,https://www.busandabom.net/placeinfo/view.nm?menuCd=51&lang=ko&url=placeinfo&skey=391,전포와일드클럽,6808
+공연장,https://salondemusique.modoo.at/?link=8s20vold,에피소드 신촌 369,6821
+공연장,https://www.casf.or.kr/,스페이스T (SPACE T)(경계없는예술센터),6833
+공연장,https://nesthotel.co.kr/meeting/baumhall.asp,네스트호텔 [인천],6534
+공연장,https://www.hcf.or.kr/art/122,반석아트홀(동탄복합문화센터),2042
+공연장,https://www.ckarthall.com/ckarthall.do?submenu=03,CK아트홀,5732
+공연장,himusical.com,소극장 쇠내골,6327
+공연장,https://www.grandculture.net/gwangju/donggu/dir/GC60003609,예린소극장,6265
+공연장,http://cgarthall.co.kr/xe/,문화정원 아트홀,6266
+공연장,https://www.gangnam.go.kr/office/gfac/main.do,강남씨어터,6244
+공연장,https://www.euljispace.com/,을지공간,6273
+공연장,https://www.theatreplot.com/home,극장 PLOT,5910
+공연장,https://gwangyang.go.kr/art/,광양시문화예술회관,4849
+공연장,https://www.dreamtheatre.co.kr/Dream/DreamTheatre/Location,드림씨어터 [부산],5742
+공연장,https://www.instagram.com/platform.74/,소극장 플랫폼74,6275
+공연장,http://www.ewha.ac.kr/ewha/intro/campus-map.do,이화여자대학교 대강당,4906
+공연장,http://busan.gugak.go.kr,국립부산국악원,4899
+공연장,https://blog.naver.com/dbncom,달밤엔씨어터,6175
+공연장,https://www.thek-hotel.co.kr/skmh/index.do,더 그란데 파티 앤 뮤직 스튜디오,6176
+공연장,http://www.gumi.go.kr/arts/main.do,구미시문화예술회관,5873
+공연장,http://cafe.daum.net/playthebusan,부산메트로홀 (구. AN아트홀 광안),4729
+공연장,https://kcmf.or.kr/comc/ulsan/,울산시청자미디어센터 다목적홀,5340
+공연장,https://arina.tk.ac.kr/,"밀양아리나(구, 밀양연극촌)",6121
+공연장,https://www.facebook.com/plugin1001/,플러그인,6428
+공연장,https://cafe.naver.com/evanslounge,에반스라운지,6178
+공연장,https://www.gcf.or.kr/main/?mc_code=141110,통진두레문화센터,4786
+공연장,https://www.facebook.com/clubheavy,클럽헤비,6495
+공연장,https://www.sisul.or.kr/open_content/skydome/,고척스카이돔,6574
+공연장,https://www.instagram.com/illumestudioss,성수 소극장,6108
+공연장,"https://map.naver.com/v5/entry/place/37647778?c=14138050.2976171,4520266.0675156,13,0,0,0,dh&placePath=%2Fhome%3Fentry=plt",봄날아트홀(구. 아리랑소극장),4934
+공연장,"https://map.naver.com/v5/entry/place/1097959333?c=14323925.9283136,4204164.7833137,13,0,0,0,dh&placePath=%2Fhome%3Fentry=plt","창원 스타인웨이홀(상상플레이스, G.I.L. 아트홀)",6836
+공연장,https://www.uac.or.kr/artcamp/,의정부아트캠프,6142
+공연장,https://blog.naver.com/magic303,홀로키즈파크 롤리팝아트홀,6143
+공연장,http://www.injeart.or.kr/,인제하늘내린센터,3325
+공연장,https://www.gochang.go.kr/art/index.gochang,고창문화의전당,3377
+공연장,https://www.buan.go.kr/reserve/index.buan?menuCd=DOM_000002002004000000,부안예술회관,3378
+공연장,https://sites.google.com/view/enitheater2014,창작플랫폼 경험과 상상,4998
+공연장,https://www.kukkiwon.or.kr/base/main/view,국기원,5005
+공연장,http://jct.jfac.or.kr/site/child/home,종로아이들극장,6218
+공연장,https://edu.kocca.kr/testbed/main/main.do?menuNo=500108,KOCCA콘텐츠문화광장,5942
+공연장,https://weseb.com/SJB/board.php?board=sosangin&command=body&no=185175,WILD WILD 전용관,6543
+공연장,https://cafe.daum.net/camashouse,까마하우스,6550
+공연장,http://www.seochocf.or.kr,반포심산아트홀,6302
+공연장,http://blindarthall.com/,블라인드아트홀,6305
+공연장,http://bluesquare.kr/,블루스퀘어,4742
+공연장,http://www.ehyundai.com/newPortal/DP/FG/FG000000_V.do,현대백화점 문화홀 [대구],5028
+공연장,http://www.planin.kr/,아트그라운드 플래닌,6571
+공연장,http://nam.daegu.kr/culturalcenter/index.do,대덕문화전당,5001
+공연장,https://www.p-city.com/front/culturePark/overview?language=KO,파라다이스시티,6474
+공연장,https://www.yd21.go.kr/tour/html/sub02/020611.html,영동복합문화예술회관,7779
+공연장,http://blog.naver.com/parismusicforum,자양스테이션(파리뮤직포럼),6090
+공연장,https://bluemagicent.wixsite.com/bluemagic,대구마술극장 (블루마술극장),6320
+공연장,https://csarthall.modoo.at/,CS아트홀,6080
+공연장,http://www.thenora.co.kr/,The Nora stage Y(더노라 스테이지와이),6081
+공연장,https://blog.naver.com/i_sfac/222170341488,피움스튜디오,6282
+공연장,https://www.cwsisul.or.kr/,늘푸른전당,6283
+공연장,http://www.donggu.ulsan.kr/edu/index.jsp,꽃바위문화관,3266
+공연장,http://artscenter.junggu.ulsan.kr/,울산중구문화의전당,3270
+공연장,http://eyeloveartcenter.com/,아이러브아트홀,5061
+공연장,https://www.seoularts.ac.kr/mbs/kr/subview.jsp?id=kr_010600000000https://www.seoularts.ac.kr/mbs/kr/subview.jsp?id=kr_010600000000,서울예술대학교,6492
+공연장,https://dac.kw.ac.kr/main/main.php,광운대학교 동해문화예술관,6691
+공연장,http://www.expo2012.kr/web/bbs/content.php?co_id=sub032_01,여수엑스포컨벤션센터(여수세계박람회장),6521
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=7777&prfplcSn=2&sido=,양구문예회관,7777
+공연장,https://www.jangseong.go.kr/home/www/openinfo/openinfo_15/openinfo_15_01,장성문화예술회관,6726
+공연장,http://www.debec.co.kr/contents/culture/prime/primeIntroduce.do,대백프라자,2214
+공연장,https://www.instagram.com/woorihall/,우리소극장 [의정부],6279
+공연장,https://www.dgs.go.kr/culture/main.do,대구서구문화회관,5316
+공연장,https://www.cosmosmusic.com/kor/about/store.html?bid=85,코스모스아트홀,4809
+공연장,https://www.korea.ac.kr/campusMap/ko/view.do?srchBuildFilter=011330&srchColumn=nm&srchWrd=%EC%9D%B8%EC%B4%8C%EA%B8%B0%EB%85%90%EA%B4%80,고려대학교 인촌기념관,5884
+공연장,https://spacehong.modoo.at/,스페이스 홍,6341
+공연장,https://ayac.or.kr/,안양아트센터,37
+공연장,https://www.hanbat.ac.kr/cns/index.do,한밭대학교,5093
+공연장,https://www.scas.or.kr/,신촌문화발전소,5062
+공연장,https://www.instagram.com/yohangza1997/,여행자극장,4923
+공연장,https://wgcc.ghct.or.kr/home/main,김해서부문화센터,4953
+공연장,http://arthall.ctsart.co.kr/,CTS아트홀,2121
+공연장,http://www.suwonskartrium.or.kr/,수원SK아트리움,2309
+공연장,https://www.instagram.com/theater_hyehwadang/,소극장 혜화당(구. 까망소극장),2714
+공연장,http://cafe.daum.net/clubnm,클럽 네버마인드,2715
+공연장,https://www.seoulchildrensmuseum.org/,상상나라극장,6390
+공연장,https://www.nowonarts.kr/html/,노원어린이극장(구.노원어울림극장),6396
+공연장,https://www.sjac.or.kr/base/main/view,세종예술의전당,6666
+공연장,https://kopis.or.kr/por/db/prfplc/prfplcView.do?menuId=MNU_00021&amp;mt10Id=FC002624,졸탄극장,6278
+공연장,https://ncdhall.modoo.at/,NCD홀,6086
+공연장,https://www.spacecloud.kr/space/32308?type=search&user_id=1620814007,하다아트홀,6781
+공연장,https://www.guroartsvalley.or.kr/user/home.do,꿈나무극장,6405
+공연장,https://www.instagram.com/act_like_babo/,소극장 연극바보들,6411
+공연장,https://www.facebook.com/cwsmallfestival,축제소극장 [창원](구. 창원아트팩토리),4965
+공연장,http://xn--hc0b6qe98cezc.xn--3e0b707e/,예술극장 통,4968
+공연장,http://www.mudae.kr/,무대공감 소극장,4950
+공연장,https://sayreart.modoo.at/,세이레아트센터,4951
+공연장,https://www.spacecloud.kr/space/14365,뜻밖의 극장(구. 해우소소극장),4977
+공연장,https://www.sixshop.com/yuraverse/home,대학로 판타스틱전용관,6255
+공연장,http://www.nabiart.org/nabi.htm,나비아트홀,6583
+공연장,https://blog.naver.com/kyoartcenter,김영오 아트센터,6586
+공연장,http://artbridge.or.kr/space/,뭐든지 소극장,6587
+공연장,https://puntoblu.co/,뿐또블루(punto blu),6588
+공연장,https://lib.jbe.go.kr/jec/html.do?menu_idx=202,전주교육문화회관(전북교육문화회관),6594
+공연장,http://seohak.co.kr/theme/basic/AT/WayToCome.php,서학예술극장,6490
+공연장,https://www.kukjearthall.com/,국제아트홀,6773
+공연장,https://www.hotel-interburgo-daegu.com/,호텔 인터불고 대구,6429
+공연장,http://sbtheater.modoo.at/,성북마을극장,2754
+공연장,http://ucac.ulsan.go.kr/,울산문화예술회관,2756
+공연장,https://art.chungnam.go.kr/,충청남도 문화예술회관,5084
+공연장,https://seongam-arthall.com,성암아트센터,6209
+공연장,https://www.instagram.com/cafeunplugged/,카페 언플러그드,6210
+공연장,http://www.playdoci.com/index.aspx,웅진플레이도시,5078
+공연장,http://www.jtnarthall.com/,JTN 아트홀(구. 대학로예술마당),4758
+공연장,https://sayuwon.com/,사유원,13376
+공연장,,맑은물 상상누리,13380
+공연장,,한국상담대학원대학교,13381
+공연장,,카페245,13383
+공연장,https://poptist.kr/,팝티스트 홀(POPTIST HALL),13384
+공연장,https://somyung.modoo.at/,청주 메가폴리스  아트홀,4894
+공연장,https://cafe.naver.com/espaceclassic,에스파스클래식,9479
+공연장,http://aartstudio.cafe24.com,에이아트스튜디오(A art studio),9480
+공연장,http://www.daeguforest.com/,"에코테마파크 대구숲 (구. 힐크레스트, 구. 허브힐즈)",9481
+공연장,"https://map.naver.com/v5/entry/place/1888937466?c=14138476.7848502,4519038.6087091,12,0,0,0,dh&placePath=%2Fhome%3Fentry=plt","정극장 (구. M시어터, 구.하모니아트홀)",6578
+공연장,https://www.instagram.com/yagistudio,야기스튜디오,6617
+공연장,https://sgsg.gcf.or.kr/usr/wap/detail.do?app=12429&seq=127490,김포한강괜찮은홀,6619
+공연장,http://www.gbelib.kr/gbccs/index.do,경상북도학생문화회관,2
+공연장,http://phtour.pohang.go.kr/phtour/tourist_site/beach/chelpo/,칠포해수욕장,6499
+공연장,https://www.nanta.co.kr:452/kr/,제주난타극장,6563
+공연장,https://artcenter.gyeongnam.go.kr/main.do,경상남도문화예술회관,3414
+공연장,https://heyground.com/#/,헤이그라운드 성수시작점,4932
+공연장,https://www.skuniv.ac.kr/main,서경대학교 공연예술센터,5065
+공연장,https://www.yju.or.kr/ju/floor.yju?f=1,다리 소극장,5070
+공연장,https://www.incheon.go.kr/art/index,인천문화예술회관,5666
+공연장,https://www.gcf.or.kr/main/?mc_code=141010,김포아트홀,4764
+공연장,http://cafe.daum.net/YJart,예전아트센터,1449
+공연장,http://ujeongguk.com/,탈영역우정국,6841
+공연장,https://naver.me/FPnGBnky,스테이지엠,6626
+공연장,https://blog.naver.com/iscf_kr/222475080961,청라복합문화센터 블루노바홀,6483
+공연장,https://www.shinsegae.com/store/main.do?storeCd=SC00010,신세계 문화홀 [의정부],3519
+공연장,https://jjcf.or.kr/main/inner.php?sMenu=I1000,한국전통문화전당,2285
+공연장,https://www.yicf.or.kr/lib/PageLink.do,용인어린이상상의숲,5782
+공연장,https://dive.hyundaicard.com/web/understage/spaceMain.hdc,현대카드 언더스테이지,2687
+공연장,https://www.gdfac.or.kr/Home/ko/Main,강동아트센터,2102
+공연장,http://www.dureraum.org,(재)영화의전당,2118
+공연장,http://loveticket.kr,창동극장,5815
+공연장,http://arthallj.com/,아트홀제이,6242
+공연장,https://node051.modoo.at/,노드아트홀(NODE),6247
+공연장,https://blog.naver.com/arthall7179,광교레이크아트홀,6267
+공연장,http://www.elimartcenter.co.kr/,엘림아트센터,6269
+공연장,https://gfac.or.kr/site/main/content/educationCenter,싱글벙글교육센터 강당,5011
+공연장,http://www.hs.ac.kr/kor/5046/subview.do,한신대학교 신학대학원 공연장,4816
+공연장,https://www.facebook.com/ariul2013,아리울예술창고,2347
+공연장,"https://map.naver.com/v5/search/%EB%8F%99%EB%9E%91%EC%98%88%EC%88%A0%EC%84%BC%ED%84%B0%EB%8C%80%EA%B7%B9%EC%9E%A5/place/37550467?c=14135339.9995956,4517268.9144036,15,0,0,0,dh&entry=plt&isCorrectAnswer=true",동랑예술센터,1885
+공연장,http://www.gsih.or.kr/main.html,경기소리전수관 상상홀,4711
+공연장,https://www.facebook.com/kayatheatre,가야극장,2031
+공연장,http://www.kornu.ac.kr/,나사렛대학교 음악관 콘서트홀,1982
+공연장,https://gukak.namwon.go.kr/,국악의 성지,1801
+공연장,http://www.skku.ac.kr/,성균관대학교 경영관 소극장,2001
+공연장,http://www.jvision.ac.kr/,전주비전대학 문화체육관,1827
+공연장,http://blog.naver.com/paradiso2011/20131784018,엘로힘프로덕션,2091
+공연장,http://cafe.daum.net/ic-sopung/,소풍 아트홀,1974
+공연장,http://life.gangnam.go.kr/fmcs/121,소극장 오유,1605
+공연장,http://cafe.naver.com/figaroarthall,피가로아트홀,3640
+공연장,https://yangsanbak.modoo.at,창작집단 양산박,6205
+공연장,https://www.gsphil.com/,경상필하모닉오케스트라,6398
+공연장,"https://map.naver.com/v5/search/%EB%8F%99%EC%95%84%EB%8C%80%ED%95%99%EA%B5%90%20%EC%84%9D%EB%8B%B9%ED%99%80/place/11639870?c=14361289.4113861,4180319.5945879,15,0,0,0,dh&isCorrectAnswer=true",동아대학교 석당홀,1830
+공연장,http://jindo.gugak.go.kr/,국립남도국악원 진악당,2008
+공연장,http://www.dbmusical.com/,동방뮤지컬컴퍼니,1602
+공연장,http://cafe.naver.com/supermankbs,슈퍼맨 아트홀,2143
+공연장,https://www.facebook.com/pages/%EB%93%9C%EB%A7%B9%EC%95%84%ED%8A%B8%ED%99%80/270001196455608,드맹아트홀,1954
+공연장,https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=840a5370-a967-4de3-b24a-70f11369da20,샤우트 전용관(콘텐츠박스),1957
+공연장,http://ticket.yes24.com/Theater/2775,대학로 라이브 썸데이즈홀,4878
+공연장,http://www.kukakwon.or.kr/,전라북도국악원,1494
+공연장,,보문수상공연장,5380
+공연장,https://www.cheongju.go.kr/ac/index.do,청주시 문화예술체육회관,1507
+공연장,,대학로 무하아트센터,10522
+공연장,,물빛극장,10524
+공연장,,쉐라톤 그랜드 인천 호텔,10525
+공연장,https://www.themusical.co.kr/Theater/Detail?num=4,씨어터 디아더,1430
+공연장,https://www.samsungdigitalcity.com/1377,삼성전자 인재개발원,4828
+공연장,http://www.grandculture.net/gangnam/toc/GC04801307,유림아트홀,1451
+공연장,,충청남도학생교육문화원,682
+공연장,http://www.gwangju.ac.kr/html/kr/,광주대 호심관,1130
+공연장,https://ayac.or.kr/,안양 파빌리온,1963
+공연장,https://www.bucheon.go.kr/site/program/board/basicboard/view?boardtypeid=26764&menuid=148006001006003&boardid=1129,부천시청 대강당,1282
+공연장,"https://map.naver.com/v5/search/%EB%B6%81%EA%B5%AC%ED%96%A5%ED%86%A0%EB%AC%B8%ED%99%94%EC%84%BC%ED%84%B0/place/16151645?placePath=%3Fentry=pll%26from=nx%26fromNxList=true&c=14127031.1239799,4187398.6313776,15,0,0,0,dh",북구향토문화센터,1637
+공연장,http://www.e-stc.or.kr,서울연극센터,2010
+공연장,https://www.facebook.com/smallfestival,부산 축제 소극장,2392
+공연장,http://cafe.daum.net/SoundHolic,홍대 사운드홀릭시티,2316
+공연장,,오웬기념각,13301
+공연장,,아름지기 안국동한옥,13303
+공연장,https://www.instagram.com/woonyul_classic,운율북클래식,13304
+공연장,http://www.sachoom.com/,사춤전용관,2205
+공연장,http://www.skhynixcultureflex.com/kor/main/index.html,하이닉스문화센터아트홀,1506
+공연장,https://hijump.ustraticket.com/,서울점프전용극장,1706
+공연장,http://devinevalley.com/,디바인밸리홀,10399
+공연장,https://lib.nyj.go.kr/lsy,이석영 뉴미디어 도서관,10400
+공연장,http://www.thek-hotel.co.kr/skmh/index.do,더케이호텔 [서울],10401
+공연장,http://www.instagram.com/cafewaan_official/,카페와안,10402
+공연장,https://corners.kr/studio/work/field-trip/,Corners Studio,10403
+공연장,https://www.facebook.com/pages/%EC%88%99%EB%AA%85%EC%95%84%ED%8A%B8%EC%84%BC%ED%84%B0-%EC%94%A8%EC%96%B4%ED%84%B0S/218726744861895?fref=ts,숙명아트센터 씨어터S,88
+공연장,http://tour.namwon.go.kr/index.nwn,남원춘양문화예술회관,1639
+공연장,https://garden5life.com/home/index.php,가든파이브 아트홀,2167
+공연장,http://cultureport.kr,인천공항 T1,5402
+공연장,https://photo.ulsan.go.kr/index.ulsan?menuCd=DOM_000000102001001000&resourceSid=81844,울산 소공연연습장,1335
+공연장,https://www.sempio.com/experience/space,샘표스페이스,1427
+공연장,https://www.facebook.com/pages/%EB%AA%85%EB%8F%99-%ED%95%B4%EC%B9%98%ED%99%80/293844060627602,명동 해치홀,1174
+공연장,http://instagram.com/duskblue_cafe,더스크블루,9639
+공연장,https://www.thestayhealingpark.com/,더스테이힐링파크,9640
+공연장,http://www.instagram.com/thecliffjeju,더클리프,9641
+공연장,https://blog.naver.com/20magic,더퍼포머 마술극장,9642
+공연장,https://life.gangnam.go.kr/fmcs/121,도곡2문화센터,9643
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9644&prfplcSn=1&sido=,도토리씨어터,9644
+공연장,http://cafe.daum.net/teumsai,극단틈새소극장,10260
+공연장,https://www.instagram.com/londonstage_dj,런던스테이지,10261
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=10330&prfplcSn=0&sido=,명륜아트홀,10330
+공연장,http://blog.naver.com/rsw74,서초 브라움홀,2741
+공연장,,와우산레코드,10497
+공연장,http://www.grandculture.net/sejong/dir/GC07700974,세종특별자치시문화예술회관,2236
+공연장,https://www.hc.go.kr/05756/06121/06132.web,합천실내체육관,10331
+공연장,https://www.instagram.com/matmul.kr,맷멀(MatMul),10332
+공연장,http://cafe.naver.com/withseesaw,나즈막한언덕,10333
+공연장,https://www.instagram.com/space_getz,공간 겟츠,10334
+공연장,,창원아트팩토리,3582
+공연장,http://www.instagram.com/bookcafedearlife,디어라이프,10264
+공연장,https://blog.naver.com/rltnwl5315/223175258645,에제르아트홀,10265
+공연장,https://www.facebook.com/dalpublishers,달 출판사,10267
+공연장,http://www.jtchehum.com,세종전통문화체험관,10268
+공연장,https://www.byulgam.com/,스튜디오 별감,10269
+공연장,https://blog.naver.com/dangjin2030/223180773315,당진 문화공감터,10270
+공연장,https://www.naturaldreampark.co.kr/,구례자연드림파크,10271
+공연장,https://cafe.daum.net/now102,연극패 청년,10272
+공연장,https://blog.naver.com/cwopenspace/222993648963,용지문화공원,10273
+공연장,https://www.everlineshop.com/main/index.php,에버라인 뮤직&카페,10274
+공연장,https://www.suwon.ac.kr/index.html?menuno=779,수원대학교 음악대학,10275
+공연장,https://www.instagram.com/salt__lounge,솔트라운지,10335
+공연장,https://www.instagram.com/cafe__lumiere/,카페 뤼미에르 [강릉],10336
+공연장,https://www.seoulbrewery.com/,서울브루어리 성수 5층,10337
+공연장,https://www.instagram.com/hhas_coffee/?igshid=MzRlODBiNWFlZA%3D%3D,하스커피,10338
+공연장,https://www.instagram.com/___.sound_wave.___/,사운드웨이브 [평택],10339
+공연장,http://www.instagram.com/kwonjang_coffee,권장커피,10340
+공연장,https://www.shinhwaworld.com/themepark.jhtml?lang=kr,신화테마파크,8065
+공연장,https://www.buddhism.or.kr/gov/sub4/sub4-3-1.php,전통문화예술공연장,4949
+공연장,https://es-la.facebook.com/pg/themusica141031/posts/,더 무지카 아트홀,9632
+공연장,http://thedreamping.com/,더드림핑,9634
+공연장,https://www.instagram.com/the_musician_korea/,더뮤지션,9635
+공연장,https://www.thesharp.co.kr/,더샵갤러리,9637
+공연장,http://www.onstageunion.com,온스테이지,6840
+공연장,https://www.yeonsu.go.kr/culture/reservation/cheonghak/rental.asp,청학아트홀,10050
+공연장,http://www.chess154.com/,체스154,10051
+공연장,http://www.sejongcult.or.kr/,세종문화원,9010
+공연장,https://www.sejong.go.kr/park/index.do,세종중앙공원,9011
+공연장,https://www.instagram.com/yeonnamspace,연남스페이스,9029
+공연장,https://www.instagram.com/mptmusic1,연세MPT음악학원,9030
+공연장,https://blog.naver.com/thekyun_theatre,소극장 The켠,9014
+공연장,http://culture.asan.go.kr/_culture/new/designer/skin/02/05_02.asp,아산시민문화복지센터,9015
+공연장,http://ibigartcenter.com/,아이빅 아트센터,9016
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9017&prfplcSn=0&sido=,아트 1989 (ART1989),9017
+공연장,https://www.instagram.com/artry_hall/,아트리홀,9018
+공연장,http://www.theartscenic.com,아트세닉,9019
+공연장,https://booking.naver.com/booking/12/bizes/636151/items/4245048?area=plt,에스투소극장,9020
+공연장,없음,에이라운지,9021
+공연장,https://www.instagram.com/aileyhouse_official,에일리하우스,9022
+공연장,http://dcckorea.or.kr:8088/expo/content.do?cmd=pr_menu01_0104,엑스포 과학공원 한빛탑,9023
+공연장,https://antique243.modoo.at/,엔틱243 스튜디오,9025
+공연장,http://www.elysian.co.kr/main.asp,엘리시안 강촌 리조트,9026
+공연장,http://mfive.tv/,엠파이브(M5) 방송센터,9027
+공연장,https://blog.naver.com/yonseiblog/222681560097,연세대학교 무악극장,9031
+공연장,http://www.ydpcc.co.kr/,영등포문화원,9032
+공연장,http://www.gongjucf.or.kr/,아트센터 고마,9033
+공연장,https://cafe.naver.com/musictime5680233,아트센터소극장(시네라마 아트센터),9034
+공연장,http://www.cheongpungland.com/,청풍랜드,10049
+공연장,http://www.gugakfm.co.kr,국악방송 공개홀,4817
+공연장,https://seoulland.co.kr/,서울랜드,9686
+공연장,https://marinaru.modoo.at/,서울마리나,9687
+공연장,https://mapoindie.or.kr/index.asp,서울마포음악창작소(구.뮤지스땅스),9688
+공연장,https://www.instagram.com/black.insomnia.coffee.kr/,블랙인썸니아,10072
+공연장,https://www.instagram.com/coffee_russel/,커피러셀,10073
+공연장,https://blog.naver.com/mjlapupu,예술공간 라푸푸,10074
+공연장,https://blog.naver.com/monsduck-mullae,예술공간 몬스덕,10075
+공연장,https://www.dorim.net/,도림교회,10258
+공연장,https://blog.naver.com/hygge_hall,휘게홀,10259
+공연장,https://khmba.khu.ac.kr/khmba_kor/user/contents/view.do?menuNo=10800018,경희대학교 오비스홀,1979
+공연장,https://www.ijongno.co.kr/www/124,인사동 북인사마당,5704
+공연장,http://blog.naver.com/yoondaengs/150132334800,카르마전용관,2105
+공연장,https://www.demopark.or.kr/,잡은펼쳐보임방,1793
+공연장,https://www.facebook.com/%EC%97%98%EB%A0%88%EB%B8%8C-ELLEV-1712338962355710/,엘레브,9486
+공연장,"https://map.naver.com/v5/search/%EB%8C%80%EC%95%88%EA%B3%B5%EA%B0%84%20%EC%A0%95%EB%8B%A4%EB%B0%A9%ED%94%84%EB%A1%9C%EC%A0%9D%ED%8A%B8/place/20042804?c=14124943.8807340,4511296.5910347,15,0,0,0,dh&isCorrectAnswer=true",대안공간 정다방프로젝트,2774
+공연장,https://www.facebook.com/4noorim/?locale=ko_KR,엑스스페이스,9482
+공연장,https://www.nswermusic.com/,엔써뮤직,9483
+공연장,https://www.instagram.com/p/CUPoWlyltRA/,엘라의 거실,9485
+공연장,https://www.oc.go.kr/www/contents.do?key=2782,옥천생활체육관,13396
+공연장,http://www.injeculture.org/,인제문화원,13397
+공연장,https://www.instagram.com/gammahall.live,감마홀 [홍대],13398
+공연장,https://www.instagram.com/theopera_official,더 오페라(THE OPERA),13399
+공연장,,언더노트,11760
+공연장,,플라츠2,11761
+공연장,https://www.skyparkhotel.com/html/main.asp,호텔 스카이파크 센트럴 서울 판교,11762
+공연장,https://www.junggu.seoul.kr/tour/content.do?cmsid=15006&contentId=4118,명동성당 꼬스트홀,1175
+공연장,https://www.artspacesay.com/,예술공간 세이,4827
+공연장,http://ilc.incheon.go.kr/index.do,인천무형문화재 전수교육관,2742
+공연장,https://young-in.kr/,영인문학관,6186
+공연장,https://www.cfmc.or.kr/_dosol/main.asp?no=24,천안도솔광장 야외공연장,6189
+공연장,,서울시청 신청사,5713
+공연장,https://www.facebook.com/people/2%ED%98%B8%EC%84%A0%EC%84%B8%EC%9E%85%EC%9E%90/100081212475105/?modal=admin_todo_tour,블랙박스씨어터(구 바탕골 소극장),1779
+공연장,http://www.floating-stage.com/fs/html/,여의도 물빛무대,5583
+공연장,http://www.yagi.co.kr/,메이드컨텐츠 야기,2744
+공연장,https://map.naver.com/v5/search/%EB%AC%B8%EC%98%88,문예진흥원 예술극장,1514
+공연장,http://www.swcf.or.kr/?p=141,만석공원야외음악당,1926
+공연장,https://www.instagram.com/process.itw/,Process ITW(프로세스 이태원),10250
+공연장,https://www.gcf.or.kr/main/content/view.do?sn=42,김포아트빌리지,10251
+공연장,https://www.hcf.or.kr/art/174,화성아트홀,10253
+공연장,https://blog.naver.com/dream_maker_98,갤러리 사이,10254
+공연장,https://www.facebook.com/%EC%B9%B4%EB%B0%94%EB%A6%AC%EC%9B%80-KABARIUM-Kr-598345060543530,카바리움,6379
+공연장,,마곡 NSP홀,10713
+공연장,,코랄로 바이 조선,10714
+공연장,,오기방,10715
+공연장,https://ycac.yonsei.ac.kr/ycac/services/theater.do,연세대학교 노천극장,9497
+공연장,https://church.yonsei.ac.kr/church/intro/luce.do,연세대학교 루스채플,9498
+공연장,https://www.icjg.go.kr/tour/cttu0105a01,상트페테르부르크광장(구 연안부두 해양광장),9499
+공연장,https://www.facebook.com/Mudaeruk,무대륙,9156
+공연장,https://www.gbmg.go.kr/tour/contents.do?mId=0101010100,문경새재,9157
+공연장,https://www.instagram.com/moonlithour/,문릿아워,9158
+공연장,https://www.facebook.com/CultureSpace.Nonaduri/,문화공간너나들이,9160
+공연장,https://www.yongin.ac.kr,용인대학교 무도대학,6789
+공연장,,원픽뮤직,10453
+공연장,,메리봉봉 공산성점,10454
+공연장,,페르니(더트리니티빌딩 9층),10438
+공연장,,섹션[화성],10436
+공연장,https://www.instagram.com/riverain.cafe/,리버레인[춘천],10437
+공연장,,마법의정원 [창원],10439
+공연장,,강릉 관동하키센터(세바스티아노 스포츠센터),10446
+공연장,http://www.pcsports.co.kr/,평창돔체육관,10447
+공연장,,핀란드홀,10448
+공연장,https://www.instagram.com/silhumudae702,실험무대702,10450
+공연장,,뮤즈 서울 (MUSE SEOUL),10451
+공연장,,아이다호,10452
+공연장,https://www.kbu.ac.kr/kor/Main.do,경복대학교 남양주캠퍼스,9862
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9922&prfplcSn=0&sido=,ACT 호텔 스카이 홀,9922
+공연장,https://www.jung.daegu.kr/new/culture/pages/culture/page.html?mc=0331&mode=view&c_idx=6,2.28기념중앙공원,9917
+공연장,https://www.konyang.ac.kr/kor.do,건양대학교,9856
+공연장,https://samnew.modoo.at/,삼뉴극장 (3NEW THEATRE),9769
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9387&prfplcSn=0&sido=,재머스(JAMMERS),9387
+공연장,https://soraesijang.com/,소래포구전통어시장,9345
+공연장,https://www.instagram.com/holeseoulofficial/,HOLE SEOUL,9266
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9340&prfplcSn=0&sido=,소극장 선물 2관,9340
+공연장,https://blog.naver.com/beebey_n,소극장 날개,9336
+공연장,http://tour.muju.go.kr/yechae/contents.do?key=581,무주등나무운동장,5944
+공연장,https://www.instagram.com/mootisland/,뭇(moot),9162
+공연장,https://kunst1.co.kr/,뮤지엄 다,9164
+공연장,https://www.instagram.com/musicbarqueen/,뮤직바 퀸,9165
+공연장,https://www.instagram.com/mirae_wedding,미래컨벤션웨딩홀,9166
+공연장,https://post.naver.com/viewer/postView.naver?volumeNo=34389011&memberNo=2327118&vType=VERTICAL,미식문화갤러리 해관1897,9167
+공연장,https://theplay.or.kr/%EC%86%8C%EA%B7%B9%EC%9E%A5/,H-스테이지,9935
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9932&prfplcSn=0&sido=,G#하우스,9932
+공연장,https://gsfmc.or.kr/html/04090100,수완문화체육센터,9434
+공연장,http://www.songpakids.com/,송파어린이문화회관,9430
+공연장,http://www.centralparkhotel.co.kr/,송도센트럴파크호텔,9426
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9364&prfplcSn=0&sido=,울림문화공간,9364
+공연장,https://www.chungju.go.kr/tour/selectBbsNttView.do?key=1269&bbsNo=171&nttNo=199216,우륵당,9361
+공연장,https://www.ncuc.or.kr/wb/495,와부체육문화센터,9358
+공연장,https://www.podomuseum.com/,포도뮤지엄,9331
+공연장,http://www.lotteworld.com/waterpark/index.asp,김해롯데워터파크,9252
+공연장,https://www.pc.go.kr/portal/intro/intro-countyoffice/intro-countyoffice-facilities/intro-countyoffice-facilities-culture/hall,평창문화예술회관,9330
+공연장,https://darthall.modoo.at/,대동대학교 공연장,6829
+공연장,https://www.maeulmedia.org/,서울마을미디어지원센터,6598
+공연장,https://school.busanedu.net/hudsj-e/main.do,(구)송정초등학교 야외운동장,9256
+공연장,,렌더,10444
+공연장,https://www.instagram.com/soulbridge_cafe_office,소울브릿지 [고성],10445
+공연장,,안산빛나교회,10465
+공연장,https://glovilarthall.modoo.at/,글로빌아트홀,9248
+공연장,https://gwangyang.go.kr/tour/gallery.es?mid=a30102010000&bid=0008&act=view&list_no=10996,광양커뮤니티센터,9235
+공연장,https://www.instagram.com/clubmars__official/,클럽 마스 CLUB MARS,9316
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9234&prfplcSn=0&sido=,광양공설운동장,9234
+공연장,https://blog.naver.com/goodbeans_,카페 굿빈스,9304
+공연장,http://culture.chungbuk.ac.kr/site/culture/main.do,충북대학교 개신문화관,9300
+공연장,http://www.sbcil.org/,성북장애인자립생활센터,10413
+공연장,http://cafe.daum.net/seokgangart/,구복예술촌,9853
+공연장,https://www.gurye.go.kr/kr/subPage.do?menuNo=117012001000,구례군 문화예술회관,9848
+공연장,https://bukgu.gwangju.kr/edu/,광주북구평생학습관,9843
+공연장,https://oolim.co.kr/,공간울림연주홀,9833
+공연장,http://www.bplusm.co.kr,비플러스엠,9752
+공연장,https://gurye.go.kr/kr/subPage.do?menuNo=117012009000,구례공설운동장,9847
+공연장,https://www.brushtheatre.com/,브러쉬씨어터(롯데서울숲IT캐슬),9746
+공연장,http://www.bucheonculture.or.kr/bbs/board.php?bo_table=reserved,부천문화원 솔안아트홀,9826
+공연장,,아틱아트홀,10667
+공연장,,마주 MAJU,10668
+공연장,https://www.bisco.or.kr/northportwaterfrontpark/,북항친수공원,10669
+공연장,https://www.visang.com/pageLoad?page_id=kr/main,비상교육,10670
+공연장,https://www.honam.ac.kr/,호남대학교,10671
+공연장,,오드싱제주 스테이지,10672
+공연장,,상상플랫폼 야외광장,10683
+공연장,,파티룸 윤슬,10684
+공연장,,피사체 LAB,10685
+공연장,https://www.instagram.com/anton_hall_/,안톤홀,10686
+공연장,,방화동자연휴양림,10687
+공연장,,마로스튜디오,10689
+공연장,,광안리 해수욕장,10690
+공연장,https://blog.naver.com/samyoso,삼요소,9771
+공연장,http://www.issi.or.kr/youth/design/index.asp,인천서구청소년수련관,10180
+공연장,https://www.insiseol.or.kr/sport/asiad/,인천아시아드주경기장,10181
+공연장,https://interplaystudio-mo2.imweb.me/,인터플레이 [대전],10182
+공연장,https://cafe.daum.net/interplaycafe,인터플레이 [부산],10183
+공연장,https://blog.naver.com/illusionspace_wonju,일루전스페이스,10184
+공연장,https://www.instagram.com/moderncloister_,모던클로이스터(ModernCloister),10691
+공연장,,기산음악박물관,10692
+공연장,http://yoogeum.org/,유금와당박물관,10693
+공연장,,라온씨어터,10694
+공연장,,담은작은도서관,10695
+공연장,http://www.hoteldemonde.co.kr/,호텔 드몽드,10696
+공연장,,브로일링커피 강동점,10697
+공연장,https://www.instagram.com/hiqlassic_art_hall/,하이클래식아트홀,10698
+공연장,,아트스페이스 다스름,10700
+공연장,,모두의극장,10701
+공연장,,익산시립모현도서관,10702
+공연장,,순천제일대학교,10703
+공연장,,헤리티지,10704
+공연장,,부에나비스타,10705
+공연장,https://www.instagram.com/haydencoffee_/,헤이든 [부산],10706
+공연장,,트라토리아,10708
+공연장,https://wanderloch.com/,예스24 원더로크홀,10709
+공연장,https://smartstore.naver.com/hillon,힐론카페 힐론다이닝,10710
+공연장,https://tour.yangyang.go.kr/,기사문 해수욕장,10711
+공연장,https://www.suwon.ac.kr/,수원대학교,10712
+공연장,http://jdbsquare.com/programs,제이디비 스퀘어,4989
+공연장,http://namsayedam.com/?page_id=45,기산국악당,5839
+공연장,https://www.thek-hotel.co.kr/skmh/facilties/facilities3.do,더 케이 호텔,5628
+공연장,https://m.blog.naver.com/admjj12,오소리 아트홀,6188
+공연장,http://m.kyeongin.com/view.php?key=20230220010003809,P&F 씨어터,9905
+공연장,https://www.instagram.com/provokeseoul,Provoke Seoul(프로보크 서울),9906
+공연장,http://sacart.co.kr/40,SAC아리랑홀,9907
+공연장,http://www.seogyocenter.or.kr,서교스퀘어,6310
+공연장,http://www.reomusical.com/new/main/main.htm,극단레미 울산,6431
+공연장,https://artistscard.com/ko/,아티스츠카드,6463
+공연장,http://www.pilbong.co.kr/,필봉문화촌,8125
+공연장,https://blog.naver.com/nabilera2020,나빌레라 소극장,10255
+공연장,https://www.instagram.com/brownhands_jinju,브라운핸즈 진주엠비씨,10256
+공연장,https://www.instagram.com/happy._.theater/?utm_source=qr,롯데마트 [월드컵],10257
+공연장,https://anthracitecoffee.com/hannam,앤트러사이트 [한남],9667
+공연장,https://www.yssisul.or.kr/stms/sc,양산종합운동장,9669
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9670&prfplcSn=0&sido=,양수리 빵공장,9670
+공연장,https://www.musinsagarage.com/,무신사 개러지(구. 왓챠홀),9671
+공연장,http://tour.muju.go.kr/yechae/index.do,무주예체문화관,9672
+공연장,https://www.ydct.org/center/intro/2,무형문화재 전수관,9673
+공연장,https://www.instagram.com/museharmony,뮤즈하모니,9676
+공연장,https://muas.co.kr/,뮤지토리키즈,9677
+공연장,https://www.youtube.com/@musicloungeulsan,뮤직라운지 [울산],9678
+공연장,https://blog.naver.com/9160id,미리내 마술극단 [인천],9680
+공연장,https://www.ksponco.or.kr/boatracepark/,미사경정공원,9681
+공연장,http://www.mischief.co.kr/,미스치프 플래그쉽 스토어,9682
+공연장,https://blog.naver.com/daedongcollege/221254248540,대동대학교 화봉관,10249
+공연장,http://www.michu.or.kr/,미추홀종합사회복지관,9685
+공연장,http://www.nglcc.kr/,남구종합문화예술회관,3258
+공연장,https://www.hnart.or.kr/hnart/index.do,하남문화재단,7774
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=7778&prfplcSn=0&sido=,고성문화복지센터,7778
+공연장,https://www.pc.go.kr/portal/intro/intro-countyoffice/intro-countyoffice-facilities/intro-countyoffice-facilities-culture/hall,평창군문화예술회관,7776
+공연장,https://www.ywcf.or.kr/,영월문화재단,7775
+공연장,https://rev.cuc.or.kr/www/207,춘천박사마을,10055
+공연장,https://chsl.cne.go.kr/,충남학생교육문화원,10057
+공연장,http://www.shalom-house.com/,치명자성지 평화의전당,10058
+공연장,https://www.instagram.com/camerata_cafe/,카메라타 [대구],10059
+공연장,https://cabinetcabinet.kr/,카비네,10060
+공연장,https://www.instagram.com/the_biancocafe/,카페 더비안코,10061
+공연장,https://www.instagram.com/cafeastana__/,카페 아스타나,10063
+공연장,https://blog.naver.com/jesusbox,카페 야카모즈,10064
+공연장,https://blog.naver.com/yourconcerto,카페 콘체르토,10065
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=10066&prfplcSn=0&sido=,카페 포레스트,10066
+공연장,http://gffactory.co.kr/,카페 할아버지공장,10067
+공연장,https://blog.naver.com/debaroque,카페드바로크,10068
+공연장,https://www.sejong.go.kr/facility/sub02_0102.do,세종시민회관,3607
+공연장,http://www.kbarthall.com/Global/Index,KB아트홀 부산,4765
+공연장,https://www.sejong.ac.kr/kor/intro/convention-center.do,세종대 컨벤션센터,4840
+공연장,http://www.goyang.go.kr/park/index.do,일산호수공원,5609
+공연장,,부산민속예술관 송유당,5067
+공연장,https://camphortree.co.kr/,캠퍼트리 호텔앤리조트,10071
+공연장,https://www.instagram.com/alkad.studio/,알카드 스튜디오,9662
+공연장,https://www.instagram.com/entravel_official/,앙트레블,9663
+공연장,https://blog.naver.com/afternoonrecords,애프터눈레코드,9664
+공연장,https://www.instagram.com/andtreegallery/,앤드트리 갤러리,9665
+공연장,https://anthracitecoffee.com/,앤트러사이트 [연희],9666
+공연장,https://www.bible.ac.kr/ko/campus/facility,한국성서대학교,10243
+공연장,https://www.instagram.com/choisunu_house/,최순우 옛집,10052
+공연장,https://www.instagram.com/cafe_clemu_arthall,끌레뮤 [충주],10342
+공연장,https://www.instagram.com/carya.uma.kr,카리아 카페유마,10343
+공연장,https://www.ysu.ac.kr/kor/Main.do,영산대학교 [해운대],10345
+공연장,http://instagram.com/js.art_space,제이에스복합문화공간,10347
+공연장,https://www.valuevenue.co.kr/schedule/space_view?id=53,세원정밀창고,10348
+공연장,https://www.tiktok.com/tag/%EC%BA%94%EB%94%94%EC%84%B1%EC%88%98,캔디성수,10349
+공연장,https://achelenhall.modoo.at/,아첼렌 아트홀,10350
+공연장,http://www.gwmf.co.kr/,강원음악창작소,10351
+공연장,https://www.instagram.com/ag_arthall/,AG아트홀 [청주],10352
+공연장,http://roastingware.com/,로스팅웨어 [진주],10354
+공연장,https://blog.naver.com/gahoadang,가회당,10356
+공연장,https://www.kyowonspace.co.kr/,교원투어빌딩,10357
+공연장,https://www.instagram.com/co.star_cafe,카페 코스타 [동해],10360
+공연장,http://www.hamilton.co.kr/,이태원 해밀톤 호텔,10172
+공연장,https://ticket.interpark.com/TPPlace/Main/TPPlace_Detail.asp?PlaceCode=16000129,인디톡,10173
+공연장,https://ardi.modoo.at/,아르디ys아트홀,9563
+공연장,http://www.jagalchi.or.kr/,민족굿터 신명천지,9564
+공연장,http://bsjchurch.org/,반석전원교회,9567
+공연장,https://blog.naver.com/jaejudojoa,반짝반짝 지구상회,9568
+공연장,https://www.instagram.com/theseoul_lounge,더 서울 라운지,9118
+공연장,http://www.mapark.co.kr/,더마파크,9120
+공연장,https://www.instagram.com/club_onair/,클럽온에어,9318
+공연장,https://www.bisco.or.kr/taejongdae/,태종대,9319
+공연장,https://blog.naver.com/tercompany,터 씨어터,9321
+공연장,https://e.jeonju.go.kr/main/menu?gc=SubCompany&do=view&company_id=-bRAICWAxQT667a123e,전주 기접놀이전수관,10200
+공연장,https://www.youtube.com/channel/UCIm1C4RptYBEEgaNM0syDdg,재즈런치,9388
+공연장,http://instagram.com/slowcity_cafe,슬로우시티,9538
+공연장,https://www.instagram.com/age_changsin/,시대여관,9540
+공연장,http://www.youthnaroo.or.kr/main.php,시립마포청소년센터,9541
+공연장,https://siheung.gseek.kr/,시흥시 정왕평생학습관,9542
+공연장,https://www.siheung.go.kr/edu/main.do,시흥시평생학습센터,9544
+공연장,http://www.wcf.or.kr/culture/culture_art_2.php?tsort=2&msort=13,댄싱공연장,9630
+공연장,http://www.riversidehotel.co.kr/,더 리버사이드 호텔,9631
+공연장,https://www.chugye.ac.kr/mbs/concert/,추계예술대학교 창조관,9298
+공연장,https://www.cnmusicfactory.com/,충남음악창작소,9299
+공연장,https://www.chungju.go.kr/rev/reserve/110,충주실내체육관,9301
+공연장,https://cms.wfmc.kr/web/lay1/S1T156C177/contents.do,치악체육관,9303
+공연장,https://www.instagram.com/cafeseba,카페 세바,9305
+공연장,https://www.instagram.com/cafeunsv/,카페 어느새 봄,9306
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9308&prfplcSn=1&sido=,카페 피니얼,9308
+공연장,https://commonzfield.kr/,커먼즈필드 춘천,9310
+공연장,https://www.facebook.com/concertbonum,콘체르트보눔,9312
+공연장,https://callingartcenter.modoo.at/,콜링아트센터,9313
+공연장,https://clubff.modoo.at,클럽 FF,9315
+공연장,http://hlc.kunsan.ac.kr/?c=5/22,인문학창고 정담,10174
+공연장,https://injesports.co.kr/,인제체육관,10175
+공연장,https://www.airport.kr/ap/ko/index.do#,인천국제공항,10176
+공연장,https://www.unjeongjumin.co.kr/html/index.html,운정주민자치센터,3307
+공연장,https://www.icsports.or.kr/fmcs/63,인천남동체육관,10177
+공연장,http://grandpark.incheon.go.kr/index.do,인천대공원 어울큰마당(야외음악당),10178
+공연장,https://www.instagram.com/scr146/,삼청로 146,9772
+공연장,https://www.smu.ac.kr/kor/index.do#a,상명대학교 천안캠퍼스,9773
+공연장,http://sangsangplay.kr,상상아트센터,9774
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9775&prfplcSn=0&sido=,상설무대 우리소리소극장,9775
+공연장,http://www.sja.or.kr/,새중앙교회,9776
+공연장,https://blog.naver.com/familyfolder,샤론홀,9777
+공연장,https://www.heritage.go.kr/heri/cul/culSelectDetail.do?pageNo=1_1_1_1&sngl=Y&ccbaCpno=3413100930000,서계 박세당 고택,9778
+공연장,https://www.instagram.com/seoripul_art_hall/,서리풀 아트홀,9779
+공연장,http://www.snue.ac.kr/index.do,서울교육대학교,9782
+공연장,http://seoulculturalcenter.com/,서울글로벌문화체험센터,9783
+공연장,https://www.instagram.com/sindorim_technomart/,신도림 테크노마트,9545
+공연장,https://www.silla.ac.kr/ko/,신라대학교,9546
+공연장,http://www.bbsj.kr/sijang/market.php?sij_idx=29,신림중앙시장,9548
+공연장,https://smnanum.modoo.at,신명나눔 공간 마루채,9549
+공연장,https://www.yrhresort.com/,신세계 영랑호 리조트 [속초],9550
+공연장,https://blog.naver.com/jazzda2012,재즈다,10194
+공연장,https://www.jazzinlab.com/,재즈인랩,10195
+공연장,http://www.jeondong.or.kr/main/?load_popup=1,전동성당,10196
+공연장,https://cafe.daum.net/interplaycafe,전람회의그림,10197
+공연장,http://jbct.or.kr/,전북예술회관,10198
+공연장,https://www.hanyang.ac.kr/,한양대학교 [안산],9356
+공연장,https://culture.seoul.go.kr/culture/culture/cultureSpace/view.do?facCode=102071&menuNo=200119,한예극장,9357
+공연장,http://www.jj.ac.kr/,전주대학교,9390
+공연장,http://www.dongheon.or.kr/,전주전통문화연수원,9391
+공연장,http://www.jjhyanggyo.or.kr/,전주향교문화관,9392
+공연장,https://www.instagram.com/zer042_/,제로사이,9393
+공연장,https://www.instagram.com/jemulpoclub/,제물포구락부,9394
+공연장,https://jaylahall.modoo.at/?link=1apj9q5n,제일라아트홀,9397
+공연장,http://www.jeju.ac.kr/,제주국제대학교,9398
+공연장,http://www.visitjeju.net,제주종합경기장,9400
+공연장,https://www.resom.co.kr/pacific/main/main.asp,제주퍼시픽리솜,9401
+공연장,https://www.instagram.com/gemstone_official_/,젬스톤(GEMSTONE) [영도],9402
+공연장,https://www.instagram.com/jochiwon1927artcenter/,조치원 1927 아트센터,9403
+공연장,http://www.hiinsa.com/,종로인사동일대,9404
+공연장,https://cafe.daum.net/uf99,죽림동 성당,9405
+공연장,https://company.daekyo.com/Kr/business/eyelevelhall.aspx?pgmId=DK20014,대교타워 아이레벨홀,9784
+공연장,https://www.marriott.com/ko/hotels/taemc-daegu-marriott-hotel/overview/,대구 메리어트 호텔,9785
+공연장,https://www.kmcu.ac.kr/kr/,계명문화대학교,9787
+공연장,https://www.daejeon.go.kr/his/index.do,대전시립박물관,9625
+공연장,https://www.60s.co.kr/,식스티세컨즈 라운지,9072
+공연장,https://www.dnue.ac.kr/kor/CMS/Contents/Contents.do?mCode=MN028,대구교육대학교 상록문화관,9108
+공연장,https://metroart.modoo.at/,대구메트로아트센터,9109
+공연장,http://www.daegu.go.kr/cts/index.do?menu_id=00933147,대구스타디움,9110
+공연장,http://music.dicia.or.kr,대전음악창작소,9112
+공연장,https://bmtp.or.kr/main/index,대천해수욕장 보령머드테마파크,9113
+공연장,https://www.jeyyou-ac.co.kr/,제이유 아카데미,9962
+공연장,https://blog.naver.com/gluehotelseoul,글루호텔 블루레인라운지,9964
+공연장,https://www.nyj.go.kr/www/contents.do?key=2742,금곡양정 행정복지센터,9965
+공연장,https://cafe.naver.com/cinemagwangju/,광주극장,9239
+공연장,http://changchun.or.kr/,창천교회 백주년기념관,10040
+공연장,https://www.instagram.com/spaceboy_127/,책방 우주소년,10042
+공연장,https://www.cwg.go.kr/youth/index.do,철원군청소년회관,10044
+공연장,https://www.dgb.co.kr/com_ebz_dgi_main.act,대구은행 제2본점,9606
+공연장,https://blog.naver.com/salpan91/221742691454,살판마을극장,9768
+공연장,"https://map.naver.com/p/entry/place/1176934215?placePath=/home?entry=plt&from=map&fromPanelNum=1&additionalHeight=76&timestamp=202507300747&locale=ko&svcName=map_pcv5&from=map&fromPanelNum=1&additionalHeight=76&timestamp=202507300747&locale=ko&svcName=map_pcv5&searchType=place&lng=127.0110204&lat=36.7814883&c=15.00,0,0,0,dh",삼동소극장,9770
+공연장,https://www.hukez.com/home,후케즈,10153
+공연장,https://www.instagram.com/hebrews_official/,히브루스,10154
+공연장,https://yunarthall.modoo.at/,윤아트홀,10156
+공연장,http://cafe.naver.com/busangag,윤형빈소극장 [부산],10157
+공연장,https://www.smalllibrary.org/library/detail/1048346,은새암도서관,10158
+공연장,https://www.usc.go.kr/reserve/page.do?mnu_uid=681&,의성국민체육센터,10159
+공연장,https://blog.naver.com/uiseong-good/222459135851,의성청소년문화의집,10160
+공연장,http://www.usmadang.co.kr/,아트홀 마당,9650
+공연장,https://corp.afreecatv.com/business.php?page=subsidary,아프리카 콜로세움,9652
+공연장,https://corp.sooplive.co.kr/,아프리카TV 프릭업 스튜디오,9653
+공연장,https://blog.naver.com/ahoi6465,아회아트홀,9654
+공연장,http://www.xn--ok1b63rk1c60br1eixzmoc.com/75,신불당아트센터,9073
+공연장,https://blog.naver.com/topgochang,신재효판소리공원,9074
+공연장,https://www.facebook.com/sunderground10,썬더그라운드,9075
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9275&prfplcSn=0&sido=,M50클럽,9275
+공연장,https://mkyucampus.co.kr/,MKYU 캠퍼스,9277
+공연장,https://www.facebook.com/mont5477250?_rdr,몽펠리에,9738
+공연장,http://www.instagram.com/booksalon_but,북살롱벗,9740
+공연장,https://www.snyouth.or.kr/fmcs/70,분당서현청소년수련관,9742
+공연장,https://www.facebook.com/yagyouth,영암청소년수련관,10126
+공연장,https://www.youngchevillage.com/kor/,영체마을,10127
+공연장,https://www.jejunu.ac.kr,제주대학교 체육관,10128
+공연장,https://www.daehyun.com/primall/daegu.php,대현프리몰 [대구],9115
+공연장,https://blog.naver.com/belgiumcafe,벨지움 재즈카페,9175
+공연장,https://www.brcn.go.kr/sport/fmcs/11,보령종합체육관,9176
+공연장,http://www.bosubook.com/,보수동책방골목,9178
+공연장,https://theplaceseoul.cafe24.com/,복합한옥공간 곳,9180
+공연장,https://blog.naver.com/salon_chaconne,살롱 샤콘느,9767
+공연장,https://handin.imweb.me/,HANDIN space(핸딘스페이스),9936
+공연장,https://sites.google.com/suwoncca.org/iamcenter/iam-%EC%84%BC%ED%84%B0-%EC%86%8C%EA%B0%9C,IAM센터,9937
+공연장,https://www.internationalmusiccl.com/,IMCL MUSIC STUDIO,9938
+공연장,https://ivexstudio.com/,IVEX STUDIO,9939
+공연장,http://www.jeijcc.org,JCC크리에이티브센터,9940
+공연장,http://www.dangjinart.kr/school/index.html,당진문화예술학교,9890
+공연장,https://www.dangjin.go.kr/fmres/rent/info/?centerId=DJ0030&facilityId=F0201,당진실내체육관,9891
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9892&prfplcSn=0&sido=,트루아,9892
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=10372&prfplcSn=0&sido=,하늘도시 매직하우스,10372
+공연장,https://www.facebook.com/thisplanettheater,이행성극장,10373
+공연장,https://blog.naver.com/fuplestudio,퓨플스튜디오,10374
+공연장,https://www.instagram.com/die_synthese,디 진테제 하이 카페,10368
+공연장,https://jb.ac.kr,정화예술대학교 대학로캠퍼스 정화1관,10375
+공연장,https://www.instagram.com/cafe_obededom,오벧에돔 카페,10376
+공연장,http://www.gijangandersen.org/main.php,안데르센극장,9655
+공연장,http://www.tourandong.com/public/sub1/sub3_2.cshtml,안동댐 월영교 일원 개목나루,9656
+공연장,https://doubledeuce.modoo.at/?link=1436qpn0,더블듀스,9121
+공연장,https://deosup.com/,더숲 초소책방,9122
+공연장,https://www.thestudiohbc.com/,더스튜디오HBC (The Studio HBC),9123
+공연장,http://spacelien.com/,스페이스 리앙,9531
+공연장,http://www.spaceum.kr/main,스페이스 움,9532
+공연장,http://www.voicetovoice.co.kr/space/main_space.jsp,스페이스 청,9533
+공연장,https://space8.modoo.at,스페이스8,9534
+공연장,http://www.instagram.com/space.cor,스페이스코르,9535
+공연장,https://www.instagram.com/space_hangang/,스페이스한강,9537
+공연장,http://www.skywatershow.co.kr/,제주워터서커스,10130
+공연장,https://org.jje.go.kr/lifelo/index.jje,제주학생문화원,10131
+공연장,http://hoeunarts.kr/,제주호은아트센터(구 섬아이뮤직아트센터),10132
+공연장,http://cafe.naver.com/getspace,GET SPACE(겟 스페이스),9934
+공연장,https://gizi.kr/,박서보재단,10192
+공연장,https://blog.naver.com/studiozemi,재미공작소,10193
+공연장,https://cafe.naver.com/tldjxj,부개사거리소극장,9181
+공연장,https://www.busanpa.com/bpt/Contents.do?mCode=MN0006,부산국제여객터미널,9182
+공연장,https://www.busanbank.co.kr/,부산은행 본점,9184
+공연장,https://www.instagram.com/bookgeuk/,북극서점,9186
+공연장,https://www.snyouth.or.kr/fmcs/120,분당판교청소년수련관,9187
+공연장,https://www.busandabom.net/placeinfo/view.nm?menuCd=51&skey=595,효로인디아트홀,8133
+공연장,http://www.sori21.co.kr/index.sko,한국솔문화의전당,8093
+공연장,http://www.dcckorea.or.kr/,대전컨벤션센터(DCC),9626
+공연장,https://blog.naver.com/loveyhj4084,대중아트홀,9627
+공연장,https://www.sejong.go.kr/,세종특별자치시청(세종시청),9334
+공연장,http://www.sejong.go.kr/lake.do,세종호수공원,9335
+공연장,http://cafe.daum.net/thrmrwkdakekd,소극장 마당 [대전],9337
+공연장,https://cafe.naver.com/doonsanarthall,소극장 보다(구. 둔산아트홀),9339
+공연장,https://blog.naver.com/PostList.nhn?blogId=thekyun_theatre,더켠 소극장,9124
+공연장,http://www.yongpyong.co.kr/,용평리조트,9360
+공연장,http://www.yehanbc.org/,예한교회,10079
+공연장,https://5factory.kr/,오대호 아트팩토리,10081
+공연장,http://www.seomunsen.or.kr/index.php,서구문화센터,1775
+공연장,https://www.dongseo.ac.kr/kr/index.php?pCode=map02,동서대학교 센텀캠퍼스 소향실험극장,8062
+공연장,http://www.seojinchurch.com,서진교회,9420
+공연장,http://www.media-center.or.kr/seocheon/main.do,서천군미디어센터,9421
+공연장,http://www.boseong.go.kr/tour/theme/coursetour?mode=view&idx=79&search_type=title&search_board_id=TOUR&search_cate1=01,서편제보성소리전수관,9422
+공연장,https://www.jade409.co.kr/,선릉문화공간 제이드409,9423
+공연장,https://www.cwg.go.kr/tour/contents.do?key=560,소이산,9424
+공연장,https://blog.naver.com/prologue/PrologueList.naver?blogId=solnae-art&skinType=&skinId=&from=menu&userSelectMenu=true,솔내아트센터,9425
+공연장,https://www.songpa.go.kr/gumin/,송파구민회관,9428
+공연장,https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=67c7cb5b-b2da-4e54-bc6d-76030dc50cfb,송파브이아트홀,9429
+공연장,https://shortcut-roasters.com/,숏컷 로스터스,9431
+공연장,https://blog.naver.com/hansnbooks,수상한 책방 한스,9432
+공연장,http://sooarthall.com/,수아트홀,9433
+공연장,https://cactusdesign.kr/,선인장아트센터,9435
+공연장,https://www.lotteshopping.com/branchShopGuide/floorGuideSub?cstr=0349,롯데백화점 [수원],10292
+공연장,https://www.cbsec.go.kr,충북학생교육문화원,10294
+공연장,http://jukdo-beach.co.kr/,양양 죽도해변,10296
+공연장,http://club.cyworld.com/cocoonmusic,클럽 코쿤 (COCOON CLUB),10298
+공연장,http://www.kyonggi.ac.kr/,경기대학교 퍼포먼스홀,10299
+공연장,https://www.gmcc.co.kr/menu.es?mid=a10105010100,광주염주실내체육관,9241
+공연장,https://www.seocheon.go.kr/janghang.do,장항읍 일대,9386
+공연장,https://www.instagram.com/cautheatre/,중앙대학교 공연예술원,9406
+공연장,http://www.swu.ac.kr/,서울여자대학교,9419
+공연장,https://wonderlust.modoo.at/,원더러스트에이앤씨 (Wonderlust A&C),10082
+공연장,https://cms.wfmc.kr/web/lay1/S1T156C176/contents.do,원주 종합운동장,10083
+공연장,http://www.wjmbc.co.kr/,원주MBC아트홀 (구. 공개홀),10084
+공연장,https://www.wonju.go.kr/sports/index.do,원주종합체육관,10085
+공연장,http://www.onepassent.kr,원패스아트홀,10086
+공연장,https://me2.do/FFS8mUnr,원효로 예수성심성당,10087
+공연장,http://w-kpop.com/,월드케이팝센터,10088
+공연장,https://www.facebook.com/profile.php?id=100080163196813,월서울 (wall.seoul),10089
+공연장,http://www.westernlife.co.kr/,웨스턴라이프호텔,10090
+공연장,https://www.wework.com/ko-KR/buildings/gwanghwamun--seoul,위워크 광화문,10091
+공연장,http://c-hall.co.kr/,섬유센터,9436
+공연장,https://www.gurye.go.kr/kr/subPage.do?menuNo=117012002000,섬진아트홀,9437
+공연장,https://www.instagram.com/seongnamtheater_2022/,성남소극장,9438
+공연장,http://seongnam.grandculture.net/seongnam/dir/GC00101229,성남실내체육관,9439
+공연장,http://www.sdyc.or.kr,성동청소년수련관,9440
+공연장,http://www.msbsound.com/,매직스트로베리사운드,9152
+공연장,https://www.mcmw.art/,만천명월예술인가,10311
+공연장,http://www.jeonghyo.or.kr/,정효아트센터,4769
+공연장,http://www.jeju.go.kr/jejuculture/index.htm,제주특별자치도문예회관,3428
+공연장,https://www.seosan.go.kr/culture/index.do,서산시문화회관,75
+공연장,http://www.jwu.ac.kr/,중원대학교,9407
+공연장,https://www.spacecloud.kr/host/1617848582,지블레싱소극장,9408
+공연장,https://naver.me/5y4zbVtL,마산문화예술센터 시민극장,6676
+공연장,https://www.treehousekorea.com/,트리하우스,9893
+공연장,https://www.instagram.com/panaca_b/,파나카B,9894
+공연장,https://cafe.naver.com/mistermagic2.cafe,파주 프로방스 마술극장,9895
+공연장,http://pdcc.co.kr,팔달문화센터,9896
+공연장,https://www.instagram.com/mildeyes_/,MILDEYES,9898
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9899&prfplcSn=0&sido=,MODE 127,9899
+공연장,http://www.youth7942.or.kr/,동구청소년수련관,9126
+공연장,https://agogo.modoo.at/,소극장 아고고,9341
+공연장,http://cafe.naver.com/itiki,소극장 여우,9342
+공연장,http://cafe.daum.net/ulsandrama,소극장 푸른가시,9343
+공연장,https://cms.wfmc.kr/web/lay1/S1T155C194/contents.do,소금산그랜드밸리(간현관광지),9344
+공연장,https://www.instagram.com/playground_brewery/,플레이그라운드 브루어리,9347
+공연장,https://www.playcegroup.com/,플레이스 캠프 제주,9348
+공연장,https://cafe.naver.com/figaroarthall,피가로아트홀 [울산],9350
+공연장,https://blog.naver.com/haddangse2,하땅세극장,9352
+공연장,http://orchestra.heart-heart.org/,하트리사이틀홀,9353
+공연장,http://kcomedytown.co.kr/,한국코미디타운,9354
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=10140&prfplcSn=0&sido=,중앙아트센터 [포항],10140
+공연장,https://www.namwon.go.kr/tour/index.do?menuCd=DOM_000001001015001000,안숙선 명창의 여정,9660
+공연장,http://www.sapy.kr/,청년예술청 SAPY,10045
+공연장,https://www.instagram.com/predekar_official/,청담 프리데카,10046
+공연장,https://www.cs.go.kr/countyOffice/culture/00003360.web,청송군문화예술회관,10047
+공연장,https://www.mbccb.co.kr/rb/?c=76/469/470,MBC충북 아이홀씨어터,10048
+공연장,https://www.steinway.kr/services/Steinway_Hall,스타인웨이 갤러리 서울,9064
+공연장,https://www.lyum.co.kr/,스튜디오 리움,9065
+공연장,https://www.instagram.com/_daily_studio,스튜디오 일상,9066
+공연장,https://www.hsuco.or.kr/www/M040000/M040500/M0405007/M04050071.jsp,화성종합경기타운,9414
+공연장,https://www.hwasun.go.kr/contents.do?S=S01&M=070504000000,화순 하니움 문화스포츠센터,9415
+공연장,https://www.instagram.com/hebrews_official/,히브루스홀,9416
+공연장,http://www.cheongpungcablecar.com/,비봉산,9190
+공연장,https://www.parnell.co.kr/,빌라드파넬,9193
+공연장,http://www.pororopark.com/branch/park_tour.php?uid=6&park_uid=lnb6,뽀로로파크 [킨텍스],9194
+공연장,http://www.grandculture.net/dongjak/toc/GC08200248,사당역,9195
+공연장,http://www.smch.net/,산성교회,9196
+공연장,https://salondemonet.co.kr/,살롱 드 모네,9197
+공연장,https://blog.naver.com/ns_jazzband,살롱드재즈,9198
+공연장,https://www.instagram.com/trapezoid137/,트레이프조이드,9324
+공연장,http://www.MforAS.com,Mfor 아트스페이스,9900
+공연장,https://www.instagram.com/moorseoul/,Moor Seoul,9901
+공연장,https://litt.ly/dcan,DCAN센터,9929
+공연장,https://www.busan.go.kr/depart/culture0501010106,부산사직실내체육관,9822
+공연장,https://home.pen.go.kr/becs/main.do,부산학생교육문화회관,9824
+공연장,https://www.sangju.go.kr/tour/page/100090/100261.tc,함창향교,10207
+공연장,https://www.hc.go.kr/05756/06120/06125.web,합천군문화예술회관,10208
+공연장,https://blog.naver.com/haedollounge,해돌라운지루프탑,10209
+공연장,https://www.instagram.com/haebom_2022/,해봄연습실,10210
+공연장,https://handscoffee.com/,핸즈커피 운암호수점,10211
+공연장,https://www.herbnara.com/default/,허브나라농원,10213
+공연장,https://www.ehyundai.com/newPortal/uplex/DP/DP000000_M.do?branchCd=B00127100&n=2,현대백화점 문화홀 [신촌],10214
+공연장,https://www.ehyundai.com/newPortal/DP/DP000000_V.do?branchCd=B00129000,현대백화점 문화홀 [울산],10215
+공연장,https://southvandeco.modoo.at/,사우스반데코 호텔,10300
+공연장,https://mhlivehall.kr/,명화라이브홀,10302
+공연장,https://www.swcf.or.kr/?p=350,정조테마공연장,10304
+공연장,https://www.mirinemagic.com,미리내 마술극단 [송도],10305
+공연장,https://www.osan.go.kr/arts/contents.do?mId=0702010300,오산장터 커뮤니티센터,10306
+공연장,https://adventurebusan.lotteworld.com/,롯데월드 어드벤처 부산,10307
+공연장,https://www.urculturepark.com/default/,유알컬쳐파크,10308
+공연장,https://www.jongnonoin.or.kr/index.php,종로노인종합복지관 종로마루홀,10309
+공연장,https://hueseosa.com/,예술공간 휴서사,10076
+공연장,https://symc.or.kr/,서울시립청소년음악센터,10310
+공연장,http://www.hmuchurch.com/xe/,한마음교회,9355
+공연장,https://www.instagram.com/magical.arthall,매지컬아트홀,9726
+공연장,없음,매지클,9727
+공연장,https://bsg.quv.kr/11,벅수골소극장,9577
+공연장,https://www.instagram.com/cercle__hannam/,세르클 [한남],9442
+공연장,https://blog.naver.com/PostList.nhn?blogId=sparkflow0205&from=postList&categoryNo=6,세븐팩토리 스파크플로우,9445
+공연장,https://www.somesevit.co.kr/kr/index.do,세빛섬,9446
+공연장,http://www.dong-kwang.org/,동광교회,9646
+공연장,https://www.phsisul.org/sisul_1/main.do,포항종합운동장,9333
+공연장,http://blog.naver.com/dartart,공간Art홀,9830
+공연장,https://padosori87.modoo.at/,파도소리 소극장,9325
+공연장,https://www.sbculture.or.kr/,미아리고개하부공간,9816
+공연장,http://bonghwasports.co.kr/bbs/page.php?hid=sisul,봉화군민회관,9817
+공연장,https://www.bpcf.or.kr/bpcf/main/contents.do?menuNo=200100,부개문화사랑방,9818
+공연장,https://www.facebook.com/Club.BooJik,부드러운 직선,9819
+공연장,https://www.bmmuseum.net/,부띠크 모나코 뮤지엄,9820
+공연장,https://kdac.or.kr/main/view,한국장애인문화예술원 이음아트홀,5735
+공연장,https://blog.naver.com/beauty6402/223309162119,메이드인헤븐,10341
+공연장,https://summitview.modoo.at/,써밋뷰카페,10362
+공연장,https://www.instagram.com/cafe_in_garden/,카페인가든,10363
+공연장,https://www.instagram.com/girinofficetel/,문화공간 기린 [전주],10364
+공연장,https://www.instagram.com/bonghwang_arts_theater/,봉황예술극장,10365
+공연장,https://booking.naver.com/,하우스플랜,10366
+공연장,https://enfordhotels.com/,엔포드호텔 청주,10367
+공연장,https://www.connectincompany.com/,비담,8170
+공연장,http://www.k-turtle.co.kr/,케이터틀 2층 컨벤션홀,8049
+공연장,https://culture.seoul.go.kr/culture/culture/cultureSpace/view.do?facCode=102054&menuNo=200025,성수문화예술마당,10315
+공연장,http://www.yeosucircus.co.kr/,여수월드서커스,10316
+공연장,https://www.instagram.com/sang_sang_place/,상상플레이스 여순광점(여수 웅천 트리마제벨마레 2305호),10317
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=10318&prfplcSn=0&sido=,오즈아트홀,10318
+공연장,https://www.sdm.go.kr/culture/attraction/sub2030.do,서대문독립공원,10319
+공연장,https://blog.naver.com/view-media,뷰미디어 드림시어터 역삼,10320
+공연장,https://samdi.or.kr/,광주청소년삶디자인센터,9242
+공연장,https://www.eshare.go.kr/UserPortal/Upv/UprResrcFacl/index.do?rsrc_no=BA10A0015287,광천문예회관,9243
+공연장,https://www.puts.ac.kr/www/main/kor/_main/Default.asp,장로회신학대학교한경직기념예배당,8069
+공연장,https://www.instagram.com/melt_busan/,멜트(MELT),9153
+공연장,https://www.seoulmccenter.or.kr/,서울시산악문화체험센터,9417
+공연장,https://cafe.daum.net/Bottomline,버텀라인,9576
+공연장,https://www.instagram.com/the_vinyl_underground/,바이널언더그라운드,8165
+공연장,https://www.samickhall.co.kr/,삼익아트홀,8144
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=10328&prfplcSn=1&sido=,작은공연장 황금박쥐,10328
+공연장,https://www.jbcbs.co.kr/,전북CBS,10329
+공연장,http://enough.kr/,이너프 라운지,10165
+공연장,https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b16f73fc-f54e-49e4-ad08-6068fa486d7e,구세군아트홀,9244
+공연장,https://www.instagram.com/nine_beach_37,나인비치37PUB,9245
+공연장,https://www.spacecloud.kr/space/6952,극단 예터,9246
+공연장,https://www.gwnu.ac.kr/sites/kr/index.do,강릉원주대학교 예술1호관,10312
+공연장,https://www.groove.kr/studio,그루브뮤직스튜디오 (GROOVE STUDIO),10313
+공연장,https://gmcb3651.modoo.at,금오산 커피베이 갤러리332,9249
+공연장,https://blog.naver.com/poohsungjin,기타고라스,9250
+공연장,https://www.gimcheon.ac.kr/,김천대,9251
+공연장,https://www.cwg.go.kr/www/contents.do?key=271,김화생활체육공원,9253
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9255&prfplcSn=0&sido=,나가수공연장,9255
+공연장,https://morecloser.modoo.at/,1미터마술,9257
+공연장,https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=285a8320-310b-470a-a373-184251be7fc9,3.15 해양누리공원,9259
+공연장,http://www.instagram.com/369_masil,369마실,9260
+공연장,http://www.57gallery.co.kr/,57th gallery(57갤러리),9261
+공연장,https://www.instagram.com/alver_coffee/,ALVER(알베르),9262
+공연장,https://opsports.jecheon.go.kr/,제천실내체육관,10133
+공연장,https://blog.naver.com/local_concierge_cafe,종로여가,10134
+공연장,http://www.toc.or.kr/,함께하는교회,10125
+공연장,https://lieubusan.tistory.com/,리우 쌀드꽁세흐,9716
+공연장,http://www.rejoicestudio.co.kr/site/,리조이스 스튜디오,9717
+공연장,http://www.recordiahall.kr,리코디아 아트홀,9718
+공연장,https://www.instagram.com/maudie_studio,마우디 스튜디오,9719
+공연장,https://blog.naver.com/polarisent-,마이라이브홀,9720
+공연장,https://www.dasoni-mai.co.kr/,마이아트홀,9721
+공연장,http://www.mapoindie.or.kr/index.asp,마포음악창작소,9722
+공연장,https://manna.or.kr/,만나교회,9723
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9724&prfplcSn=0&sido=,맛있는 극장,9724
+공연장,https://www.lotteshopping.com/branchShopGuide/floorGuideSub?cstr=0344,롯데문화홀[인천] (구.신세계문화홀),9710
+공연장,https://www.lotteshopping.com/branchShopGuide/floorGuideSub?cstr=0340,롯데백화점 문화홀 [김포공항],9711
+공연장,https://www.lotteshopping.com/store/convenience?cstrCd=0334,롯데백화점 문화홀 [중동],9712
+공연장,http://www.kumsarock.com/,금사락,9966
+공연장,https://www.facebook.com/freebirdseoul,컨벤트펍 (The convent Live Pub),9967
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=10370&prfplcSn=0&sido=,해방촌 토굴,10370
+공연장,https://blog.naver.com/killtheyoutube_,킬더유튜브,10371
+공연장,http://www.gyesancathedral.kr/,주교좌 계산 대성당,10135
+공연장,http://www.jsarthall.com/,중산아트홀,10137
+공연장,https://artcenter.cau.ac.kr/,중앙대학교 아트센터,10138
+공연장,http://cchurch.kr,중앙성결교회,10139
+공연장,https://www.ehyundai.com/newPortal/DP/DP000000_V.do?branchCd=B00143000,현대백화점 문화홀 [중동],10216
+공연장,https://www.ehyundai.com/newPortal/DP/DP000000_V.do?branchCd=B00147000,현대백화점 문화홀 [충청],10217
+공연장,https://www.lahanhotels.com/mokpo/ko/main.do,호텔현대 바이 라한 목포,10218
+공연장,http://www.hoseo.ac.kr/Home/Main.mbz,호서대학교 아산캠퍼스,10219
+공연장,https://www.instagram.com/gallery_ooojh/,의외의 조합,10161
+공연장,https://www.siseol.or.kr/front,의정부 실내체육관,10162
+공연장,https://www.ui4u.go.kr/depart/trainingFac/view.do?mId=0501010000&idx=42,의정부 종합운동장,10163
+공연장,https://www.ui4u.go.kr/main.do,의정부시청,10164
+공연장,https://m.blog.naver.com/jihun3120?tab=1,예술마을 민아트홀,10077
+공연장,http://www.mbcgn.kr/,MBC 경남홀,10286
+공연장,https://www.instagram.com/arkokorea/,한국문화예술위원회,10287
+공연장,http://www.hudsj.es.kr/,송정초등학교,10288
+공연장,https://www.shinsegae.com/store/main.do?storeCd=SC00009,신세계 문화홀 [천안],10289
+공연장,https://www.elandretail.com/store01.do?branchID=00110012&lang=000600KO,뉴코아아울렛 부천점,10290
+공연장,http://www.mabik.re.kr,국립해양생물자원관,9943
+공연장,http://www.gsco.kr/,군산새만금컨벤션센터(GSCO),9948
+공연장,http://www.gsartzone.kr/,군산시민예술촌(구. 우일극장),9949
+공연장,https://www.ambatel.com/grand/seoul/ko/main.do,그랜드 앰배서더 서울 풀만,9951
+공연장,http://bucheon.grandculture.net/bucheon/toc/GC01601604,극단 믈뫼 열린무대,9954
+공연장,https://www.facebook.com/20161129jagunkom,극단 작은곰 연습실,9955
+공연장,https://theaterjy.modoo.at/,극단 제이와이,9956
+공연장,https://blog.naver.com/khanstudio_,극장 칸테움,9957
+공연장,https://www.uic.or.kr/welfare/main/mainPage.do,울산광역시노동자종합복지회관,9959
+공연장,https://www.glad-hotels.com/yeouido/index.do,글래드호텔 [여의도],9960
+공연장,https://www.facebook.com/yrtheatre,이랑씨어터 [천안],10166
+공연장,https://arterum.imweb.me/,문화공간이룸,10167
+공연장,http://leesungdang1945.com/,이성당 신관,10168
+공연장,http://gsglamping.com/,가산글램핑 카라반 야외공연장,10039
+공연장,,청담 예인아트홀,9295
+공연장,https://opencheongwadae.kr/,청와대,9296
+공연장,https://www.csu.ac.kr/?m1=home,총신대학교 신관,9297
+공연장,https://www.jinan.go.kr/trans/index.jinan?menuCd=DOM_000000204004002000,진안문예체육회관,10146
+공연장,https://jjct.or.kr/tour/attraction/tourist/normal/read/127,진주시 전통예술회관,10147
+공연장,https://www.dssiseol.or.kr/pages/sisul/page.html?mc=1021,달성군 여성문화복지센터,9097
+공연장,http://www.ehyundai.com/newCulture/CW/CW000001_V.do,현대백화점 문화홀 [압구정],9466
+공연장,http://www.ehyundai.com/newCulture/CW/CW000001_V.do,현대백화점 문화홀 [천호],9467
+공연장,https://www.instagram.com/sungsimdang_official/,성심당문화원,9441
+공연장,https://jbarthall.modoo.at,JB소극장,9269
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9270&prfplcSn=0&sido=,JDB스퀘어,9270
+공연장,https://www.instagram.com/kbec_ballet_academy_/,KBEC발레시어터,9271
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9272&prfplcSn=1&sido=,KG타워,9272
+공연장,https://www.komca.or.kr/CTLJSP,KOMCA홀,9273
+공연장,https://blog.naver.com/yoonjae5830/222710189459,인터미션,10321
+공연장,https://www.ccyc.live/,청춘예찬,10322
+공연장,http://www.jwomen.or.kr/,전남여성가족재단,10323
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=10324&prfplcSn=0&sido=,남악복합주민센터,10324
+공연장,https://blog.naver.com/sy_chum_company_,공간춤,10325
+공연장,http://www.inspirekorea.com/ko,인스파이어리조트,10326
+공연장,https://linktr.ee/nine_chungdam,청담나인,10327
+공연장,https://art.kookmin.ac.kr/,국민대학교 예술대학,9944
+공연장,https://zeroone.kookmin.ac.kr/,국민대학교 제로원디자인센터,9945
+공연장,http://kua.ac.kr/,국제예술대학교,9946
+공연장,http://www.koreacircuit.kr/,국제자동차경주장,9947
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9098&prfplcSn=0&sido=,담빛 마술극장,9098
+공연장,http://www.yoursummer.net/,당신의 여름,9099
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9100&prfplcSn=0&sido=,대관령성당,9100
+공연장,https://www.gjfmc.or.kr/gjsiseol/,경주실내체육관,9102
+공연장,https://www.phrdi.go.kr/,경찰인재개발원,9103
+공연장,https://www.seniors.or.kr/new/main/index.php,계양구노인복지관,9104
+공연장,https://www.cwg.go.kr/tour/selectTourCntntsWebView.do?tourNo=382&ctgry=49&key=568,고석정,9105
+공연장,https://www.instagram.com/space_ajin/,공간 아진,9106
+공연장,https://www.iroyalbath.com/center/flagship,로얄앤컴퍼니 로얄엑스,9707
+공연장,https://blog.naver.com/vortex1204/222087828327,로체스터디카페(구. 복합문화공간 작당),9708
+공연장,https://www.lotteresort.com/main/ko/index,롯데리조트 [속초],9709
+공연장,https://kcmf.or.kr/comc/busan/,방송통신위원회 부산시청자미디어센터,9570
+공연장,https://www.bu.ac.kr/main_index.jsp,백석대학교,9572
+공연장,https://www.bau.ac.kr/intro/index.html,백석예술대학교,9573
+공연장,https://bogummc.modoo.at/?link=5atnr7rk,버금아트센터,9575
+공연장,http://www.somcompany.com/,썸컴퍼니앤 광태소극장,9558
+공연장,https://www.facebook.com/people/%EC%8E%84%EC%84%9C%EB%AF%B8-%EB%AE%A4%EC%A7%80%EC%97%84/100083104765881/,쎄서미 뮤지엄,9559
+공연장,http://cdarthall.tumblr.com/,씨디아트홀,9560
+공연장,http://ilovelord.com/,아가파오미니스트리,9561
+공연장,http://www.instagram.com/stereobooks,스테레오북스,9519
+공연장,https://blog.naver.com/vitalvibes/223040732265,스튜디오 바이탈 바이브,9522
+공연장,http://www.danurim.or.kr/,다누림센터,9096
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9149&prfplcSn=0&sido=,마이달링커피,9149
+공연장,http://www.sammoart.co.kr/,삼모아트센터,9200
+공연장,https://blog.naver.com/leeamartcenter,리엠아트센터 LEEAM ART CENTER,9146
+공연장,https://www.instagram.com/lowkey_coffee,로우키커피 [성수],9141
+공연장,https://www.theraum.co.kr/,라움아트홀,9135
+공연장,https://www.instagram.com/blankplayground.b_l_and/,빈칸놀이터,9192
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9125&prfplcSn=0&sido=,더퍼포머 씨어터(라스플로레스),9125
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9117&prfplcSn=0&sido=,더 그레잇 컬렉션,9117
+공연장,https://www.djkids.or.kr/,대전어린이회관,9111
+공연장,https://www.instagram.com/dustin_hot?igshid=Yjc0OGI0MDc4OA%3D%3D,공간 하제,9107
+공연장,https://www.busan.go.kr/depart/culture0501010101,부산 종합운동장,9183
+공연장,https://youth.gyeongju.go.kr/index.jsp,경주시청소년수련관,9101
+공연장,https://www.daejeon.go.kr/par/ParContentsHtmlView.do?menuSeq=823,보문산 숲속공연장,9177
+공연장,,꼬뜨라네,10556
+공연장,,한양대학교 예술극장,10656
+공연장,,효원소극장,10657
+공연장,,송도 건원테크노큐브,10660
+공연장,,두류공원 일원,10661
+공연장,,매직앤조이 [광교],10662
+공연장,https://lib.inje.go.kr/main/,인제 기적의도서관,10664
+공연장,,마일스톤즈,10665
+공연장,,카페 디어아크,10666
+공연장,https://cwkicket.modoo.at/,북문누리아트홀,10673
+공연장,http://www.rcm-studio.co.kr/,RCM 스튜디오,10285
+공연장,http://cafe.daum.net/Phil-theater,필씨어터,10235
+공연장,https://jindo.gugak.go.kr/,국립남도국악원,9854
+공연장,https://www.instagram.com/arcade.seoul,아케이드서울 [문래],10423
+공연장,http://namseoul.org,남서울교회,9866
+공연장,https://kensington.co.kr/hga,켄트호텔 [부산 광안리],10718
+공연장,,백양문화예술회관,10719
+공연장,http://www.silla.ac.kr/ko/,신라대학교 예음관 소극장,9547
+공연장,https://program.shyouth.or.kr/fmcs/1,시흥시청소년수련관,9543
+공연장,https://www.instagram.com/studio_atmos/,스튜디오 아트모스,9524
+공연장,https://www.suwon.ac.kr/,수원대학교 벨칸토아트센터,9503
+공연장,http://www.elandcruise.com/,여의도 이랜드크루즈 제1터미널,9492
+공연장,,Naked Coffee,10495
+공연장,https://www.instagram.com/grigospecialty_cafe,그리고스페셜티,10496
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9855&prfplcSn=1&sido=,거창연극학교,9855
+공연장,http://www.kyonggi.ac.kr/webService.kgu?menuCode=K00M00020301,경기대학교 [서울],9858
+공연장,https://www.kit.ac.kr/kit/campus/centum,경남정보대학교 센텀캠퍼스,9860
+공연장,http://www.hongyunartcenter.com/,경민현대미술관,9861
+공연장,https://054soundville.or.kr/,경북음악창작소,9863
+공연장,http://www.ollae.net/,올래공연장,9226
+공연장,https://www.facebook.com/sp160906,공간쉼플,9228
+공연장,https://gonggammartcenter.modoo.at/,공감M아트센터,9229
+공연장,http://www.hannam.ac.kr/,한남대학교 56주년기념관,10247
+공연장,https://catchtable.co.kr/devilsdoor,데블스도어 센트럴시티점,10276
+공연장,https://uniontown.co.kr/space/area/1/,유니언타운,10093
+공연장,https://www.facebook.com/YouLoveSoulZip/,유럽술집,10094
+공연장,https://spaceuooyoung.art/,유영공간,10095
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=10096&prfplcSn=0&sido=,오마이갓 전용관,10096
+공연장,https://www.facebook.com/TheatreBase,오시선/지하극장,10097
+공연장,http://www.oasisarthall.com,오아시스아트홀,10099
+공연장,https://www.gangjin.go.kr/sports,강진종합운동장,10720
+공연장,,쌍용아파트,10721
+공연장,,클럽 프리버드,10722
+공연장,https://www.instagram.com/yugiche/,유기체,10723
+공연장,,두두당,10724
+공연장,,W아트홀 [위례],10725
+공연장,,소슴당인,10726
+공연장,,오뉴월,10727
+공연장,,아이돌스토어홀,10728
+공연장,,철원 김화읍 화강 쉬리공원 일원,10729
+공연장,,피카디리플러스,10730
+공연장,,이화여자대학교 리사이틀홀,10731
+공연장,https://susanghanstno2.modoo.at/,수상한거리 2호점,10732
+공연장,http://blog.naver.com/placemak,플레이스 막(PALCE MAK)1,10229
+공연장,https://apagain.co.kr/about/,AP AGAIN,10231
+공연장,https://iq.ifac.or.kr/artPlace/view.do?key=m2102173965119&placeSn=1296#none,필근아소극장,10233
+공연장,https://blog.naver.com/vielspasshall,필슈파스,10234
+공연장,https://www.bpex.co.kr/,부산항국제전시컨벤션센터,9825
+공연장,https://cookingmagician.modoo.at/,부천소극장,9827
+공연장,https://www.best.or.kr/fmcs/304,부천종합운동장,9828
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9829&prfplcSn=0&sido=,공간 만차,9829
+공연장,https://www.instagram.com/cafe_afternoontea/,오후의 홍차,9224
+공연장,https://www.ycg.kr/open.content/samgang/,예천 삼강문화단지,9219
+공연장,http://www.grandculture.net/yeongam/dir/GC04401258,영암군민회관,9214
+공연장,,문래레코드,10566
+공연장,,고려대학교 녹지운동장,10567
+공연장,https://www.instagram.com/grand_art_center/,그랜드아트센터 [대구],10568
+공연장,https://www.hongdaecafe.co.kr/main,ㅎㄷ카페,10570
+공연장,https://blog.naver.com/ccycymca,춘천시 청소년수련관,10571
+공연장,https://www.taebaek.go.kr/www/selectBbsNttView.do?key=484&bbsNo=43&nttNo=311,태백 고원체육관,10572
+공연장,https://www.instagram.com/inusstudio/,인어스스튜디오,10573
+공연장,,물결서사,10574
+공연장,https://mondrianhotels.com/ko/seoul-itaewon/,몬드리안 서울 이태원,10575
+공연장,https://www.instagram.com/your_jakupsil,너의 작업실,10576
+공연장,,광교제일교회,10577
+공연장,,"문기타, 문씨어터 [진주]",10578
+공연장,,호텔아쿠아펠리스,10579
+공연장,https://www.instagram.com/edls_official,이들스,10580
+공연장,,CLUB VICTIM,10581
+공연장,https://www.instagram.com/band__huckleberryfinn/,허클베리핀 작업실,10582
+공연장,https://www.instagram.com/club_bon_wj/,클럽 본 [원주],10583
+공연장,,전일빌딩245,10534
+공연장,https://blog.naver.com/ordinary_lab_studio,오디너리 랩 스튜디오,10622
+공연장,https://www.artewith.com/,갤러리 디 아르테 청담,10623
+공연장,https://www.instagram.com/saemigipeunmeul/,새미기픈믈,10624
+공연장,,코리아나 노래클럽,10625
+공연장,,강릉 단오장,10628
+공연장,,삼일문고,10631
+공연장,,용산 꿈나무 종합타운,10632
+공연장,,ASSA 아트홀,10633
+공연장,https://braumhall.modoo.at/,브라움홀,10634
+공연장,https://blog.naver.com/gongjang_gallery,공장갤러리,9839
+공연장,https://grandpark.seoul.go.kr/main/grandMain.do?headerId=41181,과천 서울대공원,9840
+공연장,http://kjbethel.kr/,광주벧엘교회,9842
+공연장,https://blog.naver.com/info_ooooon,오온,10100
+공연장,https://www.dlab.or.kr,에이블스퀘어,8105
+공연장,http://www.gongsangondo.com/,공상온도,9230
+공연장,http://www.donggu.go.kr/,동구청공연장 [대전],9647
+공연장,https://blog.naver.com/artzitcomedyclub,아트지트 코미디 클럽,9648
+공연장,https://www.instagram.com/gary_and_mac?igshid=NGVhN2U2NjQ0Yg%3D%3D,개리앤맥(구.그린포인트 커피),10404
+공연장,http://www.mirinemagic.com/about/sub04.html?PHPSESSID=3d3b62d2d2a6e32cc847586613c51cf1,미리내 마술극장,10405
+공연장,https://www.instagram.com/theater_hbt,한바탕 소극장,10407
+공연장,https://www.onstageunion.com/,온스테이지,10408
+공연장,https://www.gallerysansu.com/,갤러리 산수,10410
+공연장,https://www.instagram.com/matbaezip/,맞배집(House Sincere),10411
+공연장,http://spathespace.com/,스파더스페이스,10412
+공연장,https://www.youtube.com/@EZ.CLASSIC,이지클래식 [경산],10414
+공연장,https://www.yc.go.kr/toursub/ycarts/main.do,영천예술창작스튜디오,10415
+공연장,https://blog.naver.com/global-hhs-theater,홍해성 소극장,10228
+공연장,https://blog.naver.com/ryoo0125,LP Sound Studio,9909
+공연장,http://xn--299ayvo7ybmcp9hvykrzy.aub.kr/bbs/board.php?bo_table=bo_77911,MG아트홀(MG 한밭새마을금고),9910
+공연장,https://rift-week-27f.notion.site/NOTICE-22debaaea97e47af946c7735d85e4815,까페 노티스,9911
+공연장,https://www.spo1.or.kr/park/park_07_04.do,꿈나래어린이극장,9912
+공연장,https://www.instagram.com/pdpdclub,파닥파닥클럽,10429
+공연장,https://www.instagram.com/,가치극단,10430
+공연장,http://www.aboutmagic.co.kr/,어바웃 매직(aboutmagic),10431
+공연장,https://culture.seoul.go.kr/culture/culture/cultureSpace/view.do?facCode=101883&menuNo=200119,스카이아트홀,9063
+공연장,https://www.snyouth.or.kr/snyc/index.do,수정청소년수련관,9059
+공연장,https://www.sooyoungro.org/main.jsp,수영로교회,9056
+공연장,,소다아트홀,10584
+공연장,https://www.instagram.com/play_block13/,13블럭 소극장,10585
+공연장,,MCY파크,10586
+공연장,,클래식고택 [북촌],10587
+공연장,https://blog.naver.com/donggramee00/220878589126,동덕여자대학교 백주년기념관,9127
+공연장,http://www.du.ac.kr/KR/index.do,동서울대학교,9128
+공연장,http://www.gjmusic.kr/,광주음악산업진흥센터(광주음악창작소),9844
+공연장,https://naruart.or.kr/,광진어린이공연장,9845
+공연장,https://www.namwon.go.kr/tour/index.do,광한루원,9846
+공연장,http://www.gurume-andong.com/svc/,구름에 리조트,9849
+공연장,https://www.guri.go.kr/culture/contents.do?key=3821,구리행정복지센터,9850
+공연장,https://www.gumigx.kr/,구미근로자문화센터,9851
+공연장,https://www.gumico.com/main/main.php,구미코,9852
+공연장,https://band.us/band/77964693,하남 단막극장,10236
+공연장,https://www.facebook.com/Haneulbug,하늘북,10237
+공연장,https://blog.naver.com/hahaha_theatre,하하하 소극장,10238
+공연장,https://blog.naver.com/gagok0925,한국가곡예술마을 나음아트홀,10239
+공연장,https://www.ut.ac.kr/,한국교통대학교 [증평캠퍼스],10240
+공연장,https://www.yju.or.kr/,가톨릭청년회관,9210
+공연장,http://www.hotellacasa.kr/,라까사호텔 [압구정],9133
+공연장,http://www.ramadajeju.co.kr/,라마다프라자 [제주],9134
+공연장,http://livehalloz.modoo.at/,라이브홀 오즈,9138
+공연장,http://www.ALR.co.kr,여수예술랜드,10416
+공연장,https://melange-studio.co.kr/,멜랑슈 스튜디오,10417
+공연장,https://www.instagram.com/awesomepartyroom_/,어썸파티룸1호점,10424
+공연장,https://www.instagram.com/alles_art_official/?igsh=czg0b3pwMXZzaWEz&utm_source=qr,알레스 아트(Alles-Art),10419
+공연장,https://www.instagram.com/space_soda2002/,SPACE SODA2002,10425
+공연장,https://www.cuc.or.kr/,춘천송암스포츠타운,10056
+공연장,https://www.sungshin.ac.kr/sites/main_kor/main.jsp,성신여자대학교 돈암수정캠퍼스,9007
+공연장,https://www.youtube.com/channel/UCIzCtQv6D5FXBSpcj515TWg,숏서킷,9053
+공연장,https://www.sokchotour.com/tour/destination/attraction,속초엑스포공원,9050
+공연장,https://www.seocho.go.kr/site/seocho/main.do,서초구청,9003
+공연장,https://www.koreaart.ac.kr/,서울호서예술실용전문학교,9002
+공연장,http://www.comspace.or.kr/,소극장 품,9047
+공연장,https://kimscomfunny.modoo.at/,소극장 다르게놀자,9044
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9039&prfplcSn=1&sido=,애터미파크,9039
+공연장,https://www.artcode.co.kr,아트코드갤러리,9036
+공연장,https://www.instagram.com/chaekgaok/,책가옥,10427
+공연장,http://www.daejin.ac.kr/index.do?sso=ok,대진대학교,9628
+공연장,https://dcaf.or.kr/web/page.do?menuIdx=358,대전무형문화재전수회관,9624
+공연장,https://www.instagram.com/club_ilmare/,클럽 일마레,10468
+공연장,https://brewerscoffee.kr/,브루어스,9188
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9129&prfplcSn=1&sido=,두류공원 성당못,9129
+공연장,http://abar.modoo.at/,두잇아카펠라 Abar,9130
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9132&prfplcSn=0&sido=,뚝섬플레이스,9132
+공연장,https://anthracitecoffee.com/hapjeong,앤트러사이트 [합정],9041
+공연장,https://www.instagram.com/whenevertrip/,언제라도 여행,9042
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9043&prfplcSn=0&sido=,언플러그드하우스,9043
+공연장,http://cafe.naver.com/jinjeop,진접읍주민자치센터,9410
+공연장,https://www.facebook.com/coffeexchaeg,차방책방,9411
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9412&prfplcSn=0&sido=,창룡문,9412
+공연장,http://www.busan.go.kr/nakdong/hwamyungpark01,화명생태공원,9413
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9362&prfplcSn=0&sido=,우미관극장(서울코미디클럽),9362
+공연장,https://www.instagram.com/ulleung.heaven/,울릉천국 아트센터,9363
+공연장,https://www.uljin.go.kr/culture/index.uljin,울진군문화센터,9365
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9367&prfplcSn=1&sido=,월명종합경기장,9367
+공연장,https://www.cfmc.or.kr/_stadium/main.asp?no=8,유관순체육관,9368
+공연장,http://www.happy-you.kr,유성구 청소년수련관,9369
+공연장,http://edu.uiwang.go.kr,"의왕시평생학습관 (구, 의왕시여성회관)",9370
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9045&prfplcSn=0&sido=,소극장 선물 1관,9045
+공연장,https://blog.naver.com/art3theatre/221145920117,소극장 존(ZONE),9046
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9048&prfplcSn=0&sido=,소디스 펍,9048
+공연장,https://www.instagram.com/sojeonseolim/,소전서림,9049
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9051&prfplcSn=0&sido=,송상헌의 난타 소극장,9051
+공연장,http://www.spcc.or.kr/,송파문화원,9052
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9054&prfplcSn=1&sido=,수봉공원 인공폭포,9054
+공연장,https://gbfmc.or.kr/menu.es?mid=a10401030000,광주북구종합체육관,9240
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9320&prfplcSn=0&sido=,탱자 아트스페이스,9320
+공연장,https://www.instagram.com/culturepark209/,컬쳐파크209,9311
+공연장,http://www.gm.go.kr/cv,광명동굴,9231
+공연장,http://tubaani.com/,카페 윙클,9307
+공연장,https://www.cku.ac.kr/sites/cku/intro/intro.html,가톨릭관동대학교,9689
+공연장,http://narnia-closet.com/,나니아의 옷장,9915
+공연장,https://2dhall.modoo.at/,2D Hall(이디홀),9919
+공연장,https://www.396coffeecompany.com/,396커피 컴퍼니,9920
+공연장,http://4560dh.com/,4560designhaus (디자인하우스),9921
+공연장,https://blog.naver.com/michellekor,ADM갤러리,9923
+공연장,https://www.akplaza.com/store/introduce?store=02,AK플라자 [수원],9924
+공연장,https://itaewonmaden.modoo.at/,클럽 메이드 [이태원],10536
+공연장,,플레이그라운드1080,10537
+공연장,https://www.gkedc.go.kr/,글로벌지식협력단지,9963
+공연장,https://www.facebook.com/budgielive/,그린빈 버찌라이브하우스,9953
+공연장,http://www.ycenter.co.kr/,군산청소년회관,9950
+공연장,,제주영락교회,10466
+공연장,https://booking.naver.com/booking/5/bizes/726879?area=pll,수상한창고,9055
+공연장,https://www.swcf.or.kr/?p=155,수원전통문화관,9057
+공연장,https://www.instagram.com/suyu_theaterlab/,수유연극실험실,9058
+공연장,https://blog.naver.com/sunhwadongcheon,순화동천,9060
+공연장,http://geumcheon.kccf.or.kr/,금천문화원(금천문화회관),9804
+공연장,https://www.gokseong.go.kr/center/subPage.do?menuNo=102003001000,곡성군민회관,9800
+공연장,https://heecheolyoon.tistory.com/,모돈갤러리,9733
+공연장,http://www.mayfield.co.kr/,메이필드호텔,9730
+공연장,https://www.instagram.com/libertinecoffee,리버틴,9715
+공연장,https://www.suwonudc.co.kr/suwonsc2/mainPage.do,서수원칠보체육관,9780
+공연장,https://blog.naver.com/najungsu0723,제이에스콘서트홀 (JS콘서트홀),9396
+공연장,,일공스페이스(10 Space),10531
+공연장,,칼리오페[용인],10532
+공연장,,사랑새아트홀,10597
+공연장,,히든 사운드,10640
+공연장,https://www.gallerymhk.com/,갤러리 MHK,10676
+공연장,,옐로우택시,10677
+공연장,http://www.asitispace.com/,아시티스,10533
+공연장,,칸타빌레 클래식 아트홀,10600
+공연장,,컬러드,10601
+공연장,,홍대BENDER,10602
+공연장,,춘천시청,10603
+공연장,,김천 실내체육관,10604
+공연장,,벙커616,10605
+공연장,,KBS홀 [별관],10607
+공연장,https://www.dhffn.com/,꿈희망미래빌딩,9913
+공연장,https://www.instagram.com/claude_art_hall,끌로드아트홀,9914
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9004&prfplcSn=0&sido=,선릉유아트홀,9004
+공연장,https://www.railtrip.co.kr/homepage/gokseong/,섬진강기차마을,9005
+공연장,http://www.sbyouth.or.kr/,시립성북청소년센터,9006
+공연장,https://www.jxlovechurch.com/,L&S아트홀(빛과소리아트홀),9908
+공연장,,스페이스 거북이,10588
+공연장,,온맘씨어터,10589
+공연장,,연애상담소,10590
+공연장,,신세계백화점 본점,10591
+공연장,,더더더,10592
+공연장,http://dalstar.kr/,달성예술극장,10594
+공연장,,칠성조선소,10636
+공연장,,nuguna,10637
+공연장,https://www.artsohyang.com/,아트소향,10641
+공연장,https://naver.me/GRzogD13,르네뮤직홀,10642
+공연장,,매향리 선착장,10643
+공연장,,까사데알마,10645
+공연장,https://seedcubechangdong.com/,씨드큐브 창동,10394
+공연장,https://youtu.be/nCOqC4jV1nQ,시크릿가든 D.Re.S,10395
+공연장,https://www.instagram.com/yanceyclub,얀씨클럽(Yancey Club),10396
+공연장,http://instagram.com/rendejavous_daegu,랑데자뷰 [대구 동성로],10397
+공연장,https://jungamhall.modoo.at/,정암아트홀,10398
+공연장,https://www.jjss.or.kr/index.9is?contentUid=ff8080816c5f9de6016cb2a6b335006c,전주실내체육관,10377
+공연장,https://www.yeoncheon.go.kr/seonsa/index.do,연천전곡리선사유적지,9500
+공연장,http://yeonhuijw.com,연희정원,9501
+공연장,http://www.artspacelumos.com/,아트스페이스 루모스,9502
+공연장,https://suwonworldcup.gg.go.kr/gg_worldcup_use/stage/intro,수원월드컵경기장,9504
+공연장,http://www.swcf.or.kr/?p=141,수원제2야외음악당,9505
+공연장,https://www.eshare.go.kr/UserPortal/Upv/UprResrcFacl/index.do?rsrc_no=BA10A0013490,순창향토회관,9507
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9508&prfplcSn=1&sido=,순천 로얄호텔웨딩홀,9508
+공연장,https://www.suncheon.go.kr/yeyak/training/intro/0001/,순천팔마종합운동장,9509
+공연장,https://sech.modoo.at/,숭의교회,9510
+공연장,https://www.instagram.com/for_rest_live/,숲세권 라이브,9511
+공연장,https://www.wando.go.kr/wando/sub.cs?m=1202,완도군 생활문화센터,10107
+공연장,https://www.ddm.go.kr/sun/index.do,선농단역사문화관,10609
+공연장,,사진가 김신중의 스튜디오,10610
+공연장,,영천 별무리아트센터,10611
+공연장,,"책방,궤",10612
+공연장,https://www.instagram.com/qum.art/,쿰아트홀,10613
+공연장,https://www.jecheon.go.kr/jcac,제천예술의전당,10614
+공연장,https://blog.naver.com/gonggan_523,공간523,10615
+공연장,,플라멩코델서울,10616
+공연장,https://www.ijongno.co.kr/fmcs/41,광화문아트홀,10646
+공연장,https://www.instagram.com/paper.seoul/,쉘터 & 페이퍼 (SHELTER & PAPER),10647
+공연장,,음악이주는선물,10648
+공연장,https://booking.naver.com/booking/10/bizes/1039369?area=bmp,경주공간 월성,10649
+공연장,https://blog.naver.com/insidethevillage,마을상점생활관,10650
+공연장,https://www.instagram.com/1_euro_projects,1유로 프로젝트 코끼리빌라,10651
+공연장,https://blog.naver.com/yena_arthall,예나아트홀,10652
+공연장,http://cafe.daum.net/clubrocking,락왕,9139
+공연장,https://www.lotteshopping.com/store/main?cstrCd=0335,롯데백화점 [구리],9142
+공연장,https://www.lotteshopping.com/branchShopGuide/floorGuideSub?cstr=0004,롯데백화점 [청량리],9143
+공연장,https://www.lotteshopping.com/store/convenience?cstrCd=0341,롯데백화점 문화홀 [평촌],9144
+공연장,http://www.lottehotel.com/busan/ko/banquet/meeting.asp?seq=114,롯데호텔 [부산],9145
+공연장,https://blog.naver.com/magandgra,마그앤그래,9147
+공연장,https://magicgarden.modoo.at/,마법의정원,9148
+공연장,https://macoopofficial.wixsite.com/macoop/rentals,만리동예술인주택,9150
+공연장,https://matbaezip.com/,맞배집,9151
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9038&prfplcSn=0&sido=,아하아트홀,9038
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9925&prfplcSn=0&sido=,BMW JOYSQUARE,9925
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9926&prfplcSn=0&sido=,CLUB bender(클럽 벤더),9926
+공연장,https://www.drb-campusd.com/campusd,Campus D 고촌홀,9928
+공연장,https://www.walkerhill.com/grandwalkerhillseoul/kr/,워커힐 호텔,10010
+공연장,http://www.wku.ac.kr/,원광대학교 문화체육관,10011
+공연장,https://www.facebook.com/onep401/,세상에서제일작은한평극장,9447
+공연장,http://cafe.naver.com/paradisehassyu,아리수아트홀,9450
+공연장,http://www.kunsan.ac.kr/,군산대학교,10422
+공연장,https://art-sum.imweb.me/20,예술극장 숨,10426
+공연장,https://www.ucf.or.kr/uljuart/index.html,온양문화복지센터,10103
+공연장,https://gurye.kccf.or.kr:444/,구례문화예술회관,7786
+공연장,,위크앨리,10487
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9968&prfplcSn=1&sido=,코나웨이브,9968
+공연장,https://www.koreanahotel.com/,코리아나호텔,9969
+공연장,https://www.koreablues.com/,코리아블루스씨어터,9970
+공연장,http://cofacsarthall.co.kr/,코펙스아트홀,9971
+공연장,http://instagram.com/concino_concrete,콩치노콩크리트,9972
+공연장,http://kumuda.co.kr/reserve/page05.html,쿠무다 콘서트홀,9973
+공연장,https://quantumhall.modoo.at/,퀀텀앤플레이,9974
+공연장,https://www.pccf.or.kr/fclt/space.do?spaceCd=FCLT_NAMBU,평택남부문화예술회관,101
+공연장,https://www.kopis.or.kr/por/db/prfplc/prfplcView.do?menuId=MNU_00021&mt10Id=FC002563,화순군민회관,10148
+공연장,http://www.anthracitecoffee.com/,앤트러사이트 [서교],9040
+공연장,https://www.cjlogistics.com,울산 장생포 CJ대한통운 부지,10005
+공연장,https://use.go.kr/usecc,울산광역시학생교육문화회관,10006
+공연장,https://www.uic.or.kr/dcg/,울산동천체육관,10007
+공연장,https://www.uic.or.kr/main/mainPage.do,울산종합운동장,10008
+공연장,https://www.uljusiseol.or.kr/ujyouth/index.jsp,울주서부청소년수련관,10009
+공연장,https://thecreators.co.kr/,크리에이터스 홀,9975
+공연장,http://www.allofrock.co.kr/,클럽 A.O.R(All Of Rock),9976
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9977&prfplcSn=0&sido=,클럽 MUTE(뮤트),9977
+공연장,https://clubrealize.modoo.at/,클럽 리얼라이즈 [부산],9979
+공연장,https://www.facebook.com/madholic.hongdae,클럽 매드홀릭(MADHOLIC),9980
+공연장,http://sst.gen.hs.kr/main/main.php,숭의과학기술고등학교,9061
+공연장,https://booking.naver.com/,스와뉴 스튜디오,9062
+공연장,http://www.cgv.co.kr/theaters/?areacode=11&theaterCode=0345&date=20240131,CGV 대구,9264
+공연장,https://www.instagram.com/handin.space/,IM CINEMA(아이엠시네마),9267
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9268&prfplcSn=1&sido=,ISC프라자 [창원],9268
+공연장,https://www.catholic.ac.kr/index.do,가톨릭대학교 [성심교정],9690
+공연장,https://www.cuk.edu/cms/FrCon/index.do?MENU_ID=1360,고려사이버대학교,9791
+공연장,http://www.hotelkoryo.net/home/,고려호텔,9792
+공연장,https://www.goseong.go.kr/economy/index.goseong?menuCd=DOM_000000505002000000,고성공룡시장 공영주차장,9793
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9794&prfplcSn=1&sido=,고성군문화복지센터,9794
+공연장,http://www.goseongcul.com/intro/intro_07.html,고성문화관,9795
+공연장,https://www.gwgs.go.kr/sports/sub01_0401.do?partCode=04,고성종합체육관,9796
+공연장,https://wcenter.goyang.go.kr/index.do,고양시여성회관,9797
+공연장,http://gym.gys.or.kr/,고양체육관,9798
+공연장,,다바야누스,10545
+공연장,https://www.instagram.com/ccollabohaus_dosan/?hl=ko,꼴라보하우스,8045
+공연장,https://linktr.ee/vivaacell,비바아첼,8113
+공연장,https://yeosuminamcruise.modoo.at,여수미남크루즈,9491
+공연장,https://www.gangnam.go.kr/center/contents/center_map.do?office=3220053,역삼1동문화센터,9494
+공연장,https://www.lottehotel.com/ulsan-hotel/ko.html,롯데호텔 [울산],9714
+공연장,http://www.daegu.go.kr/woman/index.do?menu_id=00050205&servletPath=%2Fwoman,대구여성회관,9604
+공연장,https://ye-ahram.dge.sc.kr/ye-ahrams/main.do?sysId=ye-ahrams,대구예아람학교,9605
+공연장,https://www.pohang.ac.kr/,포항대학교,10017
+공연장,http://www.phyf.or.kr,포항청소년수련관,10018
+공연장,http://www.dtc.or.kr/,표충재(신숭겸장군유적지),10020
+공연장,https://www.instagram.com/gcs_arthall/,푸른방송 아트홀,10021
+공연장,https://www.instagram.com/grupo_primavera/,프리마베라 459,10022
+공연장,https://www.facebook.com/rlaqjem,프리버드 라이브홀,10023
+공연장,http://www.ehyundai.com/newCulture/CW/CW000002_V.do?st_cd=420,현대백화점 문화홀 [목동],9465
+공연장,https://www.guroartsvalley.or.kr/user/overall/overallArt8.do,오페라하우스 [신도림],10101
+공연장,http://www.uljusiseol.or.kr/,온양체육공원,10104
+공연장,https://www.saba.or.kr/bbs/content.php?co_id=02_01,올림픽기념 국민생활관 [부산],10105
+공연장,https://www.icsports.or.kr/fmcs/29,올림픽기념 국민생활관 [인천],10106
+공연장,https://blog.naver.com/perfectdays_sokcho,완벽한 날들,10108
+공연장,https://www.icjg.go.kr/tour/cttu0107a09,왕산해수욕장,10109
+공연장,https://joseph0190.modoo.at/,요셉의 창고,10110
+공연장,https://astheatre.modoo.at/,용설아트스페이스,10111
+공연장,https://www.yongin.ac.kr/cmn/wvtex/nibr/campusMap/campusMapMain.do#,용인대학교,10112
+공연장,http://www.jesuslove.or.kr/main/sub.html?pageCode=80,용인제일교회 글로리센터,10113
+공연장,https://blog.naver.com/jsarthall,정심아트홀,10114
+공연장,http://www.sen.go.kr/crezone1/,제1 서울창의예술교육센터,10115
+공연장,https://jejuhon.modoo.at/,제주 아리랑 혼,10116
+공연장,https://gths-h.gne.go.kr/,거창연극고등학교,10679
+공연장,,이니스프리 디아일,10680
+공연장,,책방익힘 북스앤커피,10681
+공연장,,속초종합경기장,10682
+공연장,https://www.smartyouth.or.kr/,아산시청소년교육문화센터,9452
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9453&prfplcSn=1&sido=,아시아공원,9453
+공연장,https://booking.naver.com/,아이해브어드림,9456
+공연장,http://www.sandae.com/,양주별산대놀이마당,9457
+공연장,https://www.yangju.go.kr/changucchin/contents.do?key=2019,양주시립미술창작스튜디오 777레지던스,9458
+공연장,https://www.instagram.com/under_the_stars_seoul,언더더스타즈,9461
+공연장,http://haenyeokitchen.com,해녀의부엌 [북촌],9462
+공연장,https://www.facebook.com/socialartspace/,스페이스 36.5,9529
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9530&prfplcSn=0&sido=,스페이스 G.I,9530
+공연장,http://kaywon.hs.kr/?act=doc&mcode=111714,계원예술고등학교,9789
+공연장,https://www.instagram.com/gorani_raiders/,고라니 특공대,9790
+공연장,https://www.idfac.or.kr/sub_new/menu02_05_01.php,상도어울마당 아트홀,10554
+공연장,https://octavarium.modoo.at/,옥타바리움 라이브홀,10557
+공연장,http://soul-bridge.co.kr/,쏘울브릿지,9076
+공연장,http://www.seamarqhotel.com/,씨마크호텔 [강릉],9077
+공연장,https://ananti.kr/ko/busan/BS0112,아난티 앳 부산 코브,9078
+공연장,https://www.hotelamanti.com/,아만티호텔,9079
+공연장,https://www.gn.go.kr/gaf/contents.do?key=6244,강릉종합경기장,9081
+공연장,http://gbcf.or.kr/,강북문화예술회관 강북진달래홀,9082
+공연장,https://www.busan.go.kr/stadium/sfstadiumgsintro,강서체육공원,9083
+공연장,http://www.kdchurch.or.kr/,경동교회,9085
+공연장,https://www.gnu.ac.kr/main/main.do,경상대학교 칠암캠퍼스,9086
+공연장,http://www.mhwed.co.kr/doc/hall04.html,대구MH컨벤션,9087
+공연장,https://www.instagram.com/naktabrewing_gangnam,낙타브루잉 [강남],9089
+공연장,http://nmarthall.co.kr/sub01/02_01.php,남명아트홀,9090
+공연장,https://www.youtube.com/channel/UC9Xjvmb-sidUks_v0qK-Z9g,노크 클럽(KNOCK CLUB),9092
+공연장,http://life.gangnam.go.kr/fmcs/111,논현2동 문화예술관,9093
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9094&prfplcSn=0&sido=,누나네 포차,9094
+공연장,https://catchtable.co.kr/yeonnam5701,연남5701,9495
+공연장,https://www.instagram.com/scn_arthall/,SCN 아트홀,10024
+공연장,http://www.LBwedding.co.kr,라비에벨웨딩,10027
+공연장,http://www.tccartcenter.co.kr/,TCC 아트센터,10028
+공연장,http://www.monavalley.kr/,모나밸리,9815
+공연장,https://more.goe.go.kr/region/subList/20000000579,경기이룸학교 [의정부],9737
+공연장,,을지로브이,10491
+공연장,https://www.instagram.com/mooyoungdang_department/,무영당,10502
+공연장,,씩씩 뮤직바,10503
+공연장,https://m.booking.naver.com/booking/5/bizes/601161,서울숲 스튜디오301,10504
+공연장,,Layer 41,10507
+공연장,http://songhae.kr/?page_id=2509,송해아트홀,10508
+공연장,,공백공유,10509
+공연장,,러블랑 [포항],10433
+공연장,,레이크야드,10434
+공연장,http://www.noahs.co.kr/,노아스로스팅 [일산 식사],10435
+공연장,https://www.instagram.com/cafe_naviii/?igshid=YmMyMTA2M2Y%3D,나비카페,10346
+공연장,https://blog.naver.com/dg5211/222979937007,예술극장 창고,10344
+공연장,https://bodysoundspeakjoahra.com/,몸소리말조아라 센터,10314
+공연장,http://www.asiahotel.co.kr/,아시아 레이크사이드 호텔 (Asia Lakeside Hotel),10303
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=10301&prfplcSn=0&sido=,HMF아트홀,10301
+공연장,https://www.cwcf.or.kr/cwcf/cwcf_map_jhcc.asp,진해야외공연장,10297
+공연장,http://cruise378.com/,크루즈378,10293
+공연장,https://blog.naver.com/bookstorethex,책방 곱셈,10041
+공연장,https://www.instagram.com/hotel_yeonnam/,연남장,9496
+공연장,https://www.snyouth.or.kr/fmcs/44,중원청소년수련관,10141
+공연장,http://wah.modoo.at/,증인아트홀,10142
+공연장,https://duck1523.modoo.at/,지리산호수공원오토캠핑장,10143
+공연장,http://blog.naver.com/jingunart,진건아트홀,10144
+공연장,http://jindoarirangmall.com,진도명품관,10145
+공연장,https://spielenhaus.modoo.at/,슈필렌하우스 & 슈필렌아트홀,9513
+공연장,https://www.swissgrand.co.kr/ko/,스위스그랜드호텔,9515
+공연장,https://sky1320.modoo.at/,스카이(SKY)공연홀,9516
+공연장,https://blog.naver.com/pathcommunity,패스커뮤니티교회,9327
+공연장,https://funtastictheater.com/,펀타스틱씨어터,9328
+공연장,https://pgld1997.creatorlink.net/,평강랜드,9329
+공연장,https://www.geochang.go.kr/ssd/Index.do,거창 수승대,9761
+공연장,https://www.dccc.or.kr/index.php,대구생활문화센터,9602
+공연장,https://www.daegu.go.kr/cts/index.do?menu_id=00933146,대구시민운동장,9603
+공연장,http://www.liveandloud.co.kr/,라이브앤라우드,9597
+공연장,,팀버포레스트 [사천],10441
+공연장,,퍼스트커피랩 [동두천],10442
+공연장,,소미안 [보령],10443
+공연장,,틸라 그라운드,10455
+공연장,,호텔 농심,10456
+공연장,https://blog.naver.com/tercompany,터 컴퍼니,9993
+공연장,https://blog.naver.com/clubkseoul,클럽K 서울,9986
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9551&prfplcSn=0&sido=,신정호 야외음악당,9551
+공연장,https://www.instagram.com/samchungdong_slowpark/,슬로우파크,9539
+공연장,없음,가회152,10617
+공연장,https://aroarohall.com/,아로아로홀,10511
+공연장,,베톤부르트(BETON BRUT),10512
+공연장,http://www.jjjbu.com/Page/Index/596,전주중부비전센터,10204
+공연장,https://blog.naver.com/jeonchacafe,전차카페,10205
+공연장,http://gochang.grandculture.net/gochang/search/GC028P0876,고창읍성 모양성 내아,9799
+공연장,https://cafe.daum.net/rockcamp,라이브클럽 락캠프,9598
+공연장,https://www.instagram.com/clubbbang/,라이브클럽 빵,9599
+공연장,http://www.bukguzzang.co.kr/,대구북구청소년회관,9601
+공연장,https://blog.naver.com/muno_studio,Muno Studio,9278
+공연장,https://www.elandretail.com/store01.do?branchID=00110025&lang=000600KO,NC백화점,9279
+공연장,https://spaceb1.modoo.at/,SPACE B1(스페이스비원),9282
+공연장,없음,T&#39;able 비엘106 [강남],9283
+공연장,http://www.juymca.or.kr/,YMCA정읍시청소년수련관,9285
+공연장,https://www.asan.go.kr/tour/develop/m_facility_list/?m_mode=view&pds_no=2019121010153320367,배방읍행정복합시설,9571
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9084&prfplcSn=1&sido=,건설회관,9084
+공연장,https://web.kangnam.ac.kr/menu/183cf81ad3b35044012126decdcb581a.do?bldgCode=103,강남대학교,9080
+공연장,https://blog.naver.com/fine-dine,화인당,10149
+공연장,http://www.hwangnyongwon.com/index.php,황룡원,10150
+공연장,https://www.instagram.com/hoehyeon.theater/,회현동 소극장,10151
+공연장,https://www.kopis.or.kr/por/db/prfplc/prfplcView.do?menuId=MNU_00021&mt10Id=FC002781,후암스튜디오(후암아트홀),10152
+공연장,https://www.snyouth.or.kr/fmcs/95,분당정자청소년수련관,9743
+공연장,http://cafe.daum.net/fireandice,불과얼음 뮤지컬 워크숍극장,9744
+공연장,https://www.instagram.com/brahms_and_liszt_studio/,브람스앤리스트,9745
+공연장,https://www.instagram.com/beervana_brewery_seoul,비어바나,9750
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9751&prfplcSn=0&sido=,비쥬얼먼트,9751
+공연장,http://www.gdkids.or.kr/,강동어린이회관,9753
+공연장,https://www.gn.go.kr/www/contents.do?key=1457,강릉하키센터,9754
+공연장,https://culture.gangseo.seoul.kr,강서아트리움,9755
+공연장,http://www.gwcf.or.kr/,강원국악예술회관,9756
+공연장,https://www.instagram.com/value.seoul/,클럽 벨류(Value),9981
+공연장,https://www.facebook.com/clubsharp2016/,클럽 샤프,9982
+공연장,http://steelface.com/,클럽 스틸페이스,9983
+공연장,https://m.facebook.com/clubtemple.kor,클럽 템플,9984
+공연장,https://www.facebook.com/clubfader,클럽 페이더,9985
+공연장,http://www.marineboy.dwebs1.kr/main//,클럽레드존캠핑장,9987
+공연장,https://blog.naver.com/sdmcity2019,신촌 파랑고래,9552
+공연장,http://elienahotel.com/,엘리에나 호텔,9487
+공연장,https://www.elespace.io/site/page/e/index/elespace,엘리펀트스페이스,9488
+공연장,http://www.elimmnr.co.kr/,엘림마리나 앤 리조트,9489
+공연장,https://www.instagram.com/l.classic__,엘클래식,9490
+공연장,https://www.instagram.com/strangefruit.seoul/,스트레인지 프룻,9527
+공연장,https://www.instagram.com/streamdominant_official,스트림 도미넌트 홀,9528
+공연장,https://www.instagram.com/minerz.rotaryclub/,마이너즈 로타리 클럽,10277
+공연장,https://gyeryong.go.kr/ac/html/sub01/010401.html,계룡시민체육관,9786
+공연장,http://www.gysiseol.or.kr/youth,계양청소년수련관,9788
+공연장,http://cafe.daum.net/bOHEmiAN,보헤미안 소극장,9696
+공연장,https://www.ansanuc.net/home/10008/40006/contents.do,안산상록수체육관,9658
+공연장,https://www.instagram.com/miaricooptheater/,미아리 마을극장,9683
+공연장,http://instagram.com/music_clock_,뮤직클락홀,9679
+공연장,http://artbomm.co.kr/,문화공간 봄,9674
+공연장,https://www.gcyf.or.kr/td/,토당청소년수련관,9323
+공연장,http://www.terarosa.com/,테라로사 커피공장 강릉본점,9322
+공연장,http://www.hyehwa.org/,혜화동성당,10488
+공연장,http://xindieticket.kr/,라이브클럽 협동조합,10489
+공연장,,아웃스탠딩커피 스테이지,10490
+공연장,http://www.dd1318.com/youth,대덕구청소년어울림센터(구. 대덕청소년수련관),9621
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9464&prfplcSn=0&sido=,헤븐포인트교회,9464
+공연장,https://www.haeundae.go.kr/jangsanlocalpark/index.do?menuCd=DOM_000001701005001000,해운대 대천공원,9463
+공연장,http://cafe.naver.com/yat21382995,얘기아트씨어터,9459
+공연장,https://www.instagram.com/ddmgym/,동대문구체육관,9609
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9454&prfplcSn=0&sido=,아우라 라이브카페,9454
+공연장,http://gwfe.or.kr/www/sitemap.do?key=1335,강원세계산림엑스포행사장,9757
+공연장,https://gallerybanpo5.kr/,갤러리 반포대로5,9758
+공연장,http://www.facebook.com/galleryyedong,갤러리예동,9759
+공연장,http://www.instagram.com/gabaechunchu,가배춘추,9760
+공연장,https://hourplace.co.kr/place/29099,공간홍연,9834
+공연장,https://www.jctown.co.kr/,공감센터,9835
+공연장,http://www.gongdeok.or.kr/,공덕교회,9837
+공연장,https://www.instagram.com/theaw_anseong/,The AW웨딩컨벤션,10029
+공연장,https://www.instagram.com/vofol/,VOFOL(보폴),10030
+공연장,https://vsmmusic.liveklass.com/,VSM보컬아카데미 [부산],10031
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=10034&prfplcSn=0&sido=,cafe FANO,10034
+공연장,https://www.instagram.com/entry55_official/,entry55,10035
+공연장,https://smartstore.naver.com/gaga77page,gaga77page,10036
+공연장,https://jumbovil.modoo.at/,㈜백상(구. 점보빌리지),10037
+공연장,https://www.dh.go.kr/tour/selectTourCntntsWebView.do?key=1620&ctgryNo=4&tourNo=58,망상 해수욕장,9725
+공연장,https://blog.naver.com/gmcityhall/221553954317,광명시 광명 5동 일대,9232
+공연장,http://www.visitjeju.net,제주월드컵경기장,10278
+공연장,http://419.mpva.go.kr/,국립4·19민주묘지,10280
+공연장,https://naver.me/5UEcmOsI,신세계남산 트리니티홀,10282
+공연장,https://blog.naver.com/art_is_background/222959840342,예술이빽그라운드,10283
+공연장,http://pf.kakao.com/_DxmEDxj,문화공감 철,10284
+공연장,https://www.hansung.ac.kr/sites/hansung/index.do,한성대학교,10118
+공연장,https://www.hanyang.ac.kr,한양대학교 노천극장,10119
+공연장,https://www.hanyang.ac.kr/,한양대학교 대운동장,10120
+공연장,https://www.instagram.com/daily_teum/,일상비일상의틈,10186
+공연장,https://www.imsil.go.kr/tour/board/view.imsil?boardId=BBS_0000050&menuCd=DOM_000000202002000000&dataSid=635,임실군민회관,10187
+공연장,http://www.jagyeart.net/?fbclid=IwAR2FGXC_31Ao9j6TM3PsD51iwI6dJmfqQjEAwV_ZtPQaiDeRhWJtmCE8o_s,자계예술촌,10188
+공연장,https://www.gncaf.or.kr/contents.asp?page=252,작은공연장 단,10189
+공연장,https://www.puts.ac.kr/lcgc/renew_v1/,장로회신학대학교 세계교회협력센터,10190
+공연장,https://www.gwart.org/,광원아트홀,9236
+공연장,http://www.grandculture.net/gwangju/toc/GC60005743,광주 민들레소극장,9237
+공연장,http://eduup.gen.go.kr/,광주광역시 교육연수원,9238
+공연장,https://gbtti.or.kr/main.tc,경상북도 교통문화연수원,9864
+공연장,https://www.sejong.ac.kr/kor/intro/campus-map.do?type=BUILDING,세종대학교 광개토관,9449
+공연장,http://www.jvision.ac.kr/,전주 비전대학교,9389
+공연장,http://www.semyung.ac.kr/kor.do,세명대학교,9444
+공연장,https://www.insiseol.or.kr/culture/youth/,인천청소년수련관,9379
+공연장,https://www.icdonggu.go.kr/main/community/rental/baedari.jsp,인천 동구 배다리 마을,9375
+공연장,http://www.yeonsu.go.kr/tour/,원인재,9366
+공연장,https://agnespark.com/,아그네스 파크(agnes park),10558
+공연장,,BRST STUDIO,10559
+공연장,http://blog.naver.com/papa_busan,KNN씨어터,10560
+공연장,https://www.instagram.com/offtherecorditaewon/,오프더레코드(OFF THE RECORD),10561
+공연장,https://www.tomatoclassic.com/,토마토홀,10562
+공연장,https://poclanos.com/,포크라노스,10563
+공연장,,알에스엠타워(RSM타워),10564
+공연장,https://www.instagram.com/sxseoul/,SX Seoul,10565
+공연장,https://www.uu.ac.kr/home/,포항 위덕대학교,10016
+공연장,https://bumblebeearthall.modoo.at/,범블비 아트홀,9578
+공연장,https://www.uljusiseol.or.kr/portal/,범서생활체육공원,9579
+공연장,https://veacollege.modoo.at,베아오페라음악예술원,9580
+공연장,https://www.vassment.com/,베이스먼트원(VASSMENTONE),9581
+공연장,http://www.veloso.co.kr/,벨로주 [망원],9583
+공연장,http://www.gmswc.or.kr/,광명종합사회복지관,9233
+공연장,https://www.instagram.com/gahwarang/,가화랑,9211
+공연장,http://www.youngnak.net/,영락교회,9213
+공연장,https://www.yyg.go.kr/www/welfare/education_culture,영양문화체육센터,9215
+공연장,https://www.facebook.com/people/%EC%B9%B4%EB%B0%94%EB%A6%AC%EC%9B%80-KABARIUM-Kr/100071826218978/,예술공장 카바리움,9217
+공연장,https://www.instagram.com/auditorium_jeju/,오디토리움 [제주],9220
+공연장,https://bmc.busan.kr/osiria/,오시리아 관광단지,9222
+공연장,https://livehalloz.modoo.at/,오즈홀 [부산],9223
+공연장,https://blog.naver.com/onthe-1,온더플로우,9225
+공연장,http://cheongsong.grandculture.net/cheongsong/toc/GC06801128,진보문화체육센터,9409
+공연장,https://www.icsports.or.kr/fmcs/71,남동아시아드,9865
+공연장,https://iscf.kr/_new/html/centerIntro/homeCenter.php,가정생활문화센터 (구.가정청소년문화의집),9209
+공연장,http://ghdc.or.kr/sub.html?code=01_02_01&Radd=01_02_01,김해운동장,9811
+공연장,https://cheongju.kbs.co.kr/,KBS홀 [청주],9812
+공연장,https://woorinuriart.modoo.at/,복합공간 우리누리아트홀,9813
+공연장,https://org.jje.go.kr/sscc/index.jje,서귀포학생문화원,9204
+공연장,,공간(),10514
+공연장,https://www.instagram.com/leciel_2023,르씨엘 [경주],10515
+공연장,http://tg-ritz.fnf-network.com/,리츠프라자호텔 [군산],10516
+공연장,,NB2,10517
+공연장,https://www.hufs.ac.kr/,한국외국어대학교 [서울],10518
+공연장,,카페블루콩 [진해 용원본점],10519
+공연장,https://www.gokseong.go.kr/center/main.do,곡성레저문화센터,9801
+공연장,http://www.instagram.com/goldlabel_magicbar,골드레이블 매직,9802
+공연장,https://s.gfmc.kr/,금천구민문화체육센터,9803
+공연장,https://www.instagram.com/7sisters.museum/,기지촌여성평화박물관 일곱집매,9805
+공연장,https://blog.naver.com/partitabusan,기타스튜디오 소정 (파르티타 부산),9806
+공연장,https://www.kimsoohyundrama.org/,김수현드라마아트홀,9807
+공연장,https://www.gcl.go.kr/,김천시립율곡도서관,9808
+공연장,https://www.guc.or.kr/facility/culture_cityhall.php,김포시민회관,9809
+공연장,https://gtp.ghcf.or.kr/home/main,김해가야테마파크 철광산공연장,9810
+공연장,http://www.jbtemple.org/,삼각산 정법사,9199
+공연장,http://www.samcheonpocruise.co.kr/,삼천포 유람선,9201
+공연장,https://www.instagram.com/yesyou17/,생츄어리(sanctuary),9202
+공연장,https://www.skuniv.ac.kr/,서경대학교 문예관,9203
+공연장,https://seobitmaru.seogu.gwangju.kr/,서빛마루문화예술회관,9205
+공연장,https://www.snu.ac.kr/,서울대학교,9206
+공연장,https://blog.naver.com/gaonstudio7,가온스테이지,9207
+공연장,https://wjarthall.modoo.at/,드림아트홀 [원주],9585
+공연장,https://www.delightarthall.co.kr/,디라이트 아트 홀,9586
+공연장,http://www.divine-resort.co.kr/,디바인리조트,9587
+공연장,https://blog.naver.com/deepsleepcoffee,딥슬립커피,9589
+공연장,https://www.hotellacasa.kr/,라까사 호텔 [서울],9590
+공연장,https://www.hotellacasa.kr,라까사호텔 [광명],9591
+공연장,https://www.instagram.com/l.a.d_seoul/,라드,9592
+공연장,https://www.facebook.com/Ramadaseoulhotel,라마다호텔 [서울],9593
+공연장,https://blog.naver.com/ddanent,라온아트홀,9594
+공연장,https://blog.naver.com/pianisthome,라움프라다바코,9595
+공연장,http://changwon.grandculture.net/changwon/toc/GC02204141,가곡전수관 영송헌,9287
+공연장,https://www.changwon.ac.kr/kor/main.do,창원대학교 종합교육관,9288
+공연장,http://cwstadium.cwsisul.or.kr/,창원스포츠파크,9289
+공연장,http://www.busanarts.ac.kr/page/main/index.php,부산예술대학교 원곡예술관,9823
+공연장,https://kopis.or.kr/mob/db/prfplcView.do?mt10Id=FC003224,아트하우스,9649
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9638&prfplcSn=0&sido=,더쇼 씨어터(THE SHOW THEATER),9638
+공연장,https://blog.naver.com/g-spacehall,G스페이스홀(지스페이스홀),10409
+공연장,https://www.facebook.com/G0Wonderland,원더랜드뮤직,10406
+공연장,https://www.instagram.com/famiesso/,파미에소,10266
+공연장,https://www.cjculture42.org/sub.php?code=65&mode=view&no=121,청주시도시재생허브센터,10262
+공연장,https://www.instagram.com/overlap_coffee,오버랩 [경주],10387
+공연장,https://rodeartscenter.com/main/,로데아트센터,10520
+공연장,,러스틱재즈,10527
+공연장,https://www.clubsus.com/,클럽 어스 (CLUB US),10528
+공연장,https://www.instagram.com/uncleyoungber_studio/,엉클영버스튜디오,10535
+공연장,,DGT 아트센터,10541
+공연장,,범 뮤직 스튜디오,10542
+공연장,,지직공연장,10543
+공연장,http://www.instagram.com/_cafe_168,cafe168,9286
+공연장,https://sccsunarthall.com/,SCC 선 아트홀,9281
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9274&prfplcSn=0&sido=,Kuonechan Object Vinyl Sign Event,9274
+공연장,https://www.instagram.com/bunker111_theater/,벙커111(BUNKER111),10555
+공연장,https://www.dmz.go.kr/front/wantgo/tour_security/view/282,노동당사,9091
+공연장,https://www.gjfmc.or.kr/gjsiseol/facility/facilityTab1.do?classId=HEALTH&itemId=T0000001,경주 황성공원 일원,9088
+공연장,http://cafe.daum.net/pineplay,문예정터,9159
+공연장,https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e6bbb093-802b-42c3-8117-a64f06b2ae27,몽골민속예술공연장,9155
+공연장,https://www.instagram.com/space.mijo,스페이스 미조,9069
+공연장,http://www.instagram.com/spacedo_official,스페이스 DO,9067
+공연장,https://www.instagram.com/icc_artconvention/,천안 ICC아트컨벤션,9291
+공연장,https://www.garden5life.com/home/homepage.php?homefile=s5_2.html,가든파이브 라이프,10038
+공연장,https://www.sarang.org/index.asp,사랑의교회,9762
+공연장,https://www.instagram.com/450livestudio/,사오공라이브스튜디오,9763
+공연장,https://www.rysehotel.co.kr/side-note-club/,사이드노트클럽(Side Note Club),9764
+공연장,http://www.sacheoncircus.co.kr/,사천세계아트서커스,9765
+공연장,http://www.salesioedu.org,살레시오교육영성센터,9766
+공연장,https://www.siksinhot.com/P/1350663,아드원 [완주],10380
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=10369&prfplcSn=1&sido=,영동대교,10369
+공연장,https://www.diningcode.com/profile.php?rid=nIKGnXKjmKCt,브라운볼 [동탄],10361
+공연장,http://www.fgnc.org/,성민아트홀,10359
+공연장,https://blog.naver.com/cafeflat_suncheon,카페 플랫,10355
+공연장,https://linktr.ee/gemstone_official,젬스톤 [창원],10353
+공연장,http://www.grandculture.net/yesan/toc/GC06601142,윤봉길 체육관,10155
+공연장,,아라아트홀,10462
+공연장,https://www.spacecloud.kr/space/49633,공간 파란여우,10463
+공연장,,에코펠리스,10464
+공연장,https://www.facebook.com/jejumiyerang,미예랑소극장,9168
+공연장,http://www.barunsesang.co.kr/10_art_center/art_center02.php,바른아트센터,9169
+공연장,https://www.instagram.com/bandalseorim/,반달서림,9170
+공연장,https://www.hywoman.ac.kr/ko/cms/FrCon/index.do?MENU_ID=290,백남아트홀,9172
+공연장,https://www.youtube.com/@banktube15,뱅크개라지,9173
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9174&prfplcSn=0&sido=,벨그라데 스튜디오(Belgrade Studio),9174
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9517&prfplcSn=0&sido=,스콘뮤직홀,9517
+공연장,http://www.square1.co.kr,스퀘어 원,9518
+공연장,https://www.dsart.or.kr/content/06space/02_01.php,하빈행복생활문화센터,11233
+공연장,,메타코미디클럽,10754
+공연장,https://www.gmcf.or.kr/Management/GmHeritage/Index,광명전통무형유산전수관,10755
+공연장,https://www.instagram.com/gag_space/,GAG Space,11140
+공연장,https://www.instagram.com/slowdance_____,슬로우댄스 [고성],11141
+공연장,https://www.instagram.com/cafe_noho/#,카페 노호,11142
+공연장,https://www.jejuartcircus.co.kr/,제주아트서커스,11339
+공연장,https://www.cuc.or.kr/baseballField.do,춘천송암스포츠타운 야구장,11342
+공연장,https://tour.yd.go.kr/kor/history/historyView.aspx?idx=1658,삼사해상공원공연장,11346
+공연장,http://hsnongyo.com/index.php?MenuID=12&parts=3,홍성결성농요전용공연장,11347
+공연장,https://www.hscity.go.kr/town/index.do,마도문화센터,11349
+공연장,,윈드밀,13054
+공연장,https://www.instagram.com/hongdae.cafe/,ㅎㄷ카페,13056
+공연장,https://www.instagram.com/anpark_cafe,브런치카페 안팎(anpark) [경산],13058
+공연장,,파브릭 서울(Fabrik Seoul),13059
+공연장,https://www.instagram.com/die_huette_gallery/,디 휘테 갤러리(die HuTTE Gallery),12867
+공연장,,Emo LAB,12868
+공연장,,성북 예향재,12869
+공연장,,문아트그라운드,12870
+공연장,,목포종합경기장,11097
+공연장,https://www.gicon.or.kr/studio/,광주실감콘텐츠큐브 (GCC),11098
+공연장,,이화여자대학교 영산극장,10984
+공연장,,문래오층,10985
+공연장,https://www.instagram.com/himuzip/,힘의집,11124
+공연장,https://www.bsdgsportsart.or.kr/,동구 국민체육문예센터,11587
+공연장,https://www.dssiseol.or.kr/pages/sisul/page.html?mc=0646,달성종합스포츠파크,11162
+공연장,http://www.samsunglions.com/,대구삼성라이온즈파크,11163
+공연장,https://access.visitkorea.or.kr/ms/detail.do?cotId=390a0269-28cf-4158-9cc6-cb608c62276e,강정고령보,11166
+공연장,https://www.samcheok.go.kr/sports/facility.php?facility=%EC%82%BC%EC%B2%99%EC%8B%9C%EB%AF%BC%EC%B2%B4%EC%9C%A1%EA%B4%80,삼척시민체육관,11168
+공연장,,서울드래곤시티 스카이킹덤,10873
+공연장,,지지대악,11137
+공연장,,꼬뮨(Commune),11138
+공연장,,해밀화 [시흥],11139
+공연장,https://www.ansanuc.net/homenew/12384/20350/bbsDetail.do?bbsIdx=12195,안산와스타디움,11466
+공연장,,흥천문화복지센터,11469
+공연장,없음,샤봉디씨어터,13060
+공연장,,더원하우스콘서트홀,13061
+공연장,www.naver.com,오픈작업시설,13062
+공연장,https://www.karts.ac.kr/nri/bbs/NuriBbsDetail.do?pageIndex=1&amp;bbsId=BBSNURI_001&amp;nttNo=9859582&amp;menuType=,테스트_테스트,13063
+공연장,http://showtimehall.co.kr/,아산 코미디홀,13065
+공연장,,김종구아트홀,13066
+공연장,,월드아트 서커스 [당진],13072
+공연장,https://cafe.naver.com/dtlivehall,드림씨어터 라이브홀 [서울 노원],13077
+공연장,,스튜디오D,13078
+공연장,,극단 빈-공간 (빈-공간 THEATRE),13079
+공연장,https://www.noltheater-daehakro.com/,NOL 씨어터 대학로,13080
+공연장,https://www.aewolmusicfactory.com/,애월뮤직팩토리,13081
+공연장,,공유공간 이음줄,13084
+공연장,https://www.lottecinema.co.kr/NLCHS/Cinema/Detail?divisionCode=1&detailDivisionCode=1&cinemaID=1023,롯데시네마 [도곡],13085
+공연장,https://www.instagram.com/thehenzclub,더헨즈(THE HENZ CLUB),13086
+공연장,,빠띠오 델 솔(patio del sol),13087
+공연장,https://www.pieplans.kr/playlist,플레이리스트,13088
+공연장,https://www.instagram.com/shape.seoul,쉐이프(Shape Seoul),13089
+공연장,https://www.jeongeup.go.kr/culture/index.jeongeup?menuCd=DOM_000000608005001001,정읍사국악원,11596
+공연장,https://seilmcf.org/05.art_hall/facility_infor.php,세일아트홀,10737
+공연장,https://www.instagram.com/churchanddancehall,처치앤댄스홀,11129
+공연장,,당다세,11130
+공연장,https://www.instagram.com/ferments.seoul/,퍼멘츠 (FERMENTS),10880
+공연장,,TIME AFTER TIME (타임애프터타임),10881
+공연장,,강원대학교 삼척캠퍼스,10882
+공연장,,중앙탑사적공원,10883
+공연장,https://www.maruartcenter.co.kr/,마루아트센터 (인사동),11745
+공연장,,이리신광교회,11746
+공연장,https://www.instagram.com/nmns_yeonhui/,노만주의 연희,11747
+공연장,https://musenet.ggcf.kr/,경기도 박물관,11748
+공연장,,국악전용극장 잔치마당,11749
+공연장,,제천비행장,12818
+공연장,,도고 옹기발효음식전시체험관,12830
+공연장,,(구)화남산업,12835
+공연장,,초당성당,12836
+공연장,,케이브하우스,12837
+공연장,https://www.kh.or.kr/cms/content/view/274,민속극장풍류,12838
+공연장,,디아나아트홀,12839
+공연장,https://www.ijongno.co.kr/www/97,종로문화체육센터,12840
+공연장,,당고개순교성지,12852
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=12853&prfplcSn=0,천안 드림홀,12853
+공연장,http://www.yookyoung.org,능동 어린이회관,12888
+공연장,https://www.instagram.com/azito_livehall,아지토 라이브 홀,12912
+공연장,,가야금산조기념관,12940
+공연장,https://artcenterlim.co.kr/,아트센터 림,13074
+공연장,https://www.instagram.com/arthada2017/,음성생활문화예술공간 소극장하다,13075
+공연장,https://www.hbcf.or.kr/front/index.php,어울아트센터(구 대구북구문예회관),13076
+공연장,https://www.ifcmallseoul.com/kr/visit/floor,IFC몰(서울국제금융센터),13092
+공연장,,상상플레이스 전주이룸,13093
+공연장,https://poptist.kr/,타이니 콘서트홀,13094
+공연장,,창작극단 하다,13095
+공연장,,링크처치,13096
+공연장,https://ygsf.or.kr/facilities/38,양구문화체육회관,13097
+공연장,https://noltheater-hapjeong.com/,NOL 씨어터 합정,13099
+공연장,http://www.yookyoung.org,능동 어린이회관,13101
+공연장,http://www.linkartcenter.co.kr/notice,링크더스페이스(LINK THE SPACE),13102
+공연장,https://www.chilgokctf.or.kr/ctf/contents.do?mId=0801010000,칠곡향사아트센터,13103
+공연장,http://www.instagram.com/cafe_eulli,카페을리,13104
+공연장,https://www.instagram.com/myclassic_official,마이클래식 뮤직 스튜디오,13105
+공연장,,브로스커피 [경주],13106
+공연장,,커피아노,13107
+공연장,,드리운 스튜디오,13108
+공연장,,클럽무브,13109
+공연장,,한국전력공사 본사,13111
+공연장,,롯데식품관 문화홀 [평촌],13112
+공연장,,서울문화예술교육센터 강북,13113
+공연장,https://litt.ly/spacemosoon,스페이스 모순,13114
+공연장,https://www.gongjucf.or.kr/bjac/main/view,백제문화전당,13115
+공연장,https://www.instagram.com/cafe_jinmok,진목카페 [부산],11003
+공연장,,Live Office by dabubucompany,11004
+공연장,https://namuailivehall.net/,나무아이라이브홀,12854
+공연장,,제임스레코드,12855
+공연장,,뉴서울CC,12856
+공연장,,Abnormal필운,12879
+공연장,https://www.instagram.com/inspire.culture21/,인스파이어 컬쳐홀,12880
+공연장,,포인트 프라자,12881
+공연장,,배곧생명공원,12882
+공연장,https://www.revemusic.kr/,레브뮤직스튜디오(Reve Music Stuido),12883
+공연장,,세계유산 영월 장릉,12884
+공연장,,나인 씨어터,12885
+공연장,,뮤지컬펍 커튼콜,12920
+공연장,,보라동성당,12922
+공연장,,경주시민운동장,12923
+공연장,,소다 미술관,12924
+공연장,https://www.instagram.com/artbowl_project/,아트볼프로젝트,12938
+공연장,https://www.instagram.com/ogam_classic,오감클래식,12943
+공연장,,아람북스 본사 [경기 광주],12944
+공연장,https://www.seoulwomen.or.kr/,서울여성플라자,12961
+공연장,,리듬소망사랑,12962
+공연장,https://www.instagram.com/tertiary_house,제3의 집,12963
+공연장,https://reserve.pc.go.kr/pcreserve/reserve/culture,평창전통민속상설공연장,11395
+공연장,https://lib.gwe.go.kr/chuncheonecc/index.do,춘천교육문화관,10858
+공연장,https://www.underdogmuseum.com/,언더독 뮤지엄,10859
+공연장,https://www.instagram.com/pubg.seongsu/,펍지 성수(PUBG 성수),12941
+공연장,,TAES 태스,12950
+공연장,,누아르 마르디 메크르디,12951
+공연장,https://www.kopis.or.kr/por/db/prfplc/prfplcView.do?menuId=MNU_00021&mt10Id=FC000833,대학로아트원씨어터,11249
+공연장,https://www.insiseol.or.kr/sport/songnim/,인천송림체육관,11251
+공연장,,구례실내체육관,11255
+공연장,https://e.jeonju.go.kr/main/menu?gc=SubCompany&do=view&company_id=-bRAICWAxQT667a123e,전주기접놀이전수관 함령관,11258
+공연장,,신평문화회관,11261
+공연장,,프리버드 라이브카페 [강원 원주],13116
+공연장,https://www.instagram.com/hidden_patio/,히든파티오(HIDDEN PATIO),13118
+공연장,,더 블랙레이블 사옥,13120
+공연장,https://www.seocheonctf.or.kr/rental/facilities_info.do?rentalOrgNo=4,기벌포복합문화센터,13121
+공연장,https://www.instagram.com/seouljaejil,서울재질,13122
+공연장,,링크원스테이지(LINK ONE STAGE),13123
+공연장,https://www.instagram.com/arteflamenco_/,아르떼 스튜디오,13124
+공연장,,공간 서론,13126
+공연장,http://lionsuperclub.co.kr/club/main,라이언슈퍼클럽(LION SUPER CLUB),13127
+공연장,https://allthatjazz.kr/,올댓재즈,13131
+공연장,,안단테음악학원,13132
+공연장,,탐라문화광장 일대,12964
+공연장,https://www.buyeo.go.kr/html/kr/intro/intro_05110201.html,부여국악의전당,9185
+공연장,,현대프리미엄아울렛 [김포],11128
+공연장,,대학로 스타릿홀,12926
+공연장,,경주시 황오동 일대,12927
+공연장,,카페CIRCA1950,12928
+공연장,,창원광장,12929
+공연장,,경주 내남네거리,12930
+공연장,https://www.instagram.com/moct_arthall,모스트 아트홀(MOCT Art Hall),13049
+공연장,https://www.instagram.com/cafe.potoi/,카페 포토이(Cafe Potoi),13050
+공연장,,퀴어페미연극센터,13051
+공연장,https://classicaseoul.com/,클래시카 서울,13052
+공연장,https://www.instagram.com/house_of_vert/,하우스오브베르,10991
+공연장,,바드챔버하우스,10992
+공연장,,철원제일교회,11126
+공연장,https://ssac.jbnu.ac.kr/main/menu?gc=893ZDJJ,전북대학교삼성문화회관 건지아트홀,11716
+공연장,https://www.youtube.com/channel/UCE4fg5W-3stWpu6m6Mv63RQ?app=desktop,두들리안 타악기공작소,10966
+공연장,,남대영 기념관,10967
+공연장,https://www.gsmch.org/,선한목자교회,10968
+공연장,https://namwon.grandculture.net/namwon/toc/GC00601993,남원문화체육센터,11262
+공연장,,이머시브스튜디오 홍대점,12914
+공연장,,낙산공원 일대,12915
+공연장,https://cafe.naver.com/cjlife,충주생활문화센터,12997
+공연장,https://www.instagram.com/vivaacell_chamber_hall/,비바아첼 Chamber Hall & Academy,12998
+공연장,https://tour.jb.go.kr/travel/info/view.do?menuCd=DOM_000000110001000000&contentsSid=22&category_top_id=a&ctnt_id=21053,임실문화체육센터,11489
+공연장,https://www.sj.go.kr/page.do?mnu_uid=4519&,성주별고을체육공원,11499
+공연장,https://www.gbmg.go.kr/portal/contents.do?mId=0602040101,문경시민문화회관,11502
+공연장,,레드루즈씨어터,13143
+공연장,https://sgtt.kr/,서울남산국악당,13144
+공연장,,지포캣(G4CAT),13176
+공연장,https://www.instagram.com/dyllis_coffee,딜리스 [서울 성북],13177
+공연장,https://gulpo.icees.kr/main.do,인천굴포초등학교,13179
+공연장,https://www.ddmac.or.kr/sub01/sub12.php,동대문구 아르코(DDM ARCO),13180
+공연장,,살둔마을 생둔분교,13204
+공연장,,라우어 콘서트홀,13243
+공연장,https://www.instagram.com/leeleenamstudio,이이남스튜디오,13244
+공연장,https://blog.naver.com/jukdo_salons,죽도피아노살롱,13260
+공연장,,진맥 브루어리 [진주],13286
+공연장,,클럽디 오아시스,13287
+공연장,https://www.jejunolda.com/place/place.htm?act=view&seq=131,강창학종합경기장,11605
+공연장,https://www.cjfmc.or.kr/www/contents.do?key=86,충주종합운동장,11613
+공연장,https://saraon.gunwi.go.kr/,사라온인형극장,11617
+공연장,,고창군 전통문화야외공연장,11191
+공연장,https://tour.yd.go.kr/kor/history/historyView.aspx?idx=370,영덕군민운동장,11195
+공연장,https://buyeofmc.or.kr/?MenuID=19,부여종합운동장,11198
+공연장,http://www.yycc.or.kr/,영양문화원,11199
+공연장,,이디야커피 [안양],10932
+공연장,,신정호그래비티,10933
+공연장,,살롱쿤스트,10934
+공연장,https://naver.me/G58bJOwg,대주아트 엔터뮤직2호점,11079
+공연장,https://asan.grandculture.net/asan/toc/GC07101470,이순신빙상체육관,11504
+공연장,https://artcenter.gyeongnam.go.kr/intro/facilities/outside.md,경남문화예술회관 대공연장,11508
+공연장,https://www.insiseol.or.kr/sport/gyeyang/introduce/event_velodrome.jsp,인천국제벨로드롬,11510
+공연장,https://www.mpcc1897.or.kr/base/culturalSpace/read?culturalSpaceNo=22&menuLevel=3&menuNo=25,유달예술타운,11514
+공연장,https://aristeinarthall.modoo.at/,아리스타인 아트홀,10807
+공연장,https://kiminhall.framer.website/,김인홀(KIMIN HALL),11807
+공연장,,서울스트리밍스테이션,12952
+공연장,https://www.instagram.com/asb_seoul,ASB,12965
+공연장,,호텔스카이파크 킹스타운 동대문점,12972
+공연장,http://www.gunsancenter.com/spaces,군산시민문화회관,12973
+공연장,,상대포 역사공원,12980
+공연장,https://kwanin-m.goepc.kr/kwanin-m/main.do,관인중학교,12981
+공연장,http://blog.naver.com/caffeglengongdeok,카페글렌 (공덕점),13041
+공연장,,레온갤러리 구의 플레이스라운드,13042
+공연장,,하남종합운동장,13153
+공연장,,여의도 물빛광장,13154
+공연장,,인 컬쳐앤콘텐츠 스튜디오,13163
+공연장,https://www.horang.art/,호랑가시나무 아트폴리곤,13164
+공연장,,CLUB PLUS82(+82),13165
+공연장,,해미읍성,13226
+공연장,,한양대학교 동문회관,13273
+공연장,,JTBC 스튜디오일산,13280
+공연장,https://umeplay.kr,로드 유미플레이 1,13281
+공연장,,대주아트 엔터뮤직 2호점,11108
+공연장,https://www.sfac.or.kr/artspace/artspace/seocho_main.do,서울문화예술교육센터 서초,11109
+공연장,,운리단길 감상실,12873
+공연장,https://www.sfac.or.kr/artspace/artspace/play_main.do?groupCtgry=g3,서울연극센터,12978
+공연장,,죽향찻집,12979
+공연장,,모락연화,13010
+공연장,https://www.artskorealab.kr,아트코리아랩,10969
+공연장,https://www.adapter.theater/index,어댑터씨어터,10970
+공연장,https://www.instagram.com/soholoungeseoul,소호라운지 [서울],10971
+공연장,,금천청년꿈터,12966
+공연장,https://www.bitnuriart.com/,수원문화원 빛누리아트홀,10756
+공연장,,entry55 [성수],10761
+공연장,,시윤아트홀,10762
+공연장,http://bitculture.gjcf.or.kr/,빛고을아트스페이스,10799
+공연장,,의성종합운동장,10800
+공연장,,강정마을 커뮤니티센터,11069
+공연장,,모스크바홀,11070
+공연장,https://www.instagram.com/classic_gotaek,클래식고택 [안국],11071
+공연장,https://www.gc.go.kr/sports/contents.do?mId=0203000000,김천종합스포츠타운 김천실내수영장,11402
+공연장,https://www.gc.go.kr/gcart/main.do,김천문화예술회관,11407
+공연장,https://blog.naver.com/minwo8622,영성아트홀,13043
+공연장,,카페블루포트 세종공동캠퍼스점,13044
+공연장,https://www.instagram.com/todayhereus_cafe/,오여우 (오늘여기우리),11008
+공연장,https://www.phsisul.org/sisul_6/main.do,포항야구장,11266
+공연장,https://www.korad.or.kr/korad/html.do?menu_idx=113,한국원자력환경공단 청정누리공원 코라디움,11268
+공연장,https://www.instagram.com/contem_lobby/,로비 바이 컨템포러리 테일즈,13160
+공연장,https://www.nartscenter.com,엔아트센터,13206
+공연장,,선문대학교 원화관,13207
+공연장,,쇼모스 스튜디오,13211
+공연장,,나른한책방 [대구],13212
+공연장,https://www.instagram.com/namtheater/,남극장(NAM THEATER),13213
+공연장,,소극장 성북오름,13214
+공연장,https://www.cjyouth.net/,충주시청소년수련원,13232
+공연장,https://www.kokocultureclub.com/,코코 컬쳐클럽,13254
+공연장,,강릉 스톤,11024
+공연장,https://www.instagram.com/flagtale/,플래그테일 팁시,11787
+공연장,https://blog.naver.com/geeklive/90171856113,긱하우스,11788
+공연장,http://hakindang.kr/,학인당,11789
+공연장,,서울시립 미술아카이브 나눔동,11790
+공연장,https://jochiwonlandmark.imweb.me/HOME,조치원문화정원,11791
+공연장,https://www.instagram.com/spaceanuk,공간아늑,11792
+공연장,https://g-dream10.org/,광교꿈의교회,11793
+공연장,https://www.instagram.com/studio.sanbo/,스튜디오 산보,11794
+공연장,,카페 흙,12967
+공연장,,아스트라홀,12968
+공연장,,한라대학교 (원주),12969
+공연장,https://www.instagram.com/ars_nova25,아르스노바 [창원],12970
+공연장,,아트센터 올리브,12987
+공연장,https://www.instagram.com/geukdan_gogae/,고개 소극장,12988
+공연장,,러블랑댕댕파크,13029
+공연장,,스파찌오 루체,13030
+공연장,,몰입공유연습실,13031
+공연장,,평택아트센터,13032
+공연장,,아르코공연 연습센터@화성,10787
+공연장,,음악공간 벙커 [일산],10788
+공연장,https://www.mpva.go.kr/snmb/index.do,국립서울현충원,10849
+공연장,https://ppianoo.com/,온쉼표,10850
+공연장,https://blog.naver.com/crediaclassicclub,크레디아 클래식 클럽,10851
+공연장,https://www.sgsc.co.kr/fmcs/1,광교복합체육센터,11416
+공연장,https://m.blog.naver.com/cocnert_nanu?tab=1,콘서트홀 나누,10941
+공연장,,비브릭스,10942
+공연장,,라메드홀,10943
+공연장,https://yeojuacademy.kolmar.co.kr/bbs/content.php?co_id=culture1,콜마 무궁화역사문화관,11734
+공연장,,Bibistudio,10752
+공연장,,포은오천도서관,10876
+공연장,,클래식고택 오디토리움 (구.뿌잉레코드),10877
+공연장,http://www.ntck.or.kr/,국립극단 백성희장민호극장,10878
+공연장,https://gfac.or.kr/site/main/content/artHall,관악문화관,11080
+공연장,,스튜디오 그린,11081
+공연장,https://www.instagram.com/hongdaespot_official,홍대팝업 스팟,11082
+공연장,https://vinegroup.co.kr/,바인그룹 빌딩,11083
+공연장,https://www.instagram.com/vielspass.official,필슈파스 [부산진구],11084
+공연장,https://www.khnp.co.kr/hanul/contents.do?key=1767,한울에너지팜,11085
+공연장,https://www.instagram.com/h.j.feedback_official,피드백 [창원],11086
+공연장,,가로수극장 [창원],11087
+공연장,https://uni.dongseo.ac.kr/acting/index.php?pCode=MN7000071,동서대학교 민석 소극장,11088
+공연장,,에이페이지,11094
+공연장,https://www.instagram.com/smma.official/,서면미술관,11095
+공연장,,피오레아트앤엔터(피오레움),13145
+공연장,https://www.instagram.com/la_casa_dei_suoni,음악의집,13147
+공연장,https://www.instagram.com/shin_eo_artcenter/,신어아트센터 [김해],13192
+공연장,https://www.motusarthall.com/index.php,모투스 아트홀,13193
+공연장,http://k-arthall.com/ja/,종로아트홀,13196
+공연장,https://cgv.co.kr/cnm/bzplcCgv/0147001,CGV 대구한일,13215
+공연장,,공간알,13216
+공연장,,락교 라이브펍,13221
+공연장,https://nyjwolsan-e.goegn.kr/nyjwolsan-e/main.do,남양주월산초등학교,13222
+공연장,https://dasansky-e.goegn.kr/dasansky-e/main.do,다산하늘초등학교,13223
+공연장,,바니바니베이비카페,13224
+공연장,,제로윈아트홀,13235
+공연장,없음,공간 들,13249
+공연장,,영원이애견카페,13288
+공연장,https://www.soojpiano.com/,수뮤직음악교습소,13290
+공연장,https://www.facebook.com/profile.php?id=61585557713044,풍류극장,13292
+공연장,,향교 [김제],13324
+공연장,https://www.yssisul.or.kr/stms/yj,양주문화체육센터,13325
+공연장,https://pasogallery.com/,스페이스 바이 파소(Space by Paso),13326
+공연장,https://blog.naver.com/jinactoracademy/223625206382,PLAYLAB 진액터,12803
+공연장,,국민건강보험공단 (원주),12842
+공연장,,우무지,12843
+공연장,,생각보다 쓸모 있는 방,12844
+공연장,,아르세 카페 [통영],10929
+공연장,,캬바레성수,10930
+공연장,https://blog.naver.com/808magic,더매직파티 [대구],11010
+공연장,https://www.instagram.com/space_inthebowl,카페 인더볼 (inthebowl),11011
+공연장,,엔젤빌딩,11012
+공연장,,칼디커피,11149
+공연장,https://www.instagram.com/boleroseoul,볼레로,11150
+공연장,https://lbch.kr/,이호철북콘서트홀,11151
+공연장,https://www.oc.go.kr/www/contents.do?key=2782,옥천종합운동장,11740
+공연장,https://www.chilgokctf.or.kr/ctf/contents.do?mId=0801010000,칠곡향사아트센터,11741
+공연장,https://www.instagram.com/classic_gotaek/,클래식고택 [서촌],10817
+공연장,,창동역,10818
+공연장,http://www.visagej.org/,얼굴박물관 [경기 광주],10819
+공연장,,공간 비틀즈,10820
+공연장,https://www.insiseol.or.kr/sport/gyeyang/,계양경기장,10821
+공연장,,인유어즈청담,10822
+공연장,,ACS.KR,10823
+공연장,https://www.goethe.de/ins/kr/ko/index.html,주한독일문화원,10824
+공연장,https://wonwn.co.kr/,원불교 원남교당,10825
+공연장,https://blog.naver.com/gallery3366,슈페리어 갤러리,10826
+공연장,https://www.instagram.com/tehillim_art_hall/,테힐림 아트홀 (Tehillim Art Hall),10827
+공연장,,클래식고택 [대구 옻골마을],10828
+공연장,,자라섬 (가화로),10829
+공연장,https://www2.sejong.go.kr/youth/prog/youthinst/kor/sub02_01_01/view.do?instCd=SJ001,남세종종합청소년센터,10928
+공연장,,낙동아트센터,12823
+공연장,https://erms.jeongseon.go.kr/portal/jeongseongun/em_welfarecenter/sabukeup/sabukeup_greeting,사북종합복지회관,11522
+공연장,https://www.gumi.go.kr/life/contents.do?mid=0300000000,구미 시민운동장,11531
+공연장,https://www.instagram.com/collective.ppp/,Stakke Seongsu,13187
+공연장,,블랙박스 1357,13276
+공연장,https://ccampus.kr/space/1,밀양소통협력공간,13277
+공연장,,어피스어피스,13278
+공연장,https://culturebunker.or.kr/,평화문화진지,13279
+공연장,http://gcnuri.or.kr/,금천누리종합사회복지관,13309
+공연장,,함덕해수욕장,13310
+공연장,,재즈클럽 야누스,13311
+공연장,https://amazon92.com/,아마존 아쿠아파크 완주,13313
+공연장,https://www.osansports.or.kr/fmcs/7,오산문화스포츠센터,11633
+공연장,,연천문예체육회관,11634
+공연장,https://www.jinju.go.kr/02793/02259/02323.web,진주전통소싸움경기장,11635
+공연장,https://ucf-uac.or.kr/web/main/uieum/facilities,의정부문화역 이음,12876
+공연장,https://www.hongcheon.go.kr/www/contents.do?key=399,홍천종합체육관,12974
+공연장,,채동선음악당,12975
+공연장,https://coffeeflower.kr/,커피플라워 진양호점,12976
+공연장,https://www.instagram.com/yonha.ru,연하루 커피,12977
+공연장,https://stationsaram.com/,스테이션 사람,13016
+공연장,https://www.geochang.go.kr/sports.web,거창종합운동장,11204
+공연장,,이화여자대학교 대학원관 중강당,10853
+공연장,https://kopis.or.kr/mob/db/prfplcView.do?mt10Id=FC001561,롯데마트 구미점 3층 어린이소극장,10854
+공연장,https://www.instagram.com/the_sea_is_still_well,바다는 잘 있습니다,10997
+공연장,https://www.instagram.com/yeouido_classic/,매일의 기쁨과 위로,10998
+공연장,,부산가톨릭대학교,12989
+공연장,https://cayf.or.kr/ccm/,천안시청소년복합커뮤니티센터,12990
+공연장,,디얼스인타임,12991
+공연장,,아라비안나이트,13004
+공연장,,신세계 메사홀,13005
+공연장,,안산대학교,13006
+공연장,https://www.instagram.com/vino_e_oliva,비노에 올리바,13007
+공연장,,강다방 이야기공장,13008
+공연장,https://www.yuc.co.kr/www/wpge/m_42/contents.do,용인시실내체육관,11534
+공연장,https://www.ncfoundation.or.kr/main,NC문화재단,11289
+공연장,http://jtnarthall.com/,JTN아트홀,11291
+공연장,,세계도자기엑스포야외공연장,11293
+공연장,,루비살롱,13082
+공연장,,예술도서관,13083
+공연장,,일러스타스테이지,13134
+공연장,http://xn--hz2b25ngrcg6b.com/default/wedding.php,안산상공회의소,13135
+공연장,,롯데시네마 [안산],13150
+공연장,,아트스페이스3,13151
+공연장,https://www.ncmstudio.kr/,NCM STUDIO,13157
+공연장,,수성못 상화동산,13239
+공연장,https://www.instagram.com/mingindustrial/,ming(밍),13240
+공연장,,관아골 아트뱅크243,13241
+공연장,,평창동일번지 아트하우스,13245
+공연장,,BoB House [성남],13246
+공연장,,음악정원홀,13295
+공연장,https://www.instagram.com/stillhere.kr/,스틸히어 카페,13296
+공연장,,언더그라운드 H,13297
+공연장,https://www.aubestudio.co.kr/,어브 스튜디오(Aube Studio),12939
+공연장,https://collection.anookhotel.com/ko,아늑호텔 인천구월점,12983
+공연장,,카인드서울,12984
+공연장,https://www.police.ac.kr/police/index.do,경찰대학,10955
+공연장,,카세트 스튜디오,10956
+공연장,https://www.muzit.kr/,충주음악창작소,10957
+공연장,http://eunchongchurch.net/,은총교회,10958
+공연장,,위플 168,10959
+공연장,,계양구야외공연장,11432
+공연장,https://www.insiseol.or.kr/sport/ganghwa/introduce/event.jsp,강화고인돌체육관,11436
+공연장,,담빛음악당,10780
+공연장,,경주 금리단길 일대,10781
+공연장,https://sites.google.com/view/yangsanbak,양산박 스튜디오,10782
+공연장,,포항제철고등학교다목적체육관,11310
+공연장,https://www.djjunggu.go.kr/prog/histChoice/ALL/tour/sub03_06/view.do?ohchNo=70,서대전공원 야외공연장,11312
+공연장,http://sotaesanarthall.com/index.php,소태산홀,10954
+공연장,,H·PULSE,11546
+공연장,,프로젝트 스페이스 큐,13166
+공연장,,cafe 메리캐리 [대전],13167
+공연장,,cafe 바른청년 [대구],13168
+공연장,https://www.instagram.com/marscoffee.np,마스커피랩 남포점,13169
+공연장,,cafe 이재 [천안],13170
+공연장,http://www.munhwa21.org/pages/main.php,울산중구문화원 (구. 태화서원),13171
+공연장,,더열린아트홀,13183
+공연장,https://blog.naver.com/doogji1993,소극장 둥지,13194
+공연장,,한옥 함께봄,13219
+공연장,,태화강 국가정원 (남구둔치),13220
+공연장,,복합문화공간 여수살롱,13261
+공연장,https://purplenoiselivehall.imweb.me/,퍼플노이즈 라이브홀,13262
+공연장,,스튜디오 모음,13263
+공연장,https://portal.icbp.go.kr/bpy/,부평구청소년수련관,13264
+공연장,https://www.lottecinema.co.kr/NLCHS/Cinema/Detail?divisionCode=1&detailDivisionCode=1&cinemaID=1001,롯데시네마 에비뉴엘 [서울 중구],13265
+공연장,,엠제이아트홀,13282
+공연장,,더매직스튜디오,13283
+공연장,https://app.catchtable.co.kr/ct/shop/cottonclub_soundshannam,코튼클럽 사운즈한남,13284
+공연장,https://www.instagram.com/momo___books,모모책방,13315
+공연장,,탑스텐리조트동강시스타,13316
+공연장,,미진플로어,13318
+공연장,,너울너울,13319
+공연장,https://www.instagram.com/a.utility.room,책덕 다용도실,13320
+공연장,,크틈 연극 실험실,13321
+공연장,https://www.instagram.com/dajaedabang_room,창작공간 다재다방,11795
+공연장,,대학로 일대,11796
+공연장,,갤러리 단비,11797
+공연장,,플랫폼 팜파,11798
+공연장,,움집 [서울 용산],11799
+공연장,https://culture.nyj.go.kr/home/14,남양주시청,11800
+공연장,,모브닷.에이,11801
+공연장,https://www.lazymaxpotential.kr/,lmp작업실,11802
+공연장,https://scecep.creatorlink.net/,서울문화예술교육센터 은평,12858
+공연장,,미술관2,11013
+공연장,https://www.guroartsvalley.or.kr/user/overall/overallArt10.do,구로창의아트홀,11056
+공연장,https://www.jangan.ac.kr/jangan/170/subview.do,장안대학교,11057
+공연장,https://homes-stay.com/homes_red/,홈즈레드 명동,11058
+공연장,,CGV [피카디리 1958],11114
+공연장,,어디서 극장,11115
+공연장,https://www.sewu.ac.kr/sewu/main.do,숭의여자대학교,11116
+공연장,https://www.instagram.com/theatre_ugam,연습실 소감 [부산],10783
+공연장,http://nwsportstown.kr/,남원종합스포츠타운,11560
+공연장,,Baby Doll (베이비돌),10874
+공연장,,양평군도서관,13190
+공연장,,상상이상,13191
+공연장,https://www.instagram.com/studio_entenbach/,스튜디오 엔텐바흐(Studio ENTENBACH),13251
+공연장,,마스트 스튜디오,13252
+공연장,,마곡광장,13253
+공연장,https://www.instagram.com/pokpo_camping_neuru/,캠핑느루,13312
+공연장,,스튜디오 마스 MAS,13322
+공연장,https://www.instagram.com/inscriptbooks/,인스크립트(Inscript),13323
+공연장,https://www.instagram.com/_leeleeland/,리리랜드,13327
+공연장,https://www.instagram.com/elbowrest,팔걸이 연습실,13328
+공연장,https://www.instagram.com/space._nk,스페이스 잉크(SPACE iNK),13329
+공연장,,카페 인디카,13330
+공연장,,신촌르메이에르타운5,13331
+공연장,,한국트로트가요센터,13332
+공연장,https://les.josunhotel.com/meeting/meeting.do,레스케이프 호텔 [서울 명동],13333
+공연장,http://www.daehakroticket.com/univ.do?command=goodperform,마로니에공원 좋은공연안내센터,11642
+공연장,https://www.eshare.go.kr/UserPortal/Upv/UprResrcGym/index.do?rsrc_no=CD01P5239964,부여군민체육관,11647
+공연장,https://gwangyang.go.kr/art/,광양문화예술회관,11648
+공연장,,대창면문화센터,11650
+공연장,https://www.gicon.or.kr/menu.es?mid=a11004010000,광주영상복합문화관,11652
+공연장,https://www.kaywon.ac.kr/CmsHome/MainDefault.aspx,계원예술대학교 우경아트홀,10861
+공연장,,카페 침묵,11146
+공연장,,천하제일탈공작소,11147
+공연장,없음,미래아트홀,11148
+공연장,https://www.gncaf.or.kr/,꿈꾸는사임당예술터,10830
+공연장,,영주중앙시장 중정,10831
+공연장,http://www.otgol.kr/,옻골마을,10832
+공연장,홈페이지 https://www.instagram.com/seendosi,신도시,10833
+공연장,https://hikr.visitkorea.or.kr/about.php,하이커 그라운드,10834
+공연장,https://byulil.co.kr/,스페이스 별일,10835
+공연장,,홀츠가르텐 [원주],11136
+공연장,,솔올야외무대,11206
+공연장,https://www.cheongyang.go.kr/sports/sub02_01.do,청양군민체육관,11208
+공연장,,PS CENTER (을지예술센터),10886
+공연장,,양곡비전아트홀,11318
+공연장,https://siec.kr/,상주시국제승마장,11329
+공연장,https://www.instagram.com/rnr_jeju_,알앤알(RNR),13158
+공연장,,글로리어겐 스튜디오,13161
+공연장,,롯데시네마 [신대방],13184
+공연장,,페노모브 푸어링아웃,13186
+공연장,https://cubeconvention.imweb.me/,큐브컨벤션센터(CCC),13188
+공연장,http://www.choneunsa.org/main.html,천은사 [전남 구례],13189
+공연장,,히든파크,13195
+공연장,,인생서가,13200
+공연장,,모모씨어터,13201
+공연장,https://www.iscf.kr/_new/html/centerIntro/turtle.php,문화공간터틀 검단,13202
+공연장,,공간결,13203
+공연장,,BHC 27번가 갤러리 [광주],13230
+공연장,,딥퍼플,13236
+공연장,https://www.instagram.com/foremost_cafe/,폴모스트 [안동],10976
+공연장,,라스플로레스 [화성],10977
+공연장,http://www.starsquare.co.kr/,스타스퀘어,11755
+공연장,,레이어 스튜디오 7 (LAYER 7),11756
+공연장,,당산 생각의 벙커,11757
+공연장,https://www.instagram.com/allforone_arthall,올포원아트홀,11758
+공연장,,인사동 코트,10946
+공연장,https://www.instagram.com/mu_gong_gan,무공간 [경기 광주],10947
+공연장,https://onetablemagic.modoo.at/,스튜디오 아르카나,10948
+공연장,,카페 모베터블루스,10738
+공연장,https://songsarthall.com/?c=62/63,송스아트홀,10739
+공연장,,시흥 웨이브파크,10740
+공연장,https://www.instagram.com/sorisomoonbooks,책방 소리소문,10741
+공연장,,디너씨어터,10891
+공연장,,새싹타워,10892
+공연장,,세종시민회관,10893
+공연장,http://xn--9p4bo5e15ak7bl74a.com/,석암제시조 전수회관,10953
+공연장,,클래식고택 디토 (구.선인재),11049
+공연장,http://www.hahoemask.co.kr/,하회탈춤 전수관,11457
+공연장,http://www.seksj.co.kr/bbs/content.php?co_id=nakdan_leisure01,낙단보수상레저센터,11458
+공연장,https://jarasumjazz.com/,자라섬재즈페스티벌,10843
+공연장,https://www.arko.or.kr/develop/content/553,아르코예술인력개발원 실험무대,11053
+공연장,,카페뮤지엄CM,10733
+공연장,https://grandcentral.kr/main/main.asp,그랜드센트럴,10735
+공연장,,성암교회,10736
+공연장,,카페 언엔드,10757
+공연장,,노적봉관광안내소 [목포],10758
+공연장,https://www.instagram.com/ximxim_seoul,심심(XIMXIM),13162
+공연장,,얼터(alter),13173
+공연장,https://vibratocompany.com/,비브라토 플러스,13174
+공연장,https://www.26theatre.com/,창작공간26,13175
+공연장,,cafe 슬로우캣 [전주],13181
+공연장,,BUNKER1 (벙커1),13182
+공연장,,렌더 성수희망플랫폼,13208
+공연장,,최승효 가옥,13209
+공연장,,그레인하우스,13255
+공연장,,부산 북항 랜드마크 부지,13256
+공연장,,버드나무 예술창고,13257
+공연장,https://www.instagram.com/forest_band_challenge/,울산 폴이스트(Forest),13258
+공연장,https://ilmin.org/,일민미술관,13259
+공연장,https://www.jinculture.or.kr/sub.php?code=77,진천예술의전당,13269
+공연장,,FLAC,13271
+공연장,https://www.galaxyuniverse.ai/,갤럭시 로봇파크,13272
+공연장,https://www.jincheon.go.kr/site/welfare/sub.do?menukey=1013,생거진천종합운동장,11674
+공연장,,문래동 이름없는공장,10792
+공연장,,모모씨어터,10793
+공연장,https://timf.org/kr/sub/space/commemoration_park.asp,윤이상 기념관,10794
+공연장,,라움아트센터,11089
+공연장,https://www.instagram.com/new_aria.official/,아리아 [서울 동대문],11090
+공연장,https://www.kdemo.or.kr/main/mainPage.do,민주화운동기념관,11091
+공연장,https://www.instagram.com/platform_moon/,플랫폼 달,11774
+공연장,https://www.instagram.com/morene__sukha/,극락,11775
+공연장,,카페 옴니버스,10764
+공연장,https://blog.naver.com/PostList.naver?blogId=springsounds_cafe&from=postList&categoryNo=6,스프링사운즈,10765
+공연장,http://ticket.yes24.com/Theater/1133,미마지아트센터 눈빛극장,10895
+공연장,https://map.naver.com/p/search/%EA%B0%90%EA%B7%A4%EA%B8%B8%EA%B3%B5%EC%9B%90/place/834209181?placePath=%3Fentry%3Dpll%26from%3Dnx%26fromNxList%3Dtrue&placeSearchOption=entry%3Dpll%26fromNxList%3Dtrue%26x%3D126.545232%26y%3D33.476334&searchType=place,감귤길공원,11077
+공연장,https://gimhae.museum.go.kr/kr/,국립김해박물관,11765
+공연장,,푸른물결음악사,11766
+공연장,https://theater.arko.or.kr/,아르코 꿈밭극장,11767
+공연장,https://yacf.or.kr/space_kc.cs,월출산기찬랜드,11768
+공연장,,클래식고택 [경복궁],10759
+공연장,https://showkingkpopcenter.modoo.at/,쇼킹 케이팝 센터 (ShowKing K-POP Center),10760
+공연장,https://www.instagram.com/mysadan_official,민영사옼 연습실,13152
+공연장,,스페이스노들케이,13247
+공연장,https://www.bgwg.kr/,부기우기,13275
+공연장,https://www.instagram.com/hongdae_intermission?igsh=MWczMnJiNm0yNTNkNg%3D%3D,인터미션 [홍대],13336
+공연장,,창작공간 BBB,13337
+공연장,https://www.instagram.com/kolleenma_gallery_art/?hl=ko,칼린마갤러리,13339
+공연장,,앳모스피어 뮤직홀,11769
+공연장,,씨드콘서트홀(SEED CONCERT HALL),11770
+공연장,https://www.uwcf.or.kr/jspculturedepot/index_main,장생포문화창고,11771
+공연장,https://www.hbcf.or.kr/,어울아트센터,11772
+공연장,,오온 [마포],11781
+공연장,,드림빌더,11782
+공연장,https://www.instagram.com/hobakbook.official,호박이넝쿨책,11783
+공연장,,예술공간 가오리,11784
+공연장,https://www.instagram.com/renoburgmuseum,레노부르크 뮤지엄,10918
+공연장,,원장커피,10919
+공연장,,부암동 제비꽃다방,10920
+공연장,https://yourtype.kr/,유어타입 본점,10921
+공연장,https://www.gallery99.kr/,갤러리99,10922
+공연장,https://futuraseoul.org/,푸투라 서울,10923
+공연장,,그레이브릭스 커피 [평택],10924
+공연장,,사우어 영도,10925
+공연장,https://www.bongroup.co.kr/bon-business/space-rental/,본 아카데미,10926
+공연장,https://www.instagram.com/favebakery_yangju,페이브베이커리 [양주],10927
+공연장,https://ypcf.or.kr/ypcenter-space,양평문화재단,11029
+공연장,https://www.instagram.com/mugongym,극단 무공,11123
+공연장,https://www.instagram.com/afterbarbershop_____/,소년이발사,10973
+공연장,https://previsions.co.kr/u02/blog/,프리비젼스튜디오,11019
+공연장,,홍대 씨어터 윤,11111
+공연장,https://www.nsart.or.kr/index.do,광주시청 WASBE광장,11806
+공연장,https://blog.naver.com/comedy2428,도고아트홀,12859
+공연장,https://www.instagram.com/explore/locations/520660576/guglibgeugjang-kb-cheongsonyeon-haneulgeugjang/,KB청소년하늘극장,11334
+공연장,,한라체육관,11028
+공연장,https://www.namwon.go.kr/,청아원,11780
+공연장,https://www.instagram.com/modernk_suwon/,모던K실용음악학원 리허설센터 [수원 팔달],10999
+공연장,https://www.sisul.or.kr/open_content/ddpfm/,DDP 패션몰,11000
+공연장,,이화여자대학교 생활환경관 소극장,11001
+공연장,,대전평생교육진흥원 별관,12805
+공연장,https://godowoncenter.com/,깊은산속옹달샘 [충주],12806
+공연장,https://blog.naver.com/plan-a2021,복합문화공간 플랜에이,12819
+공연장,,광복극장,12820
+공연장,https://www.instagram.com/art_venue_chosok/,소극장 초속,12821
+공연장,https://www.instagram.com/bhoso_official,비호소,12822
+공연장,https://www.hanyang.ac.kr/,한양대학교 백남음악관,10121
+공연장,https://www.hanyang.ac.kr/,한양대학교 올림픽체육관,10122
+공연장,http://www.shc.or.kr/,한우리정보문화센터,10123
+공연장,https://www.facebook.com/theatresinchon,신촌극장,9553
+공연장,https://blog.naver.com/n9016,신포아트홀,9554
+공연장,,매키탄 호텔,11751
+공연장,,모두의 예술 스튜디오,12910
+공연장,https://www.instagram.com/oceanculturefactory/,오션컬처팩토리,12911
+공연장,http://showtimehall.co.kr/,아산 코미디홀,12916
+공연장,https://windmillperform.org/,윈드밀,12829
+공연장,https://www.instagram.com/rock_club_led_zeppelin,클럽 레드제플린 [대구],11038
+공연장,https://www.instagram.com/cardician.official,카디션(CARDICIAN),12985
+공연장,,오푸스 도머스,12986
+공연장,,이것은 서점이 아니다,12992
+공연장,https://www.youtube.com/@%EC%84%B8%ED%86%A0%EB%A6%AC%EB%9D%BC%EC%9D%B4%EB%B8%8C%ED%99%80,세토리 라이브홀,12993
+공연장,https://blog.naver.com/monacospace,모나코 스페이스,12994
+공연장,https://www.instagram.com/highstreet_italia/,하이스트리트 이탈리아(High Street Italia) [서울 강남],12995
+공연장,,비콘그라운드,11042
+공연장,https://www.hampyeong.go.kr/expopark/,함평엑스포공원,11043
+공연장,,에피파니 공간대여,12948
+공연장,https://www.wdg.co.kr/,WDG 스튜디오 홍대(WDG STUDIO HONGDAE),12949
+공연장,https://www.cue.ac.kr/kor/Main.do,진주교육대학교,12954
+공연장,,마산문화예술센터 시민극장,10964
+공연장,,더 스페이스 디벙크,10965
+공연장,https://www.instagram.com/more_piano710/,모어피아노스튜디오,10983
+공연장,,진해공설운동장,11025
+공연장,https://www.instagram.com/tcgodot/,스페이스 고도,11047
+공연장,,잠수교,11113
+공연장,,모에모에큥 메이드카페,11753
+공연장,https://www.instagram.com/TEMPLEONTHEBEACH,템플온더비치 (TEMPLE ON THE BEACH),11754
+공연장,https://www.ywcf.or.kr/,영월군문화예술회관,11132
+공연장,,열혈스튜디오,11133
+공연장,,JS 아트홀 (JS ART HALL) [서울 양천],11134
+공연장,https://www.guroartsvalley.or.kr,오류아트홀,8134
+공연장,https://www.instagram.com/hotel_soosunhwa/,호텔수선화,10222
+공연장,http://www.hotelsusung.co.kr/main,호텔수성 [대구],10223
+공연장,http://www.nglcc.kr/,남구생활문화센터,7770
+공연장,,동성고등학교,10841
+공연장,,TOUCH FIVE 전용관,10842
+공연장,https://www.ncuc.or.kr/hp/345,호평체육문화센터,10224
+공연장,http://www.tayokidscafe.co.kr/new/main/main.html,홈플러스 [진접],10225
+공연장,https://blog.naver.com/samsun0910/223059980074,홍대파티룸벨라뷰,10226
+공연장,https://sejong.hongik.ac.kr/contents/www/cor/reserve.html,홍익대학교 [세종],10227
+공연장,https://ibwonju.com/,호텔 인터불고 원주,10221
+공연장,https://www.instagram.com/ohbood,빵집 오붓한생 [목포],10743
+공연장,https://www.instagram.com/spaceartel,스페이스 아텔 (space Artel),10744
+공연장,,경민대학교,10745
+공연장,,목포 만호동 일대,10746
+공연장,,제주시 산지천 광장 일대,10766
+공연장,https://www.instagram.com/and_theatre/,없는극장,12874
+공연장,,충주탄금공원,12875
+공연장,,황룡친수공원,12899
+공연장,,중앙감리교회,12900
+공연장,https://www.instagram.com/1nfntclb,인피니티클럽 (1nfinity club),11778
+공연장,,카페 나지트,11779
+공연장,,교보생명빌딩 [부산],12809
+공연장,,디캔센터,12810
+공연장,,et theatre 1 (구. 눈빛극장),11026
+공연장,https://www.instagram.com/iei.kr/,문화공간 iei,11804
+공연장,,서보미술문화공간 별관 [서울],11805
+공연장,https://uniculture.unikorea.go.kr/mpage,남북통합문화센터,12955
+공연장,http://pungwoldang.kr/,풍월당,12956
+공연장,,아트스페이스유,12957
+공연장,http://cafe.naver.com/yoeneum/,연음홀,10378
+공연장,https://www.siksinhot.com/P/1438575,카리스커피 [울산],10379
+공연장,https://www.instagram.com/hae.wa.kang,해와강,10381
+공연장,http://instagram.com/orcoffee_roasters,OR COFFEE,10382
+공연장,https://www.diningcode.com/profile.php?rid=KAG3fBeAnNyQ,팔마재1912,10383
+공연장,http://instagram.com/cafe.alterwave,Alter Wave,10384
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=10385&prfplcSn=1&sido=,카페 가우디,10385
+공연장,https://mnelivehall.com/,mne Hall(마두프라자 B1),10386
+공연장,https://www.bsnamgu.go.kr/index.namgu?menuCd=DOM_000000109000000000,대동골문화센터,9622
+공연장,https://www.daedong.ac.kr/main.do,대동대학교 한울관,9623
+공연장,https://eworld.kr/,이월드,10170
+공연장,https://www.pyeongtaek.go.kr/depart/contents.do?mid=0604010000,이충문화체육센터,10171
+공연장,http://cafe.naver.com/ggtheater,공간소극장 [대연역],9831
+공연장,http://www.boseong.go.kr/art,보성문화예술회관,7787
+공연장,http://jbct.or.kr/,전라북도예술회관,7783
+공연장,https://www.instagram.com/gaepo_yulbang,개포율방,12811
+공연장,https://plaza.seoul.go.kr/,서울광장,12812
+공연장,,영천시 청소년수련관,12813
+공연장,https://www.thehab.co.kr/html/main/index.php,춘천시공연예술창업지원센터,12933
+공연장,https://blog.naver.com/dulestudio,듈스튜디오,12934
+공연장,https://www.instagram.com/geppetto.piokio,제페토(GEPPETTO),12935
+공연장,,롯데시네마 [서울 구로],12936
+공연장,https://www.instagram.com/piaola_studio/,피아올라홀(피아올라스튜디오),12937
+공연장,,Converse Stage Arena 여명,13017
+공연장,,트리웨딩,13018
+공연장,https://artspacehhg.com/,아트스페이스 흥학관,11018
+공연장,https://www.busanminsok.or.kr/,부산민속예술관,10888
+공연장,https://dvdlove21510.imweb.me/,브이씨어터,10950
+공연장,http://www.spacec.co.kr/,스페이스 씨 (코리아나미술관),10951
+공연장,https://www.cheongyang.go.kr/art.do,청양문화예술회관,7782
+공연장,http://news.nsu.ac.kr/2015/sub13.php,남서울대학교 성암문화체육관,9867
+공연장,http://www.nytown.kr/,남해유스호스텔 청소년수련원,9868
+공연장,https://www.neoinception.co.kr/shop/main/index.php,네오매직,9870
+공연장,http://nodeul.org/,노들섬,9871
+공연장,http://nodl.or.kr/,노들장애인야학,9872
+공연장,http://www.nobrandburger.com/,노브랜드 버거 서면점,9874
+공연장,https://www.gangnam.go.kr/office/gfac/contents/gfac_facility01/1/view.do?mid=gfac_facility01,논현1 문화센터,9875
+공연장,https://www.pyeongtaek.go.kr/agro-ecopark/main.do,농업생태원[평택],9876
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9878&prfplcSn=1&sido=,뉴라성호텔,9878
+공연장,https://www.instagram.com/nk_studio_gogo/,능곡작업실,9880
+공연장,https://www.jjss.or.kr/index.9is?contentUid=ff8080816c5f9de6016cbd1f6a4f0371,전주종합경기장,10203
+공연장,https://tour.jeonju.go.kr/board/view.jeonju?menuCd=DOM_000000101006001000&boardId=BBS_0000003&dataSid=10115,전주 경기전,10199
+공연장,http://dongwoocf.or.kr/?page_id=1178,동우아트홀,9616
+공연장,,보개바람 [안성],11106
+공연장,,앤드 애프터 스튜디오,11107
+공연장,,서교스퀘어,10770
+공연장,https://www.instagram.com/aemon_jeju,애몬 [제주],10771
+공연장,,이함캠퍼스 [양평],10772
+공연장,https://www.borimtheater.com/,보림인형극장,10773
+공연장,https://kofst.or.kr/intro.jsp,한국과학기술단체총연합회,10978
+공연장,,거성빌딩,11006
+공연장,,무사이 극장,11007
+공연장,,로컬모티브,11027
+공연장,,에이엠아트홀(AM아트홀),13027
+공연장,https://www.openchangdong.com/,OPCD 이음 스튜디오,13028
+공연장,,RED POINT,10979
+공연장,,인천여관1965,11076
+공연장,https://space1bu.ifac.or.kr/,시작공간 일부,10856
+공연장,,유주얼하우스,10857
+공연장,https://www.instagram.com/und_space,언드 (und),11014
+공연장,https://www.instagram.com/think_book_bar,생각정리하는bar,11117
+공연장,,인왕아파트,11118
+공연장,,삼호종합문화체육센터,11119
+공연장,https://www.scau.ac.kr/Application/02_Intro/Facility.aspx?MRID=67&URID=54,디지털서울문화예술대학교,11120
+공연장,,상도어울마당 아트홀,11121
+공연장,https://www.pulselivehall.com/,펄스 라이브홀,10980
+공연장,,세티 라이브홀 (SETI LIVE HALL),10981
+공연장,https://www.eshare.go.kr/UserPortal/Upv/UprResrcFacl/index.do?rsrc_no=BC16J1802922,채동선음악당,11583
+공연장,https://www.instagram.com/gallery_amidi?igsh=MXNyb3kxdHB0YWprMw==,갤러리 아미디 신촌,10748
+공연장,https://www.busan.go.kr/nurimaru/,누리마루 APEC 하우스,10790
+공연장,https://soundmindseoul.modoo.at/,사운드마인드,10791
+공연장,https://smartstore.naver.com/mukri459_,묵리459,10846
+공연장,,국제예술대학교 아트센터,10994
+공연장,,예술공유공간 푸른달,10995
+공연장,,디크레센도,10996
+공연장,https://www.megabox.co.kr/,메가박스 [송도],9729
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9731&prfplcSn=1&sido=,메인이더넷,9731
+공연장,https://maisongladjeju-hotels.com/,메종 글래드 [제주],9732
+공연장,https://www.mokpo.go.kr/www/life_welfare/culture_sport,목포실내체육관,9734
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9735&prfplcSn=0&sido=,목포유달경기장,9735
+공연장,http://www.instagram.com/mondacocafe,몬다코,9736
+공연장,https://blog.naver.com/hama9123,타이니앨리스,9989
+공연장,https://www.chungju.go.kr/tour/contents.do?key=1177,탄금호 국제조정경기장,9990
+공연장,http://www.top-art.co.kr/new/,탑아트홀,9991
+공연장,https://www.instagram.com/tenderly_coffee/,텐더리커피앤디저트,9994
+공연장,https://smartstore.naver.com/cafeseongji,텐저린맨션,9995
+공연장,http://tonestudio.co.kr/,톤스튜디오 서울,9996
+공연장,https://www.ilovesong.co.kr/,통기타캠프촌,9997
+공연장,,한국항공대학교,10987
+공연장,,cafe AAM,10767
+공연장,https://citizenpark.or.kr/main.asp,부산시민공원,10768
+공연장,,JAZZ BUNKER (재즈벙커),10769
+공연장,https://www.instagram.com/chambredepianiste,피아니스트의 방,11016
+공연장,,벨포레 리조트,11073
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9998&prfplcSn=0&sido=,통영극장,9998
+공연장,https://poiesis.or.kr/,통합예술교육연구소 포이에시스,9999
+공연장,http://www.wkarthall.co.kr/,우경아트홀,10000
+공연장,http://www.cwsisul.or.kr/sub_sisul_sub.html?code=02_02_01_04&Radd=02_02_01_04,우리누리청소년문화센터,10001
+공연장,http://www.grandculture.net/daegu/toc/GC40008291,우봉아트홀,10003
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=10004&prfplcSn=0&sido=,우정아트센터,10004
+공연장,https://www.instagram.com/club_onyx_hongdae/,오닉스 홍대,11005
+공연장,,전북대학교,11786
+공연장,https://www.instagram.com/led_piano_jeonju,레드피아노,12860
+공연장,,모양새(안양),12861
+공연장,,별빛소극장,12570
+공연장,http://www.instagram.com/britalycafe,브리틀리 [거제],10388
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=10389&prfplcSn=1&sido=,DSM 아트홀,10389
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=10390&prfplcSn=0&sido=,룩아웃빌딩,10390
+공연장,https://www.instagram.com/crest72_wedding,크레스트72,10391
+공연장,https://blog.naver.com/kyg960510,카페 멜로다인,10392
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=10393&prfplcSn=0&sido=,카페복사꽃싸롱,10393
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9882&prfplcSn=0&sido=,다락방극장,9882
+공연장,https://www.instagram.com/p/CT4k7J7lfG4/,다락스페이스,9883
+공연장,https://www.dssiseol.or.kr/pages/sisul/page.html?mc=1284,달성군민체육관,9885
+공연장,https://blog.naver.com/aboutmagic,어바웃매직 [대구 중구],12862
+공연장,,클럽 에반스,12863
+공연장,https://parks.seoul.go.kr/content.do?key=2604300015,보라매공원,11752
+공연장,https://www.instagram.com/aiso_official,카페 아이소,12814
+공연장,,단국대학교 죽전캠퍼스 인문관,12815
+공연장,,두남재아트홀,12816
+공연장,https://www.facebook.com/haedongart,해동문화예술촌,12817
+공연장,,프키 [전주],12824
+공연장,,닻올림,12825
+공연장,,한국가구박물관,12826
+공연장,,윜니스커피로스터스,12827
+공연장,,BLACKCUBE LAB(BCL),12828
+공연장,https://blog.naver.com/seangak,생각을담는집,12865
+공연장,https://www.instagram.com/dalkommusicroom,달콤한음악실,9887
+공연장,https://blog.naver.com/snailbooks,달팽이책방,9888
+공연장,http://www.seekle.or.kr/,서울시립광진청소년수련관,9000
+공연장,https://www.uos.ac.kr/kor/html/auos/guide/map/map_view09.do,서울시립대학교,9001
+공연장,https://www.facebook.com/Gandurak,간드락소극장,9692
+공연장,http://www.bellon.co.kr/,벨롱,9693
+공연장,http://www.gaehwapark.co.kr/default/,보령개화예술공원,9694
+공연장,https://www.instagram.com/bottle_factory/,보틀라운지,9695
+공연장,https://lineag.modoo.at/,라인아트홀,9698
+공연장,https://blog.naver.com/lime_sq,라임스퀘어,9699
+공연장,https://www.instagram.com/__lerici__/,래리치,9701
+공연장,http://www.radiumartcenter.com/,레디움아트센터,9702
+공연장,http://www.romyziangarden.com,로미지안 가든,9705
+공연장,https://www.instagram.com/hhs_uijeongbu/,대안공간 환호성,12889
+공연장,https://danbamstudio.imweb.me/,단밤스튜디오,10902
+공연장,https://lll.yongin.go.kr/,용인시평생학습관,10903
+공연장,https://www.gbeti.or.kr/,경상북도교육청연수원,10904
+공연장,https://www.my-one.co.kr/,마이원타워,10905
+공연장,,플렉스홀 3호점,10906
+공연장,,국일관콜라텍,10907
+공연장,,구미보세장치장,10908
+공연장,https://www.instagram.com/overstory.seongbuk/,오버스토리,10909
+공연장,,갤러리 오누이,10910
+공연장,http://www.culturetower.co.kr/hall/main.asp,씨스퀘어,10911
+공연장,,카페 어스돔,10912
+공연장,,이태원 불꽃,10914
+공연장,,평택시북부문예회관,10915
+공연장,,포항 롴돰,11021
+공연장,,홀츠가르텐 [여주],11152
+공연장,https://www.instagram.com/undercity_culture/,언더시티 (UNDER CITY),11153
+공연장,https://www.instagram.com/sorideul/,소리들 [대전],12847
+공연장,,아라김포여객터미널,12848
+공연장,https://www.cfmc.or.kr/_citypark/,천안시민체육공원,12849
+공연장,,스윙홀,10785
+공연장,,모나밸리,13000
+공연장,,거제 리본플라자,13001
+공연장,https://www.instagram.com/jakdang118,문화공판장 작당,13002
+공연장,https://hac.hcf.or.kr/index.do,화성예술의전당,13036
+공연장,,유피커피(UP COFFEE),13037
+공연장,,논현동 문영빌딩,13038
+공연장,,문씨어터 [아산 탕정],13039
+공연장,https://nutc-studio.qshop.ai/,신세계 스튜디오,13040
+공연장,https://namwonart.cafe24.com/,남원국악전용공연장 청아원,13046
+공연장,http://www.peopleforearth.kr/,지구와사람,11773
+공연장,https://www.instagram.com/cafe_heulg/,cafe heulg,10960
+공연장,,쿤스트카비넷,10961
+공연장,https://www.instagram.com/cafe_lacuesta/,라꾸에스타,11096
+공연장,https://tour.gb.go.kr/travel/natureView.do?idx=423,호미곶 해맞이광장,11357
+공연장,https://www.pohang.go.kr/phtour/wmap/tourInformation/view.do?menu_idx=21&tour_info_idx=409,호미곶 해맞이광장 새천년기념관,11358
+공연장,,코끼리행복복지센타,11362
+공연장,,의령화정복합문화센터,11363
+공연장,https://www.jjss.or.kr/index.9is?contentUid=ff8080816c5f9de6016cb2a6150a0066,전주완산수영장,11370
+공연장,https://m.blog.naver.com/lsw9323,가음아트홀,11065
+공연장,,연세대학교 백양누리,11066
+공연장,,인천광역시교육청 평생학습관,11067
+공연장,https://blog.naver.com/wofla5807,어연히하우스,10885
+공연장,https://classicbusan.busan.go.kr/,부산콘서트홀,11046
+공연장,https://hangilbm.modoo.at/,한길 책박물관,10962
+공연장,https://www.gsartscenter.com/,GS아트센터,11040
+공연장,https://www.spaceum.co.kr/,스페이스 엄 (SPACE UM),11041
+공연장,,이태원 웨어하우스 베뉴,11059
+공연장,https://www.instagram.com/noogoo_jeeb,누구의 집,11060
+공연장,,진접푸른숲도서관,12958
+공연장,,아도니스 호텔 [포천],12959
+공연장,https://tr.ee/GSH9G1,어디서극장 (광진구),12960
+공연장,https://www.idfac.or.kr/,까망돌어울마당 아트홀,12996
+공연장,https://www.instagram.com/onmom_space/,온몸 문화공간,13011
+공연장,https://www.bigbearboxingclub.com/,빅베어복싱클럽,13012
+공연장,,태안종합실내체육관,13013
+공연장,,극장 담장이,13014
+공연장,,뮤지컬식당 스마일떡볶이,13020
+공연장,,스튜디오 엠 (Studio M),13021
+공연장,https://blog.naver.com/eni_mstudio_arthall,이앤아이 아트홀,13022
+공연장,https://www.wcf.or.kr/culture/culture_art_9.php?tsort=2&msort=155&ssort=,태장공연장,13025
+공연장,https://yeonga.sen.es.kr/,연가초등학교,13026
+공연장,https://youtube.com/@RioART.atelier,리오아트 아뜰리에,13033
+공연장,,글로스터호텔 인천점,13034
+공연장,https://osco.or.kr/,청주 오스코,13035
+공연장,,"da,Rak (다락홀)",11017
+공연장,,홀리데이 코티지 (Holiday Cottage),11100
+공연장,,마리오 까르뜨니트 공장,11101
+공연장,https://blog.naver.com/debaroque,드바로크,11061
+공연장,https://centumarthall.com/,센텀아트홀,11062
+공연장,,꼬레오 그라운드,11144
+공연장,https://www.fgy.or.kr/jbyouth/PageLink.do,김포중봉청소년수련관,11145
+공연장,https://reserve.gwnu.ac.kr/main/content/view/MN10010000.do,강릉원주대학교 하슬라홀,12887
+공연장,https://blog.naver.com/chungjung_arthall,청정아트홀,12892
+공연장,,전주 월드컵경기장,12893
+공연장,https://www.kmou.ac.kr/kmou/main.do,국립한국해양대학교,12894
+공연장,,클럽사운드(CLUB SOUND),12895
+공연장,https://www.instagram.com/jeolgi_/,티하우스 절기,12896
+공연장,https://www.cu.ac.kr/index.php,대구가톨릭대학교,12897
+공연장,,써드베란다,12898
+공연장,,진해야외공연장,12901
+공연장,https://platform-l.org/,플랫폼 엘,12902
+공연장,,블루체어아트홀,12903
+공연장,http://www.hahoe.or.kr/coding/main.asp,안동 하회마을,12904
+공연장,http://www.gracegarden.co.kr/,그레이스 정원 [고성],12905
+공연장,,거북주택 [인천],12906
+공연장,http://kpopmuseum.com/,한국대중음악박물관,12907
+공연장,https://www.instagram.com/hofrefuge/,하우스오브레퓨즈(House of Refuge),12908
+공연장,https://www.coexartium.co.kr/,코엑스아티움(Coex Artium),12909
+공연장,,칸태움 극장,11054
+공연장,,보엠스튜디오,10749
+공연장,https://www.hotelairsky.co.kr/,에어스카이호텔 (Airsky Hotel) [인천],10750
+공연장,https://stccenter.or.kr/,서울연극창작센터,11022
+공연장,,TJR-15,11023
+공연장,,케이콘서트홀,11032
+공연장,,신안산대학교,11033
+공연장,,서보미술문화공간 [서울],11034
+공연장,https://naver.me/GLzINClj,레드로드 (구. 걷고싶은거리),11035
+공연장,https://www.instagram.com/brillant_piano_studio_official/,브릴란트 아트 스튜디오 [서울 서초],11036
+공연장,,STARDIUM,12845
+공연장,,안산시 단원구 인현중앙길 일대,12846
+공연장,https://www.instagram.com/social_club_od/,소셜클럽 아워딜라잇,12917
+공연장,,서브라이엇 해방촌(SUBRIOT HBC),12918
+공연장,https://www.instagram.com/gyeongbokgung_classic,꾸꾸플루트 (경복궁 클래식),11015
+공연장,,씨어터 벙커,10986
+공연장,https://www.hanwharesort.co.kr/irsweb/resort3/netIndex_.do,한화리조트 [설악 쏘라노],12797
+공연장,,칠곡보 야외물놀이장,12798
+공연장,,아트타워,12799
+공연장,https://www.instagram.com/magiclivepub,매직라이브펍,12800
+공연장,,캔버스N홀,11051
+공연장,https://www.instagram.com/_studio_darte,스튜디오 디아르떼 (Studio d’arte),11103
+공연장,,카페더엠 [이천],11104
+공연장,http://wjacp.kr/bbs/content.php?co_id=sub01_01,원주 남산골문화센터,10838
+공연장,https://www.instagram.com/arttoday58,아트투데이,10839
+공연장,https://www.iscf.kr/_new/html/centerIntro/turtle.php,문화공간 터틀,11074
+공연장,https://www.iscf.kr/_new/html/centerIntro/educational_support.php,서구드림아카데미 (신현),11075
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=10201&prfplcSn=0&sido=,전주돔,10201
+공연장,https://www.dongheon.or.kr/2013_korean/?doc=wpage/int02_01.html,전주동헌,10202
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9373&prfplcSn=0&sido=,익산시공설운동장,9373
+공연장,https://www.inje.go.kr/reserve/contents.do?cid=14f22c82d6c048948db7a034abfdc39d,인제잔디구장,9374
+공연장,http://www.inu.ac.kr/mbshome/mbs/inu/index.do,인천대학교 대강당,9376
+공연장,https://spacebeam.net/brewery-space-guide,인천문화양조장,9377
+공연장,http://www.kukakhall.co.kr/,인천예총 국악회관,9378
+공연장,http://intermusic.co.kr,인터뮤직홀,9380
+공연장,http://www.inha.ac.kr/,인하대학교,9381
+공연장,https://abrsm.co.kr/05hall/01.php?depth=5010,신한뮤직,9555
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9556&prfplcSn=0&sido=,신한아트홀,9556
+공연장,https://yeyak.daegu.go.kr/yeyak/info/fcltInfo.do?memId=B0000024,대구체육관,9607
+공연장,http://www.gochang.go.kr/pansorimuseum/index.gochang,동리국악당,9610
+공연장,http://www.daegu.go.kr/Dwcc/,동부여성문화회관,9611
+공연장,https://dscamp.kr/,동상힐링캠핑장,9612
+공연장,https://www.dongseo.ac.kr/kr/,동서대학교 소향아트홀,9613
+공연장,http://www.jung.daegu.kr/new/culture/pages/culture/page.html?mc=1170,동성로 28 ART SQUARE,9614
+공연장,http://cafe.naver.com/elandtheater,동아백화점 아트홀,9615
+공연장,http://www.idfac.or.kr/sub_new/menu02_01_01.php,동작아트갤러리,9618
+공연장,http://www.dhyc.or.kr/intro/01.htm,동해시청소년수련관,9619
+공연장,https://blog.naver.com/daegu_news/223218861992,두류공원 시민광장(구. 두류공원야구장),9620
+공연장,https://www.instagram.com/uncleyoungber_studio/,엉클영버 스튜디오 아트센터 [과천],10775
+공연장,,언플러그드 서교,10776
+공연장,,방랑창고,10868
+공연장,,아틀리에홀,10939
+공연장,,은평신용협동조합 (문화센터),10940
+공연장,,NC문화재단 홀,10938
+공연장,https://www.culture.go.kr/space/facilityView.do?seq=9384&prfplcSn=0&sido=,자온양조장 백년한옥 이안당,9384
+공연장,http://www.sunbi.info/,한국선비문화수련원,10242
+공연장,https://www.facebook.com/%ED%95%9C%EA%B5%AD%EC%A6%89%ED%9D%A5%EA%B7%B9%EC%9E%A5-831941286967824,한국즉흥극장,10245
+공연장,https://www.instagram.com/beedoolkee999,한남대로 158(극단 성북동 비둘기),10246
+공연장,http://www.2sangbook.com/,이상한나라의헌책방,9371
+공연장,http://moduarttheater.or.kr/,모두예술극장,8172
+공연장,https://www.pknu.ac.kr/main,국립부경대학교 대연캠퍼스,13450
+공연장,,카페 무심,13451
+공연장,,김유정역 폐역사,13452
+공연장,http://dychurch.or.kr/,대영교회 [서울 송파],13453
+공연장,http://www.eundeok.or.kr/client/main.asp,은덕문화원,13378
+공연장,,여의도 유람선터미널,13379
+공연장,https://seoulxrcenter.kr/index.php,서울XR센터,13614
+공연장,https://www.instagram.com/ohbremen/,오브레멘 [포항],13615
+공연장,,원주제일교회,13539
+공연장,,아트파이 라이브하우스,13540
+공연장,https://www.instagram.com/belpos_official,클럽 벨포스,13541
+공연장,,인혜야,13542
+공연장,,클럽마일드,13543
+공연장,https://jkhall.com/,제이케이홀(JK HALL),13625
+공연장,,소극장 선물,13626
+공연장,,녹터널2049스튜디오,13468
+공연장,,쇠부리체육센터,13555
+공연장,https://www.instagram.com/pairing.seoul,페어링,13556
+공연장,,SC BRIGHT HALL,13557
+공연장,http://sieunso.org/xe/,시은소교회,13619
+공연장,,도산대로(현대모터스튜디오 앞),13426
+공연장,,옥토교회,13620
+공연장,https://www.uiwang.go.kr/reserve/EHN/N01/eduList.do?currentMenuNo=472,왕림이팝아트홀,13621
+공연장,https://www.instagram.com/obvio.site/,오비오 스튜디오,13550
+공연장,,공간 철(CHUL),13506
+공연장,,천주교 서울대교구 화양동성당,13507
+공연장,,마천로 127,13508
+공연장,,e편한세상시티부평역오피스텔,13600
+공연장,https://www.facebook.com/agiddongpul,애기똥풀 인형극장,13601
+공연장,https://www.instagram.com/aristeinarthall,아리스타인 아트홀,13602
+공연장,,프로젝트그룹 낙타 스튜디오,13603
+공연장,,카페 어게인 74,13604
+공연장,https://www.instagram.com/baramgilbooks,서점 바람길,13417
+공연장,,충북혁신도시 복합혁신센터,13418
+공연장,https://www.lotteshopping.com/store/main?cstrCd=0016,롯데백화점 동래점 [부산],13419
+공연장,,인왕산 수성동계곡,13420
+공연장,https://www.instagram.com/differentoday,매일이 다르다 [부산],13411
+공연장,https://www.instagram.com/p/DLTrrZVJG66/?hl=ko&img_index=2,원베일리 인바이트,13412
+공연장,,경기도 포천시 내촌면 소리개길 86-78,13466
+공연장,https://www.instagram.com/iconicmedialive/,아이코닉미디어,13463
+공연장,http://socheonmusic.kr/htm/main.htm,소천권태호 음악관,13612
+공연장,,사운드시티,13613
+공연장,https://www.cwcf.or.kr/facility/facility_jharthall.asp,진해아트홀,13400
+공연장,,숲세권 라이브 2호점 [독립문],13401
+공연장,https://www.masan.ac.kr/info/Main.do,마산대학교,13402
+공연장,https://cafe.naver.com/shwimming,쉼잉 서울대입구역점,13403
+공연장,https://www.instagram.com/covehouseseoul?igsh=MTJja3dsem92MWgyeA%3D%3D,코브하우스,13404
+공연장,https://www.insiseol.or.kr/culture/sky/,하늘문화센터 [인천],13405
+공연장,https://jglib.gijang.go.kr/edupark/main.do,정관에듀파크,13406
+공연장,https://spacebeam.net/,스페이스 빔,13407
+공연장,https://yccs.or.kr/pub/jeincamp_guide.do,연천 재인폭포 오토캠핑장,13408
+공연장,https://www.siheung.go.kr/sac/main.do,시흥아트센터,13409
+공연장,https://www.instagram.com/moonwave_gj,문웨이브,13410
+공연장,https://www.spacecloud.kr/space/67156,블루트레인 재즈클럽,13547
+공연장,,오드아워,13553
+공연장,,트리라이크스워터,13554
+공연장,https://www.instagram.com/reforest_daejeon,카페 레포레스트 [대전],13438
+공연장,https://www.instagram.com/samadi.lounge,삼매소,13512
+공연장,https://www.ljh-festival.com/hall/,문래창작소극장,13513
+공연장,,광양프런티어밸리 3차,13560
+공연장,,메시지룸,13561
+공연장,,하자센터,13429
+공연장,,소극장 도어,13430
+공연장,,아트프라자 갤러리 [춘천],13431
+공연장,,성수 일대,13432
+공연장,,서호잔디광장,13421
+공연장,홈페이지 https://www.instagram.com/stimpunkrock_livepub,스팀펑크락 라이브펍,13388
+공연장,,천년동안도,13445
+공연장,,사운드스테이션MA,13515
+공연장,,스튜디오 배우수업 석촌점,13592
+공연장,,로컬문화기지 안락,13593
+공연장,https://www.instagram.com/chat_baker,챗 베이커 [안성],13594
+공연장,https://www.instagram.com/space_darak,공간다락,13595
+공연장,,도레미아트홀도레미스튜디오도레미앙상블,13596
+공연장,https://www.ysfac.or.kr/user/contents.php?sq=162,송도문화마루,13597
+공연장,http://www.praum.or.kr/index.jspx,프라움악기박물관,13598
+공연장,https://www.kasina.co.kr/community/55803,카시나 도산,13471
+공연장,https://www.instagram.com/space.youngyoung/,전시공간 영영,13472
+공연장,,몽골문화촌,13473
+공연장,https://www.instagram.com/dasijeom,카페 다시점,13474
+공연장,,오로라발레학원 광교중앙역점,13475
+공연장,,안성 3.1 운동기념관,13476
+공연장,http://www.dscf.or.kr/pages/main/index.html,웃는얼굴아트센터,13477
+공연장,https://www.instagram.com/CAKESHOPSEOUL/,케이크샵(Cakeshop),13416
+공연장,https://youtube.com/@아르템기획콘서트Artem,쇼팽아트홀,13563
+공연장,https://lib.nyj.go.kr/waboo/index.do,와부도서관,13564
+공연장,,더 윈드,13565
+공연장,,브릭홀 [부산],13566
+공연장,,신촌 201P,13567
+공연장,,베슬스,13568
+공연장,https://movementlab.kr/,무브먼트랩 한남,13569
+공연장,,두백,13570
+공연장,https://www.instagram.com/social_club_ill,소셜클럽 아이엘엘,13571
+공연장,https://www.instagram.com/littlemagicroom_aboutmagic/,리틀매직룸,13572
+공연장,,그림라이브하우스,13573
+공연장,,추탄1438,13575
+공연장,,금잔커피앤디저트,13576
+공연장,https://www.instagram.com/gotbcf,꿈꾸는예술터 탄광사택 누리큐브,13577
+공연장,https://rmac.co.kr/,RMaC컨벤션센터(알맥컨벤션센터),13578
+공연장,https://www.mule.co.kr/m/club/66647798,카야스테이지,13579
+공연장,,롱플레이어,13580
+공연장,,디딤돌교회,13581
+공연장,https://www.instagram.com/hqbar_busan,HQ광안,13582
+공연장,https://panesima-dukehall.netlify.app/,파네시마 카페 복합문화공간,13583
+공연장,,노웨어스튜디오,13584
+공연장,https://www.instagram.com/froggyoffice,후로기오피스,13585
+공연장,,하이마트음악감상실,13586
+공연장,,킨키[부산],13587
+공연장,,대전대학교,13588
+공연장,,클라우드아트홀,13607
+공연장,https://www.instagram.com/mzw_seoul/,MZW 무작위,13608
+공연장,,광주DM홀,13548
+공연장,,마마랜드,13617
+공연장,,우주파 [제주],13618
+공연장,,샤로수길 일대,13393
+공연장,https://daeguartscenter.or.kr/index.do?menu_id=00001548,코오롱 야외음악당,13394
+공연장,,옥주골 창작소,13413
+공연장,,blck 카페,13414
+공연장,,엘림아트홀 성악연구소,13552
+공연장,https://www.instagram.com/londonstage_dj,런던스테이지 [대전 중구],13348
+공연장,,순창군민예술회관,13349
+공연장,http://www.imdong.or.kr/,광주대교구 주교좌 임동대성당(임동주교좌성당),13350
+공연장,,두더지라이브홀 [전주],13351
+공연장,,해달별역사작은도서관,13352
+공연장,,숙명여자대학교 음악대학,13353
+공연장,https://hslcc.hscity.go.kr/,화성시 생활문화창작소,13354
+공연장,http://www.instagram.com/namanework,나마네 공방,13355
+공연장,https://www.frottagegallery.com/,프로타주 갤러리(FROTTAGE),13356
+공연장,https://www.parkbongdam.com/,박봉담,13357
+공연장,,어메이징아프리카,13358
+공연장,,에스코피에,13359
+공연장,,커피복합문화센터점 노노카페,13361
+공연장,,그랑드작은도서관,13362
+공연장,https://www.instagram.com/yeongmal_culture_center/,역말문화회관,13363
+공연장,,장승포수변공원,13364
+공연장,https://highvill.egentouch.com/main.do?action=main,동일하이빌 작은도서관,13365
+공연장,https://www.instagram.com/richbourbon,리치버번 [시흥],13366
+공연장,https://www.instagram.com/paju_zino,갤러리 지노(ZINO),13367
+공연장,https://www.instagram.com/asb_seoul,ASB,13433
+공연장,https://www.instagram.com/cubalive26,라이브 쿠바,13469
+공연장,,코다 [원주],13499
+공연장,https://www.instagram.com/gangseo_night,강서호박나이트,13500
+공연장,,더벙커 전용관,13529
+공연장,,동원아이피,13530
+공연장,,부산항 제1부두,13369
+공연장,,예술마을 그리다,13370
+공연장,https://blog.naver.com/prototownb,프로토타운 북성로 본부,13371
+공연장,,삼세영 갤러리,13372
+공연장,,키네틱하우스,13373
+공연장,https://seouleoullim.or.kr/,서울시 어울림플라자,13374
+공연장,,의담재,13501
+공연장,https://www.instagram.com/arke_art_hall,아르케아트홀,13502
+공연장,,인천여관X루비살롱,13503
+공연장,https://cafe.naver.com/001livehall,001라이브홀,13504
+공연장,,안성선비마을,13465
+공연장,https://www.instagram.com/301theater,극발전소301,13551
+공연장,,탐즈커피 [천안],13440
+공연장,,이리기쁨의교회,13441
+공연장,,어썸그라운드 재즈바,13442
+공연장,https://www.instagram.com/local_6gil19,신설동 동네극장,13443
+공연장,,모이장,13444
+공연장,https://www.instagram.com/sbmarthall_p_scene/,SBM아트홀,13562
+공연장,https://www.20magic.com/,더퍼포머씨어터 [화성],13386
+공연장,,녹천탕 [부산 서구],13387
+공연장,https://www.instagram.com/bobhouse_official,비오비하우스,13610
+공연장,,아프커피바 올림픽공원점,13611
+공연장,https://www.instagram.com/skene_way,스케네웨이 [홍대],13385
+공연장,,미친마을,13447
+공연장,https://www.instagram.com/jazzclub_bluehour,블루아워 재즈클럽,13448
+공연장,http://www.nps.or.kr/,국민연금공단,13377
+공연장,https://www.objectivestudio.co.kr/,오브젝티브 스튜디오,13516
+공연장,,Small but great,13517
+공연장,,잭스바,13518
+공연장,,롴돰 로컬다움,13519
+공연장,,영일대장미원,13520
+공연장,,로드 유미플레이 2,13521
+공연장,https://www.infinitymusic.co.kr/,인피니티뮤직,13522
+공연장,,라브리애,13523
+공연장,,실크테라카페,13524
+공연장,https://www.instagram.com/tree_bookstore,아이와 함께 크는 나무 어린이 서점,13525
+공연장,,대흥씨어터,13526
+공연장,https://www.instagram.com/liebeforest/,리베포레스트,13527
+공연장,,스몰프라이(SMALL FRY),13532
+공연장,https://www.instagram.com/cmbgallery,갤러리 컬러미배드,13533
+공연장,https://blog.naver.com/busanpark2021,피아크,13534
+공연장,https://pf.kakao.com/_eGljn,까페 비미,13478
+공연장,https://www.instagram.com/festivalfestivalseoul,축제,13479
+공연장,,로얄앵커 [울산],13480
+공연장,https://sunbeeworld.kr/,영주선비세상,13481
+공연장,,허밋,13482
+공연장,,일용할 커피 홍대,13484
+공연장,,전남광주통합특별시 무안청사,13485
+공연장,https://www.cnkccf.or.kr/taean/kor/main.do,태안문화원,13486
+공연장,https://www.instagram.com/lounge_karma/,카페 카르마 [경산],13487
+공연장,,중앙선 1942 안동역,13488
+공연장,,까망돌어울마당,13489
+공연장,http://www.fan-square.com/,신한카드 판스퀘어,13490
+공연장,https://www.idfac.or.kr/sub_new/menu02_07_01.php,본동어울마당 아트홀,13491
+공연장,https://blog.naver.com/lordartscenter,로드아트센터 [부산],13492
+공연장,https://www.1967hs.org/hs.do,1967호서극장,13493
+공연장,,경기예술고등학교,13494
+공연장,,경포해수욕장(경포해변),13495
+공연장,https://www.issi.or.kr/sub/contents/default_page.asp?mNo=MD010040010,인천 서해구 청소년센터,13496
+공연장,https://www.instagram.com/essenza.coffee,에센자 커피 [전남광주],13498
+공연장,https://www.instagram.com/goldbe_studio,골드비스튜디오 부산대점,13423
+공연장,https://www.instagram.com/yongmaland_/,용마랜드,13424
+공연장,,더 마스카니,13425
+공연장,,CAFE 비온디앤,13390
+공연장,,아람브릿지 [송파방이점],13391
+공연장,,보스턴체임버,13392
+공연장,없음,양재천 수변 문화쉼터,13591

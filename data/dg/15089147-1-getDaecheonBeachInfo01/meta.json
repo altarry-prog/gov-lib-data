@@ -1,29 +1,41 @@
 {
   "자료": "충청남도 보령시_대천해수욕장사진 · getDaecheonBeachInfo01",
-  "수집일": "2026-12-02",
+  "수집일": "2026-12-23",
   "상태": "성공",
-  "건수": 18,
-  "받은건수": 18,
-  "원천전체건수": null,
+  "건수": 378,
+  "받은건수": 378,
+  "원천전체건수": 378,
   "앞선시도": [],
   "시군구수": 1,
   "원천": "https://www.data.go.kr/data/15089147/openapi.do",
   "호출주소": "https://apis.data.go.kr/4510000/GetDaecheonBeachPhotoService01/getDaecheonBeachInfo01",
   "남긴칸": [
-    "IMG_URL",
-    "KYWD",
-    "resultCode",
-    "resultMsg"
+    "CTGRY",
+    "IMG_LIST",
+    "INST_NM",
+    "KYWD_LIST",
+    "OWNR_NM",
+    "PUBLIC_TYPE",
+    "REG_YMD",
+    "TTL"
   ],
   "필드": [
-    "IMG_URL",
-    "KYWD",
-    "resultCode",
-    "resultMsg"
+    "CTGRY",
+    "IMG_LIST",
+    "INST_NM",
+    "INST_TELNO",
+    "KYWD_LIST",
+    "OWNR_NM",
+    "PUBLIC_TYPE",
+    "REG_YMD",
+    "TTL"
   ],
-  "버린칸": [],
-  "저장방식": "공공시설 목록(전화·좌표·개인 칸 제외)+시군구 개수",
-  "비고": "쪽 넘김이 안 되는 원천(같은 쪽 반복) — 한 쪽만 남김",
+  "버린칸": [
+    "INST_TELNO"
+  ],
+  "좌표 남긴 줄": 0,
+  "저장방식": "공공시설 목록(전화·개인 칸 제외, 좌표는 catalog/coord_public.json 의 공공시설 줄만)+시군구 개수",
+  "비고": "378/378건",
   "이용조건": "공공데이터포털 이용허락범위: 제3자 권리 포함 : 저작권 표시, 변경금지, 공공저작물 : 출처표시, 변경금지 (제 3유형)",
   "정리본": "공개 안 함",
   "정리본 안 둔 이유": "이용조건이 변경금지(공공누리 3·4유형)라 목록·시군구 집계를 공개하지 않음. 원천에서 직접 받아 쓴다"

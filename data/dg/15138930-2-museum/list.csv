@@ -1,12 +1,689 @@
-﻿culGrpName,culHomeUrl,culName,resultCode,resultMsg,seq
-,,,00,정상입니다.,
-박물관,https://www.nyj.go.kr/museum/index.do,남양주시립박물관,,,3380
-박물관,http://jeju.museum.go.kr/,국립제주박물관,,,181
-박물관,http://www.museum.go.kr,국립중앙박물관,,,984
-박물관,https://oldmaps.khu.ac.kr/,경희대학교 선승관,,,4839
-박물관,https://cjkcm.org/,한국공예관 문화제조창,,,1511
-박물관,http://museum.kookmin.ac.kr/,국민대학교 국제관,,,262
-박물관,http://cheongju.museum.go.kr/,국립청주박물관,,,185
-박물관,https://buyeo.museum.go.kr/index.do,국립부여박물관,,,178
-박물관,http://gongju.museum.go.kr/,국립공주박물관,,,172
-박물관,http://www.lighting-museum.com/,조명박물관,,,6224
+﻿culGrpName,culHomeUrl,culName,seq
+박물관,https://www.nyj.go.kr/museum/index.do,남양주시립박물관,3380
+박물관,http://jeju.museum.go.kr/,국립제주박물관,181
+박물관,http://www.museum.go.kr,국립중앙박물관,984
+박물관,https://oldmaps.khu.ac.kr/,경희대학교 선승관,4839
+박물관,https://cjkcm.org/,한국공예관 문화제조창,1511
+박물관,http://museum.kookmin.ac.kr/,국민대학교 국제관,262
+박물관,http://cheongju.museum.go.kr/,국립청주박물관,185
+박물관,https://buyeo.museum.go.kr/index.do,국립부여박물관,178
+박물관,http://gongju.museum.go.kr/,국립공주박물관,172
+박물관,http://www.lighting-museum.com/,조명박물관,6224
+박물관,http://chuncheon.museum.go.kr/,국립춘천박물관,2452
+박물관,http://www.komacon.kr/comicsmuseum/,한국만화박물관,2342
+박물관,https://www.gn.go.kr/tour/prog/lod/Sights/S02/sub02_03_01/view.do?cid=27,허균허난설헌기념공원,3406
+박물관,http://www.mokinmuseum.com/,목인박물관,3863
+박물관,https://www.seosomun.org,서소문성지 역사박물관,6032
+박물관,http://gwangju.museum.go.kr/,국립광주박물관,173
+박물관,http://www.cheonan.go.kr/museum.do,천안박물관,3523
+박물관,http://museum.cku.ac.kr/,관동대학교박물관,260
+박물관,http://www.much.go.kr/,대한민국역사박물관,2273
+박물관,https://iksan.museum.go.kr/,국립미륵사지유물전시관,338
+박물관,http://gimhae.museum.go.kr/,국립김해박물관,175
+박물관,http://www.jincheon.go.kr/site/culture/sub.do?menukey=1920,진천종박물관,6201
+박물관,http://www.hanjimuseum.co.kr/,전주한지박물관,352
+박물관,http://www.koreanfolk.co.kr/,한국민속촌박물관,359
+박물관,http://www.gogung.go.kr/,국립고궁박물관,186
+박물관,http://diplomaticarchives.mofa.go.kr/dev/main_index.do,외교사료관,188
+박물관,http://faentasium.com/,풋볼 팬타지움 (2002 FIFA 월드컵기념관),4981
+박물관,http://www.suwon.ac.kr/,수원대학교박물관,196
+박물관,http://wonmuseum.net/,원불교역사박물관,4165
+박물관,http://www.yujinnfm.com/,유진민속박물관,4169
+박물관,http://www.naturaldyeing.net/,자연염색박물관,4177
+박물관,https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=85b496a0-648e-4a92-a088-25f92d04f0e2,남부산림자원연구소,191
+박물관,http://www.greekmythology.co.kr,그리스신화박물관,6203
+박물관,http://gccity.go.kr/chusamuseum/main.do,과천시추사박물관,3370
+박물관,http://daljinmuseum.com/,김달진미술자료박물관,1715
+박물관,http://www.ssmop.org/,삼성출판박물관,346
+박물관,http://www.grandculture.net/bucheon/toc/GC01600585,유럽자기박물관,351
+박물관,http://nhm.khu.ac.kr/,경희대학교자연사박물관,252
+박물관,https://eherstory.mogef.go.kr/mainPage.do,국립여성사전시관,962
+박물관,http://museum.chosun.ac.kr/,조선대학교,218
+박물관,https://terms.naver.com/entry.naver?docId=1205073&cid=40942&categoryId=34683,한국스키박물관,361
+박물관,http://www.afa.ac.kr/museum/index.html,공군박물관,257
+박물관,https://www.whalecity.kr/whalecity,장생포고래박물관,4825
+박물관,http://www.ansanculture.or.kr,안산향토사박물관,4826
+박물관,http://www.1894.or.kr/main,동학농민혁명기념관,3565
+박물관,https://www.anseong.go.kr/tourPortal/museum/main.do,안성맞춤박물관,1329
+박물관,https://dark669.wixsite.com/kokdumuseum,꼭두박물관,1089
+박물관,http://teddybear9000.com/,테디베어뮤지엄 군산,5004
+박물관,https://taean.go.kr/tour/sub04_07_01_01.do,고남패총박물관,5760
+박물관,https://blog.naver.com/najupearmuseum,나주배박물관,413
+박물관,https://home.sookmyung.ac.kr/sites/museum/index.do,숙명여자대학교박물관,197
+박물관,http://museum.korea.ac.kr/,고려대학교박물관,269
+박물관,http://jw4.mju.ac.kr/user/museum/index.action,명지대학교박물관,280
+박물관,http://museum.pcu.ac.kr/,배재대학교박물관,282
+박물관,https://www.smu.ac.kr/ko/index.do,상명대학교박물관,288
+박물관,http://www.science.go.kr/,국립중앙과학관,182
+박물관,https://www.jdc-jam.com/,제주항공우주박물관,6223
+박물관,toypark.modoo.at,토이파크 뮤지엄,6225
+박물관,https://daegu.museum.go.kr/,국립대구박물관,176
+박물관,https://www.csc.go.kr/index.do,국립서울과학관,179
+박물관,http://jeonju.museum.go.kr/,국립전주박물관,180
+박물관,http://www.nfm.go.kr/,국립민속박물관,177
+박물관,http://museum.chonbuk.ac.kr/,전북대학교박물관,225
+박물관,http://www.mask.kr/,하회세계탈박물관,355
+박물관,http://www.deungjan.or.kr/,한국등잔박물관,357
+박물관,https://kaimuseum.co.kr/ko/,항공우주박물관,6095
+박물관,http://itsquare.honam.ac.kr/,호남대학교 IT스퀘어,236
+박물관,http://www.hoseo.ac.kr/Home/Main.mbz,호서대박물관,237
+박물관,https://museum.chungbuk.ac.kr/,충북대학교박물관,241
+박물관,https://www.agrimuseum.or.kr:472/,농업박물관,414
+박물관,https://www.iksan.go.kr/ipjeomri,고분전시관,3561
+박물관,https://www.instagram.com/kgumuseum,경기대학교박물관,244
+박물관,https://terms.naver.com/entry.naver?docId=1205734&cid=40942&categoryId=34683,한국미술박물관,4229
+박물관,https://www.gwnu.ac.kr/sites/kor/index.do,강릉원주대학교 박물관,256
+박물관,http://www.hodonamu.com/hodo/,귀족호도박물관,3792
+박물관,http://www.ayac.or.kr/museum/main/main.asp,김중업건축박물관,3333
+박물관,http://cms.pknu.ac.kr/museum/main.do,부경대학교박물관,283
+박물관,http://museum.silla.ac.kr/,신라대학교 박물관,200
+박물관,http://museum.wonkwang.ac.kr/,원광대학교박물관,207
+박물관,http://bakmul.hannam.ac.kr/,한남대학교중앙박물관,231
+박물관,http://www.cue.ac.kr/,진주교대박물관,220
+박물관,https://www.gnu.ac.kr/museum/cm/cntnts/cntntsView.do?mi=6560&cntntsId=3575,경남과학기술대학교 박물관,221
+박물관,https://museum.dhc.ac.kr/main,대구보건대학교 인당뮤지엄,5875
+박물관,http://www.oryundaemuseum.com/,오륜대한국순교자박물관,4154
+박물관,http://www.chunghyeon.org/,충현박물관,4201
+박물관,http://gcm.ggcf.kr/,경기도어린이박물관,3338
+박물관,http://museum.gnue.ac.kr/,광주교육대학교 교육박물관,261
+박물관,"https://map.naver.com/v5/search/%EB%8D%95%EC%86%8C%EC%9E%90%EC%97%B0%EC%82%AC%EB%B0%95%EB%AC%BC%EA%B4%80/place/31610350?c=14162324.0000566,4520217.5366861,15,0,0,0,dh&isCorrectAnswer=true",덕소자연사박물관,3804
+박물관,https://www.cje.ac.kr/museum/,청주교육대학교교육역사관,223
+박물관,https://www.ok.ac.kr/www/index.do,충청대학박물관,226
+박물관,http://museum.hallym.ac.kr/,한림대학교박물관,232
+박물관,http://artcenter.daegu.go.kr/hyangto/,대구향토역사관,3883
+박물관,"https://map.naver.com/v5/entry/place/21824465?c=14381870.6621060,4281698.7281669,13,0,0,0,dh&placePath=%2Fhome%3Fentry=plt",동국대학교 경주캠퍼스 박물관,271
+박물관,http://museum.donga.ac.kr/,동아대학교박물관,276
+박물관,http://museum.ewha.ac.kr,이화여자대학교 박물관,209
+박물관,https://museum.jnu.ac.kr/museum/index.do,전남대학교박물관,212
+박물관,http://alibrary.cau.ac.kr,중앙대학교박물관,219
+박물관,http://museum.khu.ac.kr/,경희대학교중앙박물관,253
+박물관,https://www.artic.or.kr/icmus/main/view,이천시립박물관,1526
+박물관,http://museum.kyungnam.ac.kr/main/,경남대학교박물관,245
+박물관,https://museum.dhu.ac.kr/,대구한의대학교박물관,246
+박물관,https://www.gyeongju.go.kr/sillahak/page.do?cmd=2&srchType=grp&endDate=&pageNo=4&pageSize=20&srchEbookType=&srchKwd=&startDate=&mnu_uid=4216&srchThssType=&&data_sn=120451,경주대학교박물관,251
+박물관,http://www.i815.or.kr/,독립기념관,5585
+박물관,http://nabynara.com/,파주나비나라박물관,6311
+박물관,http://www.shinhanmuseum.co.kr/,한국금융사박물관,386
+박물관,http://museum.cng.go.kr/,창녕박물관,393
+박물관,http://silhak.ggcf.kr/,실학박물관,3379
+박물관,https://www.dyu.ac.kr/,동양대학교박물관,277
+박물관,http://www.bist.ac.kr/univ/main/index.php,부산과학기술대학교 민속박물관,287
+박물관,https://www.taebaek.go.kr/coalmuseum/index.do,태백석탄박물관,398
+박물관,http://samseonghyeon.gbgs.go.kr/?mid=1,삼성현역사문화공원,4347
+박물관,http://cafe.daum.net/yghmuseum/,연기향토박물관,373
+박물관,https://wjssm.kr/,월정사 성보박물관,7451
+박물관,http://www.jeongeup.go.kr/culture/index.jeongeup?menuCd=DOM_000000608001000000&&cpath=%2Fculture,정읍시립박물관,2406
+박물관,http://www.kidsnfm.go.kr/nfmkid/index.do,국립민속박물관 어린이박물관,3784
+박물관,http://www.cfnmk.or.kr,국립박물관문화재단,2071
+박물관,http://museum.cnu.ac.kr/,충남대학교박물관,240
+박물관,http://museum.gnu.ac.kr/,경상대학교박물관,248
+박물관,http://www.koreanstonemuseum.com/,우리옛돌박물관,4157
+박물관,https://www.hadong.go.kr/02639/02646/02707.web,지리산역사관,3696
+박물관,https://www.visitjeju.net/kr/detail/view?contentsid=CNTS_000000000020127,한국야구명예전당,3716
+박물관,http://www.cartmuseum.com/,C 아트 뮤지엄,3720
+박물관,http://museum.uos.ac.kr/,서울시립대학교박물관,294
+박물관,http://www.medicalmuseum.org/,서울대학교병원,293
+박물관,https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=1acf5356-d865-44d7-9b00-32854c1807e5,솔향공원 소나무홍보전시관,3961
+박물관,http://www.geojemuseum.or.kr/,거제박물관,406
+박물관,http://www.cbec.go.kr/home/sub.php?menukey=389&mod=view&no=607055,서원대학교 한국교육자료박물관,295
+박물관,http://www.grandculture.net/gangneung/dir/GC00306073,부경민화박물관,3943
+박물관,https://www.facebook.com/oldroadmuseum,옛길박물관,337
+박물관,https://www.facebook.com/%EC%88%9C%EC%B2%9C%EC%8B%9C-%EA%B8%B0%EB%8F%85%EA%B5%90%EC%97%AD%EC%82%AC%EB%B0%95%EB%AC%BC%EA%B4%80-157311348033650,기독교역사박물관,3597
+박물관,http://museum.lh.or.kr/,토지주택박물관,400
+박물관,https://blog.naver.com/brcoal,보령석탄박물관,340
+박물관,http://www.edison.kr/,참소리박물관,392
+박물관,http://fsm.gb.go.kr/,경상북도산림과학박물관,3630
+박물관,http://blog.naver.com/onnmuseum,온어린이박물관,2319
+박물관,http://museum.ntok.go.kr/,국립극장 공연예술박물관,2675
+박물관,http://www.uiryeong.go.kr/tour/index.uiryeong?menuCd=DOM_000000506004000000,의병박물관,377
+박물관,https://www.archivecenter.net/jikjimuseum,직지성보박물관,390
+박물관,http://www.jipul.com/,짚풀생활사박물관,391
+박물관,https://www.danyang.go.kr/suyanggae/%EB%A9%94%EC%9D%B8,수양개선사유물전시관,3505
+박물관,http://www.apm.or.kr/,평강성서유물박물관,4208
+박물관,https://terms.naver.com/entry.naver?docId=648803&cid=43128&categoryId=43128,복권박물관,341
+박물관,http://www.xn--zb0byf64oi5i84a175b7kejsy.kr/,덕포진교육박물관,417
+박물관,https://museum.seoul.go.kr/sekm/front/main.do,서울우리소리박물관,6582
+박물관,https://onlineswcenter.jeju.go.kr/,설문대여성문화센터 여성역사문화전시관,3701
+박물관,https://www.namhae.go.kr/tour/00917/00022/00168.web,남해유배문학관,4919
+박물관,https://www.uhs.ac.kr/uhs/183/subview.do,협성대학교성서고고학박물관,298
+박물관,https://swb.skku.edu/museum/index.do,성균관대학교박물관,297
+박물관,https://usc.go.kr/jmgmuseum/,의성조문국박물관,3635
+박물관,https://www.cheongdo.go.kr/museum/main.do,청도박물관,3636
+박물관,http://museum.busan.go.kr/index,부산시립박물관,342
+박물관,http://www.glassisland.co.kr/,유리섬 박물관,2125
+박물관,https://www.jinju.go.kr/ptero/,진주익룡발자국전시관,6263
+박물관,http://www.gyeongnam.go.kr/tree/index.gyeong,경상남도산림환경연구원 (경남산림박물관),3642
+박물관,https://www.changwon.go.kr/depart/contents.do?mId=0305010100,창원시립마산박물관,3643
+박물관,http://www.e-musictour.com/,세계민속악기박물관,3959
+박물관,http://www.dweeungbark.co.kr/sub2/menu01.php,세종전통장류박물관,3960
+박물관,http://blog.naver.com/thmuseum,탄허기념박물관,2471
+박물관,https://www.jeju.go.kr/hangil/index.htm,제주항일기념관,3706
+박물관,https://www.cwcf.or.kr/facility/facility_history.asp,창원역사민속관,3647
+박물관,http://www.hbem.or.kr/,한밭교육박물관,365
+박물관,http://museum.gunsan.go.kr/index.jsp,군산근대역사박물관,3549
+박물관,http://www.jewelmuseum.go.kr/,익산보석박물관,3550
+박물관,http://cheongju.go.kr/jikjiworld/index.do,청주고인쇄박물관,394
+박물관,https://terms.naver.com/entry.naver?docId=648372&cid=43128&categoryId=43128,충남전기통신박물관,395
+박물관,http://mvfm.kr/,인제산촌민속박물관,3455
+박물관,https://blog.naver.com/baamuseum,북촌동양문화박물관,3948
+박물관,https://www.jincheon.go.kr/site/culture/sub.do?menukey=2009,진천향토민속자료전시관,6200
+박물관,https://www.goseong.go.kr/gsmuseum/index.goseong,고성박물관,3670
+박물관,http://donguibogam-village.sancheong.go.kr/,산청한의학박물관,3671
+박물관,http://www.hc.go.kr/museum.web,합천박물관,3678
+박물관,http://museum.posco.co.kr/museum/poscoHistory/kor/s91b90010001i.jsp,포스코역사박물관,4210
+박물관,http://www.pulzip.com/,풀짚공예박물관,4215
+박물관,http://blog.naver.com/bukchon_art,북촌박물관,3949
+박물관,http://www.88olympic.or.kr/homepage/korean/contents/index.asp,서울올림픽기념관,2520
+박물관,http://museum.snu.ac.kr/,서울대학교박물관,292
+박물관,https://museum.seoul.go.kr/,서울역사박물관,349
+박물관,http://edumuseum.sen.go.kr/edumuseum_index.jsp,서울교육박물관,347
+박물관,http://museum.komsco.com/,화폐박물관,368
+박물관,https://www.gn.go.kr/tour/prog/lod/Sights/S02/sub02_03_01/view.do?cid=152,김시습기념관,3403
+박물관,http://www.ywmuseum.com/museum/index.do?museum_no=21,영월미디어기자박물관,2605
+박물관,https://dhp.goseong.go.kr/index.goseong?menuCd=DOM_000000504002001000,고성수석전시관,3690
+박물관,https://cheongju.go.kr/cjbaekje/index.do,청주백제유물전시관,3752
+박물관,http://ghfolkmuseum.or.kr/,김해민속박물관,3653
+박물관,http://ds.gimhae.go.kr/main/,대성동고분박물관,3654
+박물관,http://museum.yyg.go.kr/,영양산촌생활박물관,3632
+박물관,http://www.lotteworld.com/museum/,롯데월드민속박물관,421
+박물관,http://park.kra.co.kr/informationMuseumInformation.do?type=0,말박물관,422
+박물관,http://citrus.seogwipo.go.kr/,감귤박물관,3708
+박물관,https://www.sangju.go.kr/museum/main.tc,상주박물관,3628
+박물관,http://carmuseum.co.kr/,경주세계자동차박물관,7550
+박물관,https://www.sangju.go.kr/tour/page/15207/11154.tc,상주자전거박물관,7532
+박물관,https://www.suncheon.go.kr/tour/tourist/0010/0002/,뿌리깊은나무박물관,3593
+박물관,http://phtour.ipohang.org/phtour/tourist_site/museum/folklore/,영일민속박물관,374
+박물관,http://www.biblemuseum.or.kr/,국제성서박물관,3790
+박물관,https://www.sangju.go.kr/tour/sights/detail.tc?mn=4016&pageSeq=2902&paramIdx=654&protocol=http#facilityinfor1,함창명주 박물관,6206
+박물관,https://www.nnibr.re.kr/,국립낙동강생물자원관,6212
+박물관,https://pnumuseum.pusan.ac.kr/pnumuseum/index..do,부산대학교 박물관,299
+박물관,https://dhp.goseong.go.kr/index.do?menuCd=DOM_000000504001000000,고성자연사박물관,3691
+박물관,http://museum.tongyeong.go.kr/,통영시립박물관,3652
+박물관,https://manhae2003.dongguk.edu/,만해문학박물관,3855
+박물관,https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=b9538c18-4d7d-4f84-8c49-016dd22a510c,시립진해박물관,3648
+박물관,http://www.onyangmuseum.or.kr/,온양민속박물관,375
+박물관,http://www.haenyeo.go.kr/,해녀박물관,3697
+박물관,http://www.visagej.org/,사람박물관 얼굴,3950
+박물관,https://www.jeju.go.kr/hangpadori/index.htm,제주 항몽유적지,3703
+박물관,https://iksan.museum.go.kr/,국립익산박물관,5976
+박물관,http://www.gcmuseum.org/,가천박물관,402
+박물관,http://www.hygn.go.kr/museum.web,함양박물관,3677
+박물관,https://sphh.sscmc.or.kr/,서대문형무소역사관,1442
+박물관,http://www.grandculture.net/gangnam/toc/GC04801676,한국자수박물관,362
+박물관,http://www.nammyung.org/,남명기념관,3685
+박물관,http://www.jjemuseum.go.kr/,제주교육박물관,383
+박물관,https://www.sangju.go.kr/hmh/main.tc,화령전승기념관,6213
+박물관,http://www.kangwondo.net/post/1066,치악민속박물관,397
+박물관,https://www.gn.go.kr/museum/index.do,오죽헌시립박물관,404
+박물관,http://minhwamuseum.com/,한국민화뮤지엄,5999
+박물관,,소수박물관,3633
+박물관,http://www.yeongju.go.kr/insam/index.do,인삼박물관,3634
+박물관,http://www.gochang.go.kr/gcdolmen/index.gochang,고창고인돌박물관,3588
+박물관,http://www.gochang.go.kr/pansorimuseum/index.gochang,판소리박물관,3589
+박물관,http://www.kmlm.or.kr/Main.asp,한국현대문학관,3860
+박물관,https://www.miryang.go.kr/msm/index.do,밀양시립박물관,339
+박물관,https://www.goseong.go.kr/tour/index.goseong?menuCd=DOM_000000201001001000,고성공룡박물관,6264
+박물관,http://www.jejumarineanimal.com/,제주해양동물박물관,6230
+박물관,http://www.anmyondojurassic.com/,안면도 쥬라기박물관,5761
+박물관,http://museum.yonsei.ac.kr/,연세대학교박물관,203
+박물관,http://www.ut.ac.kr/museum.do,한국교통대학교박물관,227
+박물관,https://museum.knue.ac.kr/smain.html,한국교원대학교박물관,228
+박물관,https://dgumuseum.dongguk.edu/,동국대학교박물관,270
+박물관,http://www.arrow.or.kr/,영집궁시박물관,1904
+박물관,https://www.daejeon.go.kr/his/index.do,대전역사박물관,3292
+박물관,http://museum.sb.go.kr/,성북선잠박물관,5081
+박물관,"https://map.naver.com/v5/search/%EB%8F%99%EB%8D%95%EC%97%AC%EC%9E%90%EB%8C%80%ED%95%99%EA%B5%90%20%EB%B0%95%EB%AC%BC%EA%B4%80/place/21634517?c=14141316.9689511,4524032.9718272,14,0,0,0,dh&entry=plt&placePath=%3Fentry%253Dbmp",동덕여자대학교 박물관,273
+박물관,https://www.mmk.or.kr/,국립해양박물관,2212
+박물관,https://www.goseong.go.kr/tal/index.goseong,고성탈박물관,403
+박물관,http://www.woosuk.ac.kr/,우석대학교박물관,205
+박물관,http://www.geomuseum.org/,우석헌자연사박물관,1398
+박물관,http://www.hengsomuseum.com/,행소박물관,254
+박물관,http://www.sungshin.ac.kr/museum/,성신여자대학교박물관,195
+박물관,http://www.yangsan.go.kr/museum/main.do,양산시립박물관,3664
+박물관,https://www.deu.ac.kr/www/deu-museum.do,동의대학교박물관,278
+박물관,http://mnum.mokpo.ac.kr/,목포대학교박물관,281
+박물관,http://www.jamsamuseum.co.kr/,한국잠사박물관,379
+박물관,https://cafe.naver.com/dolmorootown,공주민속극박물관,410
+박물관,https://bkjm.modoo.at/,벽봉한국장신구박물관,3934
+박물관,http://www.sasang.go.kr/lmuseum/index.sasang,사상생활사박물관,4033
+박물관,http://lifem.imsil.go.kr/,신평생활사박물관,3584
+박물관,http://www.duksung.ac.kr/main.do?isMaster=N&isLogined=N&viewPrefix=%2FWEB-INF%2Fjsp%2Fcms&urlRootPath=&siteResourcePath=%2Fsite%2Fduksung,덕성여자대학교박물관,284
+박물관,http://sogmuse.sogang.ac.kr/,서강대학교 박물관,290
+박물관,http://www.bwc.ac.kr/sch/sub02/sub0204_01_02.asp,부산여자대학교다도박물관,286
+박물관,http://museum.ssu.ac.kr/,숭실대학교한국기독교박물관,199
+박물관,https://www.facebook.com/%ED%83%9C%EB%B0%B1%EA%B3%A0%EC%83%9D%EB%8C%80%EC%9E%90%EC%97%B0%EC%82%AC%EB%B0%95%EB%AC%BC%EA%B4%80-943357225695731,태백고생대자연사박물관,3411
+박물관,http://www.sokchomuse.go.kr/,속초시립박물관,3412
+박물관,https://www.policemuseum.go.kr/,경찰박물관,170
+박물관,http://museum.cu.ac.kr/,대구가톨릭대학교박물관,239
+박물관,http://www.kofum.com/,한국가구박물관,356
+박물관,https://www.dju.ac.kr/dju/main.do,대전대학교박물관,267
+박물관,http://www.jam.go.kr/,전라남도농업박물관,381
+박물관,http://www.visitjeju.net/ko/tourView.jto?menuCd=DOM_000001717001000000&areaId=CNTS_000000000021529,제주민속박물관,385
+박물관,http://museum.ddm.go.kr/,서울약령시한의약박물관,3952
+박물관,https://www.cng.go.kr/01656/03204/03205.web,박진전쟁기념관,3693
+박물관,https://www.celadon.go.kr/,고려청자박물관,3601
+박물관,http://museum.hannam.ac.kr,한남대학교자연사박물관,230
+박물관,http://www.andong.ac.kr/main/index.do,안동대학교박물관,201
+박물관,http://www.hs.ac.kr/hsmuseum/index.do,한신대학교박물관,233
+박물관,https://museumuf.hanyang.ac.kr/,한양대학교박물관,234
+박물관,http://museum.navy.ac.kr/index.jsp,해군사관학교해군박물관,235
+박물관,http://dsum.dsu.ac.kr/,동신대학교 문화박물관,274
+박물관,http://museum.knu.ac.kr/,경북대학교박물관,247
+박물관,http://www.kwmuseum.co.kr/,한국도량형박물관,6228
+박물관,http://www.jejufolk.com/,제주민속촌,1630
+박물관,https://museum.hongik.ac.kr/museum/index.do,홍익대학교박물관,238
+박물관,http://museum.snue.ac.kr/,서울교육대학교 교육박물관,291
+박물관,http://www.geomuseum.co.kr/,호야지리박물관,1211
+박물관,http://gyeongju.museum.go.kr/,국립경주박물관,171
+박물관,https://museum.daegu.ac.kr/,대구대학교박물관,266
+박물관,http://www.kunsan.ac.kr/museum/index.kunsan,군산대학교박물관,263
+박물관,https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=0a4984eb-bc7d-44c4-8382-8c5c94637755&big_category=undefined&mid_category=undefined&big_area=undefined&referrer=https%3A%2F%2Fkorean.visitkorea.or.kr%2Fkor%2Fbz15%2Fwhere%2Fwhere_tour.jsp%3Fcid%3D129837,대구교육대학교교육박물관,265
+박물관,http://www.viennadollmuseum.com,비엔나인형박물관,5859
+박물관,http://museum.catholic.ac.kr/museum/index.do,가톨릭대 전례박물관,255
+박물관,https://www.jcf.or.kr/main/space/museum2.jsp,인천개항박물관,2040
+박물관,http://tour.geoje.go.kr/user/smarttour/view.geoje?basicSid=353&basicGroup=A07&menuCd=DOM_000008504014007000,거제어촌민속전시관,3660
+박물관,https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=2c52f048-b294-4efc-838c-fe8047b81544&big_category=A02&mid_category=A0201&big_area=36,김해봉황동유적 패총단면 전시관,3656
+박물관,http://www.pow.or.kr/_main/main.html,포로수용소유적박물관,3662
+박물관,https://www.gn.go.kr/museum/index.do,대관령박물관,415
+박물관,http://amoa.pefl.kr/,아프리카예술박물관,5856
+박물관,https://www.haman.go.kr/museum.web,함안박물관,3666
+박물관,http://www.namwon.go.kr/tour/index.do?menuCd=DOM_000001001009001000,남원향토박물관,3568
+박물관,https://store.naver.com/attractions/detail?entry=plt&id=11796447&query=%EB%B2%BD%EA%B3%A8%EC%A0%9C%EB%AF%BC%EC%86%8D%EC%9C%A0%EB%AC%BC%EC%A0%84%EC%8B%9C%EA%B4%80,벽골제민속유물전시관,3574
+박물관,http://www.miribeol.org/,미리벌민속박물관,1217
+박물관,http://www.andongsoju.net/,안동소주박물관,424
+박물관,http://www.geochang.go.kr/museum/Index.do,거창박물관,407
+박물관,https://musenet.ggcf.kr/,경기도박물관,408
+박물관,https://www.chungju.go.kr/museum/,충주박물관,396
+박물관,http://www.jeonjumuseum.org/,전주역사박물관,1314
+박물관,http://cafe.daum.net/TraditionalMuseum,혜명단청박물관,4266
+박물관,http://www.daegu.go.kr/dgom/index.do,대구약령시한의약박물관,4035
+박물관,http://www.bhm.or.kr/,백제역사문화관,3514
+박물관,http://www.tfmuseum.org/,태영민속박물관,4279
+박물관,http://www.rogbong.com/main/index.html,록봉민속교육박물관,3845
+박물관,http://www.manhae.or.kr/,만해기념관,3846
+박물관,http://www.yunbonggil.or.kr/,윤봉길의사 기념관,3516
+박물관,https://museum.inha.ac.kr/museum/index.do,인하대학교박물관,211
+박물관,http://changwon.grandculture.net/Contents?local=changwon&dataType=01&contents_id=GC02201544,성산패총유물전시관,3649
+박물관,http://bronze.jinju.go.kr/,진주청동기문화박물관,3651
+박물관,"https://map.naver.com/v5/search/%EC%98%81%EC%95%94%20%EA%B3%A4%EC%B6%A9%EB%B0%95%EB%AC%BC%EA%B4%80/place/1337052350?placePath=%3Fentry=pll%26from=nx%26fromNxList=true&c=14124920.4197128,4520027.3485720,15,0,0,0,dh",영암곤충박물관,6460
+박물관,https://stamp.epost.go.kr/kstampworld/,우표박물관,6526
+박물관,http://cupper.kr/?act=info.page&pcode=sub3_1,강릉커피박물관,3760
+박물관,http://museum.ulsan.ac.kr/,울산대학교박물관,206
+박물관,http://www.krnamu.or.kr/,한국자연사박물관,3772
+박물관,https://www.goryeong.go.kr/daegaya/main/main.do,고령대가야박물관,3773
+박물관,http://www.cwdmuseum.com/,춘원당한방박물관,1515
+박물관,http://www.hjmuseum.org/,화정박물관,2693
+박물관,http://www.much.go.kr/cooperation/net/akk.do,양구근현대사박물관,3447
+박물관,https://www.jcf.or.kr/main/space/museum7.jsp,영종역사관,6787
+박물관,https://www.instagram.com/cheo_ng1sol/,청솔수석박물관,7552
+박물관,https://www.dokdomuseum.go.kr/ko/index.do,독도박물관,6759
+박물관,http://blog.naver.com/kpostbank/220991476622,체신기념관,193
+박물관,https://onggimuseum.modoo.at/,한향림옹기박물관,2710
+박물관,http://museum.yu.ac.kr/,영남대학교박물관,204
+박물관,http://doja.gimhae.go.kr/main/,김해 분청도자박물관,6156
+박물관,http://www.latina.or.kr/,중남미문화원병설박물관,4192
+박물관,http://www.ywmuseum.com/museum/index.do?museum_no=23,인도미술박물관,4172
+박물관,https://www.facebook.com/indiam2011,인도박물관,4175
+박물관,http://www.gopanhwa.com/museum/,명주사 고판화박물관,5768
+박물관,https://www.chungju.go.kr/museum/index.do,충주세계무술박물관,3464
+박물관,http://www.nokcheongja.or.kr/,녹청자박물관,4041
+박물관,http://www.organicmuseum.or.kr/,남양주 코코몽팜빌리지,3381
+박물관,https://www.yangju.go.kr/museum/index.do,양주회암사지박물관,3384
+박물관,https://www.brcn.go.kr/culture/kor/sub02_01.do,보령박물관,3537
+박물관,https://jinan.go.kr/museum/,진안역사박물관,3576
+박물관,http://tour.muju.go.kr/bandiland/index.do,무주반디랜드 곤충박물관,3578
+박물관,https://www.gbmg.go.kr/tour/contents.do?mId=0103010100,문경새재자연생태전시관,3623
+박물관,https://www.cheonan.go.kr/damheon.do,천안홍대용과학관,6806
+박물관,https://museum.gyeyang.go.kr/,계양산성박물관,7371
+박물관,http://urisul.net/,전주전통술박물관,3543
+박물관,http://hemuseum.net/main.php,한얼문예박물관,4243
+박물관,https://embromuseum.com/,박을복자수박물관,4283
+박물관,http://museum.sunchon.ac.kr/,순천대학교박물관,198
+박물관,https://younghunmuseum.com/,영훈뮤지엄,6158
+박물관,https://blog.naver.com/kfoodmuseum,한국전통음식박물관,6159
+박물관,https://www.nowoncosmos.or.kr/,노원천문우주과학관,6706
+박물관,https://www.gwgs.go.kr/prog/tursmCn/tour/sub02_05/view.do?cntno=54,화진포생태박물관,7435
+박물관,https://www.jfac.or.kr/site/main/content/kbow01,국궁전시관,4717
+박물관,http://forest.cb21.net/home/sub.do?menu_key=73,충청북도산림과학박물관,3482
+박물관,http://www.uljufolk.or.kr/,울주민속박물관,3306
+박물관,http://museum.jeonju.ac.kr,전주대학교박물관,215
+박물관,http://museum.jejunu.ac.kr/,제주대학교박물관,216
+박물관,http://www.figuremuseumw.co.kr/index.php,피규어뮤지엄W,4220
+박물관,http://www.kmhm.or.kr/,한국근현대사박물관,4223
+박물관,http://www.aamy.kr/,영월아프리카미술박물관,4144
+박물관,http://www.gwpa.kr/,강원특별자치도산림박물관,3389
+박물관,http://www.tongdomuseum.or.kr/main/main.php,통도사성보박물관,401
+박물관,https://blog.naver.com/coralno1,울산해양박물관,4158
+박물관,https://hckmm.modoo.at/,합천한의학박물관,4253
+박물관,http://onggi.ulju.ulsan.kr/,울산옹기박물관,3308
+박물관,http://www.sejong.go.kr/museum.do,세종시립민속박물관,3310
+박물관,https://www.ddc.go.kr/museum/index.do,자유수호평화박물관,3388
+박물관,https://www.yp21.go.kr/museumhub/contents.do?key=992,양평친환경농업박물관,4346
+박물관,http://www.semiwon.or.kr/,세미원연꽃박물관,3353
+박물관,https://www.timf.org/kr/sub/space/commemoration_park.asp,윤이상 기념관,4348
+박물관,https://kna.forest.go.kr/kfsweb/kfi/kfs/cms/cmsView.do?mn=UKNA_01_05&cmsId=FC_003171,산림박물관(국립수목원),187
+박물관,http://www.sexmuseum.or.kr/,건강과 성박물관,3767
+박물관,,잉카마야박물관,4338
+박물관,http://www.ywmuseum.com/museum/index.do?museum_no=18,호안다구박물관,4340
+박물관,https://museum.ajou.ac.kr/museum/index.do,아주대학교박물관,213
+박물관,https://www.bcmuseum.or.kr/ko/pages/intro?tab=tab2,부천활박물관,3318
+박물관,http://www.ewhamuseum.com/,이화박물관,4170
+박물관,http://ehwadong.com/,쇳대박물관,3962
+박물관,http://museeshuim.com/,쉼박물관,3963
+박물관,http://presseum.or.kr/,신문박물관,3964
+박물관,http://www.hggmuseum.com/web/home/?section=1,해금강테마박물관,4329
+박물관,http://www.wndcof.com,왈츠와닥터만커피박물관,933
+박물관,http://www.saekdongmuseum.com/,한국색동박물관,4331
+박물관,https://museum.mokpo.go.kr/,목포자연사박물관,6193
+박물관,http://kwmuseum.org/,경운박물관,4811
+박물관,http://blog.daum.net/hansam2012,한익환서울아트박물관,4246
+박물관,http://whm.wonju.go.kr/whm/main.php,원주시역사박물관,3395
+박물관,http://korean.visitseoul.net/attractions/%ED%95%9C%EA%B5%AD%EC%9E%A1%EC%A7%80%EB%B0%95%EB%AC%BC%EA%B4%80_/1758,한국잡지박물관,363
+박물관,https://www.hnart.or.kr/museum/index.do,하남역사박물관,3350
+박물관,https://www.uiwang.go.kr/culture/UWTOURSEE0401,의왕향토사료관,3351
+박물관,https://www.yeoju.go.kr/main/museum,여주박물관,3352
+박물관,http://www.tmnhm.co.kr/,땅끝해양자연사박물관,3839
+박물관,https://www.gbmg.go.kr/tour/contents.do?mId=0106010100,운강이강년기념관,3619
+박물관,http://www.spacec.co.kr/museum/museum1,코리아나화장박물관,4204
+박물관,https://www.bonghwa.go.kr/mt/contents.do?mid=0202010200,청량산박물관,3625
+박물관,http://www.kimchimuseum.co.kr/,김치박물관,353
+박물관,http://www.horimmuseum.org/,호림박물관 신림본관,366
+박물관,https://www.instagram.com/knumuseum/,공주대학교박물관,259
+박물관,http://www.koreapost.go.kr/postmuseum/index.do,우정박물관,189
+박물관,https://jeonju.go.kr/eojinmuseum/index.9is,어진박물관,3541
+박물관,http://gomuseum.seoul.go.kr/web/museum/museumView.do?menuCd=MN00000014&museumId=101,명인박물관,3856
+박물관,http://www.moka.or.kr/main/main.php,목아박물관,3857
+박물관,https://www.hongcheon.go.kr/tour/selectTourCntntsWebView.do?tourNo=1986&pageUnit=6&pageIndex=1&searchCnd=all&key=2339&ctgry=13&searchShowAt=Y,마리소리골악기박물관,3850
+박물관,http://museum.kma.ac.kr/,육군사관학교육군박물관,208
+박물관,https://www.incheon.go.kr/museum/MU030101,인천검단선사박물관,4039
+박물관,https://www.bangjja.or.kr/,대구방짜유기박물관,4034
+박물관,http://teseum.net/default/,테지움서울,3858
+박물관,http://museum.changwon.ac.kr/,창원대학교박물관,222
+박물관,http://www.cju.ac.kr/muse/index.do,청주대학교박물관,224
+박물관,https://www.dongnam.ac.kr/main/430/subview.do,동남보건대학박물관,272
+박물관,http://museum.dkc.ac.kr/,동강대학박물관,275
+박물관,http://www.inmuseum.or.kr/kor/museum/index.php?m_code=MUSEUM1542071281,범패민속문화박물관,3931
+박물관,http://cafe.daum.net/namu3579,북촌생활사박물관,6135
+박물관,https://www.gwangju.go.kr/gjhfm/,광주역사민속박물관,4044
+박물관,https://www.gbmg.go.kr/tour/contents.do?mId=0104010100,문경도자기박물관,3618
+박물관,http://www.geojemarine.or.kr/_main/main.html,"거제조선해양문화관(거제어촌민속전시관, 거제조선해양전시관)",3764
+박물관,https://www.lighthouse-museum.or.kr/,국립등대박물관,3783
+박물관,https://www.asanfmc.or.kr/new/,아산생태곤충원,3787
+박물관,http://jeonju.museum.go.kr/,국립전주박물관 어린이박물관,3785
+박물관,https://museum.kangwon.ac.kr/,강원대학교중앙박물관,242
+박물관,https://www.gahoemuseum.org/,가회민화박물관,3758
+박물관,http://www.praum.or.kr/index.jspx,프라움악기박물관,4217
+박물관,http://fsm.gb.go.kr/,경북산림과학박물관,3769
+박물관,http://museum.busan.go.kr/monument/index,임시수도기념관,3873
+박물관,http://www.gugak.go.kr/site/homepage/menu/viewMenu?menuid=001013003002,국립국악박물관,2659
+박물관,http://www.orientalembroidery.org/,동양자수박물관,3811
+박물관,https://museum.asanfmc.or.kr/museum/,영인산 산림박물관,3526
+박물관,https://store.naver.com/attractions/detail?entry=plt&id=11785159&query=%ED%95%A9%EB%8D%95%EC%88%98%EB%A6%AC%EB%AF%BC%EC%86%8D%EB%B0%95%EB%AC%BC%EA%B4%80,합덕수리민속박물관,3535
+박물관,http://nhm.ewha.ac.kr/index.jsp,이화여자대학교자연사박물관,210
+박물관,http://www.gangjin.go.kr/simunhak/,시문학파기념관,3822
+박물관,https://museum.cihc.or.kr/,충청남도 역사박물관,3528
+박물관,http://bukgu.gwangju.kr/namdofood/,남도향토음식박물관,4045
+박물관,https://blog.naver.com/womanlifemuseum2001,여성생활사박물관,4135
+박물관,http://yhdbookmuseum.com/,열화당책박물관,4140
+박물관,https://www.dangjin.go.kr/prog/tursmCn/tour/sub03_01_01/view.do?cntno=18,기지시줄다리기 박물관,3534
+박물관,http://www.sccl.ne.kr/tour/selectTourView.do?key=592&ctgryNo=14&tourNo=167,산청박물관,3680
+박물관,http://blog.naver.com/kyhbest8,설민민화박물관,3954
+박물관,http://korean.visitkorea.or.kr/kor/bz15/where/where_tour.jsp?cid=1911506,세계골프역사박물관,3957
+박물관,http://www.cheonan.go.kr/leedn.do,이동녕선생 생가기념관,3527
+박물관,http://www.264.or.kr/,이육사문학관,5597
+박물관,https://museum.seoul.go.kr/cgcm/index.do,청계천박물관,2831
+박물관,https://www.gc.go.kr/dojagi/contents.do?mId=0100000000,김천세계도자기박물관,3610
+박물관,www.hangeul.go.kr,국립한글박물관,6301
+박물관,http://flower.invil.org/index.html?menuno=6224&lnb=40122,중문민속박물관,388
+박물관,http://www.kbeautymuseum.org/,한국미용박물관,4231
+박물관,http://jgpm.ggcf.kr/,전곡선사박물관,2369
+박물관,http://museum.busan.go.kr/busan/index,부산박물관,4030
+박물관,http://museum.busan.go.kr/bokcheon/index,복천박물관,4031
+박물관,"https://map.naver.com/v5/entry/place/11677674?c=14363680.5786799,4177842.8993626,13,0,0,0,dh&placePath=%2Fhome&entry=plt",부산근현대역사관,4032
+박물관,http://museum.dankook.ac.kr/web/museum,단국대학교 석주선기념박물관,3797
+박물관,http://www.glassmuseum.co.kr/main.php,제주유리박물관,4186
+박물관,https://www.railroadmuseum.co.kr/,철도박물관,192
+박물관,"https://kscms.ks.ac.kr/kor/CMS/CampusMgr/list.do?mCode=MN041#:~:text=22%ED%98%B8%EA%B4%80%28%EB%B0%95%EB%AC%BC%EA%B4%80%29%3B,%EB%AC%BC%ED%92%88%EA%B5%AC%EB%A7%A4%28%EC%9E%85%EC%B0%B0%29%EA%B3%B5%EA%B3%A0",경성대학교 박물관,3771
+박물관,https://www.museum.go.kr/site/child/home,국립중앙박물관 어린이박물관,3788
+박물관,http://museum.busan.go.kr/jeonggwan/index,정관박물관,4182
+박물관,http://www.skmuseum.co.kr/coding/main.asp,전통산업박물관,4184
+박물관,http://www.tkmuseum.or.kr/,떡박물관,3842
+박물관,http://museum.namdongcmc.co.kr/,소래역사관,3843
+박물관,http://www.chojunmuseum.org/museum/index1.htm,초전섬유퀼트박물관,4199
+박물관,https://kimpodadomuseum.modoo.at/,김포다도박물관,3796
+박물관,https://store.naver.com/attractions/detail?entry=plt&id=31076661&query=%EA%B2%B0%EC%84%B1%EB%86%8D%EC%9A%94.%EB%86%8D%EC%82%AC%EB%B0%95%EB%AC%BC%EA%B4%80,결성농요농사박물관,3509
+박물관,http://history.hongseong.go.kr/,홍주성역사관,3510
+박물관,http://www.ygpm.or.kr/,양구선사근현대사박물관,372
+박물관,https://portal.icbp.go.kr/bphm/,부평역사박물관,4037
+박물관,https://www.incheon.go.kr/museum/MU040101,한국이민사박물관,4038
+박물관,http://korean.visitkorea.or.kr/kor/bz15/where/where_tour.jsp?cid=1937650,한국문인인장박물관,4226
+박물관,http://www.junggu.ulsan.kr/oesol/,외솔기념관,3848
+박물관,http://www.museumsoo.org/default/,박물관 수(繡),3923
+박물관,http://www.yoogeum.org/,유금와당박물관,1686
+박물관,https://terms.naver.com/entry.naver?docId=948583&cid=42865&categoryId=42865,목면시배유지전시관,3687
+박물관,http://www.ganghwa.go.kr/open_content/museum_history/,강화역사박물관,4040
+박물관,http://ecorala.com/,문경석탄박물관,3614
+박물관,https://naju.museum.go.kr/kor/index.do,국립나주박물관,6697
+박물관,http://www.ganghwa.go.kr/open_content/museum_natural/,강화자연사박물관,3763
+박물관,https://www.sunchang.go.kr/tour/board/post/view.do?boardUid=ff8080819b2a25fe019b44c349cb1d7f&menuUid=ff8080819b2a25fe019b44e285ac1e7b&postUid=ff8080819b2a25fe019b59bd3645347d,순창장류박물관,3586
+박물관,http://www.bontemuseum.com/,본태박물관,3944
+박물관,https://www.instagram.com/charmsori_museum/,손성목 영화박물관,7444
+박물관,https://www.cheonan.go.kr/yugwansun/,유관순열사기념관,5989
+박물관,http://www.samcheok.go.kr/specialty/00468/00891.web,삼척시립박물관,3413
+박물관,https://busanbom.kr/,부산영화체험박물관,6608
+박물관,"https://map.naver.com/v5/entry/place/13024525?c=14126488.9909667,4492075.7415544,15,0,0,0,dh&isCorrectAnswer=true",돌석도예박물관,4291
+박물관,https://www.bcmuseum.or.kr/ko,부천시립박물관,4300
+박물관,https://www.xn--hp0bk9ngse85k.kr/,와보랑께박물관,4278
+박물관,http://blog.naver.com/onuonu0610,도계민화박물관,4286
+박물관,http://www.dgphotomuseum.com/,동강사진박물관,3434
+박물관,http://www.ywmuseum.com/museum/index.do?museum_no=10,영월동굴생태관,3441
+박물관,http://www.snoopygarden.com/,스누피가든,6235
+박물관,https://m.blog.naver.com/PostList.nhn?blogId=kimhs0891,외할머니의 부엌박물관,6236
+박물관,https://www.biotopiamuseum.co.kr:5010/biotopia/web/sub04_05_01.px#content,비오토피아 수풍석박물관,5979
+박물관,http://blog.naver.com/eumseonggun/221097380597,보은 향토민속자료전시관,3486
+박물관,https://www.jp.go.kr/museum.do,증평민속체험박물관,3491
+박물관,https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=e5d76d04-6d62-4eef-8098-d39d705afa4a,영암도기박물관,7512
+박물관,https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=d807f20a-e77c-4a76-9ef5-8f30c93031b5,목포근대역사관 2관,7510
+박물관,https://mmhm.modoo.at/,목포근대역사관 1관,7509
+박물관,http://dasan.gangjin.go.kr/,다산박물관,5998
+박물관,http://www.jp.go.kr/kds.do,독서왕김득신문학관,6364
+박물관,https://www.incheon.go.kr/museum/index,인천광역시립박물관,6335
+박물관,http://hansikmuseum.modoo.at/,한국식기박물관,4233
+박물관,http://museum.ep.go.kr/,은평역사한옥박물관,4029
+박물관,http://www.icdonggu.go.kr/open_content/schedule.do?act=list&schy=2016&schm=9&schd=28&code=E&dept=&seq=5687,수도국산달동네박물관,4036
+박물관,https://www.demopark.or.kr/,부산민주공원  민주항쟁기념관,5361
+박물관,https://jinju.museum.go.kr/kor/,국립진주박물관,5949
+박물관,https://smuseum.suwon.go.kr/gg/main/view,수원광교박물관,3311
+박물관,http://hsmuseum.suwon.go.kr/,수원화성박물관,3313
+박물관,http://www.museum.gangwon.kr/main/main.html,강원종합박물관,5831
+박물관,https://www.pohang.go.kr/dept/contents.do?mid=0405010000,과메기문화관,5834
+박물관,https://www.instagram.com/ssentoy100,쎈토이박물관,4954
+박물관,https://cafe.naver.com/currencymuseum/52,헤이리화폐박물관,4259
+박물관,https://jejucraftmuseum.com/,예나르 제주공예박물관,6461
+박물관,https://sulmuseum.kr:444/index.9is,대한민국술테마박물관,7496
+박물관,https://buncheong.goheung.go.kr/,고흥분청문화박물관,6348
+박물관,http://www.kimkoomuseum.org,백범김구기념관,5664
+박물관,https://nexoncomputermuseum.org/?skip=Y,넥슨컴퓨터박물관,6163
+박물관,http://www.jejulaf.com/,라이트아트페스타,5889
+박물관,http://ecopark.bucheon.go.kr/site/homepage/menu/viewMenu?menuid=149002001,자연생태박물관,3330
+박물관,http://www.boseong.go.kr/tea,한국차박물관,3600
+박물관,https://www.kosm.or.kr/kosm/main.do,국립해양과학관,6678
+박물관,https://blog.naver.com/busanpo4300,부산포민속박물관,3946
+박물관,http://www.pangyomuseum.go.kr/design/index.asp,판교박물관,3314
+박물관,http://janamuseum.com/,잔아문학박물관,4281
+박물관,http://timemuseum.org/,정동진시간박물관,6314
+박물관,http://www.kunsan.ac.kr/museum/index.kunsan,군산대학교박물관 갤러리 잇_다,6336
+박물관,https://www.ulsan.go.kr/s/dgmuseum/main.ulsan,울산대곡박물관,3303
+박물관,https://www.ulsan.go.kr/s/bangudae/main.ulsan,울산암각화박물관,3304
+박물관,https://www.uic.or.kr/ulsanpark/institution/institution01_5.do,울산 생태여행관,5900
+박물관,https://blog.naver.com/sphanji59,한지체험박물관,5837
+박물관,http://www.ymunhak.or.kr/,양구인문학박물관,3449
+박물관,https://www.jfac.or.kr/site/main/content/yoondj01,윤동주문학관,4273
+박물관,http://uhangridinopia.haenam.go.kr/,해남공룡박물관,3603
+박물관,https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=97124dc7-a7f5-493a-8a02-664a1dad1f8e,제천한방엑스포공원 국제발효박물관,7461
+박물관,"https://map.naver.com/v5/entry/place/20027291?c=14214098.8482778,4429536.0360737,15,0,0,0,dh",향토민속자료전시관,3503
+박물관,http://blog.naver.com/sejong_story/60190739929,충청남도산림박물관,3506
+박물관,http://www.grandculture.net/haenam/toc/GC07300900,대흥사 성보박물관,7526
+박물관,http://minhwa.co.kr/,조선민화박물관,4324
+박물관,http://www.yongmunsa.kr/museum/,용문사 성보유물관,4311
+박물관,https://cafe.naver.com/bbmuseum,바니베어뮤지엄,4312
+박물관,http://ecomuseum.jeonju.go.kr/,전주자연생태박물관,4178
+박물관,http://www.ahaemuseum.org/,아해한국전통문화어린이박물관,7410
+박물관,http://esportshistory.kr/,e스포츠 명예의 전당,6535
+박물관,https://museum.seoul.go.kr/sulm/index.do,서울생활사박물관,6462
+박물관,http://www.yanggum.or.kr/,양구백자박물관,3446
+박물관,https://www.iksan.go.kr/mahan,마한박물관,3551
+박물관,http://www.nongminmk.com/,농민문학기념관,4297
+박물관,http://www.poetcho.com/,조병화문학관,4298
+박물관,http://www.kpopmuseum.com/,한국대중음악박물관,6076
+박물관,https://www.gurye.go.kr/tour/detail.do?tourId=TOUR_0000000051&menuNo=101001013000,한국압화박물관,4315
+박물관,https://www.gica.or.kr/Ani/index,애니메이션박물관,7433
+박물관,http://gukchae.com/gukchae.asp,국채보상운동기념관,3888
+박물관,https://www.xn--699a3bx02d1ya237aooepxj.kr/,여주곤충박물관,3917
+박물관,http://www.nonsan.go.kr/museum/,백제군사박물관,3512
+박물관,https://www.handokmuseum.com/,한독의약박물관,6459
+박물관,http://www.durumea.org/,두루뫼박물관,3815
+박물관,http://www.yim.go.kr/page/museum2_con11.asp,양평곤충박물관,3355
+박물관,https://kimchitown.gwangju.go.kr/contentsView.do?menuId=kimchitown0301000000,광주김치박물관,3291
+박물관,https://www.jcf.or.kr/main/space/museum4.jsp,짜장면박물관,4043
+박물관,https://www.busan.go.kr/sea/index,해양자연사박물관,4255
+박물관,http://www.haeinsamuseum.com/,해인사성보박물관,4257
+박물관,http://blog.naver.com/goodchungju/220726984719,충렬사 유물전시관,3467
+박물관,https://blog.naver.com/cbkb21/223193268634,제천유물전시관,3472
+박물관,http://jcub.okjc.net/jcub/index.do,제천의병전시관,3473
+박물관,https://kocef.org/html/?menuid=kcf010201,경기도자박물관,5962
+박물관,https://blog.naver.com/mihonhm,미호박물관,7405
+박물관,http://www.naturaldyeing.or.kr/,한국천연염색박물관,7517
+박물관,http://yearee.com/default/,예아리박물관,4150
+박물관,http://www.goyangcm.or.kr/Main/,고양 어린이박물관,5925
+박물관,https://www.dmhm.or.kr/,대구근대역사관,3885
+박물관,http://www.yetermuseum.com/,옛터민속박물관,4152
+박물관,https://ycg.kr/open.content/museum/,예천박물관,7533
+박물관,http://swmuseum.suwon.go.kr/index.jsp,수원박물관,2575
+박물관,http://www.nts.go.kr/museum/main.asp,조세박물관,4188
+박물관,https://www.djjunggu.go.kr/hyo/sub04_01_01.do,한국족보박물관,3296
+박물관,http://club.cyworld.com/ydkukak,예당국악박물관,4147
+박물관,http://choisunu.com/,혜곡최순우기념관,4262
+박물관,http://www.andong.go.kr/fm/main.do,안동시립박물관,3966
+박물관,https://www.ulsan.go.kr/s/museum/main.ulsan,울산박물관,2633
+박물관,http://baekjemuseum.seoul.go.kr/,한성백제박물관,2567
+박물관,http://museum.dongju.ac.kr/,동주대학박물관,279
+박물관,http://museum.gbgs.go.kr/main/main.htm,경산시립박물관,3605
+박물관,http://www.ares.chungbuk.kr/kwahak/default.htm,충청북도농업과학관,3483
+박물관,http://www.designmuseum.or.kr/sub/main.asp,근현대디자인박물관,3795
+박물관,http://cafe.naver.com/nsk7000,담양우표박물관,3800
+박물관,http://www.kmou.ac.kr/kmou/main.do#,한국해양대학교박물관,229
+박물관,http://papermuseum.jongienara.co.kr/,종이나라박물관,4189
+박물관,https://tour.gb.go.kr/travel/cultureView.do?idx=6298,구미시립민속관,3608
+박물관,https://ayac.or.kr/museum/main/view,안양박물관,3907
+박물관,http://okdangmuseum.net/home/,우리삶문화옥당박물관,4156
+박물관,http://www.tibetan-museum.org/,대원사 티벳박물관,4317
+박물관,http://www.mokpo.go.kr/,목포근대역사관,5586
+박물관,http://www.cupmuseum.org/,환희컵박물관,4270
+박물관,https://jcm.or.kr/jjcm/main/index.php,진주어린이박물관,6262
+박물관,http://www.doolymuseum.or.kr/,둘리뮤지엄,4302
+박물관,http://compact.incheon.go.kr/index.do,컴팩스마트시티,4304
+박물관,http://www.boseong.go.kr/tbsm,태백산맥문학관,3996
+박물관,https://ggc.ggcf.kr/p/5f32dfd8e3d2f456a195fb16,장영실과학관,3997
+박물관,https://store.naver.com/attractions/detail?entry=plt&id=1693373575&query=%EB%8B%B4%EC%96%91%EA%B3%A4%EC%B6%A9%EB%B0%95%EB%AC%BC%EA%B4%80,담양 곤충박물관,5590
+박물관,http://cafe.daum.net/muksan-art,묵산미술박물관,3916
+박물관,https://www.facebook.com/ymcameraa,여명카메라박물관,4322
+박물관,http://hsmuseum.hscity.go.kr/,화성시역사박물관,3346
+박물관,https://www.jsimc.or.kr/layout/basic/page/page1/page03.html,정선향토박물관,7432
+박물관,http://www.hlsi.co.kr/main/main.php,한생연 융합교육과학관,6448
+박물관,https://craftmuseum.seoul.go.kr/main,서울공예박물관,8073
+박물관,https://www.seamuse.go.kr/,국립해양문화재연구소,6796
+박물관,https://www.jeju.go.kr/museum/index.htm,제주민속자연사박물관,384
+박물관,https://www.incheon.go.kr/museum/MU050102,인천도시역사관,8107
+박물관,https://komount.or.kr/nmm/index.do,국립산악박물관,7426
+박물관,http://gbmuseums.org/coding/sub2/sub1_1.asp?category=8&q=&id=22,안동전통문화콘텐츠박물관,6605
+박물관,https://museum.seoul.go.kr/scwm/NR_index.do,한양도성박물관,8092
+박물관,https://www.dtmuseum.org/intro/intro.html,대구섬유박물관,7367
+박물관,https://www.busan.go.kr/sea/index,부산해양자연사박물관,7362
+박물관,https://www.gwgs.go.kr/prog/tursmCn/tour/sub02_05/view.do?cntno=54,화진포해양박물관,3460
+박물관,https://www.yp21.go.kr/museumhub/contents.do?key=954#n,몽양기념관,3358
+박물관,http://www.stm.or.kr/,삼성화재교통박물관,344
+박물관,http://1931gimpo.fgy.or.kr/,김포독립운동기념관,5988
+박물관,http://mhmh.or.kr/,근현대사기념관,6624
+박물관,https://twitter.com/kmmc_museum,한국현대의상박물관,4239
+박물관,http://www.ironmuseum.or.kr/main.php,철박물관,4198
+박물관,http://www.time-blade.com/,타임앤블레이드박물관,4205
+박물관,https://www.yeoju.go.kr/phone/index.do,여주시립 폰박물관,4212
+박물관,http://xn--zb0b2hu97a1ya31wlzk6ku.org/,한국시집박물관,3454
+박물관,https://www.dmzmuseum.com/museum,강원도디엠제트박물관,3456
+박물관,https://www.figurejeju.com,피규어뮤지엄제주,7595
+박물관,https://www.kimchikan.com/,뮤지엄김치간,7342
+박물관,http://www.jeongnimsaji.or.kr/,정림사지 박물관,3518
+박물관,http://www.kcpm.or.kr/,한국카메라박물관,7419
+박물관,https://www.gimhae.go.kr/00204/03660/02598.web?amode=view&idx=519&cpage=2,김해한림박물관,6709
+박물관,https://science.kma.go.kr/museum/,국립기상박물관,7329
+박물관,https://www.namuk.or.kr/sites/kr/index.do,국립농업박물관,8059
+박물관,https://blog.naver.com/africanmuse,아프리카박물관,7585
+박물관,https://blog.naver.com/bium16,비움박물관,7377
+박물관,http://www.royalsilkflower.co.kr/,한국궁중꽃박물관,7574
+박물관,http://namgaram.or.kr,남가람박물관,7573
+박물관,http://www.dmzmuseum.com,DMZ 박물관 [고성],9265
+박물관,https://www.jeju.go.kr/wnhcenter/index.htm,제주세계자연유산센터,10678
+박물관,https://www.sancheong.go.kr/tour/selectTourView.do?key=593&ctgryNo=15&tourNo=168,지리산빨치산전시관,3682
+박물관,https://www.geumsan.go.kr/site/museum/index.html,금산역사문화박물관,7472
+박물관,https://www.jecheon.go.kr/museum/index.do,의림지역사박물관,7460
+박물관,http://hcs.cha.go.kr/cha/idx/SubIndex.do?mn=HCS,충무공이순신기념관,4335
+박물관,https://museum.assembly.go.kr/museum/main/main.do,국회박물관,8099
+박물관,https://www.seamuse.go.kr/taean/main,국립태안해양유물전시관,8100
+박물관,http://eunicesgarden.com,이풀실내정원,6609
+박물관,https://lbch.kr,이호철북콘서트홀,11050
+박물관,http://jidang.co.kr/,지당자연사박물관,11707
+박물관,https://korean.visitkorea.or.kr/detail/ms_detail.do?cotid=6e6318e8-b4db-47a9-9ef1-de46af6acdb8,웅진백제역사관,11709
+박물관,https://designthinkingmuseum.com/,디자인씽킹뮤지엄,11158
+박물관,https://omgwacheon.com/ko,오페라박물관,13070
+박물관,https://www.muan.go.kr/lotus,국립소록도병원한센병박물관,11590
+박물관,https://www.mow.or.kr/kor/,국립세계문자박물관,10837
+박물관,https://retroboyz.modoo.at/,아스카게임박물관,11246
+박물관,http://www.jjchristian.co.kr/,전주기독교근대역사기념관,11715
+박물관,https://www.andong.go.kr/worldmuseum/main.do,세계유교문화박물관,11501
+박물관,http://www.cupper.kr/,커피커퍼 박물관,11179
+박물관,https://gimhaehangeul.modoo.at/?link=b48qkivm,김해한글박물관,11187
+박물관,https://search.gyeongju.go.kr/tour/page.do?code_uid=1012&sortKwd=&srchKwd=&listType=&mnu_uid=4716&area_uid=55&cmd=2&pageNo=5,황룡사지황룡사역사문화관,11404
+박물관,https://www.iksan.go.kr/wg/,백제왕궁박물관,10894
+박물관,https://www.pencilmuseum.co.kr/,연필뮤지엄,11265
+박물관,https://artrin.modoo.at/,아트린뮤지엄,11280
+박물관,https://www.bibleland-museum.co.kr/,성서역사박물관,11733
+박물관,https://www.cheongyang.go.kr/museum.do,백제문화체험박물관,11626
+박물관,http://historymuseum.or.kr/,식민지역사박물관,10796
+박물관,https://andongsunbi.com/board/,안동선비문화박물관,11530
+박물관,,영광 산림박물관,11302
+박물관,https://zoo.muv.kr/25,고양로봇박물관,11431
+박물관,https://www.sokcho.go.kr/ct/museum/exhibition/balhae,속초시립박물관 발해역사관,11308
+박물관,,목멱박물관,11539
+박물관,https://www.gimhae.go.kr/06039/06055.web,대성동고분박물관 기획전시관,11542
+박물관,https://gosan.haenam.go.kr/index.9is,고산윤선도박물관,11555
+박물관,https://ypark.kr/,술샘박물관,11220
+박물관,,천년의미,11661
+박물관,https://kimmanil.com/,헌마공신 김만일기념관,11662
+박물관,http://www.museum.gangwon.kr/main/main.html,강원종합박물관 A동,11664
+박물관,http://www.museum.gangwon.kr/main/main.html,강원종합박물관 B동 별관,11666
+박물관,https://dforest.co.kr/,춘천강아지숲박물관,11451
+박물관,https://gyeongju.museum.go.kr/,국립경주박물관 신라천년보고,11456
+박물관,https://kr.artemuseum.com/JEJU,아르떼뮤지엄 제주,11331
+박물관,https://www.anseong.go.kr/tourPortal/munhak/contents.do?mId=0101010000,박두진문학관,10988
+박물관,https://www.nmkpg.go.kr/,국립대한민국임시정부기념관,10734
+박물관,https://beopjusa.org/kor,불국사 성보박물관,11675
+박물관,http://museum.bnue.ac.kr,한새갤러리,11093
+박물관,https://naver.me/xMjrsvek,석담박물관,11692
+박물관,https://www.cwdmuseum.com/,춘원당 한의약박물관,11700
+박물관,https://www.koreastudy.or.kr/cfseum/?fbclid=IwAR2LLrqLZvhzWW4uhowgQ8jXghw7fdZzLCLQxO6JShgmKOL4Dw86bVoCVzk,유교문화박물관,6606
+박물관,https://www.ansanuc.net/museum/index.do,안산어촌민속박물관,7397
+박물관,https://www.eumseong.go.kr/Banki-moonpeacemuseum/index.do,반기문평화기념관,10847
+박물관,http://www.leememorial.or.kr/,이한열기념관,6458
+박물관,https://www.daejeon.go.kr/pre/index.do,대전선사박물관,7380
+박물관,http://museum.1945815.or.kr/,희움 일본군위안부역사관,12932
+박물관,,엄마꿈박물관,12481
+박물관,,도봉박물관,12526
+박물관,https://visign.modoo.at/?link=6vb15qm7,경주대학교부설한국광고영상박물관,11568
+박물관,https://www.gimhae.go.kr/hwapo.web,화포천습지생태박물관,11579
+박물관,https://www.fomo.or.kr/museum/kor/Main.do,국립일제강제동원역사관,7358
+박물관,,영월박물관,12499
+박물관,,순천세계수석정원박물관,11822
+박물관,https://home.sookmyung.ac.kr/sites/chungyoungyang/index.do,숙명여자대학교 정영양자수박물관,11777
+박물관,,고성박물관,12521
+박물관,https://www.honam625.or.kr/sub/s0101,호남호국기념관,10936
