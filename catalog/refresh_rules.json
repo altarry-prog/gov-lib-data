@@ -27,6 +27,7 @@
   {"폴더": "^openfiscal$", "워크플로": "openfiscal"},
   {"폴더": "^(ordinance|law)$", "워크플로": "ordinance"},
   {"폴더": "^population$", "워크플로": "population"},
+  {"폴더": "^depopulation_area$", "주기": "수시(손 수집)", "다음": false, "주의": "5년 단위 지정(2026-10-20 시행). 고시가 바뀔 때만"},
   {"폴더": "^(bdi|cni|cri|dpi|gdi|gi|gni|gri|ii|jni|jri|jthink|mcst_audit|nl|pimac|si|uri)$", "주기": "수시(손 수집)", "다음": false, "주의": "워크플로 없음. data/research 아래 연구원·기관 보고서 목록(2026-12-03 PC 브라우저로 한 번 받음)"},
   {"폴더": "^(research|council_minutes|limac)$", "워크플로": "research"},
   {"폴더": "^web_boards$", "워크플로": "web-boards"},
