@@ -114,6 +114,21 @@ class TCatalog(unittest.TestCase):
             rows, total, path = ac.fetch_rows("K", get=get, log=lambda *a: None)
         self.assertEqual((path, len(rows), calls["n"]), (PATH, 1, 2))
 
+    def test_src_down_uses_dated_spec_only(self):   # 2026-12-24 화면이 계속 안 열려 file-bulk 가 12시간에 세 번 멈춤
+        import urllib.error
+        def server(summary):
+            def get(u):
+                if u.startswith(ac.SRC):
+                    raise urllib.error.URLError(TimeoutError("timed out"))
+                if "infuser" in u or "openapi.do" in u:
+                    return json.dumps({"swagger": "2.0", "paths": {PATH: {"get": {"summary": summary}}}}).encode()
+                return json.dumps({"totalCount": 1, "data": [row(1, "공연")]}).encode()
+            return get
+        with mock.patch.object(ac.time, "sleep"):
+            self.assertEqual(ac.fetch_rows("K", get=server("목록개방현황_20261130"), log=lambda *a: None)[2], PATH)
+            with self.assertRaises(urllib.error.URLError):   # 어느 판인지 모르면 옛 판을 새것으로 쓰지 않고 멈춘다
+                ac.fetch_rows("K", get=server("목록개방현황"), log=lambda *a: None)
+
     def test_page_no_retry_on_4xx(self):
         import urllib.error
         def get(u):

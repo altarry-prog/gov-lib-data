@@ -131,7 +131,12 @@ def _iso(v):
 def fetch_rows(key, get=http_get, per=1000, delay=0.3, log=print):
     """전체 목록을 가장 새 판에서 읽는다. 판이 안 열리거나 우리가 읽는 칸이 없거나 비어 있으면 한 달 앞 판으로 물러난다.
     맞는 판이 하나도 없으면 멈춘다(칸이 빈 목록으로 받으면 만 건을 헛되이 다시 받는다, 2026-12-24 에 겪음)."""
-    raw = get_retry(get, SRC, log=log).decode("utf-8", "replace")   # 2026-12-13 file-bulk: 첫 화면 연결 시간 초과 한 번에 실행째 멈춤
+    broken = None
+    try:
+        raw = get_retry(get, SRC, log=log).decode("utf-8", "replace")   # 2026-12-13 file-bulk: 첫 화면 연결 시간 초과 한 번에 실행째 멈춤
+    except Exception as e:  # noqa: BLE001 — 2026-12-24: 화면이 5분 가까이 안 열려 file-bulk 가 12시간에 세 번 멈춤 → 다른 서버의 명세를 본다
+        broken, raw = e, ""
+        log(f"목록 화면이 안 열려 명세로 넘어감: {str(e)[:60]}")
     found = find_paths(raw)
     if not any(d for d, _ in found):  # 화면에서 판 날짜를 못 읽으면 파일데이터 자동 변환 API 의 명세(키 없이 열림)
         for u in (f"https://infuser.odcloud.kr/oas/docs?namespace={PK}/v1", f"https://www.data.go.kr/data/{PK}/openapi.do"):
@@ -143,6 +148,10 @@ def fetch_rows(key, get=http_get, per=1000, delay=0.3, log=print):
             if more and (not found or more[0][0]):
                 found = more
                 break
+    if broken is not None:   # 화면 없이는 어느 판이 새것인지 알 수 있을 때만 쓴다(옛 판을 새것으로 알면 만 건을 헛되이 다시 받는다)
+        found = [x for x in found if x[0]]
+        if not found:
+            raise broken
     if not found:
         raise RuntimeError("목록개방현황 API 경로를 화면에서 못 찾음")
 
