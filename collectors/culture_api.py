@@ -11,6 +11,7 @@
 import gzip
 import argparse
 import csv
+import functools
 import datetime as dt
 import json
 import os
@@ -28,8 +29,8 @@ ROOT = "data"
 TODAY = dt.date.today()
 # 2026-12-15: 칸 규칙을 셋(연락처·좌표·사람 이름)으로 나눔. DROP 은 예전처럼 셋 모두(기본은 좌표도 뺌).
 # 좌표는 catalog/coord_public.json 에 적은 공공시설 목록의 공공시설 줄에서만 남긴다(사용자 결정, clean_row(coord=True)).
-_CONTACT = r"tel|tlphn|tlno|phone|fax|전화|팩스|연락처|contact|mail|이메일"
-_COORD = (r"lat|lon|lng|위도|경도|mapx|mapy|좌표|crd|wgs84|logt$|_x$|_y$|^x$|^y$|lot$|_lat$|^lat$|geo_|coordinat|adresl[ao]$|lttd|lgtd|logitude|gps_?[xy]$|^[xy](cnts|dnts)$|_la$|_lo$|^la$|^lo$")
+_CONTACT = r"tel|tlphn|tlno|phone|fax|전화|팩스|연락처|contact|mail|이메일|(?:휴대폰|핸드폰)(?!\s*충전)|電話|电话|傳眞|传真"
+_COORD = (r"lat|lon|lng|위도|경도|mapx|mapy|좌표|crd|wgs84|logt$|_x$|_y$|^x$|^y$|lot$|_lat$|^lat$|geo_|coordinat|adresl[ao]$|lttd|lgtd|logitude|gps_?[xy]$|^[xy](cnts|dnts)$|_la$|_lo$|^la$|^lo$|[緯经経纬]度")
 _PERSON = (r"rprsv|re?prsntv|delegatee|reprsntcoach|head_officer|ins_officer|teacherNm|staffnm|^nttCn1$|대표자|ceo|owner|담당자|관리자명|소유자|보유자|ledr_nm|leader|설립자|관장명|"
            r"^\ufeff?\s*이름\s*$|인명|instrctr|강사|성명|작성자|등록자|신청자|기안자|저자명|^author|writer|personNm|psnNm|chrgr|charger|cttpc")   # 사람 이름 칸(ledr_nm·설립자: 12-06 점검, 경기 작은도서관 TBGGIBLLBR 설립자 이름 323줄)
 DROP = re.compile(f"({_CONTACT}|{_COORD}|{_PERSON})", re.I)
@@ -306,17 +307,17 @@ def region_of(row):
     return sido, sgg
 
 
-KEEP = re.compile(r"^lon_?(co|daycnt)$|^NLON_", re.I)   # 대출 가능 권수·일수(LON_CO, LON_DAYCNT)는 좌표가 아님.
-# NLON_(국립중앙도서관 도서관 정보의 칸 앞머리: 도서관 유형·개관 시간 등)도 좌표가 아님(2026-12-15, "lon" 에 걸려 다 빠졌었음)
+KEEP = re.compile(r"^lon_?(co|daycnt)$|^NLON_|(?:강사|담당자|대표자|소유자|보유자|신청자|등록자)\s*(?:수|인원)(?:\s*\([^)]*\))?$", re.I)   # 대출 가능 권수·일수(LON_CO, LON_DAYCNT)는 좌표가 아님.
+# NLON_(국립중앙도서관 도서관 정보의 칸 앞머리: 도서관 유형·개관 시간 등)도 좌표가 아님. '예방강사 수' 처럼 센 수도 사람 이름이 아님(2026-12-15, "lon" 에 걸려 다 빠졌었음)
 
 
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
-PHONE = re.compile(r"(?<![0-9])(?:0(?:2|[3-6][1-5]|1[016789]|70|50[0-9]?)[-.)\s]{0,2}[0-9]{3,4}[-.\s][0-9]{4}|1(?:5|6|8)[0-9]{2}-[0-9]{4}|010[2-9][0-9]{7})(?![0-9])")   # 2026-12-23: 붙여 쓴 휴대전화도
+PHONE = re.compile(r"(?<![0-9])(?:0(?:2|[3-6][1-5]|1[016789]|70|50[0-9]?)[-.)\s]{0,2}[0-9]{3,4}[-.\s]{1,2}[0-9]{4}|1(?:5|6|8)[0-9]{2}-(?!(?:1[5-9][0-9]|20[0-2])[0-9](?![0-9]))[0-9]{4}|010[2-9][0-9]{7})(?![0-9])")   # 2026-12-23: 붙여 쓴 휴대전화도. '1840-1923' 같은 생몰년은 대표번호가 아니다
 
 
 def scrub(v):
     """칸 이름으로 못 거르는 글 속 연락처를 지운다(2026-12-01 보안 점검: 공연·채용 안내 본문에 개인 메일·전화가 섞여 있었음)."""
-    if not isinstance(v, str) or not v:
+    if not isinstance(v, str) or (len(v) < 9 and "@" not in v):   # 아홉 글자가 안 되면 전화·메일일 수 없다(수백만 칸이라 빠르게)
         return v
     return PHONE.sub("[전화 지움]", EMAIL.sub("[메일 지움]", v))
 
@@ -336,6 +337,7 @@ def no_coord(k, v):
     return v
 
 
+@functools.lru_cache(maxsize=20000)
 def keep_col(k, coord=False):
     """남길 칸인가. coord=True(공공시설 줄)면 좌표 칸은 남기되 연락처·사람 이름 칸은 늘 뺀다."""
     k = str(k)

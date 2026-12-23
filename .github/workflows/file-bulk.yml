@@ -35,7 +35,8 @@ jobs:
       - name: 수집
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
-        run: python3 -u collectors/file_bulk.py --out target/data --raw raw --max "${{ github.event.inputs.max || '200' }}" --minutes 70
+          GH_TOKEN: ${{ secrets.DATA_REPOS_TOKEN }}   # 비공개 Release 의 원본으로 묶음·여러 시트를 다시 풀 때(--open-minutes)
+        run: python3 -u collectors/file_bulk.py --out target/data --raw raw --max "${{ github.event.inputs.max || '200' }}" --minutes 55 --open-minutes 20
       - name: 큰 파일 확인(90MB 넘는 정리본은 빼기)
         run: find target/data -type f -size +90M -print -delete
       - name: 분야 저장소에 반영

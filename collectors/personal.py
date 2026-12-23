@@ -24,9 +24,11 @@ COLS = re.compile(
     r"주지(?:명|스님|스님명)?|법명|권리주체명|중도매인(?:명)?|최종수정자(?:명)?|"
     r"(?:유저|사용자|회원|고객|이용자|신청자|예약자|작성자|요청자)아이디|(?:회원|이용자|고객|가상고객|수첩|예약자)번호|"
     r"(?:수정자|수정지|확정|(?:입소|퇴소)?승인자)아이디|(?:최종|최초)?(?:수정자|등록자)ID|(?:최초)?처리직원번호|"
+    r"이수자(?:명)?|전승자(?:명)?|(?:접속|답변|등록|작성|수정|방문)?(?:자)?(?:아이피|IP)(?:주소)?|(?:.*_)?ip(?:_?addr(?:ess)?)?|"
+    r"(?:최종|최초)?(?:수정|등록|승인|작성|생성)자?(?:ID|아이디|식별자)|.*고객관리번호|비밀번호|비번|passw(?:or)?d|pwd|차(?:량)?번호\d*|"
     r"(?:.*_)?user_?id|(?:lec_)?tch_name|owNm|FNDR_NM|(?:rsvt?|rsrvt?|mber|mbr|usr)_?(?:nm|name|id)"
     r")" + _TAIL, re.I)
-MAYBE = re.compile(r"^(?:관리(?:자|처|인|단체|의무자|주체|책임자)|기증(?:자|처)|입수처|수집처|발행인|생산자|운영자|소장자|점유자|제공자|대관(?:사|기업명|자))" + _TAIL)
+MAYBE = re.compile(r"^(?:관리(?:자|처|인|단체|의무자|주체|책임자)|기증(?:자|처)|입수처|수집처|발행인|편집인|생산자|운영자|소장자|점유자|제공자|대관(?:사|기업명|자))" + _TAIL)
 
 SURNAME = "김이박최정강조윤장임한오서신권황안송류유전홍고문양손배백허남심노하곽성차주우구민진지엄채원천방공현함변염여추도소석선설마길연위표명기반왕금옥육인맹제모탁국"
 _NAME = re.compile(rf"(?:[{SURNAME}][가-힣]{{2}}|(?:남궁|황보|제갈|사공|선우|독고)[가-힣]{{1,2}})")
@@ -36,7 +38,7 @@ _NOT_NAME = re.compile(
     r"^(?:강남|강동|강북|강서|구로|금천|남동|노원|도봉|마포|서초|성동|성북|송파|양천|연수|용산|유성)구$|^(?:강원|제주|전라|경상|충청)도$|"
     r"(?:문화|연수|수련|유치|수목|의료|공공|연구|교육|박물|한의|동물|식물)원$|(?:도서|미술|전시|문화|체육|수련|홍보|복지|주민|공연|민속|천문|한옥|생활|과학|국악|향토|교육)관$|"
     r"^(?:시|군|구|면|읍|동)장|(?:문중|종중|주지|위원|주민|기증|구입|기탁|위탁|수집|유산|문화|공원|마을|시장|군수|도지사|전시|행사)$")
-_SPLIT = re.compile(r"[,/·・･;、.\n()\[\]:&]|\s+")
+_SPLIT = re.compile(r"[,/·・･;、.\n()\[\]:&_]|\s+")
 GONE = "[이름 지움]"   # 글 속 전화를 [전화 지움] 으로 바꾸는 것과 같은 꼴(culture_api.scrub)
 
 
@@ -44,8 +46,14 @@ def norm(col):
     return re.sub(r"[\s\ufeff]+", "", str(col or ""))
 
 
+def names_of(col):
+    """칸 이름과, 두 줄 제목을 이은 이름('시설_대표자')이면 맨 아래 이름도."""
+    n = norm(col)
+    return (n, n.rsplit("_", 1)[-1]) if "_" in n else (n,)
+
+
 def is_person_col(col):
-    return bool(COLS.search(norm(col)))
+    return any(COLS.search(n) for n in names_of(col))
 
 
 def is_name(w):
@@ -85,6 +93,16 @@ def hide_names(v):
 
 
 _IN_TEXT = re.compile(rf"(?:(?<=[)\]_\-\s/.(*]))(?:[{SURNAME}][가-힣]{{2}})(?=$|[)\s,/&(]|강사|선생)")
+_LABELED = re.compile(rf"((?:강\s*사|담\s*당\s*자?|문\s*의|작성자|등록자|신청자|성\s*명|이\s*름|대표자?|관\s*장|예약자|연락처)(?:\s*[:：]\s*|\s*\(\s*))((?:[{SURNAME}][가-힣]{{2}}|(?:남궁|황보|제갈|사공|선우|독고)[가-힣]{{1,2}})(?![가-힣]))")
+
+
+def hide_labeled(v):
+    """설명 글 속 '강사 : 홍길동' 꼴의 이름을 지운다(묶음을 풀 때, open_tables)."""
+    if not isinstance(v, str) or len(v) < 5 or not (":" in v or "：" in v or "(" in v):
+        return v
+    return _LABELED.sub(lambda m: m[0] if _NOT_NAME.search(m[2]) else m[1] + GONE, v)
+
+
 _WORD_END = re.compile(r"(?:반|생|초|터|핏|트|발|사|기는|와|의|는|를|을)$")   # 신기초·마스터·연습생처럼 강좌 이름에 흔한 낱말
 
 
@@ -98,7 +116,7 @@ def split_mixed(rows):
     cols = []
     for r in rows:
         for k in r:
-            if k not in cols and MAYBE.search(norm(k)):
+            if k not in cols and needs_values(k):
                 cols.append(k)
     drop, mask = [], []
     for c in cols:
@@ -111,18 +129,40 @@ def split_mixed(rows):
     return drop, mask
 
 
-_SEX = re.compile(r"^(?:성별|성별구분|남녀구분)$")
-_AGE = re.compile(r"^(?:생년|생년월일|출생년도|출생연도|태어난해|나이|연령|연령대|대출연령)$")
-_COUNT = re.compile(r"(?:수|건수|인원|인원\(명\)|명|비율|율|점수|매수|횟수|합계|계|값|금액|평균|천회\)|열량|\d+대이상|\d+세이상)$|조회|발급|키워드")
+_SEX = re.compile(r"^(?:열람자|이용자|응답자|신청자|대출자|회원)?(?:성별|성별구분|남녀구분)$|^(?:sex|gender)$", re.I)
+_AGE = re.compile(r"^(?:열람자|이용자|응답자|신청자|대출자|회원)?(?:생년|생년월일|출생년도|출생연도|태어난해|나이|연령|연령대|대출연령)$|^(?:birth|age)$", re.I)
+_COUNT = re.compile(r"(?:수|건수|인원|인원\(명\)|\(명\)|비율|율|점수|매수|횟수|합계|계|값|금액|평균|천회\)|열량|\d+대이상|\d+세이상)$|^명$|조회|발급|키워드")
 
 
 def person_rows(cols):
     """성별과 나이가 줄마다 있고 세는 칸이 없으면 사람(또는 이용 한 건)마다 한 줄인 표로 본다."""
     n = [norm(c) for c in cols]
-    return any(_SEX.search(c) for c in n) and any(_AGE.search(c) for c in n) and not any(_COUNT.search(c) for c in n)
+    bare = [re.sub(r"[(\[].*$", "", c) for c in n]          # '성별(1.남성 / 2.여성)' 처럼 보기를 붙인 칸
+    return any(_SEX.search(c) for c in bare) and any(_AGE.search(c) for c in bare) and not any(_COUNT.search(c) for c in n)
 
 
-_MOBILE = re.compile(r"(?<![0-9])010[2-9][0-9]{7}(?![0-9])")   # 누리집 주소 속에 붙여 쓴 휴대전화
+_WHO = re.compile(r"^(?:(?:회원|이용자|대출자|신청자|예약자|응답자|수강생|선수|고객)(?:id|아이디|번호|명|이름|일련번호)|user_?(?:id|no)|(?:member|mbr|mber)_?(?:id|no|sn|seq))$", re.I)
+_LOGIN = re.compile(r"^아이디$")                      # '아이디' 는 줄 번호일 때가 많아 사람을 가리키는 다른 칸이 있을 때만
+_ABOUT = re.compile(r"성별|연령|나이|생년|성명|선수|대출|열람|수강|예약|입장일")
+_LOAN = re.compile(r"^(?:대출|반납|대여|열람)(?:일|일자|일시|날짜)$")
+_TITLE = re.compile(r"^(?:도서명|서명|책이름|자료명|도서제목|제목)$")
+_ROW_ID = re.compile(r"^(?:id|no|연번|번호|순번|일련번호|응답자.*)$", re.I)
+_QUESTION = re.compile(r"^(?:S?Q|문)\d+", re.I)
+
+
+def log_reason(cols):
+    """사람마다·이용 한 번마다 한 줄인 기록(회원 번호, 대출 기록, 설문 응답)인가. 아니면 빈 글. 묶음을 풀 때 표마다 본다(open_tables)."""
+    n = [norm(c) for c in cols]
+    if any(_WHO.search(c) for c in n) or (any(_LOGIN.search(c) for c in n) and any(_ABOUT.search(c) for c in n)):
+        return "사람마다의 기록(회원·이용자·선수를 가리키는 칸)"
+    if any(_LOAN.search(c) for c in n) and any(_TITLE.search(c) for c in n) and not any(_COUNT.search(c) for c in n):
+        return "대출·열람 한 건마다 한 줄인 이용 기록"
+    if n and _ROW_ID.search(n[0]) and sum(bool(_QUESTION.search(c)) for c in n) >= 5:
+        return "설문 응답자마다 한 줄"
+    return ""
+
+
+_MOBILE = re.compile(r"(?<![0-9])01(?:0[2-9][0-9]{7}|[16789][2-9][0-9]{6,7})(?![0-9])")   # 누리집 주소·글 속에 붙여 쓴 휴대전화(옛 번호까지)
 _cache = {}
 
 
@@ -137,7 +177,7 @@ def rules(section, key, path=None):
             _cache[path] = {}
     r = ((_cache[path].get("자료") or {}).get(section) or {}).get(str(key)) or {}
     return {"통째": r.get("통째로 비공개", ""), "뺄 칸": r.get("뺄 칸", []), "이름만": r.get("이름만 지울 칸", []),
-            "제목": r.get("제목 속 이름 지울 칸", []), "번호": r.get("휴대전화 지울 칸", []), "사람 표 아님": bool(r.get("사람 표 아님"))}
+            "제목": r.get("제목 속 이름 지울 칸", []), "번호": r.get("휴대전화 지울 칸", []), "사람 표 아님": bool(r.get("사람 표 아님")), "이름은 명칭": bool(r.get("이름 칸은 명칭"))}
 
 
 def whole_reason(section, key, cols, path=None):
@@ -150,7 +190,35 @@ def worth_reading(section, key, cols, path=None):
     """표를 열어 볼 까닭이 있는가(칸 이름과 자료별 규칙만으로)."""
     r = rules(section, key, path)
     listed = {norm(c) for k in ("뺄 칸", "이름만", "제목", "번호") for c in r[k]}
-    return any(norm(c) in listed or is_person_col(c) or MAYBE.search(norm(c)) for c in cols)
+    return any(norm(c) in listed or is_person_col(c) or needs_values(c) for c in cols)
+
+
+def needs_values(col):
+    """값을 봐야 뺄지 정할 수 있는 칸(MAYBE)."""
+    return any(MAYBE.search(n) for n in names_of(col))
+
+
+def plan(section, key, cols, rows, path=None):
+    """칸마다 할 일을 정한다. rows 는 MAYBE 칸의 값만 있어도 된다(큰 표를 두 번 나눠 읽을 때, open_tables)."""
+    r = rules(section, key, path)
+    want, only, title, phone = ({norm(c) for c in r[k]} for k in ("뺄 칸", "이름만", "제목", "번호"))
+    auto_drop, auto_mask = split_mixed(rows)
+    drop = {c for c in cols if norm(c) in want or ((is_person_col(c) or c in auto_drop) and norm(c) not in only)}
+    left = [c for c in cols if c not in drop]
+    return {"뺄": drop, "이름": {c for c in left if norm(c) in only or c in auto_mask},
+            "제목": {c for c in left if norm(c) in title}, "번호": {c for c in left if norm(c) in phone}}
+
+
+def follow(p, rows):
+    """plan 대로 줄을 고친다."""
+    if not any(p.values()):
+        return rows
+
+    def fix(k, v):
+        if k in p["번호"] and v:
+            v = _MOBILE.sub("[전화 지움]", str(v))
+        return hide_names(v) if k in p["이름"] else hide_in_title(v) if k in p["제목"] else v
+    return [{k: fix(k, v) for k, v in x.items() if k not in p["뺄"]} for x in rows]
 
 
 def apply(section, key, rows, path=None):
@@ -159,21 +227,8 @@ def apply(section, key, rows, path=None):
     why = whole_reason(section, key, cols, path)
     if why:
         return [], cols, why
-    r = rules(section, key, path)
-    want, only, title, phone = ({norm(c) for c in r[k]} for k in ("뺄 칸", "이름만", "제목", "번호"))
-    auto_drop, auto_mask = split_mixed(rows)
-    drop = {c for c in cols if norm(c) in want or ((is_person_col(c) or c in auto_drop) and norm(c) not in only)}
-    mask = {c for c in cols if c not in drop and (norm(c) in only or c in auto_mask)}
-    text = {c for c in cols if c not in drop and norm(c) in title}
-    tel = {c for c in cols if c not in drop and norm(c) in phone}
-    if not (drop or mask or text or tel):
-        return rows, [], ""
-
-    def fix(k, v):
-        if k in tel and v:
-            v = _MOBILE.sub("[전화 지움]", str(v))
-        return hide_names(v) if k in mask else hide_in_title(v) if k in text else v
-    return [{k: fix(k, v) for k, v in x.items() if k not in drop} for x in rows], [c for c in cols if c in drop], ""
+    p = plan(section, key, cols, rows, path)
+    return follow(p, rows), [c for c in cols if c in p["뺄"]], ""
 
 
 def private_meta(meta, why, where="culture-research(비공개) Release files-날짜"):

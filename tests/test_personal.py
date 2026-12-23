@@ -81,7 +81,7 @@ class TApply(unittest.TestCase):
         d = json.load(open(P.RULES, encoding="utf-8"))
         for sec, items in d["자료"].items():
             for k, r in items.items():
-                self.assertTrue(set(r) <= {"통째로 비공개", "뺄 칸", "이름만 지울 칸", "제목 속 이름 지울 칸", "휴대전화 지울 칸", "사람 표 아님"}, (sec, k))
+                self.assertTrue(set(r) <= {"통째로 비공개", "뺄 칸", "이름만 지울 칸", "제목 속 이름 지울 칸", "휴대전화 지울 칸", "사람 표 아님", "이름 칸은 명칭"}, (sec, k))
         self.assertTrue(P.rules("file_bulk", "15111938")["통째"])
 
 
