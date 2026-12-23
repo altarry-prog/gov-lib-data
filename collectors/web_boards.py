@@ -55,6 +55,23 @@ def robots_ok(url, get=http, cache={}):
     return cache[base].can_fetch(UA, url)
 
 
+_ENTITY = re.compile(r"&(?:#[0-9]+;|#[xX][0-9a-fA-F]+;|[a-zA-Z][a-zA-Z0-9]*;)")
+_PAGE = re.compile(r"(?<=[?&])(?:listPage|currentPage|paged)=\d*(?:&|$)")
+
+
+def href_unescape(s):
+    """세미콜론으로 끝난 이름표만 푼다(2026-12-23). html.unescape 는 '&notiType=' 을 '¬iType=' 로, '&currentPage=' 를 '¤tPage=' 로 깨뜨린다."""
+    return _ENTITY.sub(lambda m: html.unescape(m.group(0)), s or "")
+
+
+def clean_url(u):
+    """쪽 번호 칸을 뺀 글 주소. 앞선 판이 깨뜨린 주소('¬iType=', '¤tPage=', 물음표가 빠진 '/5787&title=')도 바로잡는다."""
+    u = (u or "").replace("¬iType=", "&notiType=").replace("¤tPage=", "&currentPage=")
+    if "?" not in u and "&" in u:
+        u = u.replace("&", "?", 1)
+    return _PAGE.sub("", u).rstrip("?&")
+
+
 def text(s):
     s = re.sub(r"<script.*?</script>|<style.*?</style>", " ", s or "", flags=re.S | re.I)
     s = re.sub(r"<br\s*/?>|</p>|</li>|</tr>|</div>", "\n", s, flags=re.I)
@@ -73,14 +90,14 @@ def parse_list(page_html, src, base):
     chunks = re.split(r"(?i)<tr[\s>]|<li[\s>]|<article[\s>]", page_html)
     for ch in chunks:
         for m in re.finditer(r'<a[^>]+href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', ch, re.S | re.I):
-            href = html.unescape(m.group(1))
+            href = href_unescape(m.group(1))
             if not re.search(src["item"], href):
                 continue
             title = text(m.group(2))
             if len(title) < 2:
                 continue
             url = urllib.parse.urljoin(base, href)
-            key = re.sub(r"[?&](listPage|currentPage|paged)=\d+", "", url)
+            key = clean_url(url)
             if key in seen:
                 continue
             seen.add(key)
@@ -139,6 +156,24 @@ def run_board(src, get=http, log=print, max_pages=None, delay=1.0, today=None):
     return rows, {"상태": status, "비고": note, "건수": len(rows), "수집일": today}
 
 
+def keep_old(rows, st, d):
+    """끝까지 못 받은 실행(망 오류 등)이 앞서 받은 목록을 줄이지 않게 한다(2026-12-23: slibrary-notice 가 시간 초과 한 번에 360 → 0건으로 적힘).
+    새로 받은 줄을 앞에 두고, 앞선 목록에만 있는 줄을 뒤에 잇는다. 끝까지 받은 실행('완료')은 새 목록 그대로 쓴다."""
+    p = os.path.join(d, "list.csv")
+    if st["상태"] == "완료" or not st["비고"] or st["비고"].startswith("거른 뒤 0건") or not os.path.exists(p):
+        return rows, st
+    with open(p, encoding="utf-8-sig") as f:
+        old = [{**r, "주소": clean_url(r.get("주소", ""))} for r in csv.DictReader(f)]
+    seen, kept = {r["주소"] for r in rows}, []
+    for r in old:
+        if r["주소"] not in seen:
+            seen.add(r["주소"])
+            kept.append(r)
+    if not kept:
+        return rows, st
+    return rows + kept, {**st, "상태": "일부", "건수": len(rows) + len(kept), "이번에 받음": len(rows), "앞선 목록에서 지킨 줄": len(kept)}
+
+
 def run(only=None, get=http, log=print, max_pages=None, delay=1.0, out=OUT, cat=CAT, today=None):
     today = today or dt.date.today().isoformat()
     boards = json.load(open(cat, encoding="utf-8"))["boards"]
@@ -151,6 +186,7 @@ def run(only=None, get=http, log=print, max_pages=None, delay=1.0, out=OUT, cat=
         rows, st = run_board(b, get=get, log=log, max_pages=max_pages, delay=delay, today=today)
         d = os.path.join(out, b["id"])
         os.makedirs(d, exist_ok=True)
+        rows, st = keep_old(rows, st, d)
         if rows or not os.path.exists(os.path.join(d, "list.csv")):
             cols = ["제목", "날짜", "주소"] + [k for k in (b.get("fields") or {}) if not PERSONAL.search(k)]
             if any("본문 못 읽음" in r for r in rows):

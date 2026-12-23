@@ -47,6 +47,19 @@ class T(unittest.TestCase):
             rows = list(csv.DictReader(open(os.path.join(d, "emd_2023.csv"), encoding="utf-8-sig")))
             self.assertEqual(rows[0]["시군구"], "부천시")
 
+    def test_network_failure_keeps_meta(self):
+        def dead(u):
+            raise OSError("timed out")
+        with tempfile.TemporaryDirectory() as d:
+            S.run(out=d, key="SK", secret="SECRET9", get=fake(), years=[2023], log=lambda *a: None, wait=0)
+            m = S.run(out=d, key="SK", secret="SECRET9", get=dead, years=[2023], log=lambda *a: None, wait=0)
+            with open(os.path.join(d, "meta.json"), encoding="utf-8") as f:
+                disk = json.load(f)
+            self.assertEqual(disk["연도별 줄"], {"2023": 2})
+            self.assertEqual(disk["상태"], "완료")
+            self.assertEqual(disk["마지막 실패"]["상태"], "접속 실패(망 오류)")
+            self.assertEqual(m["이번 상태"], "접속 실패(망 오류)")
+
     def test_no_key(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(S.run(out=d, key="", secret="", log=lambda *a: None)["상태"], "키 없음")
