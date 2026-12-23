@@ -437,6 +437,9 @@ def build_url(job, url, key, extra):
 STUCK = "쪽 넘김이 안 되는 원천(같은 쪽 반복)"
 
 
+LEAPS = (10, 30)   # 이어받기가 연달아 끊기는 자리에서 뛰어 볼 쪽 수
+
+
 def run_job(job, get=http_get, max_pages=None, log=print):
     """한 자료를 페이지 단위로 받는다.
 
@@ -467,6 +470,7 @@ def run_job(job, get=http_get, max_pages=None, log=print):
             rows, fields, note, total, partial, first_len = [], set(), "", None, False, None
             reached_end, prev_sig, page_cap = False, None, cap
             skipped, bad_run = [], 0
+            leaps, first_bad = list(LEAPS) if job.get("resume") and job.get("skip_pages") else [], None
             got, prev_items = 0, []   # got: 원천이 준 줄 수
             # 2026-12-15: 이어받기(resume) — 앞 실행이 멈춘 쪽부터. 다음 실행이 받을 쪽은 next_page 로 돌려준다(끝까지 받았으면 None)
             start = max(1, int(job.get("start_page") or 1))
@@ -494,16 +498,29 @@ def run_job(job, get=http_get, max_pages=None, log=print):
                 try:
                     text = get(full)
                 except Exception as e:  # noqa: BLE001
-                    if job.get("skip_pages") and rows and bad_run < job.get("skip_max", 3) - 1:
+                    if bad_run == 0:
+                        first_bad = page
+                    # 2026-12-24: 이어받기는 첫 쪽(rows 가 빔)이 끊겨도 건너뛴다(kcisa-131 이 849쪽 하나 때문에 두 번 연달아 한 줄도 못 받음)
+                    if job.get("skip_pages") and (rows or (job.get("resume") and start > 1)) and bad_run < job.get("skip_max", 3) - 1:
                         # 2026-12-11: 한 쪽만 늘 시간 초과로 끊기는 원천(mcst-press 6쪽, 세 번 연속) — 그 쪽만 건너뛰고 계속,
                         # 세 쪽 연달아 끊기면 멈춘다
                         bad_run += 1
                         skipped.append(page)
                         partial = True
                         continue
+                    if leaps and (rows or start > 1) and (job.get("deadline") is None or time.time() < job["deadline"]):
+                        # 2026-12-24: 세 쪽이 늘 끊기는 자리에 이어받기가 갇힌다(kcisa-131 849~852쪽) → 조금 뛰어 본다.
+                        # 못 받은 쪽은 _resume.json '못 받은 쪽'에 남긴다. 뛰어도 안 되면 앞처럼 멈추고 끊긴 첫 쪽부터 다시
+                        jump = leaps.pop(0)
+                        if page + jump <= page_cap and not (total and page + jump > -(-total // size)):
+                            skipped += range(page, page + jump)
+                            bad_run += 1
+                            partial = True
+                            page += jump - 1
+                            continue
                     note = f"{page}쪽에서 끊김: " + redact(str(e), key)[:180]
                     partial = bool(rows)
-                    next_page = page - bad_run   # 연달아 끊긴 첫 쪽부터 다시
+                    next_page = first_bad   # 연달아 끊긴 첫 쪽부터 다시
                     break
                 bad_run = 0
                 is_xml = job.get("xml") or text.lstrip().startswith("<")
@@ -576,7 +593,7 @@ def run_job(job, get=http_get, max_pages=None, log=print):
                 partial = True
                 next_page = page + 1
             if skipped:
-                note = (note + " / " if note else "") + "건너뛴 쪽 " + ",".join(map(str, skipped[:20]))
+                note = (note + " / " if note else "") + "건너뛴 쪽 " + ",".join(map(str, skipped[:20])) + (f" 외 {len(skipped) - 20}" if len(skipped) > 20 else "")
             if rows and total is not None and got < total and not partial:
                 note = (note + " / " if note else "") + "전체 건수보다 적음"
                 partial = True
@@ -585,7 +602,7 @@ def run_job(job, get=http_get, max_pages=None, log=print):
                 if total is not None:
                     note = (note + " / " if note else "") + f"{len(rows)}/{total}건"
                 best = {"rows": rows, "fields": fields, "url": url, "note": note, "partial": partial, "total": total,
-                        "yr": yr, "next": None if reached_end else next_page}
+                        "yr": yr, "next": None if reached_end else next_page, "skipped": skipped}
                 break
             tried.append(f"{label}: {note or '자료 없음'}")
         if best:
@@ -597,7 +614,7 @@ def run_job(job, get=http_get, max_pages=None, log=print):
     if best["yr"]:
         note = (note + " / " if note else "") + f"{job['year_param']}={best['yr']}"
     return {"상태": "일부" if best["partial"] else "성공", "rows": best["rows"], "fields": sorted(best["fields"]),
-            "url": best["url"], "비고": note, "전체건수": best["total"], "시도": tried, "다음쪽": best["next"]}
+            "url": best["url"], "비고": note, "전체건수": best["total"], "시도": tried, "다음쪽": best["next"], "건너뜀": best["skipped"]}
 
 
 RESUME_FILE = "_resume.json"   # '_' 로 시작해 비공개로 옮길 때도 공개 쪽에 남는다(collectors/private_move.py prune)
@@ -651,6 +668,15 @@ def resume_plan(job, root):
     if nxt > 1 and not old:
         return 1, [], f"이어받기 못 함(앞서 받은 표를 못 읽어 {nxt}쪽 대신 1쪽부터 — {why})"
     return max(1, nxt - 1), old or [], ""   # 한 쪽 겹쳐 받는다(그 사이 새 글이 앞에 붙어 밀린 줄을 놓치지 않게)
+
+
+def missed_pages(out):
+    """앞 실행들이 끊겨서 건너뛴 쪽(_resume.json '못 받은 쪽')."""
+    try:
+        with open(os.path.join(out, RESUME_FILE), encoding="utf-8") as f:
+            return {int(x) for x in json.load(f).get("못 받은 쪽") or []}
+    except (OSError, ValueError, TypeError, AttributeError):
+        return set()
 
 
 def row_key(job, r):
@@ -709,6 +735,9 @@ def run_resumable(job, root=None, get=None, max_pages=None, log=print, today=Non
     state = {"다음쪽": 1 if done else nxt, "날짜": today or TODAY.isoformat(), "합친건수": len(merged), "원천전체건수": total,
              "시작쪽": start, "새로받은줄": len(rows), "새줄중서로다른줄": fresh_uniq,
              "앞선줄": len(old), "앞선줄중서로다른줄": old_uniq, "앞선표": "읽음" if old else (warn or "없음")}
+    gaps = sorted(missed_pages(out) | {p for p in res.get("건너뜀") or [] if done or p < nxt})   # 나중에 따로 받을 자리
+    if gaps:
+        state["못 받은 쪽"] = gaps
     if done:
         state["끝까지 받은 날"] = state["날짜"]   # 다음부터는 1쪽(최신)부터 받아 새 글만 더한다
     with open(os.path.join(out, RESUME_FILE), "w", encoding="utf-8") as f:

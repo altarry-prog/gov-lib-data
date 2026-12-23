@@ -39,6 +39,38 @@ def write_old(d, n, long=False):
     json.dump({"다음쪽": n // 2 + 1}, open(os.path.join(out, C.RESUME_FILE), "w", encoding="utf-8"))
 
 
+class TStuck(unittest.TestCase):
+    """2026-12-24: kcisa-131 이 이어받는 첫 쪽(849쪽)이 늘 끊겨 두 번 연달아 한 줄도 못 받음. 망 오류가 나도 끝까지 간다."""
+    def go(self, fail, total=100):
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"ZZ_KEY": "K"}), mock.patch.object(C.time, "sleep"):
+            write_old(d, 20)                       # 다음 쪽 11 → 한 쪽 겹쳐 10쪽부터
+            get, calls = source(total=total, fail=fail)
+            r = C.run_resumable(job(), root=d, get=get)
+            return r, calls, json.load(open(os.path.join(d, "p", C.RESUME_FILE), encoding="utf-8"))
+
+    def test_first_page_broken_is_skipped(self):
+        r, calls, st = self.go((10,))
+        self.assertEqual(calls[:2], [10, 11])
+        self.assertEqual(st["못 받은 쪽"], [10])
+        self.assertEqual(r["상태"], "성공")         # 10쪽 줄은 앞선 표에 있어 모두 채워짐
+
+    def test_leaps_over_broken_run_and_records_gap(self):
+        r, calls, st = self.go((10, 11, 12, 13))
+        self.assertEqual(calls[:5], [10, 11, 12, 22, 23])   # 세 쪽 연달아 끊기면 열 쪽 뛴다
+        self.assertEqual(st["못 받은 쪽"], list(range(10, 22)))
+        self.assertEqual(r["상태"], "일부")         # 빈자리가 있으면 '성공'이라 하지 않는다
+
+    def test_source_down_keeps_place(self):
+        r, calls, st = self.go(range(1, 999))
+        self.assertEqual(calls, [10, 11, 12, 22, 52])       # 뛰어도 안 되면 멈춘다
+        self.assertEqual((r["rows"], st), ([], {"다음쪽": 11}))   # 이어받을 자리는 그대로
+
+    def test_break_after_rows_restarts_at_first_broken(self):
+        r, calls, st = self.go(range(15, 999))
+        self.assertEqual(st["다음쪽"], 15)
+        self.assertNotIn("못 받은 쪽", st)           # 멈춘 자리부터 다시 받으므로 빈자리가 아니다
+
+
 class T(unittest.TestCase):
     def test_long_field_is_read(self):
         # 설명 칸이 csv 기본 한도(131,072자)를 넘어도 앞선 표를 읽는다
