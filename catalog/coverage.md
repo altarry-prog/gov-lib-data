@@ -4,7 +4,7 @@
 
 | 분야 | 자료 | 성공 | 시군구 자료 | 저장소 |
 |---|---|---|---|---|
-| 도서관·독서 | 890 | 845 | 757 | culture-files, culture-standard, gov-lib-data |
+| 도서관·독서 | 895 | 848 | 758 | culture-files, culture-standard, gov-lib-data |
 | 출판·서점 | 210 | 207 | 189 | culture-files, gov-lib-data |
 | 공연예술 | 291 | 289 | 258 | culture-files, culture-standard, gov-lib-data |
 | 시각예술·전시 | 451 | 448 | 397 | culture-files, culture-standard, gov-lib-data |
@@ -15,8 +15,8 @@
 | 문화시설·공간 | 464 | 460 | 424 | culture-files, culture-standard, gov-lib-data |
 | 체육 | 1037 | 1031 | 928 | culture-files, culture-standard, gov-lib-data |
 | 평생학습·인문 | 616 | 612 | 582 | culture-files, culture-standard, gov-lib-data |
-| 재정·정책 | 280 | 244 | 166 | culture-files, gov-lib-data |
-| 대상 인구·지역 기초 | 130 | 125 | 107 | culture-files, gov-lib-data |
+| 재정·정책 | 281 | 245 | 166 | culture-files, gov-lib-data |
+| 대상 인구·지역 기초 | 130 | 126 | 107 | culture-files, gov-lib-data |
 | 콘텐츠·산업 | 687 | 678 | 447 | culture-files, gov-lib-data |
 | 종교·국어 | 254 | 253 | 207 | culture-files, gov-lib-data |
 | 문화 밖·기타 | 147 | 147 | 144 | culture-files, culture-standard, gov-lib-data |
