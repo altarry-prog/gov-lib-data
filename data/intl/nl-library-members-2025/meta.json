@@ -1,0 +1,26 @@
+{
+ "자료": "네덜란드 공공도서관 회원 2025(전국·주·시군별 표)",
+ "원천": "네덜란드 통계청(CBS), Tabellen gegevensverzameling bibliotheekleden 2025(왕립도서관 KB 의뢰, 2026-03-06 발행)",
+ "원천주소": "https://www.cbs.nl/-/media/_excel/2026/10/bibliotheekleden_nl_naar_provincie.xlsx",
+ "원천 안내 주소": "https://www.cbs.nl/nl-nl/maatwerk/2026/10/tabellen-gegevensverzameling-bibliotheekleden-2025",
+ "수집일": "2026-12-23",
+ "기준일": "2025-05-01(학업 2024-10-01 잠정, 소득·가구 꼴·주된 소득원 2023, 거리 2024)",
+ "이용조건": "CC BY 4.0(CBS 누리집 저작권 안내). 출처(CBS) 표시와 가공 표시",
+ "이용조건 주소": "https://www.cbs.nl/nl-nl/over-ons/website/copyright",
+ "상태": "일부",
+ "건수": {
+  "nl2025_personen.csv": 381,
+  "nl2025_huishoudens.csv": 381
+ },
+ "원본 지문": "sha256:444a53f067a91f7a9152c60e7cc193351b4ff3e015512718535f6f3a78c40e08",
+ "가공함": "엑셀의 Tabel_1·Tabel_2를 CSV로 옮김. 여러 줄 머리글을 ' | '로 이음. 소제목 'Leeftijdsklasse beperkt', 빈 줄, 끝의 출처 줄을 뺌. 숫자는 고치지 않음",
+ "뺀 칸": "표지·차례·풀이·원자료 설명 시트. 도서관 기관 115곳의 동네별 표(zip)",
+ "수집 방법": "엑셀 내려받기(인증키 없음, 손 수집). robots.txt가 막지 않는 길",
+ "주의": "도서관 기관 127곳 가운데 119곳에서 자료를 모았고 쓸 수 있는 것은 115곳이라 실제 회원보다 적음(원문이 밝힘). 전국 17.5%는 115곳 구역 안의 비율. Geen werkgebied 시군 31곳은 다른 지역 도서관 회원만 센 수라 그 시군의 값으로 쓰지 않음. '.'은 모름·비밀(0이 아님). 10 단위로 맞춘 수라 합계가 몇십씩 어긋남. 건수는 머리글을 뺀 줄 수이고 index.csv의 줄 수는 머리글을 넣은 수. 시군 번호는 원문에 없음. README.md 참고",
+ "지문": {
+  "nl2025_personen.csv": "sha256:8e290541f54fa78a6e60ec8bdea467c75ea7a766987d9e169ef4da4550b4e7c8",
+  "nl2025_huishoudens.csv": "sha256:75726cdb875e34d28708741df32406c2862bc9cd66ee4c1dd936a8bf05c3a0b2",
+  "index.csv": "sha256:66b7a7d68a3cdb9646450e9629bf9b6aedc91cc9dd1466bed1a84df6ed1e25f8",
+  "README.md": "sha256:5fa802eae43ddc8b481d3983480a667ac76ab5fea0c11e32a210dc3fb1fbea7d"
+ }
+}

@@ -10,6 +10,7 @@
   {"자료id": "^data/intl/ca-quebec-", "판정": "출처 표시", "근거": "CC BY 4.0(Données Québec 자료 쪽 표시). 출처와 가공 표시", "근거 주소": "https://www.donneesquebec.ca/licence/#cc-by"},
   {"자료id": "^data/intl/jp-shakai-kyoiku-lib$", "판정": "출처 표시", "근거": "e-Stat 이용규약(CC BY 4.0 호환). 출처와 가공 표시", "근거 주소": "https://www.e-stat.go.jp/terms-of-use"},
   {"자료id": "^data/intl/au-public-libraries-", "판정": "출처 표시", "근거": "CC BY 4.0(사진 제외, 숫자 표만 저장). 출처와 가공 표시", "근거 주소": "https://creativecommons.org/licenses/by/4.0/"},
+  {"자료id": "^data/intl/nl-library-members-", "판정": "출처 표시", "근거": "CC BY 4.0(CBS 누리집 저작권 안내). 출처와 가공 표시", "근거 주소": "https://www.cbs.nl/nl-nl/over-ons/website/copyright"},
   {"자료id": "^data/intl/au-queensland-", "판정": "출처 표시", "근거": "CC BY 4.0(Queensland Open Data 자료 쪽 표시). 출처와 가공 표시", "근거 주소": "https://www.data.qld.gov.au/dataset/slq-qld-public-libraries-annual-statistics"},
   {"자료id": "^data/intl/ca$", "판정": "출처 표시", "근거": "Open Government Licence – Canada", "근거 주소": "https://open.canada.ca/en/open-government-licence-canada"},
   {"자료id": "^data/intl/(us|us_bea|imls)$", "판정": "출처 표시", "근거": "미국 연방정부 저작물(공공 영역)·IMLS public-use", "근거 주소": "https://www.usa.gov/government-copyright"},

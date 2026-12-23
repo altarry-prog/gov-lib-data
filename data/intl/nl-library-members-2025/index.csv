@@ -1,0 +1,3 @@
+﻿파일,원본 파일 이름,원본 sha256,연도,표 번호,제목,시트,줄 수,칸 수,원천 주소
+nl2025_personen.csv,bibliotheekleden_nl_naar_provincie.xlsx,444a53f067a91f7a9152c60e7cc193351b4ff3e015512718535f6f3a78c40e08,2025,1,"Tabel 1. Inwoners naar bibliotheeklidmaatschap en regionale indeling, persoonskenmerken, 1 mei 2025",Tabel_1,382,153,https://www.cbs.nl/-/media/_excel/2026/10/bibliotheekleden_nl_naar_provincie.xlsx
+nl2025_huishoudens.csv,bibliotheekleden_nl_naar_provincie.xlsx,444a53f067a91f7a9152c60e7cc193351b4ff3e015512718535f6f3a78c40e08,2025,2,"Tabel 2. Huishoudens naar bibliotheeklidmaatschap en regionale indeling, kenmerken huishoudens, 1 mei 2025",Tabel_2,382,54,https://www.cbs.nl/-/media/_excel/2026/10/bibliotheekleden_nl_naar_provincie.xlsx

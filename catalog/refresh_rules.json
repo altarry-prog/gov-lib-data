@@ -16,7 +16,7 @@
   {"폴더": "^g2b_culture$", "워크플로": "g2b-culture"},
   {"폴더": "^gg$", "워크플로": "gg"},
   {"폴더": "^heritage(-events)?$", "워크플로": "heritage"},
-  {"폴더": "^(jp-shakai-kyoiku-lib|uk-libraries-2016|uk-libraries-activity-2023-24|ca-ontario-2025|au-public-libraries-2023-24|au-public-libraries-2024-25|au-queensland-libraries-2010-2025|ca-quebec-libraries-2007-2025)$", "주기": "수시(손 수집)", "다음": false, "주의": "워크플로 없음. 해외 도서관 통계 원표를 손으로 받아 CSV로 바꿈"},
+  {"폴더": "^(jp-shakai-kyoiku-lib|uk-libraries-2016|uk-libraries-activity-2023-24|ca-ontario-2025|au-public-libraries-2023-24|au-public-libraries-2024-25|au-queensland-libraries-2010-2025|nl-library-members-2025|ca-quebec-libraries-2007-2025)$", "주기": "수시(손 수집)", "다음": false, "주의": "워크플로 없음. 해외 도서관 통계 원표를 손으로 받아 CSV로 바꿈"},
   {"폴더": "^intl$", "워크플로": "intl-stats"},
   {"폴더": "^(isbn|nl_saseo)$", "워크플로": "isbn-stats"},
   {"폴더": "^(kopis|libsta|libsta_disabled|libsta_small)$", "워크플로": "culture-stats", "주기": "연 1회", "다음": false, "주의": "원천(국가도서관통계·KOPIS 연간)이 해마다 발표. 수집기는 6시간마다 돌며 남은 해만 받음"},
