@@ -2,8 +2,8 @@
   "자료": "전라남도 곡성군_지역향토지 데이터 조회 서비스 · getDataOkgwahyeonGeographySeries",
   "수집일": "2026-12-02",
   "상태": "성공",
-  "건수": 222,
-  "받은건수": 222,
+  "건수": 220,
+  "받은건수": 220,
   "원천전체건수": null,
   "앞선시도": [],
   "시군구수": 1,
@@ -19,9 +19,7 @@
     "RUAR_CLTUR_CHCHR",
     "RUAR_CLTUR_CHCHR_NAME",
     "RUAR_CLTUR_KRN",
-    "RUAR_CLTUR_KRN_NAME",
-    "resultCode",
-    "resultMsg"
+    "RUAR_CLTUR_KRN_NAME"
   ],
   "필드": [
     "DATA_STNDT",
@@ -34,14 +32,16 @@
     "RUAR_CLTUR_CHCHR",
     "RUAR_CLTUR_CHCHR_NAME",
     "RUAR_CLTUR_KRN",
-    "RUAR_CLTUR_KRN_NAME",
-    "resultCode",
-    "resultMsg"
+    "RUAR_CLTUR_KRN_NAME"
   ],
   "버린칸": [
     "MNAGN_TLNO"
   ],
   "저장방식": "공공시설 목록(전화·좌표·개인 칸 제외)+시군구 개수",
   "비고": "",
-  "이용조건": "공공데이터포털 이용허락범위: 이용허락범위 제한 없음"
+  "이용조건": "공공데이터포털 이용허락범위: 이용허락범위 제한 없음",
+  "머리글 줄 뺌": {
+    "날짜": "2026-12-23",
+    "줄": 2
+  }
 }
