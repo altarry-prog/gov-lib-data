@@ -21,11 +21,14 @@ import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import personal  # noqa: E402
+
 ROOT = "data"
 TODAY = dt.date.today()
 # 2026-12-15: 칸 규칙을 셋(연락처·좌표·사람 이름)으로 나눔. DROP 은 예전처럼 셋 모두(기본은 좌표도 뺌).
 # 좌표는 catalog/coord_public.json 에 적은 공공시설 목록의 공공시설 줄에서만 남긴다(사용자 결정, clean_row(coord=True)).
-_CONTACT = r"tel|phone|fax|전화|팩스|연락처|contact|mail|이메일"
+_CONTACT = r"tel|tlphn|tlno|phone|fax|전화|팩스|연락처|contact|mail|이메일"
 _COORD = (r"lat|lon|lng|위도|경도|mapx|mapy|좌표|crd|wgs84|logt$|_x$|_y$|^x$|^y$|lot$|_lat$|^lat$|geo_|coordinat|adresl[ao]$|lttd|lgtd|logitude|gps_?[xy]$|^[xy](cnts|dnts)$|_la$|_lo$|^la$|^lo$")
 _PERSON = (r"rprsv|re?prsntv|delegatee|reprsntcoach|head_officer|ins_officer|teacherNm|staffnm|^nttCn1$|대표자|ceo|owner|담당자|관리자명|소유자|보유자|ledr_nm|leader|설립자|관장명|"
            r"^\ufeff?\s*이름\s*$|인명|instrctr|강사|성명|작성자|등록자|신청자|기안자|저자명|^author|writer|personNm|psnNm|chrgr|charger")   # 사람 이름 칸(ledr_nm·설립자: 12-06 점검, 경기 작은도서관 TBGGIBLLBR 설립자 이름 323줄)
@@ -220,7 +223,7 @@ KEEP = re.compile(r"^lon_?(co|daycnt)$|^NLON_", re.I)   # 대출 가능 권수·
 
 
 EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")
-PHONE = re.compile(r"(?<![0-9])(?:0(?:2|[3-6][1-5]|1[016789]|70|50[0-9]?)[-.)\s]{0,2}[0-9]{3,4}[-.\s][0-9]{4}|1(?:5|6|8)[0-9]{2}-[0-9]{4})(?![0-9])")
+PHONE = re.compile(r"(?<![0-9])(?:0(?:2|[3-6][1-5]|1[016789]|70|50[0-9]?)[-.)\s]{0,2}[0-9]{3,4}[-.\s][0-9]{4}|1(?:5|6|8)[0-9]{2}-[0-9]{4}|010[2-9][0-9]{7})(?![0-9])")   # 2026-12-23: 붙여 쓴 휴대전화도
 
 
 def scrub(v):
@@ -661,8 +664,15 @@ def save(job, res, root=ROOT, today=None):
             w.writerow([a, b, int(v) if float(v).is_integer() else round(v, 1)])
     kept = []
     n_coord = 0
+    cleaned, why = [], ""
     if job["kind"] == "facility" and rows:
         cleaned, n_coord = clean_rows(rows, coord_rule("culture_api", job["id"]))
+        cleaned, _, why = personal.apply("culture_api", job["id"], cleaned)   # 개인정보(2026-12-23 사용자 결정)
+    if why:   # 사람마다 한 줄인 표 등: 목록을 공개하지 않는다
+        for n in ("list.csv", "list.csv.gz"):
+            if os.path.exists(os.path.join(out, n)):
+                os.remove(os.path.join(out, n))
+    elif job["kind"] == "facility" and rows:
         cols = sorted({k for r in cleaned for k in r})
         # 2026-12-02: 10만 줄 넘으면 압축(파일 하나 100MB 아래)
         # 2026-12-03: 줄 수가 적어도 설명 칸이 길면 100MB 를 넘는다(kcisa-580 5만6천 줄 = 107MB, push 거부로 받은 것을 잃음).
@@ -689,6 +699,8 @@ def save(job, res, root=ROOT, today=None):
                        "business": "시군구별 개수만(업소 목록은 저장하지 않음)",
                        "series": "시군구별 합계"}[job["kind"]],
             "비고": res.get("비고", ""), "이용조건": job.get("license", LICENSE)}
+    if why:
+        meta.update({"정리본": "공개 안 함", "정리본 안 둔 이유": f"{personal.WHY}({why})", "버린칸": sorted(res.get("fields", []))})
     with open(os.path.join(out, "meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=2)
     return meta

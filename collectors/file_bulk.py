@@ -6,6 +6,8 @@
 - 고르기: 목록명·키워드·분류체계에 문화 낱말(research.CULTURE)이 있고, 빼는 낱말(DROP)이 없는 것. 정책연구용역 목록은 research 가 따로 맡으므로 뺀다.
 - 받기 : CSV·XLSX 는 정리본(latest.csv.gz, 전화·대표자 칸 빼고, 좌표는 catalog/coord_public.json 의 공공시설 줄만), 시군구 개수(by_sigungu.csv), meta.json.
          그 밖의 형식(PDF·HWP·ZIP·XLS 등)은 원본만 Release 묶음에 넣고 meta.json 만 둔다.
+- 개인정보(2026-12-23 사용자 결정): 사람마다 한 줄인 자료는 정리본을 공개하지 않고, 사람을 가리키는 칸은 뺀다(collectors/personal.py, catalog/personal_private.json).
+         규칙이 바뀌면 이미 올라간 정리본도 실행할 때마다 맞춘다(personal_sweep). 온전한 원본은 늘 비공개 Release 에 있다.
 - 이어받기: <out>/_state.csv 에 (pk, 원천 수정일, 지문) 을 적어, 원천이 그대로면 다시 받지 않는다. 한 번에 --max 건, --minutes 분까지.
 - 원본 파일은 <raw> 폴더에 모아 두고 워크플로가 Release 첨부로 올린다(저장소 크기에 안 들어감).
 """
@@ -26,6 +28,7 @@ import time
 sys.path.insert(0, os.path.dirname(__file__))
 import api_catalog as ac  # noqa: E402
 import culture_api as ca  # noqa: E402
+import personal  # noqa: E402
 import research as R  # noqa: E402
 import spec_fetch as sf  # noqa: E402
 
@@ -165,6 +168,47 @@ def purge_derivatives(d):
     return bool(gone)
 
 
+def write_clean(d, keep, rows):
+    buf = io.StringIO()
+    w = csv.DictWriter(buf, fieldnames=keep, extrasaction="ignore")
+    w.writeheader()
+    w.writerows(rows)
+    with gzip.open(os.path.join(d, "latest.csv.gz"), "wt", encoding="utf-8-sig", newline="") as f:
+        f.write(buf.getvalue())
+
+
+def personal_sweep(d, pk, today, rules_path=None):
+    """이미 공개된 정리본을 지금의 개인정보 규칙에 맞춘다(2026-12-23). 바꾼 것이 있으면 True.
+    칸 이름만으로 볼 것이 없으면 표를 열지 않는다. 원본이 비공개 Release 에 있다고 적힌 자료만 고친다."""
+    mp, lp = os.path.join(d, "meta.json"), os.path.join(d, "latest.csv.gz")
+    if not (os.path.exists(mp) and os.path.exists(lp)):
+        return False
+    meta = json.load(open(mp, encoding="utf-8"))
+    cols = meta.get("남긴 칸") or []
+    if not str(meta.get("원본", "")).startswith("Release 첨부"):
+        return False
+    why = personal.whole_reason("file_bulk", pk, cols, rules_path)
+    if not why and not personal.worth_reading("file_bulk", pk, cols, rules_path):
+        return False
+    if why:
+        os.remove(lp)
+        personal.private_meta(meta, why)
+    else:
+        csv.field_size_limit(10 ** 9)
+        with gzip.open(lp, "rt", encoding="utf-8-sig", newline="") as f:
+            rows = list(csv.DictReader(f))
+        new, gone, _ = personal.apply("file_bulk", pk, rows, rules_path)
+        if new == rows:
+            return False
+        keep = [c for c in cols if c not in gone]
+        write_clean(d, keep, new)
+        meta.update({"남긴 칸": keep, "뺀 칸": list(dict.fromkeys((meta.get("뺀 칸") or []) + gone))})
+    meta["개인정보 정리한 날"] = today
+    with open(mp, "w", encoding="utf-8") as f:
+        json.dump(meta, f, ensure_ascii=False, indent=1)
+    return True
+
+
 def offload(d, pk, raw_dir, today, log=print):
     """정리본(latest.csv.gz)이 BIG 보다 크면 raw 로 옮겨(워크플로가 Release 에 올림) 본문에서 빼고 meta.json 에 위치를 적는다."""
     lp = os.path.join(d, "latest.csv.gz")
@@ -249,6 +293,14 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
     purged = sum(purge_derivatives(os.path.join(out, x)) for x in sorted(os.listdir(out)) if os.path.isdir(os.path.join(out, x)))
     if purged:
         log(f"이용조건(변경금지·미확인) 때문에 공개 정리본을 뺀 자료 {purged}개")
+    swept = 0
+    for x in sorted(os.listdir(out)):
+        try:
+            swept += os.path.isdir(os.path.join(out, x)) and personal_sweep(os.path.join(out, x), x, today)
+        except Exception as e:  # noqa: BLE001 — 한 자료 때문에 실행 전체가 멈추지 않게(다음 실행에 다시)
+            log(f"::warning::개인정보 정리 실패 {x}: {type(e).__name__}")
+    if swept:
+        log(f"개인정보 규칙에 맞춰 공개 정리본을 고치거나 뺀 자료 {swept}개")
     def leaked(pk):   # 예전 판에서 남긴 칸 중 지금 기준으로 빼야 할 칸(사람 이름 등)이 있으면 다시 받는다
         mp = os.path.join(out, pk, "meta.json")
         if not os.path.exists(mp):
@@ -301,14 +353,14 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
                     elif kind in ("csv", "xlsx") and c["확장자"] in ("csv", "xlsx", ""):
                         cols, data = table_rows(b, kind)
                         clean, n_coord = ca.clean_rows(data, ca.coord_rule("file_bulk", c["pk"]))   # 공공시설 줄만 좌표(2026-12-15)
+                        clean, _, why = personal.apply("file_bulk", c["pk"], clean)   # 개인정보(2026-12-23)
                         seen = {k for r in clean for k in r}
                         keep = [x for x in cols if x in seen]
-                        buf = io.StringIO()
-                        w = csv.DictWriter(buf, fieldnames=keep, extrasaction="ignore")
-                        w.writeheader()
-                        w.writerows(clean)
-                        with gzip.open(os.path.join(d, "latest.csv.gz"), "wt", encoding="utf-8-sig", newline="") as f:
-                            f.write(buf.getvalue())
+                        if why:
+                            if os.path.exists(os.path.join(d, "latest.csv.gz")):
+                                os.remove(os.path.join(d, "latest.csv.gz"))
+                        else:
+                            write_clean(d, keep, clean)
                         counts = {}
                         for r in data:
                             k = ca.region_of(r)
@@ -317,6 +369,8 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
                                  [{"시도": a or "(미상)", "시군구": s or "(미상)", "항목": c["목록명"], "값": v, "기준일": c["수정일"]} for (a, s), v in sorted(counts.items())],
                                  ["시도", "시군구", "항목", "값", "기준일"])
                         meta.update({"건수": len(data), "남긴 칸": keep, "뺀 칸": [x for x in cols if x not in keep], "좌표 남긴 줄": n_coord, "상태": "성공"})
+                        if why:
+                            personal.private_meta(meta, why)
                         st["건수"] = len(data)
                     else:
                         meta.update({"상태": "성공(원본만)", "비고": f"{kind} 형식이라 표로 풀지 않음"})
