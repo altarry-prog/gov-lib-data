@@ -299,3 +299,43 @@ class TLongRegion(unittest.TestCase):
             self.assertGreater(m["남은 (연도,시군구)"], 0)
             self.assertTrue(any("전남" in f for f in m["실패"]))
             self.assertTrue(any(c for y, r, c in calls if r == "광주"))   # 다른 도는 그대로 받음
+
+
+class TEmptyYear(unittest.TestCase):
+    """2026-12-23: 장애인도서관 2022·2025 는 시도 전체를 물어도 모두 0관인데 여덟 도 244칸이 날마다 '남은 것'으로 남음"""
+
+    def _run(self, fail=None, days=(23,)):
+        import tempfile, datetime as _d
+        import libsta_all as L
+        calls, out = [], []
+
+        def get(name, params):
+            calls.append((params["year"], params["region"], params["city"]))
+            if fail and params["year"] == 2022 and params["region"] == fail and not params["city"]:
+                raise OSError("timed out")
+            if params["page"] != 1 or params["year"] == 2022:
+                return {"result": {"list": []}}
+            return {"result": {"list": [{"도서관일련번호": params["region"] + params["city"]}]}}
+        slept, L.time.sleep = L.time.sleep, lambda *a: None
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                for day in days:
+                    calls.clear()
+                    m = L.run([2022, 2023], root=d, get=get, today=_d.date(2026, 12, 1) + _d.timedelta(days=day - 1), log=lambda *a: None, kind="disabled")
+                    out.append((m, sum(1 for y, _, _ in calls if y == 2022), len(L.places(d))))
+        finally:
+            L.time.sleep = slept
+        return out
+
+    def test_all_zero_year_closed_for_30_days(self):
+        (m, n1, n), (_, n2, _), (_, n3, _) = self._run(days=(23, 24, 60))
+        self.assertEqual((m["남은 (연도,시군구)"], m["빠진 도"], m["원천이 안 주는 해"]["해"]), (0, {}, [2022]))
+        self.assertEqual(m["받은 (연도,시군구)"] + m["자료 없음"] + m["원천이 안 주는 해"]["(연도,시군구)"], 2 * n)
+        self.assertIn("시도 전체 0관", m["상태"])
+        self.assertTrue(n1 > 0 and n2 == 0 and n3 > 0)      # 다음 날은 안 묻고, 30일 지나면 다시 묻는다
+
+    def test_one_province_error_keeps_year_open(self):
+        (m, _, _), = self._run(fail="인천")                   # 망 오류가 하나라도 있으면 0관으로 닫지 않는다(끝까지는 간다)
+        self.assertEqual(m["원천이 안 주는 해"], {})
+        self.assertGreater(m["남은 (연도,시군구)"], 0)
+        self.assertGreater(m["받은 (연도,시군구)"], 0)

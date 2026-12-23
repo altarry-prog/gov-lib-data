@@ -193,7 +193,7 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
     #   그 해를 '원천 400' 으로 적고 30일 동안 묻지 않는다. 남은 칸에 넣지 않고 meta '원천이 안 주는 해' 에 따로 적는다.
     def no_year(y):
         t = tried.get(f"{y} *")
-        return bool(t) and t[0] == "원천 400" and (today - dt.date.fromisoformat(t[1])).days < 30
+        return bool(t) and t[0] in ("원천 400", "전국 0관") and (today - dt.date.fromisoformat(t[1])).days < 30
     for y in years:
         if no_year(y) or all(os.path.exists(os.path.join(out, str(y), f"{s}-{g}.csv")) or fresh_empty(tried.get(f"{y} {s} {g}")) for s, g in pl):
             continue
@@ -298,6 +298,15 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
                 os.remove(op)
             totals.setdefault(str(y), {})[s] = len(allrows)
             time.sleep(0.4)
+        # 2026-12-23: 장애인도서관 2022·2025 는 시도 17곳 전체를 물어도 모두 0관(2023·2024 는 31관)인데, 긴 이름이 있는 여덟 도만
+        #   '빠진 도'로 남아 244칸을 날마다 헛물었다 → 시도가 하나도 빠짐없이 답했고 모두 0관이며 받은 파일도 없으면
+        #   원천이 그 해를 아직 안 준 것으로 보고 30일 뒤에 다시 묻는다(한 시도라도 실패했으면 닫지 않는다)
+        got = totals.get(str(y), {})
+        if {a for a, _ in pl} <= set(got) and not sum(got.values()) and not any(has_file(y, s) for s in cities):
+            tried[f"{y} *"] = ["전국 0관", today.isoformat()]
+            log(f"{y} {label}: 시도 전체가 모두 0관 — 원천이 이 해를 주지 않는 것으로 보고 30일 뒤 다시 확인")
+    with open(tp, "w", encoding="utf-8") as f:
+        json.dump(tried, f, ensure_ascii=False, indent=0, sort_keys=True)
     # 집계: 연도·시군구별 도서관 수
     agg = []
     for y in sorted(os.listdir(out)) if os.path.isdir(out) else []:
@@ -325,6 +334,8 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
             elif fresh_empty(tried.get(f"{y} {s} {g}")) and not prov_open(y, s):
                 empty += 1
     gone_n = len(gone) * len(pl)
+    why = {y: tried[f"{y} *"][0] for y in gone}
+    say = {"원천 400": "HTTP 400", "전국 0관": "시도 전체 0관"}
     left = total - have - empty - gone_n
     # 2026-12-19: 받은 시군구가 하나도 없는 도(시군구 둘 이상)는 '빠진 도'로 meta 상태·기준일에 드러낸다
     lack = {}
@@ -343,10 +354,10 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
             "받은 (연도,시군구)": have, "전체 (연도,시군구)": total, "이번에 받음": done, "이번에 새로 받음": done_new, "자료 없음": empty, "남은 (연도,시군구)": left, "실패": fails[:50],
             # 2026-12-17: 시도 전체 확인 한 번 실패로 '일부'가 되면 공공 다시 받기(80분)가 풀려 작은도서관이 밀렸다 → 남은 칸으로 정한다
             "상태": ("일부(이어서 받음)" + "".join(f" — {y} 빠진 도 {'·'.join(v)}" for y, v in sorted(lack.items()))) if left > 0 else (("성공" if not fails else "성공(시도 전체 확인 일부 실패)")
-                                                         + (f" — 원천이 안 준 해 {'·'.join(map(str, gone))}(HTTP 400)" if gone else "")),
+                                                         + (f" — 원천이 안 준 해 {'·'.join(map(str, gone))}({'·'.join(sorted({say[w] for w in why.values()}))})" if gone else "")),
             "빠진 도": {str(y): v for y, v in sorted(lack.items())},
             "원천이 안 주는 해": {"해": gone, "(연도,시군구)": gone_n,
-                            "까닭": "시군구·시도 전체 모두 HTTP 400(같은 API 의 공공·장애인은 그 해도 줌). 원천 미제공으로 보임(미확인), 30일마다 다시 확인"} if gone else {}, "뺀 칸": "사람 이름·전화 등(culture_api.DROP)",
+                            "까닭": " / ".join(f"{y}년: 시군구·시도 전체 모두 {say[w].split()[-1] if w == '전국 0관' else say[w]}" for y, w in why.items()) + ". 원천 미제공으로 보임(미확인), 30일마다 다시 확인"} if gone else {}, "뺀 칸": "사람 이름·전화 등(culture_api.DROP)",
             "연도별 받은 관 수(시도 전체 기준)": {y: {"합계": sum(v.values()), **v} for y, v in sorted(totals.items())},
             "공표 관 수(대조용)": PUBLISHED if kind == "public" else {},
             "뺀 칸(더)": list(drop),
