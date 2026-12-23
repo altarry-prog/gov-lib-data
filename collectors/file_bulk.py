@@ -4,6 +4,8 @@
 화면의 다운로드 순서(키 없음, research.fetch_file)로 받아 분야 저장소(예: altarry-prog/culture-files)에 쌓는다.
 
 - 고르기: 목록명·키워드·분류체계에 문화 낱말(research.CULTURE)이 있고, 빼는 낱말(DROP)이 없는 것. 정책연구용역 목록은 research 가 따로 맡으므로 뺀다.
+- 묶음·여러 시트(2026-12-23): zip 으로 묶인 csv·shp·엑셀과 시트가 여럿인 엑셀은 collectors/open_tables.py 로 모두 푼다. 가장 큰 표가 latest.csv.gz, 칸이 다른 표는 표/, 목록은 meta '표 목록'.
+         전에 0줄·첫 시트만 남은 것은 비공개 Release 원본으로 다시 푼다(reopen, 다시 받지 않음). 푼 자료는 meta '묶음 풀기' 로 표시해 원본이 바뀔 때까지 다시 하지 않는다.
 - 받기 : CSV·XLSX 는 정리본(latest.csv.gz, 전화·대표자 칸 빼고, 좌표는 catalog/coord_public.json 의 공공시설 줄만), 시군구 개수(by_sigungu.csv), meta.json.
          그 밖의 형식(PDF·HWP·ZIP·XLS 등)은 원본만 Release 묶음에 넣고 meta.json 만 둔다.
 - 개인정보(2026-12-23 사용자 결정): 사람마다 한 줄인 자료는 정리본을 공개하지 않고, 사람을 가리키는 칸은 뺀다(collectors/personal.py, catalog/personal_private.json).
@@ -22,12 +24,16 @@ import io
 import json
 import os
 import re
+import subprocess
 import sys
+import tempfile
 import time
+import zipfile
 
 sys.path.insert(0, os.path.dirname(__file__))
 import api_catalog as ac  # noqa: E402
 import culture_api as ca  # noqa: E402
+import open_tables as O  # noqa: E402
 import personal  # noqa: E402
 import research as R  # noqa: E402
 import spec_fetch as sf  # noqa: E402
@@ -106,8 +112,8 @@ def save_csv(path, rows, fields):
         w.writerows(rows)
 
 
-def table_rows(b, kind):
-    t = R.read_xlsx(b) if kind == "xlsx" else R.read_csv(b)
+def table_rows(b):
+    t = R.read_csv(b)
     if not t:
         return [], []
     h = 0
@@ -148,6 +154,15 @@ def no_derivative(lic):
     return not lic or lic == "미확인" or bool(NO_DERIV.search(lic))
 
 
+def drop_extra(d):
+    """latest.csv.gz 말고 따로 둔 표(표/)를 지운다. 지웠으면 ['표']."""
+    p = os.path.join(d, O.SUB)
+    if not os.path.isdir(p):
+        return []
+    shutil.rmtree(p)
+    return [O.SUB]
+
+
 def purge_derivatives(d):
     """이미 공개된 정리본이 이용조건상 안 되는 자료면 latest.csv.gz·by_sigungu.csv 를 지우고 meta.json 에 이유를 적는다."""
     mp = os.path.join(d, "meta.json")
@@ -159,21 +174,22 @@ def purge_derivatives(d):
     gone = [x for x in ("latest.csv.gz", "by_sigungu.csv") if os.path.exists(os.path.join(d, x))]
     for x in gone:
         os.remove(os.path.join(d, x))
+    gone += drop_extra(d)
     if gone or meta.get("정리본") != "공개 안 함":
         meta.update({"정리본": "공개 안 함", "정리본 안 둔 이유": NO_DERIV_NOTE})
-        for k in ("남긴 칸", "뺀 칸", "정리본 크기", "정리본 sha256"):
+        for k in ("남긴 칸", "뺀 칸", "정리본 크기", "정리본 sha256", "표 목록"):
             meta.pop(k, None)
         with open(mp, "w", encoding="utf-8") as f:
             json.dump(meta, f, ensure_ascii=False, indent=1)
     return bool(gone)
 
 
-def write_clean(d, keep, rows):
+def write_clean(d, keep, rows, name="latest.csv.gz"):
     buf = io.StringIO()
     w = csv.DictWriter(buf, fieldnames=keep, extrasaction="ignore")
     w.writeheader()
     w.writerows(rows)
-    with gzip.open(os.path.join(d, "latest.csv.gz"), "wt", encoding="utf-8-sig", newline="") as f:
+    with gzip.open(os.path.join(d, name), "wt", encoding="utf-8-sig", newline="") as f:
         f.write(buf.getvalue())
 
 
@@ -187,22 +203,37 @@ def personal_sweep(d, pk, today, rules_path=None):
     cols = meta.get("남긴 칸") or []
     if not str(meta.get("원본", "")).startswith("Release 첨부"):
         return False
-    why = personal.whole_reason("file_bulk", pk, cols, rules_path)
-    if not why and not personal.worth_reading("file_bulk", pk, cols, rules_path):
-        return False
+    extra = [x for x in meta.get("표 목록") or [] if x.get("파일") and x["파일"] != "latest.csv.gz" and os.path.exists(os.path.join(d, x["파일"]))]
+    tables = [("latest.csv.gz", cols, meta)] + [(x["파일"], x.get("칸") or [], x) for x in extra]
+    why = next((w for w in (personal.whole_reason("file_bulk", pk, c, rules_path) for _, c, _ in tables) if w), "")
     if why:
         os.remove(lp)
+        drop_extra(d)
         personal.private_meta(meta, why)
     else:
-        csv.field_size_limit(10 ** 9)
-        with gzip.open(lp, "rt", encoding="utf-8-sig", newline="") as f:
-            rows = list(csv.DictReader(f))
-        new, gone, _ = personal.apply("file_bulk", pk, rows, rules_path)
-        if new == rows:
+        done = 0
+        for name, has, row in tables:
+            if not personal.worth_reading("file_bulk", pk, has, rules_path):
+                continue
+            csv.field_size_limit(10 ** 9)
+            with gzip.open(os.path.join(d, name), "rt", encoding="utf-8-sig", newline="") as f:
+                rows = list(csv.DictReader(f))
+            new, gone, _ = personal.apply("file_bulk", pk, rows, rules_path)
+            if new == rows:
+                continue
+            keep = [c for c in has if c not in gone]
+            write_clean(d, keep, new, name)
+            drop = list(dict.fromkeys((row.get("뺀 칸") or []) + gone))
+            if row is meta:
+                meta.update({"남긴 칸": keep, "뺀 칸": drop})
+                for x in meta.get("표 목록") or []:
+                    if x.get("파일") == name:
+                        x.update({"칸": keep, "뺀 칸": drop})
+            else:
+                row.update({"칸": keep, "뺀 칸": drop})
+            done += 1
+        if not done:
             return False
-        keep = [c for c in cols if c not in gone]
-        write_clean(d, keep, new)
-        meta.update({"남긴 칸": keep, "뺀 칸": list(dict.fromkeys((meta.get("뺀 칸") or []) + gone))})
     meta["개인정보 정리한 날"] = today
     with open(mp, "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=1)
@@ -210,20 +241,30 @@ def personal_sweep(d, pk, today, rules_path=None):
 
 
 def offload(d, pk, raw_dir, today, log=print):
-    """정리본(latest.csv.gz)이 BIG 보다 크면 raw 로 옮겨(워크플로가 Release 에 올림) 본문에서 빼고 meta.json 에 위치를 적는다."""
-    lp = os.path.join(d, "latest.csv.gz")
-    if not os.path.exists(lp) or os.path.getsize(lp) <= BIG:
+    """정리본(latest.csv.gz 와 표/ 의 표)이 BIG 보다 크면 raw 로 옮겨(워크플로가 Release 에 올림) 본문에서 빼고 meta.json 에 위치를 적는다."""
+    big = [n for n in ["latest.csv.gz"] + ([f"{O.SUB}/{x}" for x in sorted(os.listdir(os.path.join(d, O.SUB)))] if os.path.isdir(os.path.join(d, O.SUB)) else [])
+           if os.path.exists(os.path.join(d, n)) and os.path.getsize(os.path.join(d, n)) > BIG]
+    if not big:
         return False
-    size = os.path.getsize(lp)
-    name = f"{pk}-latest.csv.gz"
-    shutil.move(lp, os.path.join(raw_dir, name))
     mp = os.path.join(d, "meta.json")
     meta = json.load(open(mp, encoding="utf-8")) if os.path.exists(mp) else {}
-    meta.update({"정리본": f"Release files-{today} 첨부 {name} (본문에 두지 않음: {BIG // 1048576}MB 넘음)", "정리본 크기": size,
-                 "정리본 sha256": hashlib.sha256(open(os.path.join(raw_dir, name), "rb").read()).hexdigest()})
+    for n in big:
+        size = os.path.getsize(os.path.join(d, n))
+        name = f"{pk}-latest.csv.gz" if n == "latest.csv.gz" else f"{pk}-table{os.path.basename(n)[:2]}.csv.gz"   # Release 첨부 이름은 영문·숫자만
+        to = os.path.join(raw_dir, name)
+        shutil.move(os.path.join(d, n), to)
+        at = {"정리본": f"Release files-{today} 첨부 {name} (본문에 두지 않음: {BIG // 1048576}MB 넘음)", "정리본 크기": size,
+              "정리본 sha256": hashlib.sha256(open(to, "rb").read()).hexdigest()}
+        if n == "latest.csv.gz":
+            meta.update(at)
+        for x in meta.get("표 목록") or []:
+            if x.get("파일") == n:
+                x.update({"파일": "", "정리본": at["정리본"]})
+        log(f"큰 정리본 Release 로: {pk} {n[:20]} {size // 1048576}MB")
+    if os.path.isdir(os.path.join(d, O.SUB)) and not os.listdir(os.path.join(d, O.SUB)):
+        os.rmdir(os.path.join(d, O.SUB))
     with open(mp, "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=1)
-    log(f"큰 정리본 Release 로: {pk} {size // 1048576}MB")
     return True
 
 
@@ -277,7 +318,167 @@ class item_limit:
         return False
 
 
-def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=200, minutes=60, today=None, log=print, delay=1.0, refetch_path=REFETCH, extra_path=EXTRA):
+def save_regions(d, title, date, counts):
+    save_csv(os.path.join(d, "by_sigungu.csv"),
+             [{"시도": a or "(미상)", "시군구": s or "(미상)", "항목": title, "값": v, "기준일": date} for (a, s), v in sorted(counts.items())],
+             ["시도", "시군구", "항목", "값", "기준일"])
+
+
+def open_into(d, pk, src, meta, rules_path=None):
+    """묶음·엑셀 원본(src: 경로나 바이트)을 풀어 폴더 d 의 공개 표를 바꾸고 meta 를 고친다. 다 풀린 뒤에만 옛 표를 지운다(중간에 멈춰도 옛 표가 남게)."""
+    for k in ("건수", "남긴 칸", "뺀 칸", "좌표 남긴 줄", "표 목록", "비고", "정리본", "정리본 안 둔 이유", "비공개로 옮김", "정리본 크기", "정리본 sha256"):
+        meta.pop(k, None)
+    lp = os.path.join(d, "latest.csv.gz")
+    with tempfile.TemporaryDirectory(dir=os.path.dirname(os.path.abspath(d)), prefix="_open-") as new:
+        try:
+            r = O.build(src, pk, new, rules_path)
+            note = ""
+        except (ValueError, KeyError, zipfile.BadZipFile) as e:      # 한글·워드 문서거나 깨진 파일: 다시 해도 같다
+            r, note = {"까닭": "", "묶은 표": 0, "표 목록": [], "counts": {}}, f"표로 풀지 못함: {str(e)[:80]}"
+        for x in [lp, os.path.join(d, "by_sigungu.csv")]:
+            if os.path.exists(x):
+                os.remove(x)
+        drop_extra(d)
+        if r["까닭"]:
+            meta.update({"건수": r["건수"], "상태": "성공"})
+            personal.private_meta(meta, r["까닭"])
+            save_regions(d, meta["자료"], meta["기준일"], r["counts"])
+        elif not r["묶은 표"]:
+            meta.update({"상태": "성공(원본만)", "비고": note or "파일 안에 표가 없음(글·그림·빈 시트)"})
+            if r["표 목록"]:
+                meta["표 목록"] = r["표 목록"]
+        else:
+            shutil.move(os.path.join(new, "latest.csv.gz"), lp)
+            if os.path.isdir(os.path.join(new, O.SUB)):
+                shutil.move(os.path.join(new, O.SUB), os.path.join(d, O.SUB))
+            meta.update({"건수": r["건수"], "남긴 칸": r["남긴 칸"], "뺀 칸": r["뺀 칸"], "좌표 남긴 줄": r["좌표 남긴 줄"], "상태": "성공"})
+            if len(r["표 목록"]) > 1 or r["표 목록"][0].get("묶은 파일"):
+                n, off = r["묶은 표"], sum(1 for x in r["표 목록"] if x.get("까닭"))
+                meta["표 목록"] = r["표 목록"]
+                meta["비고"] = f"파일 안의 표를 모두 풂: 공개 표 {n}개" + (f", 싣지 않은 것 {off}개(까닭은 '표 목록')" if off else "") + ". 건수·남긴 칸은 latest.csv.gz 의 것"
+            save_regions(d, meta["자료"], meta["기준일"], r["counts"])
+    meta[O.MARK] = {"판": O.VER, "지문": meta["지문"], "결과": "비공개" if r["까닭"] else f"표 {r['묶은 표']}개"}
+
+
+def private_bundles(path=O.U.CONF):
+    """비공개 쪽에서 따로 푸는 자료(catalog/unpack_private.json). 공개 쪽에서는 열지 않는다."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            return {x["pk"] for g in json.load(f)["묶음"] for x in g["자료"]}
+    except (OSError, ValueError, KeyError):
+        return set()
+
+
+class Originals:
+    """비공개 Release(files-날짜)에 둔 원본 찾기. 목록은 처음 쓸 때 한 번만 받는다."""
+    def __init__(self, repo=O.U.REPO):
+        self.repo, self.by = repo, None
+
+    def _gh(self, *a, **k):
+        return subprocess.run(["gh", "api", *a], check=True, stderr=subprocess.PIPE, timeout=k.pop("timeout", 300), **k)
+
+    def _load(self):
+        by = {}
+        tags = self._gh(f"repos/{self.repo}/releases?per_page=100", "--paginate", "--jq", '.[] | select(.tag_name|startswith("files-")) | .id', stdout=subprocess.PIPE).stdout
+        for i in tags.decode().split():
+            t = self._gh(f"repos/{self.repo}/releases/{i}/assets?per_page=100", "--paginate", "--jq", ".[] | [.updated_at, .id, .size, .name] | @tsv", stdout=subprocess.PIPE).stdout
+            for line in t.decode().splitlines():
+                at, aid, size, name = line.split("\t")
+                by.setdefault(name, []).append((at, aid, int(size)))
+        self.by = {k: sorted(v, reverse=True) for k, v in by.items()}
+
+    def __call__(self, name, size, fp, dest):
+        """이름·크기·지문이 같은 가장 새 첨부를 dest 에 받는다. 없으면 LookupError."""
+        if self.by is None:
+            self._load()
+        for _, aid, n in self.by.get(name, []):
+            if n != size:
+                continue
+            with open(dest, "wb") as f:
+                self._gh("-H", "Accept: application/octet-stream", f"repos/{self.repo}/releases/assets/{aid}", stdout=f, timeout=600)
+            if file_print(dest) == fp:
+                return dest
+        raise LookupError("지문이 같은 원본이 Release 에 없음")
+
+
+def file_print(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for x in iter(lambda: f.read(1 << 20), b""):
+            h.update(x)
+    return h.hexdigest()[:16]
+
+
+NOT_GOT = "못 함: "
+
+
+def reopen_due(out, state, today):
+    """다시 풀 자료 [(크기, pk)]: 엑셀로 저장된 원본(묶음 zip 포함)이고 아직 지금 판의 방법으로 안 푼 것. 작은 것부터.
+    통째로 비공개인 자료도 0줄로 잘못 적혔으면 줄 수를 바로 세려고 한 번 연다(표는 내지 않는다)."""
+    skip, due = private_bundles(), []
+    for pk in sorted(state):
+        mp = os.path.join(out, pk, "meta.json")
+        if pk in skip or not str(state[pk].get("상태", "")).startswith("성공") or not os.path.exists(mp):
+            continue
+        with open(mp, encoding="utf-8") as f:
+            m = json.load(f)
+        if m.get("상태") != "성공" or not str(m.get("원본", "")).endswith(".xlsx") or ("비공개로 옮김" in m and m.get("건수") != 0) or no_derivative(m.get("이용조건")):
+            continue
+        k = m.get(O.MARK) or {}
+        if k.get("판") == O.VER and k.get("지문") == m.get("지문"):
+            late = str(k.get("결과", "")).startswith(NOT_GOT) and k.get("날", "") <= (datetime.date.fromisoformat(today) - datetime.timedelta(days=RETRY_DAYS)).isoformat()
+            if not late:
+                continue
+        due.append((int(m.get("크기") or 0), pk))
+    return sorted(due)
+
+
+def reopen(out, raw_dir, state, today, originals, minutes=25, max_n=600, log=print, rules_path=None):
+    """0줄·첫 시트만 남은 자료를 비공개 Release 의 원본으로 다시 푼다. 남은 수를 돌려준다(한 건도 못 했으면 0: 이어 달리기가 헛돌지 않게)."""
+    due = reopen_due(out, state, today)
+    if not due:
+        return 0
+    log(f"원본을 다시 풀 자료 {len(due)}")
+    t0, done, miss = time.time(), 0, 0
+    for _, pk in due[:max_n]:
+        if time.time() - t0 > minutes * 60:
+            log("다시 풀기 시간 다 씀, 나머지는 다음 실행")
+            break
+        d = os.path.join(out, pk)
+        mp = os.path.join(d, "meta.json")
+        with open(mp, encoding="utf-8") as f:
+            meta = json.load(f)
+        old, t1 = meta.get("건수"), time.time()
+        try:
+            with item_limit(ITEM_SECONDS), tempfile.TemporaryDirectory() as t:
+                p = originals(meta["원본"].replace("Release 첨부 ", ""), meta.get("크기"), meta.get("지문"), os.path.join(t, "원본"))
+                miss = 0
+                if zipfile.is_zipfile(p):
+                    open_into(d, pk, p, meta, rules_path)
+                else:                                  # 이름만 xlsx 인 csv: 지금 정리본이 맞다
+                    meta[O.MARK] = {"판": O.VER, "지문": meta["지문"], "결과": "묶음 아님"}
+        except (subprocess.SubprocessError, OSError) as e:       # 망 오류: 표시하지 않고 다음 실행에. 세 번 이어지면 이번은 그만
+            log(f"::warning::원본 못 받음 {pk}: {type(e).__name__}")
+            miss += 1
+            if miss >= 3:
+                break
+            continue
+        except (Exception, ItemTimeout) as e:  # noqa: BLE001 — 한 자료 때문에 멈추지 않는다
+            with open(mp, encoding="utf-8") as f:
+                meta = json.load(f)
+            meta[O.MARK] = {"판": O.VER, "지문": meta.get("지문"), "결과": f"{NOT_GOT}{type(e).__name__}", "날": today}
+            log(f"::warning::다시 풀기 실패 {pk}: {type(e).__name__}")
+        with open(mp, "w", encoding="utf-8") as f:
+            json.dump(meta, f, ensure_ascii=False, indent=1)
+        offload(d, pk, raw_dir, today, log)
+        state[pk].update({"상태": meta["상태"], "건수": str(meta.get("건수", ""))})
+        done += 1
+        log(f"다시 풂 {pk} {old} → {meta.get('건수', '')} ({meta[O.MARK]['결과']}, {time.time() - t1:.0f}초)")
+    return len(due) - done if done else 0
+
+
+def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=200, minutes=60, today=None, log=print, delay=1.0, refetch_path=REFETCH, extra_path=EXTRA,
+        originals=None, open_minutes=25):
     today = today or datetime.date.today().isoformat()
     live = rows is None
     if live:
@@ -348,10 +549,16 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
                     meta = {"자료": c["목록명"], "제공기관": c["기관"], "원천 목록 번호": c["pk"], "원천": c["원천"], "받은 주소": how.split("&dataNm=")[0],
                             "수집일": today, "기준일": c["수정일"], "이용조건": st["이용허락범위"] or "미확인", "분야": c["분야"], "원본": f"Release 첨부 {c['pk']}.{ext}",
                             "크기": len(b), "지문": fp}
+                    drop_extra(d)
                     if no_derivative(meta["이용조건"]):
                         meta.update({"상태": "성공(원본만)", "정리본": "공개 안 함", "정리본 안 둔 이유": NO_DERIV_NOTE})
-                    elif kind in ("csv", "xlsx") and c["확장자"] in ("csv", "xlsx", ""):
-                        cols, data = table_rows(b, kind)
+                    elif kind == "xlsx" and c["확장자"] in ("csv", "xlsx", "") and c["pk"] in private_bundles():
+                        meta.update({"상태": "성공(원본만)", "비고": "비공개 쪽에서 표로 풂(catalog/unpack_private.json)"})
+                    elif kind == "xlsx" and c["확장자"] in ("csv", "xlsx", ""):
+                        open_into(d, c["pk"], b, meta)
+                        st["건수"] = meta.get("건수", "")
+                    elif kind == "csv" and c["확장자"] in ("csv", "xlsx", ""):
+                        cols, data = table_rows(b)
                         clean, n_coord = ca.clean_rows(data, ca.coord_rule("file_bulk", c["pk"]))   # 공공시설 줄만 좌표(2026-12-15)
                         clean, _, why = personal.apply("file_bulk", c["pk"], clean)   # 개인정보(2026-12-23)
                         seen = {k for r in clean for k in r}
@@ -365,9 +572,7 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
                         for r in data:
                             k = ca.region_of(r)
                             counts[k] = counts.get(k, 0) + 1
-                        save_csv(os.path.join(d, "by_sigungu.csv"),
-                                 [{"시도": a or "(미상)", "시군구": s or "(미상)", "항목": c["목록명"], "값": v, "기준일": c["수정일"]} for (a, s), v in sorted(counts.items())],
-                                 ["시도", "시군구", "항목", "값", "기준일"])
+                        save_regions(d, c["목록명"], c["수정일"], counts)
                         meta.update({"건수": len(data), "남긴 칸": keep, "뺀 칸": [x for x in cols if x not in keep], "좌표 남긴 줄": n_coord, "상태": "성공"})
                         if why:
                             personal.private_meta(meta, why)
@@ -387,11 +592,17 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
     kept = sum(keep_success(out, r) for r in state.values())
     if kept:
         log(f"다시 받기는 실패했지만 앞서 받은 같은 판이 있어 성공으로 둔 자료 {kept}개")
+    left = 0
+    if originals:
+        try:
+            left = reopen(out, raw_dir, state, today, originals, open_minutes, log=log)
+        except Exception as e:  # noqa: BLE001 — 다시 풀기가 막혀도 받은 것은 저장한다
+            log(f"::warning::원본 다시 풀기 멈춤: {type(e).__name__}")
     fields = ["pk", "목록명", "기관", "분야", "분류체계", "확장자", "수정일", "내려받기수", "이용허락범위", "상태", "건수", "지문", "비고", "수집일", "원천"]
     save_csv(sp, sorted(state.values(), key=lambda r: r["pk"]), fields)
     ok = [r for r in state.values() if r["상태"].startswith("성공")]
     summary = {"저장소": "문화 파일데이터", "갱신": today, "후보": len(cand), "받은 자료": len(ok), "실패": sum(r["상태"] == "실패" for r in state.values()), "외부 링크": sum(r["상태"] == "외부 링크" for r in state.values()),
-               "남은 것": max(0, len(todo) - done), "이번에 본 것": done,
+               "남은 것": max(0, len(todo) - done) + left, "이번에 본 것": done,
                "분야별": {a: sum(1 for r in ok if a in r["분야"]) for a, _ in R.CULTURE},
                "자료": [{"폴더": r["pk"], "자료": r["목록명"], "기관": r["기관"], "분야": r["분야"], "건수": r["건수"], "이용조건": r.get("이용허락범위", ""), "기준일": r["수정일"]} for r in sorted(ok, key=lambda r: r["pk"])]}
     with open(os.path.join(out, "index.json"), "w", encoding="utf-8") as f:
@@ -406,11 +617,12 @@ def main():
     ap.add_argument("--raw", required=True)
     ap.add_argument("--max", type=int, default=200)
     ap.add_argument("--minutes", type=int, default=60)
+    ap.add_argument("--open-minutes", type=int, default=0, help="비공개 Release 원본으로 묶음·여러 시트를 다시 푸는 데 쓸 시간(0 이면 안 함, gh 와 GH_TOKEN 필요)")
     a = ap.parse_args()
     key = os.environ.get("DATA_GO_KR_KEY", "")
     if not key:
         sys.exit("DATA_GO_KR_KEY 환경변수가 없습니다")
-    run(a.out, a.raw, key, max_n=a.max, minutes=a.minutes)
+    run(a.out, a.raw, key, max_n=a.max, minutes=a.minutes, originals=Originals() if a.open_minutes else None, open_minutes=a.open_minutes)
 
 
 if __name__ == "__main__":
