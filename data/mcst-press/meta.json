@@ -47,9 +47,15 @@
   "날짜": "2026-12-23",
   "뺀 파일": [
    "by_sigungu.csv",
+   "list.csv",
    "list.csv.gz"
   ],
   "남긴 파일": [],
   "까닭": "이용조건이 애매해 공개 저장소에 두지 않음(2026-12-07 사용자 결정)"
+ },
+ "마지막 실패": {
+  "날짜": "2026-12-23",
+  "상태": "실패",
+  "비고": "https://api.kcisa.kr/openapi/API_CNV_046/request: 1261쪽에서 끊김: HTTP Error 404: Not Found | https://api.kcisa.kr/API_CNV_046/request: 1261쪽에서 끊김: The read operation timed out"
  }
 }
