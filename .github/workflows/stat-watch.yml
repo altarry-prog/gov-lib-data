@@ -28,7 +28,8 @@ jobs:
         run: |
           git config user.name "gov-lib-data bot"
           git config user.email "actions@users.noreply.github.com"
-          git add data/_watch/stat_watch.json data/_watch/stat_watch_new.csv 2>/dev/null || true
+          # 2026-12-24: 한 줄로 더하면 아직 없는 new.csv 때문에 둘 다 안 올라간다(12-16부터 날마다 '처음'으로 시작해 새 글을 한 번도 못 찾음) → 하나씩
+          for f in data/_watch/stat_watch.json data/_watch/stat_watch_new.csv; do [ -f "$f" ] && git add "$f"; done
           git diff --cached --quiet && exit 0
           git commit -qm "stat-watch: $(date +%F)"
           for i in 1 2 3 4 5; do git pull --rebase --autostash -q && git push -q && exit 0; sleep $((i*10)); done
