@@ -116,7 +116,7 @@ def build():
             k = norm(r.get("시도", ""), r.get("시군구", ""))
             if k[1]:
                 cnt[k][id_] = cnt[k].get(id_, 0) + (fnum(r.get("값")) or 0)
-    # 관광 방문자: 시도 칸이 없어 이름으로 시도를 찾는다(같은 이름이 여러 시도에 있으면 뺀다). 시 전체 줄이 있으면 그 줄만 쓴다(구 줄과 겹침).
+    # 관광 방문자: 시도 칸이 비어 있으면 이름으로 시도를 찾는다(같은 이름이 여러 시도에 있으면 뺀다). 시 전체 줄이 있으면 그 줄만 쓴다(구 줄과 겹침).
     where = defaultdict(set)
     for kk in set(lib) | set(cnt):
         where[kk[1]].add(kk[0])
@@ -124,7 +124,7 @@ def build():
     for r in read_csv(os.path.join(DATA, "tour-visitors", "by_sigungu.csv")):
         raw = (r.get("시군구") or "").strip()
         base = raw.split()[0] if raw else ""
-        sidos = where.get(base, set())
+        sidos = {r["시도"].strip()} if (r.get("시도") or "").strip() else where.get(base, set())   # 2026-12-24 부터 시도 칸이 있음
         if len(sidos) != 1:
             continue
         k = norm(next(iter(sidos)), raw)

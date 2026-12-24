@@ -90,7 +90,9 @@ JOBS = [
     {"id": "tour-visitors", "name": "기초지자체 방문자 수(최근 30일 합)", "kind": "series", "key": "DATA_GO_KR_KEY",
      "url": f"{DG}/B551011/DataLabService/locgoRegnVisitrDDList",
      "params": {"_type": "json", "MobileOS": "ETC", "MobileApp": "govlibdata",
-                "startYmd": (TODAY - dt.timedelta(days=33)).strftime("%Y%m%d"),
+                # 2026-12-24: 원천이 한 달쯤 늦게 올려, 33일 전부터 물으면 나흘 치만 왔다(시군구 269 × 구분 3 × 4일 = 3,228줄).
+                #   → 넉넉히 물어 받은 날 가운데 마지막 30일만 더한다(series_table)
+                "startYmd": (TODAY - dt.timedelta(days=80)).strftime("%Y%m%d"),
                 "endYmd": (TODAY - dt.timedelta(days=4)).strftime("%Y%m%d")},
      "page": ("pageNo", "numOfRows", 1000), "src": "https://www.data.go.kr/data/15101972/openapi.do"},
     {"id": "seoul-libraries", "name": "서울시 공공도서관", "kind": "facility", "key": "SEOUL_KEY",
@@ -758,6 +760,52 @@ def _csv_bytes(rows, cols):
     return total
 
 
+# 시군구 코드 앞 두 자리 → 시도(행정안전부 코드. 옛 강원 42·전북 45·광주 29·전남 46 도 함께)
+SIDO_CODE = {"11": "서울특별시", "12": "전남광주통합특별시", "26": "부산광역시", "27": "대구광역시", "28": "인천광역시", "29": "광주광역시", "30": "대전광역시",
+             "31": "울산광역시", "36": "세종특별자치시", "41": "경기도", "42": "강원특별자치도", "43": "충청북도", "44": "충청남도", "45": "전북특별자치도",
+             "46": "전라남도", "47": "경상북도", "48": "경상남도", "50": "제주특별자치도", "51": "강원특별자치도", "52": "전북특별자치도"}
+SERIES_DAYS = 30
+
+
+def series_table(rows, days=SERIES_DAYS):
+    """날마다·구분마다 한 줄인 방문자 수 → (시군구 표, 구분 이름, 기간 정보). 2026-12-24: 시군구는 이름이 아니라 코드로 나눈다
+    (시도 칸이 없어 이름이 같은 중구·동구·고성군 등이 한 줄로 합쳐졌었다). 받은 날 가운데 마지막 날부터 거꾸로 days 일만 더한다."""
+    def day(r):
+        try:
+            return dt.datetime.strptime(str(r.get("baseYmd") or "").strip(), "%Y%m%d").date()
+        except ValueError:
+            return None
+    got = {d for d in map(day, rows) if d}
+    if not got:
+        return [], [], {"처음": "", "끝": "", "날 수": 0, "물은 날 수": days, "줄 수": 0}
+    last = max(got)
+    use = sorted(d for d in got if (last - d).days < days)
+    table, kinds, seen = {}, [], set()
+    for r in rows:
+        d = day(r)
+        if d is None or d < use[0]:
+            continue
+        code = str(r.get("signguCode") or "").strip()
+        name = str(r.get("signguNm") or "").strip()
+        kind = re.sub(r"\s*\(.*?\)", "", str(r.get("touDivNm") or r.get("touDivCd") or "")).strip() or "구분 모름"
+        if (d, code, name, kind) in seen:   # 쪽이 밀려 두 번 온 줄은 한 번만
+            continue
+        seen.add((d, code, name, kind))
+        try:
+            n = float(r.get("touNum"))
+        except (TypeError, ValueError):
+            continue
+        if kind not in kinds:
+            kinds.append(kind)
+        row = table.setdefault((code, name), {"시도": SIDO_CODE.get(code[:2], ""), "시군구": name, "시군구코드": code})
+        row[kind] = row.get(kind, 0) + n
+    out = []
+    for _, row in sorted(table.items()):
+        row["값"] = sum(row.get(k, 0) for k in kinds)
+        out.append({k: (int(v) if float(v).is_integer() else round(v, 1)) if isinstance(v, float) else v for k, v in row.items()})
+    return out, sorted(kinds), {"처음": use[0].isoformat(), "끝": last.isoformat(), "날 수": len(use), "물은 날 수": days, "줄 수": len(seen)}
+
+
 def save(job, res, root=ROOT, today=None):
     today = today or TODAY.isoformat()
     out = os.path.join(root, job["id"])
@@ -783,6 +831,8 @@ def save(job, res, root=ROOT, today=None):
             old = {}
         # 2026-12-11: 앞선 것도 '일부'일 때 더 적게 받은 것이 덮었다(mcst-press 500 → 100건) → 앞선 것이 성공·일부 어느 쪽이든 더 많으면 둔다
         merged_all = res.get("앞선표서로다른줄") is not None and len(rows) >= int(res["앞선표서로다른줄"])
+        if job["kind"] == "series" and "기간" not in old:   # 2026-12-24 전의 방문자 수는 시군구가 합쳐진 틀린 표라 지키지 않는다
+            merged_all = True
         if not merged_all and str(old.get("상태", "")).startswith(("성공", "일부")) and int(old.get("받은건수") or 0) > len(rows):
             old["마지막 실패"] = {"날짜": today, "상태": "일부", "비고": str(res.get("비고", ""))[:200]}
             with open(mp, "w", encoding="utf-8") as f:
@@ -796,23 +846,24 @@ def save(job, res, root=ROOT, today=None):
         rows_all, rows = rows, [r for r in rows if active(r)]
     if job["kind"] == "facility":
         rows = [r for r in rows if str(r.get("del_yn", "N")).upper() != "Y"]
-    counts = {}
-    for r in rows:
+    counts, period = {}, None
+    if job["kind"] == "series":
+        table, kinds, period = series_table(rows)
+        counts = {(r["시군구코드"], r["시군구"]): r["값"] for r in table}
+    for r in rows if job["kind"] != "series" else []:
         sido, sgg = region_of(r)
-        if job["kind"] == "series":
-            num = next((r[k] for k in ("touNum", "visitrNum", "cnt") if k in r), 0)
-            try:
-                num = float(num)
-            except (TypeError, ValueError):
-                num = 0
-        else:
-            num = 1
-        counts[(sido, sgg)] = counts.get((sido, sgg), 0) + num
-    with open(os.path.join(out, "by_sigungu.csv"), "w", encoding="utf-8-sig", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["시도", "시군구", "값"])
-        for (a, b), v in sorted(counts.items()):
-            w.writerow([a, b, int(v) if float(v).is_integer() else round(v, 1)])
+        counts[(sido, sgg)] = counts.get((sido, sgg), 0) + 1
+    if period:
+        with open(os.path.join(out, "by_sigungu.csv"), "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.DictWriter(f, fieldnames=["시도", "시군구", "시군구코드", "값", *kinds, "기준일"], restval=0)
+            w.writeheader()
+            w.writerows(dict(r, 기준일=f"{period['처음']}~{period['끝']}") for r in table)
+    else:
+        with open(os.path.join(out, "by_sigungu.csv"), "w", encoding="utf-8-sig", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["시도", "시군구", "값"])
+            for (a, b), v in sorted(counts.items()):
+                w.writerow([a, b, v])
     kept = []
     n_coord = 0
     cleaned, why = [], ""
@@ -850,6 +901,16 @@ def save(job, res, root=ROOT, today=None):
                        "business": "시군구별 개수만(업소 목록은 저장하지 않음)",
                        "series": "시군구별 합계"}[job["kind"]],
             "비고": res.get("비고", ""), "이용조건": job.get("license", LICENSE)}
+    if period:
+        n = period["날 수"]
+        meta.update({"기간": period, "기준일": f"{period['처음']}~{period['끝']}", "건수": period["줄 수"],
+                     "세는 법": f"받은 날 가운데 마지막 {period['물은 날 수']}일을 시군구코드·방문자 구분마다 더함. '값'은 구분({'·'.join(kinds)})의 합. "
+                             "날마다 센 수를 더한 것이라 같은 사람이 여러 번 들어감. 시 전체 줄과 그 아래 구 줄이 함께 있으니 둘을 더하지 않기"})
+        blank = sum(1 for r in table if not r["시도"])
+        if blank:
+            meta["시도를 못 붙인 시군구"] = blank
+        if n < period["물은 날 수"]:
+            meta["상태"] = f"일부({period['물은 날 수']}일 가운데 {n}일만 받음)"
     if why:
         meta.update({"정리본": "공개 안 함", "정리본 안 둔 이유": f"{personal.WHY}({why})", "버린칸": sorted(res.get("fields", []))})
     with open(os.path.join(out, "meta.json"), "w", encoding="utf-8") as f:

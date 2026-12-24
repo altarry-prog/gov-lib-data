@@ -34,6 +34,60 @@ class T(unittest.TestCase):
             self.assertEqual(json.load(open(os.path.join(d, "p", "meta.json"), encoding="utf-8"))["받은건수"], 8)
 
 
+class TVisitors(unittest.TestCase):
+    """2026-12-24: 방문자 수 — 이름이 같은 시군구가 합쳐지고, '최근 30일'이 실제로는 나흘 치였다"""
+    JOB = {"id": "tour-visitors", "name": "방문자 수", "kind": "series", "src": "s", "key": "K"}
+
+    @staticmethod
+    def rows(days):
+        import datetime as dt
+        out = []
+        for i in range(days):
+            d = (dt.date(2026, 10, 1) + dt.timedelta(days=i)).strftime("%Y%m%d")
+            for code, name in (("26110", "중구"), ("27110", "중구"), ("48820", "고성군"), ("51820", "고성군"), ("41190", "부천시")):
+                for cd, nm, n in ((1, "현지인(a)", "10"), (2, "외지인(b)", "2.5"), (3, "외국인(c)", "1")):
+                    out.append({"baseYmd": d, "signguCode": code, "signguNm": name, "touDivCd": str(cd), "touDivNm": nm, "touNum": n})
+        return out
+
+    def _save(self, rows, d, state="성공"):
+        import csv
+        m = C.save(self.JOB, {"상태": state, "rows": rows, "전체건수": len(rows)}, root=d, today="2026-12-24")
+        with open(os.path.join(d, "tour-visitors", "by_sigungu.csv"), encoding="utf-8-sig") as f:
+            return m, list(csv.DictReader(f))
+
+    def test_same_names_not_merged_and_last_30_days(self):
+        with tempfile.TemporaryDirectory() as d:
+            rows = self.rows(45)
+            m, t = self._save(rows + rows[-3:], d)          # 쪽이 밀려 두 번 온 줄
+            self.assertEqual(sorted((r["시도"], r["시군구"]) for r in t), sorted([
+                ("부산광역시", "중구"), ("대구광역시", "중구"), ("경상남도", "고성군"), ("강원특별자치도", "고성군"), ("경기도", "부천시")]))
+            b = next(r for r in t if r["시군구"] == "부천시")
+            self.assertEqual((b["시군구코드"], b["현지인"], b["외지인"], b["외국인"], b["값"]), ("41190", "300", "75", "30", "405"))
+            self.assertEqual((m["상태"], m["기간"]["처음"], m["기간"]["끝"], m["기간"]["날 수"]), ("성공", "2026-10-16", "2026-11-14", 30))
+
+    def test_short_period_is_partial(self):
+        with tempfile.TemporaryDirectory() as d:
+            m, _ = self._save(self.rows(4), d)
+            self.assertEqual(m["상태"], "일부(30일 가운데 4일만 받음)")
+
+    def test_old_merged_table_not_kept_and_network_error_keeps(self):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "tour-visitors"))
+            with open(os.path.join(d, "tour-visitors", "meta.json"), "w", encoding="utf-8") as f:
+                json.dump({"상태": "성공", "건수": 3228, "받은건수": 3228}, f)
+            m, t = self._save(self.rows(30), d, "일부")
+            self.assertEqual((len(t), m["기간"]["날 수"]), (5, 30))
+            m = C.save(self.JOB, {"상태": "실패", "rows": [], "비고": "timed out"}, root=d, today="2026-12-25")   # 망 오류면 앞선 표를 둔다
+            self.assertIn("앞선 정리본 유지", m["상태"])
+            self.assertEqual(self._save(self.rows(31), d)[0]["상태"], "성공")
+
+    def test_window_asks_long_enough(self):
+        import datetime as dt
+        p = next(j for j in C.JOBS if j["id"] == "tour-visitors")["params"]
+        a, b = (dt.datetime.strptime(p[k], "%Y%m%d") for k in ("startYmd", "endYmd"))
+        self.assertGreaterEqual((b - a).days, 60)
+
+
 class TResume(unittest.TestCase):
     """2026-12-15: mcst-press 가 35분에 27쪽씩만 받혀 늘 같은 2,700건에 머물던 문제 — 멈춘 쪽부터 이어받는다."""
 
