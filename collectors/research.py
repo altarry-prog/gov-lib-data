@@ -28,6 +28,7 @@ import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(__file__))
 import api_catalog as ac  # noqa: E402  목록개방현황 읽기를 같이 쓴다
+import culture_api as ca  # noqa: E402  글 속 전화·메일 지우기(scrub)
 
 OUT = "data/research"
 NAME = re.compile(r"연구용역|정책연구|연구과제|학술용역|연구보고서|용역\s*(현황|목록|결과)")
@@ -385,6 +386,8 @@ def run(root=".", key=None, get=http_get, post=http_post, today=None, limit=None
         if not axes and CORG.search(p["발주기관"]):
             axes = culture_axes(p["발주기관"]) or ["문화 기관 발주"]
         p["분야"] = " / ".join(axes)
+        for c in ("발주부서", "과제명", "수행기관"):   # 2026-12-24: 과제명 칸에 게시글 본문이 온 원천(15151160)에서 연락 메일 2개가 공개됨. 앞 판에서 지킨 줄도 거른다
+            p[c] = ca.scrub(p.get(c) or "")
         p["원천"] = src.get("원천", "")
     raw_n = sum(max(1, int(p.get(SAME) or 1)) for p in projects)
     projects = merge_same(projects)
