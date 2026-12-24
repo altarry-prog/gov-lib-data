@@ -259,6 +259,7 @@ SAME = "같은 줄"
 PROJ_COLS = ["원천pk", "발주기관", "발주부서", "과제명", "연도", "금액(원)", "수행기관", "분야", "원천"]
 SRC_COLS = ["원천pk", "발주기관", "목록명", "유형", "확장자", "수정일", "원천", "분야(자료명)", "받은 줄", "상태", "비고", "받은 날"]
 AGAIN_SEC = 600
+BUDGET_SEC = 45 * 60   # 2026-12-24: 포털이 원천마다 90초씩 응답이 없어 119곳에서 3시간 한도에 걸려 취소(그날 목록·회의록·프리즘을 모두 못 받음)
 KEPT = "앞서 받음"
 KEPT_RE = re.compile(KEPT + r"\((\d{4}-\d{2}-\d{2})\)")
 
@@ -310,7 +311,7 @@ def is_kept(s):
 
 
 # ---------- 실행 ----------
-def run(root=".", key=None, get=http_get, post=http_post, today=None, limit=None, delay=0.5, log=print, rows=None):
+def run(root=".", key=None, get=http_get, post=http_post, today=None, limit=None, delay=0.5, log=print, rows=None, budget=BUDGET_SEC):
     today = today or datetime.date.today().isoformat()
     if rows is None:
         rows, total, _ = ac.fetch_rows(key, get=get, log=lambda *a: None)
@@ -339,6 +340,7 @@ def run(root=".", key=None, get=http_get, post=http_post, today=None, limit=None
             st.update({"상태": "실패", "비고": str(e)[:120]})
             return []
 
+    todo = []
     for r in found[:limit]:
         name, org, url, typ = ac.g(r, "목록명"), ac.g(r, "기관명", "제공기관"), ac.g(r, "목록 URL", "목록URL"), ac.g(r, "목록유형")
         pk = (re.search(r"/data/(\d+)/", url) or [None, ""])[1]
@@ -350,13 +352,23 @@ def run(root=".", key=None, get=http_get, post=http_post, today=None, limit=None
         elif ext not in ("csv", "xlsx", "xls"):
             st["상태"] = "목록만(보고서 파일)"
         else:
-            got = one(st, org, url, pk)
-            projects += got
-            if st["상태"] == "실패" and st["비고"] != EXTERNAL:
-                again.append((st, org, url, pk))
-            time.sleep(delay)
+            todo.append((st, org, url, pk))
         srcs.append(st)
-        log(f"{st['상태']:<6} {st['받은 줄']:>5}  {org} | {name[:40]}")
+    # 받아 본 원천 가운데 오래된 것부터(예산이 모자란 날이 이어져도 뒤쪽만 늘 밀리지 않게), 받은 적 없는 것은 그 뒤
+    todo.sort(key=lambda t: (t[3] not in prev[0], prev[0].get(t[3], {}).get("받은 날") or ""))
+    t0 = time.time()
+    for st, org, url, pk in todo:
+        if time.time() - t0 > budget:
+            st.update({"상태": "미룸", "비고": "시간 예산을 다 써 이번에는 안 물음"})
+            continue
+        projects += one(st, org, url, pk)
+        if st["상태"] == "실패" and st["비고"] != EXTERNAL:
+            again.append((st, org, url, pk))
+        log(f"{st['상태']:<6} {st['받은 줄']:>5}  {org} | {st['목록명'][:40]}")
+        time.sleep(delay)
+    late = sum(s["상태"] == "미룸" for s in srcs)
+    if late:
+        log(f"::warning::시간 예산 {budget // 60}분을 다 써 원천 {late}곳을 다음으로 미룸")
     t0 = time.time()
     for st, org, url, pk in again:   # 포털이 연결을 끊는 일이 잦아 맨 끝에 한 번 더(시간 예산 안에서)
         if time.time() - t0 > AGAIN_SEC:
@@ -383,7 +395,7 @@ def run(root=".", key=None, get=http_get, post=http_post, today=None, limit=None
     write(os.path.join(root, OUT, "culture.csv"), culture, PROJ_COLS + [SAME])
     meta = {"자료": "공개된 정책연구용역 목록(공공데이터포털에 기관이 올린 연구용역 현황·연구보고서 자료)",
             "원천": ac.SRC, "찾는 법": "목록개방현황 목록명에 " + NAME.pattern, "수집일": today, "기준일": "자료마다 원천 수정일(sources.csv)",
-            "이용조건": "각 원천 자료 화면의 이용허락범위(공공데이터포털 목록 칸은 비어 있어 미확인)", "상태": "일부" if any(s["상태"] == "실패" or is_kept(s) for s in srcs) else "성공",
+            "이용조건": "각 원천 자료 화면의 이용허락범위(공공데이터포털 목록 칸은 비어 있어 미확인)", "상태": "일부" if any(s["상태"] in ("실패", "미룸") or is_kept(s) for s in srcs) else "성공",
             "찾은 자료": len(srcs), "받은 자료": sum(s["상태"] == "성공" for s in srcs), "앞서 받은 자료": kept, "과제": len(projects), "원천 줄(겹침 포함)": raw_n, "문화 분야 과제": len(culture),
             "뺀 칸": "책임연구원·저자·담당자 이름, 전화·이메일", "겹친 줄": f"모든 칸이 같은 줄은 하나로 합치고 '{SAME}' 칸에 몇 줄이었는지 적음(2026-12-24). 기관에 따라 과제가 아니라 논문·특허마다 한 줄인 자료도 있어 '과제'는 대략값",
             "한계": "프리즘(중앙부처 정책연구)은 이 표가 아니라 prism.csv 에, 시도 연구원 보고서는 하위 폴더에 따로 있음"}
