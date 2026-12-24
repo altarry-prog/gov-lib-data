@@ -1,5 +1,5 @@
 """통계 누리집 새 글 감시(2026-12-16)."""
-import csv, json, os, sys, tempfile, unittest
+import csv, json, os, subprocess, sys, tempfile, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "collectors"))
 import stat_watch as S  # noqa: E402
 
@@ -36,6 +36,20 @@ class T(unittest.TestCase):
         self.assertEqual(r["새 글"], 0)
         self.assertEqual(r["부를 것"], {})
         self.assertFalse(os.path.exists(os.path.join(self.out, "stat_watch_new.csv")))
+
+    def test_workflow_saves_state_without_new_items(self):
+        # 새 글이 없는 날(new.csv 없음)에도 상태 파일이 올라가야 다음 날 견줄 수 있다: 워크플로의 git add 줄을 그대로 돌려 본다
+        wf = open(os.path.join(os.path.dirname(__file__), "..", ".github", "workflows", "stat-watch.yml"), encoding="utf-8").read()
+        lines = [x.strip() for x in wf.splitlines() if "git add" in x and not x.strip().startswith("#")]
+        self.assertTrue(lines)
+        os.makedirs(os.path.join(self.d, "data", "_watch"))
+        open(os.path.join(self.d, "data", "_watch", "stat_watch.json"), "w").close()
+        subprocess.run(["git", "init", "-q", self.d], check=True)
+        # GitHub 의 실행 껍데기(bash -e)와 같게. 뒤에 줄이 더 있으니 여기서 멈추지 않는지도 본다
+        r = subprocess.run(["bash", "-e", "-c", "\n".join(lines) + "\necho next"], cwd=self.d, capture_output=True, text=True)
+        self.assertIn("next", r.stdout)
+        staged = subprocess.run(["git", "diff", "--cached", "--name-only"], cwd=self.d, capture_output=True, text=True).stdout
+        self.assertEqual(staged.split(), ["data/_watch/stat_watch.json"])
 
     def test_new_items_are_logged_and_dispatched_once(self):
         self.run_(["R1"], [1], "2026-12-16")
