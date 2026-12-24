@@ -9,7 +9,7 @@
 결과: data/libsta/<연도>/<시도>-<시군구>.csv, data/libsta/by_sigungu.csv(연도·시군구별 도서관 수), meta.json
 이미 받은 (연도, 시군구) 는 건너뛴다(최근 해는 다시 받음). 한 번에 --minutes 분까지.
 """
-import argparse, csv, datetime as dt, json, os, sys, time, urllib.parse, urllib.request
+import argparse, csv, datetime as dt, glob, gzip, json, os, sys, time, urllib.parse, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import culture_api as ca  # noqa: E402
@@ -120,11 +120,128 @@ def check_area(row, province, city):
             raise ValueError("시군구 불일치")
 
 
-def checked(rows, province, city):
-    seen, result = {}, []
-    for row in rows:
+# 2026-12-24: 인천 개편(2026)으로 원천은 새 구 이름으로 묻고 답하지만, 그 해 공표 결과표는 옛 이름이다
+RENAMED = {("인천", "서구"): ("서해구", "검단구"), ("인천", "중구"): ("제물포구", "영종구"), ("인천", "동구"): ("제물포구",)}
+MOVED = {("경북", "군위군"): ("대구", "군위군")}   # 2023-07 편입(2022 결과표는 경북, 원천은 대구로 답함)
+SEJONG = "세종시"
+
+
+def load_ref(year, root=ROOT):
+    """그 해 공표 결과표(data/libsta_ref/tables, 도서관마다 한 줄)에서 도서관코드 → (시도, 시군구, 구분). 없으면 {}.
+    공공도서관 API 답에는 지역 칸이 없고 어린이도서관이 빠져 있어, 소속과 관 수는 이 표로 정한다."""
+    out = {}
+    for name in ("원자료_분석용", "입력데이터"):
+        for p in glob.glob(os.path.join(root, "data", "libsta_ref", "tables", f"{year}_{name}.csv.gz")):
+            try:
+                with gzip.open(p, "rt", encoding="utf-8-sig", newline="") as f:
+                    for r in csv.DictReader(f):
+                        k, s = str(r.get("도서관코드") or "").strip(), str(r.get("지역") or "").strip()
+                        g = (str(r.get("시군구") or "").split() or [""])[0]
+                        if k and s:
+                            out[k] = (SHORT.get(s, s), SEJONG if s.startswith("세종") else g, str(r.get("구분") or "").strip())
+            except (OSError, EOFError, csv.Error, UnicodeDecodeError):
+                return {}
+            if out:
+                return out
+    return out
+
+
+def row_id(row):
+    """도서관을 가리키는 값. 번호 칸이 없는 표(작은도서관 2022, 장애인도서관)는 이름·시군구·개관년도·면적으로."""
+    k = code(row)
+    if k:
+        return k
+    if not str(row.get("도서관명") or "").strip():
+        return ""
+    return "|".join(str(row.get(c) or "").strip() for c in ("도서관명", "시군구", "개관년도", "건물면적"))
+
+
+def misplaced(row, province, city, ref=None):
+    """물은 곳의 도서관이 아니면 까닭('시도 불일치'·'시군구 불일치'), 맞거나 알 수 없으면 ''."""
+    try:
         check_area(row, province, city)
-        key = code(row)
+    except ValueError as e:
+        return str(e)
+    known = (ref or {}).get(code(row))
+    if not known:
+        return ""
+    s, g = MOVED.get(known[:2], known[:2]) if province != known[0] else known[:2]
+    if s != province:
+        return "시도 불일치"
+    if not city or city in (OTHER, g) or city in RENAMED.get((s, g), ()):
+        return ""
+    return "시군구 불일치"
+
+
+def narrow(rows, province, city, ref=None):
+    """물은 곳의 줄만 남긴다 → (남긴 줄, 뺀 줄 수). 2026-12-24: 원천이 시군구를 '들어 있는 글자'로 찾아
+    '서구'에 달서구, '동구'에 남동구, '양주시'에 남양주시가 섞여 온다. 이웃 줄이 섞였다고 그곳 전체를 버리지 않는다."""
+    kept, why = [], []
+    for r in rows:
+        w = misplaced(r, province, city, ref)
+        why.append(w) if w else kept.append(r)
+    if not kept and "시도 불일치" in why:   # 모두 다른 시도 → 빈 곳이 아니라 잘못 온 답
+        raise ValueError("시도 불일치")
+    return kept, len(why)
+
+
+def write_rows(path, rows, cols=None):
+    cols = list(cols or [])
+    for r in rows:
+        cols += [k for k in r if k not in cols]
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=cols); w.writeheader(); w.writerows(rows)
+
+
+def clean_files(directory, ref=None):
+    """앞서 받은 파일에 섞인 이웃 시군구 줄을 뺀다(다시 받지 않음) → 뺀 줄 수.
+    파일은 지우지 않고 머리글만 남긴다: 비공개 묶음은 옛 묶음 위에 겹쳐 담아서, 지우면 옛 파일이 되살아난다."""
+    n = 0
+    for fn in sorted(os.listdir(directory)) if os.path.isdir(directory) else []:
+        if not fn.endswith(".csv") or "-" not in fn:
+            continue
+        s, g = fn[:-4].split("-", 1)
+        p = os.path.join(directory, fn)
+        with open(p, encoding="utf-8-sig", newline="") as f:
+            rd = csv.DictReader(f)
+            rows, cols = list(rd), list(rd.fieldnames or [])
+        if s == "세종" and not g:   # '세종-'(시군구 이름 없음)과 '세종-세종시'에 같은 관이 두 번
+            if not rows:
+                continue
+            q = os.path.join(directory, f"세종-{SEJONG}.csv")
+            have = []
+            if os.path.exists(q):
+                with open(q, encoding="utf-8-sig", newline="") as f:
+                    have = list(csv.DictReader(f))
+            ids = {row_id(r) for r in have}
+            more = [r for r in rows if row_id(r) not in ids]
+            if more:
+                write_rows(q, have + more)
+            write_rows(p, [], cols)
+            n += len(rows) - len(more)
+            continue
+        kept = [r for r in rows if not misplaced(r, s, g, ref)]
+        if len(kept) != len(rows):
+            write_rows(p, kept, cols)
+            n += len(rows) - len(kept)
+    return n
+
+
+def published(ref):
+    """결과표로 센 {(시도, 시군구): {'합계', '일반', '어린이'}}"""
+    out = {}
+    for s, g, kind in ref.values():
+        c = out.setdefault((s, g), {"합계": 0, "일반": 0, "어린이": 0})
+        c["합계"] += 1
+        c["어린이" if "어린이" in kind else "일반"] += 1
+    return out
+
+
+def checked(rows, province, city, ref=None):
+    seen, result = {}, []
+    for row in narrow(rows, province, city, ref)[0]:
+        key = row_id(row)
         if not key:
             raise ValueError("도서관 번호 없음")
         if key in seen:
@@ -137,22 +254,23 @@ def checked(rows, province, city):
 
 
 def counts(directory, year, warnings):
-    # 이전에 저장한 파일도 검사한다. 같은 시도 안에서 소속이 모호하면 한 번만 미확인으로 센다.
+    # 이전에 저장한 파일을 센다(clean_files 로 이웃 줄을 뺀 뒤). 같은 도서관은 한 번만.
+    #   2026-12-24: 지역이 안 맞는 줄 하나에 집계 전체가 멈춰 meta 도 못 썼다 → 그 줄만 빼고 센다.
     totals, locations = {}, {}
     for fn in sorted(os.listdir(directory)):
         if not fn.endswith(".csv") or "-" not in fn:
             continue
         s, g = fn[:-4].split("-", 1)
-        totals[s, g] = 0
+        if g:
+            totals[s, g] = 0
         with open(os.path.join(directory, fn), encoding="utf-8-sig") as f:
             for row in csv.DictReader(f):
-                try:
-                    check_area(row, s, g)
-                except ValueError as e:
-                    raise ValueError(f"{year} {fn} 지역 재수집 필요") from e
-                key = code(row)
+                if misplaced(row, s, g):
+                    warnings["지역 안 맞아 뺌"] = warnings.get("지역 안 맞아 뺌", 0) + 1
+                    continue
+                key = row_id(row)
                 if not key:
-                    totals[s, g] += 1
+                    totals[s, g] = totals.get((s, g), 0) + 1
                     warnings["번호 없음"] += 1
                     continue
                 places = locations.setdefault(key, set())
@@ -160,14 +278,15 @@ def counts(directory, year, warnings):
                     warnings["중복 행"] += 1
                 places.add((s, g))
     for places in locations.values():
-        if len({s for s, g in places}) > 1:
-            raise ValueError(f"{year} 같은 도서관 번호가 여러 시도에 있어 재확인 필요")
-        s = next(iter(places))[0]
-        cities = {g for _, g in places if g != OTHER}
-        g = next(iter(cities)) if len(cities) == 1 else OTHER
-        if len(cities) > 1:
+        sure = {(s, g) for s, g in places if g != OTHER} or places
+        # '서구'와 '달서구' 두 파일에 있으면 더 긴 이름 쪽(짧은 이름으로 물을 때만 딸려 온다)
+        sure = {(s, g) for s, g in sure if not any(s == s2 and g != g2 and g in g2 for s2, g2 in sure)}
+        if len(sure) == 1:
+            at = next(iter(sure))
+        else:
             warnings["시군구 충돌"] += 1
-        totals[s, g] = totals.get((s, g), 0) + 1
+            at = (min(s for s, _ in sure), OTHER)
+        totals[at] = totals.get(at, 0) + 1
     return sorted(totals.items())
 
 
@@ -179,7 +298,7 @@ def places(root=ROOT):
             seen.append((s, g))
     for r in (csv.DictReader(open(p, encoding="utf-8-sig")) if os.path.exists(p) else []):
         s, g = SHORT.get(r["시도"]), r["시군구"].split(" ")[0]
-        if s and (s, g) not in seen and g != r["시도"]:
+        if s and g and (s, g) not in seen and g != r["시도"]:
             seen.append((s, g))
     return seen
 
@@ -214,6 +333,15 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
     except (OSError, ValueError):
         tried = {}
 
+    # 2026-12-24: 공공도서관은 그 해 공표 결과표로 소속을 가린다(답에 지역 칸이 없음). 앞서 받은 파일의 이웃 줄부터 뺀다
+    refs = {y: load_ref(y, root) for y in years} if kind == "public" else {}
+    mixed = {}
+    for y in years:
+        n = clean_files(os.path.join(out, str(y)), refs.get(y))
+        if n:
+            mixed[str(y)] = n
+            log(f"{y} {label}: 이웃 시군구·겹친 줄 {n} 뺌")
+
     def fresh_empty(t):
         return t and t[0] == "빈 곳" and (today - dt.date.fromisoformat(t[1])).days < 30
     cities = {}
@@ -247,6 +375,8 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
         if (y, s) in names and names[(y, s)] is None:
             raise ProvinceEmpty()
         nm = names.get((y, s), s)
+        if s == "세종":   # 공공은 '세종시'로 물으면 0관, 시군구 없이 물어야 나온다
+            g = ""
         rows = stat(y, nm, g, get=get, gubun=gubun)
         if rows or (y, s) in names or s not in LONG:
             if rows:
@@ -315,7 +445,7 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
             blocked[y] = blocked.get(y, 0) + 1
             continue
         try:
-            rows = checked(fetch(y, s, g), s, g)
+            rows = checked(fetch(y, s, g), s, g, refs.get(y))
         except OutOfTime:
             break
         except ProvinceEmpty:
@@ -332,13 +462,7 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
             continue
         tried.pop(k, None)
         done_new += 0 if os.path.exists(p) else 1
-        rows = [clean(r) for r in rows]
-        cols = []
-        for r in rows:
-            cols += [k for k in r if k not in cols]
-        os.makedirs(os.path.dirname(p), exist_ok=True)
-        with open(p, "w", encoding="utf-8-sig", newline="") as f:
-            w = csv.DictWriter(f, fieldnames=cols); w.writeheader(); w.writerows(rows)
+        write_rows(p, [clean(r) for r in rows])
         done += 1
         time.sleep(0.4)
     for y, n in blocked.items():
@@ -354,7 +478,7 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
             continue
         for s in sorted({a for a, _ in pl}):
             try:
-                allrows = checked(prov_rows(y, s), s, "")
+                allrows = checked(prov_rows(y, s), s, "", refs.get(y))
             except OutOfTime:
                 break
             except Exception as e:  # noqa: BLE001
@@ -366,21 +490,16 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
                 for fn in os.listdir(d):
                     if fn.startswith(s + "-") and not fn.endswith(OTHER + ".csv"):
                         with open(os.path.join(d, fn), encoding="utf-8-sig") as f:
-                            have_codes.update(code(r) for r in csv.DictReader(f) if code(r))
-            rest = [clean(r) for r in allrows if code(r) not in have_codes]
+                            have_codes.update(row_id(r) for r in csv.DictReader(f) if row_id(r))
+            rest = [clean(r) for r in allrows if row_id(r) not in have_codes]
             op = os.path.join(d, f"{s}-{OTHER}.csv")
             if rest:
-                cols = []
-                for r in rest:
-                    cols += [k for k in r if k not in cols]
-                os.makedirs(d, exist_ok=True)
-                with open(op, "w", encoding="utf-8-sig", newline="") as f:
-                    w = csv.DictWriter(f, fieldnames=cols); w.writeheader(); w.writerows(rest)
+                write_rows(op, rest)
             elif not allrows and (have_codes or os.path.exists(op)):
                 fails.append(f"{y} {s} (시도 전체): 빈 응답, 기존 자료 유지")
                 continue
             elif os.path.exists(op):
-                os.remove(op)
+                write_rows(op, [], ["libCode"])   # 지우면 비공개 묶음에서 옛 파일이 되살아난다
             totals.setdefault(str(y), {})[s] = len(allrows)
             time.sleep(0.4)
         # 2026-12-23: 장애인도서관 2022·2025 는 시도 17곳 전체를 물어도 모두 0관(2023·2024 는 31관)인데, 긴 이름이 있는 여덟 도만
@@ -394,13 +513,28 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
         json.dump(tried, f, ensure_ascii=False, indent=0, sort_keys=True)
     # 집계: 연도·시군구별 도서관 수
     warnings = {"번호 없음": 0, "중복 행": 0, "시군구 충돌": 0}
-    agg = []
+    agg, tab = [], {}
     for y in sorted(os.listdir(out)) if os.path.isdir(out) else []:
         d = os.path.join(out, y)
         if not (os.path.isdir(d) and y.isdigit()):
             continue
+        ref = refs.get(int(y)) if int(y) in refs else (load_ref(y, root) if kind == "public" else {})
+        if ref:   # 공표 결과표로 센다(어린이도서관 포함)
+            codes = set()
+            for fn in os.listdir(d):
+                if fn.endswith(".csv"):
+                    with open(os.path.join(d, fn), encoding="utf-8-sig") as f:
+                        codes.update(code(r) for r in csv.DictReader(f) if code(r))
+            by = published(ref)
+            for (s, g), c in sorted(by.items()):
+                for item, k in ((f"{label} 수(국가도서관통계)", "합계"), ("공공도서관 가운데 일반", "일반"), ("공공도서관 가운데 어린이도서관", "어린이")):
+                    agg.append({"연도": y, "시도": s, "시군구": g, "항목": item, "값": c[k], "기준일": f"{y}년 실적"})
+            tab[y] = {k: sum(c[k] for c in by.values()) for k in ("합계", "일반", "어린이")}
+            tab[y]["도서관별 파일(API)에 없는 일반도서관"] = sum(1 for k, v in ref.items() if "어린이" not in v[2] and k not in codes)
+            tab[y]["도서관별 파일(API)에만 있는 관"] = len(codes - set(ref))
+            continue
         for ((s, g), n) in counts(d, y, warnings):
-            agg.append({"연도": y, "시도": s, "시군구": g, "항목": f"{label} 수(국가도서관통계)", "값": n, "기준일": f"{y}년 실적"})
+            agg.append({"연도": y, "시도": s, "시군구": g, "항목": f"{label} 수({'어린이도서관 뺌, ' if kind == 'public' else ''}국가도서관통계)", "값": n, "기준일": f"{y}년 실적"})
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, "by_sigungu.csv"), "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=["연도", "시도", "시군구", "항목", "값", "기준일"]); w.writeheader(); w.writerows(agg)
@@ -446,6 +580,15 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
             "공표 관 수(대조용)": PUBLISHED if kind == "public" else {},
             "뺀 칸(더)": list(drop),
             "참고": f"시군구를 알 수 없는 도서관은 <시도>-{OTHER}.csv 에 있음"}
+    if mixed:
+        meta["이번에 뺀 이웃 시군구·겹친 줄"] = mixed
+    if kind == "public":
+        lost = [y for y in have_years if str(y) not in tab]
+        meta["결과표로 센 관 수"] = tab
+        meta["세는 법"] = ("by_sigungu.csv 의 관 수는 그 해 공표 결과표(data/libsta_ref)를 도서관코드로 센 것(일반+어린이, 시군구는 그 해 이름: 인천은 중구·동구·서구). "
+                        "도서관별 파일(<연도>/)은 API 답이라 어린이도서관이 없다. 어린이도서관의 도서관별 값은 결과표에서 본다")
+        if lost:
+            meta["상태"] = "일부(어린이도서관 빠짐: " + "·".join(map(str, lost)) + "년 결과표 없음) / " + meta["상태"]
     with open(os.path.join(out, "meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=1)
     log(json.dumps({k: meta[k] for k in ("받은 (연도,시군구)", "전체 (연도,시군구)", "이번에 받음", "이번에 새로 받음", "자료 없음", "남은 (연도,시군구)", "상태")}, ensure_ascii=False), "실패", len(fails))
