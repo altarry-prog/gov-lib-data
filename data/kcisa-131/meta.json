@@ -53,7 +53,7 @@
  "비공개로 옮김": {
   "곳": "culture-research(비공개) Release from-public",
   "파일": "data_kcisa-131.tar.gz",
-  "날짜": "2026-12-23",
+  "날짜": "2026-12-24",
   "뺀 파일": [
    "by_sigungu.csv",
    "list.csv",
@@ -63,8 +63,8 @@
   "까닭": "이용조건이 애매해 공개 저장소에 두지 않음(2026-12-07 사용자 결정)"
  },
  "마지막 실패": {
-  "날짜": "2026-12-23",
+  "날짜": "2026-12-24",
   "상태": "실패",
-  "비고": "https://api.kcisa.kr/openapi/service/rest/meta/NFMphot: 849쪽에서 끊김: The read operation timed out"
+  "비고": "https://api.kcisa.kr/openapi/service/rest/meta/NFMphot: 891쪽에서 끊김: The read operation timed out / 건너뛴 쪽 849,850,851,852,853,854,855,856,857,858,859,860,861,862,863,864,865,866,867,868 외 22"
  }
 }
