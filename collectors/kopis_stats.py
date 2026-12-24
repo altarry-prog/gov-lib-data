@@ -10,7 +10,14 @@ import xml.etree.ElementTree as ET
 BASE = "http://www.kopis.or.kr/openApi/restful/"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "kopis")
 NAMES = {"prfprocnt": "공연건수", "prfdtcnt": "상연횟수", "amount": "매출액", "nmrs": "예매수", "totnmrs": "총티켓판매수",
-         "seatcnt": "좌석수", "prfcnt": "개막편수", "nmrcancl": "취소수", "fcltycnt": "공연시설수", "area": "지역", "cate": "장르"}
+         "seatcnt": "좌석수", "prfcnt": "개막편수", "nmrcancl": "취소수", "fcltycnt": "공연시설수", "prfplccnt": "공연장수", "area": "지역", "cate": "장르"}
+
+# 2026-12-24: 지역 표에 시도 줄과 그것을 묶은 줄(경기/인천·경상도…)·합계 줄이 함께 와서, 그대로 더하면 세 번 센다 → '지역 구분' 칸으로 가른다
+GROUPS = {"경기/인천", "경상도", "전라도", "충청도"}
+
+
+def area_kind(name):
+    return "합계" if name == "합계" else "묶음" if name in GROUPS or "/" in name else "시도"
 
 
 def fetch(op, key, st, ed, get=None, tries=3):
@@ -72,6 +79,11 @@ def run(out=OUT, key=None, start=(2020, 1), today=None, get=None, log=print):
                 continue
             rows += [{"연월": ym, **g} for g in got]
             time.sleep(0.3)
+        for r in rows:   # 앞서 받은 줄도 칸 이름을 맞춘다
+            if "prfplccnt" in r:
+                r["공연장수"] = r.pop("prfplccnt") or r.get("공연장수", "")
+            if kind == "지역":
+                r["지역 구분"] = area_kind(r.get("지역", ""))
         cols = ["연월", kind] + sorted({k for r in rows for k in r} - {"연월", kind})
         rows.sort(key=lambda r: (r["연월"], r.get(kind, "")))
         with open(p, "w", encoding="utf-8-sig", newline="") as f:
@@ -81,7 +93,9 @@ def run(out=OUT, key=None, start=(2020, 1), today=None, get=None, log=print):
         log(fn, res[fn]["줄"], "줄", res[fn]["달"], "달", "실패", len(fails))
     meta = {"자료": "KOPIS 공연 통계(지역별·장르별, 월별)", "원천": "https://www.kopis.or.kr/por/cs/openapi/openApiInfo.do", "호출": [BASE + "prfstsArea", BASE + "prfstsCate"],
             "수집일": today.isoformat(), "기준일": f"{end[0]}-{end[1]:02d}까지 월별(최근 2달은 다시 받아 고침)", "이용조건": "KOPIS 오픈API 이용약관(출처: 공연예술통합전산망 KOPIS 표시)",
-            "상태": "일부" if any(v["실패"] for v in res.values()) else "성공", "결과": res, "칸 뜻": NAMES}
+            "상태": "일부" if any(v["실패"] for v in res.values()) else "성공", "결과": res, "칸 뜻": NAMES,
+            "더할 때": "area_monthly.csv 는 '지역 구분'이 '시도'인 줄만 더한다('묶음'은 시도를 묶은 줄, '합계'는 전국). 강원도·제주도는 묶음과 시도가 같아 한 줄뿐이라 시도로 둔다",
+            "미확인": "공연장수(prfplccnt)는 칸 이름으로 본 뜻, 원천 명세와는 아직 대조 안 함"}
     with open(os.path.join(out, "meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=1)
     return meta

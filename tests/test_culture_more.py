@@ -20,6 +20,24 @@ class TKopis(unittest.TestCase):
             self.assertEqual(len(calls) - n, 4)                               # 최근 2달 × 2종만 다시
             self.assertNotIn("SECRET", open(os.path.join(d, "meta.json"), encoding="utf-8").read())
 
+    def test_area_kind_and_old_rows(self):
+        """2026-12-24: 묶음·합계 줄을 시도와 가르고, 앞서 받은 줄의 prfplccnt 칸도 이름을 바꾼다. 망 오류가 나도 앞선 줄은 남는다"""
+        def dead(u):
+            raise OSError("timed out")
+        slept, K.time.sleep = K.time.sleep, lambda *a: None
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                p = os.path.join(d, "area_monthly.csv")
+                with open(p, "w", encoding="utf-8-sig") as f:
+                    f.write("연월,지역,prfplccnt\n2026-07,경기/인천,9\n2026-07,경기,5\n2026-07,강원도,1\n2026-07,합계,10\n")
+                m = K.run(d, key="S", start=(2026, 7), today=dt.date(2026, 11, 30), get=dead, log=lambda *a: None)
+                with open(p, encoding="utf-8-sig") as f:
+                    got = {r["지역"]: (r["지역 구분"], r["공연장수"]) for r in csv.DictReader(f)}
+                self.assertEqual(got, {"경기/인천": ("묶음", "9"), "경기": ("시도", "5"), "강원도": ("시도", "1"), "합계": ("합계", "10")})
+                self.assertEqual(m["상태"], "일부")
+        finally:
+            K.time.sleep = slept
+
 
 class TLibsta(unittest.TestCase):
     def test_run(self):
