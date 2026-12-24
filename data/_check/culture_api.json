@@ -1,5 +1,5 @@
 {
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "결과": {
     "chongram-lib": "성공 1296건 1296/1296건 / pblshYr=2025",
     "chongram-natlib": "성공 4건 4/4건 / pblshYr=2025",
@@ -24,7 +24,7 @@
     "reading-rooms": "성공 235건 235/235건",
     "tour-culture-venues": "성공 2832건 2832/2832건",
     "tour-festivals": "성공 889건 889/889건",
-    "tour-visitors": "성공 3228건 3228/3228건",
+    "tour-visitors": "성공 24210건 41157/41157건",
     "seoul-libraries": "실패(앞선 정리본 유지) 217건 217/217건",
     "kopis-venues": "성공 4333건 ",
     "indie-bookstores": "성공 327건 327/327건",
