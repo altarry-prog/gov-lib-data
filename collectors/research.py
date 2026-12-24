@@ -32,6 +32,8 @@ import api_catalog as ac  # noqa: E402  목록개방현황 읽기를 같이 쓴�
 OUT = "data/research"
 NAME = re.compile(r"연구용역|정책연구|연구과제|학술용역|연구보고서|용역\s*(현황|목록|결과)")
 TITLE = re.compile(r"과제명|연구과제|용역명|사업명|보고서명|연구명|제목|과제|title", re.I)
+REAL_TITLE = re.compile(r"(과제|보고서|용역|연구|과업)명|제목|title|^(연구)?과제$", re.I)
+NOT_TITLE = re.compile(r"번호|코드|구분|분류|유형|여부|일자|기간|연도|년도|상태")
 YEAR = re.compile(r"연도|년도|발행|시작|계약일|착수|종료|완료|등록일|일자|기간|year|date", re.I)
 AMOUNT = re.compile(r"금액|용역비|계약금|연구비|예산|사업비", re.I)
 PERFORMER = re.compile(r"수행기관|연구기관|계약상대|용역사|업체|수행처|연구수행", re.I)
@@ -122,6 +124,37 @@ def pick(cols, pat, exclude=None):
     return None
 
 
+def title_col(cols):
+    """과제명 칸: 이름이 뚜렷한 칸(과제명·보고서명·제목…) → 사업명 따위 → 번호·구분 칸 차례. 2026-12-24: '과제번호'·'사업명' 칸이
+    먼저 나오는 자료(15121462·15086073)에서 번호·기관 이름이 과제명으로 들어갔다."""
+    best = None
+    for i, c in enumerate(cols):
+        c = (c or "").strip()
+        if not TITLE.search(c) or PERSON.search(c):
+            continue
+        rank = 2 if NOT_TITLE.search(c) else 0 if REAL_TITLE.search(c) else 1
+        if best is None or rank < best[0]:
+            best = (rank, i)
+    return best[1] if best else None
+
+
+def merge_same(rows):
+    """모든 칸이 같은 줄은 하나로 하고 '같은 줄'에 몇 줄이었는지 적는다(빼 버린 이름·참여자 칸만 다른 줄들). 앞 판에서 지킨 줄의 수도 더한다."""
+    out, at = [], {}
+    for r in rows:
+        k = tuple(str(r.get(c) or "") for c in PROJ_COLS)
+        try:
+            n = max(1, int(r.get(SAME) or 1))
+        except (TypeError, ValueError):
+            n = 1
+        if k in at:
+            at[k][SAME] += n
+        else:
+            at[k] = dict(r, **{SAME: n})
+            out.append(at[k])
+    return out
+
+
 def year_of(v):
     m = re.search(r"(19[89]\d|20[0-4]\d)", v or "")
     return m.group(1) if m else ""
@@ -138,7 +171,7 @@ def normalize(table, org, pk):
         return [], {}
     h = header_index(table)
     cols = [c.strip() for c in table[h]]
-    it = pick(cols, TITLE, PERSON)
+    it = title_col(cols)
     if it is None:
         return [], {"제목칸": None, "칸": cols[:12]}
     iy = pick(cols, YEAR, PERSON)
@@ -222,6 +255,8 @@ def kind_of(b):
 
 
 # ---------- 앞서 받은 줄 지키기(2026-12-23, council_minutes 도 같이 씀) ----------
+SAME = "같은 줄"
+PROJ_COLS = ["원천pk", "발주기관", "발주부서", "과제명", "연도", "금액(원)", "수행기관", "분야", "원천"]
 SRC_COLS = ["원천pk", "발주기관", "목록명", "유형", "확장자", "수정일", "원천", "분야(자료명)", "받은 줄", "상태", "비고", "받은 날"]
 AGAIN_SEC = 600
 KEPT = "앞서 받음"
@@ -339,18 +374,19 @@ def run(root=".", key=None, get=http_get, post=http_post, today=None, limit=None
             axes = culture_axes(p["발주기관"]) or ["문화 기관 발주"]
         p["분야"] = " / ".join(axes)
         p["원천"] = src.get("원천", "")
+    raw_n = sum(max(1, int(p.get(SAME) or 1)) for p in projects)
+    projects = merge_same(projects)
     culture = [p for p in projects if p["분야"]]
     os.makedirs(os.path.join(root, OUT), exist_ok=True)
     write(os.path.join(root, OUT, "sources.csv"), srcs, SRC_COLS)
-    write(os.path.join(root, OUT, "projects.csv"), projects,
-          ["원천pk", "발주기관", "발주부서", "과제명", "연도", "금액(원)", "수행기관", "분야", "원천"])
-    write(os.path.join(root, OUT, "culture.csv"), culture,
-          ["원천pk", "발주기관", "발주부서", "과제명", "연도", "금액(원)", "수행기관", "분야", "원천"])
+    write(os.path.join(root, OUT, "projects.csv"), projects, PROJ_COLS + [SAME])
+    write(os.path.join(root, OUT, "culture.csv"), culture, PROJ_COLS + [SAME])
     meta = {"자료": "공개된 정책연구용역 목록(공공데이터포털에 기관이 올린 연구용역 현황·연구보고서 자료)",
             "원천": ac.SRC, "찾는 법": "목록개방현황 목록명에 " + NAME.pattern, "수집일": today, "기준일": "자료마다 원천 수정일(sources.csv)",
             "이용조건": "각 원천 자료 화면의 이용허락범위(공공데이터포털 목록 칸은 비어 있어 미확인)", "상태": "일부" if any(s["상태"] == "실패" or is_kept(s) for s in srcs) else "성공",
-            "찾은 자료": len(srcs), "받은 자료": sum(s["상태"] == "성공" for s in srcs), "앞서 받은 자료": kept, "과제": len(projects), "문화 분야 과제": len(culture),
-            "뺀 칸": "책임연구원·저자·담당자 이름, 전화·이메일", "한계": "프리즘(중앙부처 정책연구)·지자체 누리집 공개분은 아직 포함 안 됨"}
+            "찾은 자료": len(srcs), "받은 자료": sum(s["상태"] == "성공" for s in srcs), "앞서 받은 자료": kept, "과제": len(projects), "원천 줄(겹침 포함)": raw_n, "문화 분야 과제": len(culture),
+            "뺀 칸": "책임연구원·저자·담당자 이름, 전화·이메일", "겹친 줄": f"모든 칸이 같은 줄은 하나로 합치고 '{SAME}' 칸에 몇 줄이었는지 적음(2026-12-24). 기관에 따라 과제가 아니라 논문·특허마다 한 줄인 자료도 있어 '과제'는 대략값",
+            "한계": "프리즘(중앙부처 정책연구)은 이 표가 아니라 prism.csv 에, 시도 연구원 보고서는 하위 폴더에 따로 있음"}
     with open(os.path.join(root, OUT, "meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=1)
     log(json.dumps({k: meta[k] for k in ("찾은 자료", "받은 자료", "앞서 받은 자료", "과제", "문화 분야 과제", "상태")}, ensure_ascii=False))

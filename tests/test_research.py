@@ -98,6 +98,31 @@ class T(unittest.TestCase):
             m = R.run(d, get=fake, post=fpost, rows=[], today="2026-12-25", delay=0, log=quiet)   # 목록이 비어 와도 줄을 잃지 않는다
             self.assertEqual((m["과제"], m["앞서 받은 자료"]), (len(before), 2))
 
+    def test_title_column_not_number_or_org(self):
+        """2026-12-24: 과제번호·사업명 칸이 앞에 있어도 과제명 칸을 고른다. 번호뿐이면 번호라도(줄을 잃지 않게)"""
+        for cols, want in ((["과제번호", "연구과제명", "연구원"], 1), (["사업명", "과제명(국문)"], 1), (["과제구분", "제목"], 1), (["번호", "사업명"], 1),
+                           (["국문과제명", "영문과제명"], 0), (["연구단", "과제번호"], 1), (["연구과제", "기간"], 0), (["책임연구원"], None)):
+            self.assertEqual(R.title_col(cols), want, cols)
+        out, used = R.normalize([["과제번호", "과제명"], ["R-0001", "도서관 이용 연구"]], "가", "9")
+        self.assertEqual((out[0]["과제명"], used["제목칸"]), ("도서관 이용 연구", "과제명"))
+
+    def test_same_rows_merged_with_count(self):
+        """똑같은 줄 10,579 — 하나로 합치고 몇 줄이었는지 적는다. 이튿날 접속이 안 돼 앞 판을 지켜도 수가 그대로다"""
+        r = {"원천pk": "1", "과제명": "가 연구", "연도": "2024"}
+        got = R.merge_same([dict(r), dict(r), dict(r, 연도="2025"), dict(r, **{R.SAME: "3"})])
+        self.assertEqual([(x["연도"], x[R.SAME]) for x in got], [("2024", 5), ("2025", 1)])
+        with tempfile.TemporaryDirectory() as d:
+            R.run(d, get=fake, post=fpost, rows=LIST, today="2026-12-24", delay=0, log=lambda *a: None)
+            p = os.path.join(d, R.OUT, "projects.csv")
+            old = self._read(d, "projects.csv")
+            R.write(p, [dict(x, **{R.SAME: 4}) for x in old])
+
+            def dead(url, timeout=0):
+                raise OSError("timed out")
+            m = R.run(d, get=dead, post=fpost, rows=LIST, today="2026-12-25", delay=0, log=lambda *a: None)
+            self.assertEqual((m["과제"], m["원천 줄(겹침 포함)"]), (len(old), 4 * len(old)))
+            self.assertEqual({x[R.SAME] for x in self._read(d, "projects.csv")}, {"4"})
+
     def test_failed_source_asked_again(self):
         seen = []
 
