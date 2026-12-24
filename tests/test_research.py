@@ -123,6 +123,26 @@ class T(unittest.TestCase):
             self.assertEqual((m["과제"], m["원천 줄(겹침 포함)"]), (len(old), 4 * len(old)))
             self.assertEqual({x[R.SAME] for x in self._read(d, "projects.csv")}, {"4"})
 
+    def test_slow_portal_stops_at_budget_and_keeps_rows(self):
+        """2026-12-24: 포털이 느린 날 3시간 한도에 걸려 다 잃음 → 예산이 다 되면 멈추고 앞 판의 줄을 지킨다. 다음에는 오래된 원천부터"""
+        quiet = lambda *a: None
+        with tempfile.TemporaryDirectory() as d:
+            R.run(d, get=fake, post=fpost, rows=LIST, today="2026-12-21", delay=0, log=quiet)
+            before = len(self._read(d, "projects.csv"))
+            clock, old = [0], R.time.time
+
+            def slow(url, timeout=0):
+                clock[0] += 90
+                raise OSError("timed out")
+            R.time.time = lambda: clock[0]
+            try:
+                m = R.run(d, get=slow, post=fpost, rows=LIST, today="2026-12-22", delay=0, log=quiet, budget=60)
+            finally:
+                R.time.time = old
+            src = {r["원천pk"]: r for r in self._read(d, "sources.csv")}
+            self.assertEqual((m["과제"], m["상태"]), (before, "일부"))
+            self.assertTrue(any("미룸" in r["비고"] for r in src.values()))
+
     def test_failed_source_asked_again(self):
         seen = []
 
