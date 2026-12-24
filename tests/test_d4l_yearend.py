@@ -103,6 +103,31 @@ class T(unittest.TestCase):
             self.assertNotIn("원미구", body)
             self.assertNotIn("광명", body)
 
+    def test_monthly_finds_empty_months(self):
+        """2026-12-24: '성공'인데 부천 1~5월 대출이 거의 없었다 → 달마다 물어 빈 달을 상태에 적는다. 망 오류가 나도 끝까지, 다음에 이어받는다"""
+        bad = [True]
+
+        def get(u, timeout=60):
+            q = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(u).query))
+            if "libSrch" in u and "ByLib" not in u:
+                return json.dumps({"response": {"libs": []}})
+            if bad[0] and q["startDt"] == "2026-07-01" and q["endDt"] == "2026-07-31" and "region" not in q:
+                raise OSError("timed out")
+            mon = int(q["startDt"][5:7])
+            n = 1000 if "region" not in q else (0 if q["startDt"] == q["startDt"][:8] + "01" and mon <= 5 and q["startDt"].startswith("2026") else 10)
+            return json.dumps({"response": {"docs": [{"doc": {"loan_count": str(n), "isbn13": "1"}}] if n else []}})
+        with tempfile.TemporaryDirectory() as d:
+            kw = dict(out=d, key="KEYX", year=2026, last_month=11, get=get, log=lambda *a: None, wait=0, monthly=True)
+            m = Y.run(**kw)
+            self.assertEqual((m["실패"], m["남은 조합"]), (1, 1))
+            self.assertEqual(m["달별 점검"]["부천이 지나치게 적은 달"], [f"2026-0{i}" for i in range(1, 6)])
+            self.assertTrue(m["상태"].startswith("일부(부천 대출이 비어 보이는 달 5"))
+            bad[0] = False
+            m = Y.run(**kw)
+            self.assertEqual((m["이번 호출"], m["남은 조합"], m["달별 점검"]["견준 달"]), (1, 0, 11))
+            self.assertNotIn("1000", json.dumps(m, ensure_ascii=False))   # 공개 쪽 meta 에 집계 값이 없다
+        self.assertEqual(Y.thin_months([{"범위": s, "달": f"2026-{i:02d}", "상위 대출 합": v} for s, v in (("부천", 5), ("전국", 100)) for i in range(1, 12)]), [])
+
 
 if __name__ == "__main__":
     unittest.main()
