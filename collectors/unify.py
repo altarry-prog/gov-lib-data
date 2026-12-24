@@ -299,6 +299,21 @@ def private_folders(root, conf):
     return (set(conf.get("더 옮길 자료") or []) | set(P.targets(root))) - big
 
 
+def drop_gu(rows):
+    """시 전체 줄이 있으면 그 시의 일반구 줄을 뺀다(같은 항목·기준일일 때만). 방문자 수처럼 시 줄이 구 줄을 이미 품은 자료에만 쓴다
+    (catalog/meta_fill.json '구 줄 빼기'). norm_sgg 가 '부천시 원미구'를 부천시로 묶어 부천시가 네 줄이 되던 것(2026-12-25)."""
+    key = lambda r, sgg: (norm_sido(r.get("시도")), sgg, r.get("항목"), r.get("기준일") or r.get("연도"))
+    name = lambda r: re.sub(r"\s+", " ", (r.get("시군구") or "").strip())
+    city = {key(r, name(r)) for r in rows if r.get("값")}
+    out = []
+    for r in rows:
+        t = name(r).split(" ")
+        if len(t) == 2 and t[0].endswith("시") and t[1].endswith("구") and key(r, t[0]) in city:
+            continue
+        out.append(r)
+    return out
+
+
 def keep_out(repo, folder, meta, private, conf):
     if repo == "gov-lib-data" and folder in private:
         return True
@@ -356,7 +371,12 @@ def gather(sources, codes, today, refresh=None, now=None, fill=None, root=ROOT):
             if re.search(r"제\s*[34]\s*유형|변경\s*금지", str(lic or "")):   # 2026-12-07 H27: 변경금지 자료는 합친 표(2차 저작물)에 넣지 않는다
                 continue
             secret = keep_out(repo, folder, m, private, conf)
-            for r in csv.DictReader(open(bs, encoding="utf-8-sig")):
+            with open(bs, encoding="utf-8-sig") as f:
+                rows = list(csv.DictReader(f))
+            if fl.get("구 줄 빼기"):
+                rows = drop_gu(rows)
+            item_col = fl.get("항목 칸", "")   # 2026-12-25: 항목 이름이 다른 칸(지표·종목)에 있는 자료
+            for r in rows:
                 sido = norm_sido(r.get("시도"))
                 sgg = norm_sgg(sido, r.get("시군구"))
                 if not sido or sido in ("(미상)",) or not r.get("값"):
@@ -370,7 +390,7 @@ def gather(sources, codes, today, refresh=None, now=None, fill=None, root=ROOT):
                 else:
                     unmatched[(sido, sgg)] = unmatched.get((sido, sgg), 0) + 1
                 long.append({"저장소": repo, "자료id": name, "자료": title, "시도": sido, "시군구": sgg, "시군구코드": code,
-                             "항목": r.get("항목") or title, "값": r.get("값"), "기준일": r.get("기준일") or r.get("연도") or basis,
+                             "항목": r.get("항목") or r.get(item_col) or title, "값": r.get("값"), "기준일": r.get("기준일") or r.get("연도") or basis,
                              "수집일": got, "이용조건": lic or "미확인", "원천": src})
     for row, m, cols, unit, name in work:   # 코드 붙은 줄을 다 센 뒤 공간 단위를 정한다(묶음 하위는 한 표에 안 들어가 0)
         in_table = row["폴더"].count("/") == 1
