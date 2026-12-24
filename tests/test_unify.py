@@ -34,6 +34,29 @@ class T(unittest.TestCase):
             self.assertIn("도서관·독서", open(os.path.join(root, "catalog/coverage.md"), encoding="utf-8").read())
 
 
+class TGuRows(unittest.TestCase):
+    """2026-12-25: 시 전체 줄과 구 줄이 함께 있는 자료, 항목 이름이 다른 칸에 있는 자료."""
+
+    def test_city_row_only_and_item_column(self):
+        with tempfile.TemporaryDirectory() as root:
+            w(os.path.join(root, "data/population/by_sigungu.csv"),
+              "시도,시군구,행정기관코드,총인구\n경기도,부천시,4119000000,5\n경기도,고양시,4128000000,5\n")
+            w(os.path.join(root, "data/population/meta.json"), json.dumps({"기준연월": "202609"}))
+            body = "시도,시군구,값\n경기도,부천시,10\n경기도,부천시 원미구,7\n경기도,부천시 소사구,6\n경기도,고양시 덕양구,3\n경기도,고양시 일산동구,4\n"
+            for n in ("visit", "count"):
+                w(os.path.join(root, f"data/{n}/by_sigungu.csv"), body)
+                w(os.path.join(root, f"data/{n}/meta.json"), json.dumps({"자료": n}))
+            w(os.path.join(root, "data/ind/by_sigungu.csv"), "시도,시군구,지표,값\n경기도,부천시,관 수,2\n경기도,부천시,좌석 수,9\n")
+            w(os.path.join(root, "data/ind/meta.json"), json.dumps({"자료": "숫자 표"}))
+            w(os.path.join(root, "catalog/meta_fill.json"), json.dumps({"폴더": {"visit": {"구 줄 빼기": True}, "ind": {"항목 칸": "지표"}}}))
+            U.run(root, today="2026-12-25", log=lambda *a: None)
+            rows = list(csv.DictReader(open(os.path.join(root, "data/unified/by_sigungu.csv"), encoding="utf-8-sig")))
+            got = lambda n: [(r["시군구"], r["값"]) for r in rows if r["자료id"] == n]
+            self.assertEqual(got("visit"), [("부천시", "10"), ("고양시", "3"), ("고양시", "4")])   # 시 줄이 없는 고양은 구 줄을 그대로
+            self.assertEqual(len(got("count")), 5)   # 규칙이 없는 자료는 그대로(시·구 줄을 더해야 하는 수)
+            self.assertEqual({r["항목"]: r["값"] for r in rows if r["자료id"] == "ind"}, {"관 수": "2", "좌석 수": "9"})
+
+
 class TPrivate(unittest.TestCase):
     """2026-12-23 H42: 비공개 판정 자료의 값은 공개 시군구 표에 들어가지 않는다(값은 지어낸 것)."""
 
