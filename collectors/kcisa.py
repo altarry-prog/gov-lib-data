@@ -92,15 +92,9 @@ def is_big(aid, root=ROOT):
         return False
 
 
-def patient_get(url, timeout=60, tries=5, wait=30):
-    """큰 자료용: 429(요청 과다)·5xx·끊김이면 30·60·90·120초 쉬었다 다시."""
-    for i in range(tries):
-        try:
-            return quick_get(url, timeout=timeout)
-        except Exception:  # noqa: BLE001
-            if i == tries - 1:
-                raise
-            time.sleep(wait * (i + 1))
+def patient_get(url):
+    """큰 자료용: 시간 초과면 60·120·180·240초로 늘려 다시, 429(요청 과다)·5xx 면 30·60·90·120초 쉬었다 다시(culture_api.slow_get)."""
+    return ca.slow_get(url, get=quick_get)
 
 
 def big_targets(check=None):

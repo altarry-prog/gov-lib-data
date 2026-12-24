@@ -1,5 +1,5 @@
 """2026-12-16: kcisa-big 540 이어받기가 두 번 연달아 앞으로 못 감(앞선 표를 못 읽어 1쪽부터, 새 141,000줄 → 합친 7,268)."""
-import csv, gzip, json, os, re, sys, tempfile, unittest
+import csv, gzip, json, os, re, sys, tempfile, unittest, urllib.error
 from unittest import mock
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "collectors"))
 import culture_api as C  # noqa: E402
@@ -139,6 +139,42 @@ class T(unittest.TestCase):
             self.assertEqual(m["받은건수"], 6)
             self.assertIn(5, calls)
             self.assertNotIn("ZZSECRET", json.dumps(m, ensure_ascii=False) + json.dumps(r, ensure_ascii=False, default=str))
+
+    def slow(self, answers, **kw):
+        asked, slept = [], []
+
+        def get(url, timeout):
+            asked.append(timeout)
+            a = answers[min(len(asked), len(answers)) - 1]
+            if isinstance(a, Exception):
+                raise a
+            if a > timeout:   # 답하는 데 a 초 걸리는 원천
+                raise OSError("The read operation timed out")
+            return "ok"
+        try:
+            r = C.slow_get("u", get=get, sleep=slept.append, **kw)
+        except Exception as e:  # noqa: BLE001
+            r = e
+        return r, asked, slept
+
+    def test_slow_source_gets_longer_wait(self):
+        # 60초로는 늘 끊기는 쪽(kcisa-131 850쪽 뒤)도 기다림을 늘리면 받는다
+        r, asked, _ = self.slow([150])
+        self.assertEqual((r, asked), ("ok", [60, 120, 180]))
+
+    def test_dead_page_stays_within_budget(self):
+        # 끝내 답이 없는 쪽: 130분에 멈추는 작업이 워크플로 150분 한도를 넘지 않게 한 쪽 11분 안, mcst-press 는 7분 안
+        for kw, cap in (({}, 660), ({"timeouts": (60, 120, 180)}, 420)):
+            r, asked, slept = self.slow([9999], **kw)
+            self.assertIsInstance(r, OSError)
+            self.assertLessEqual(sum(asked) + sum(slept), cap)
+
+    def test_too_many_requests_and_wrong_address(self):
+        err = lambda c: urllib.error.HTTPError("u", c, "x", None, None)   # noqa: E731
+        r, asked, slept = self.slow([err(429), err(429), 1])
+        self.assertEqual((r, asked, slept), ("ok", [60, 60, 60], [30, 60]))   # 요청 과다는 쉬었다가
+        r, asked, slept = self.slow([err(404)])
+        self.assertEqual((r.code, len(asked), sum(slept)), (404, 3, 10))      # 틀린 주소는 짧게
 
     def test_big_job_needs_old(self):
         j = K.job_of({"id": "540", "name": "x", "url": "https://e/x", "src": "s"}, big=True)
