@@ -606,8 +606,9 @@ def run_job(job, get=http_get, max_pages=None, log=print):
                     # XML 은 2026-12-23 부터 전체 건수를 읽는다. 갑자기 수십만 줄을 받지 않게, 쪽 크기를 다 채우면 한도 안에 드는 자료만 늘린다
                     if job.get("grow") and not max_pages and total and first_len and is_xml and total <= cap * size:
                         page_cap = max(page_cap, min(500, -(-total // first_len) + 1))
-                    if job.get("grow") and not max_pages and total and first_len and not is_xml:   # 전체 건수를 알면 필요한 쪽 수만큼 한도를 늘린다(최대 2,000쪽)
-                        page_cap = max(page_cap, min(max(2000, start - 1 + cap), -(-total // first_len) + 1))
+                    if job.get("grow") and not max_pages and total and first_len and not is_xml:   # 전체 건수를 알면 필요한 쪽 수만큼 한도를 늘린다(이번 실행에서 최대 2,000쪽)
+                        # 2026-12-25: 2,000쪽을 1쪽부터 세어 kcisa-182(3,268쪽)가 2,001쪽부터는 한 번에 60쪽씩만 받게 되던 것 → 이어받는 쪽부터 센다
+                        page_cap = max(page_cap, min(start - 1 + max(2000, cap), -(-total // first_len) + 1))
                 if is_xml:
                     # 전체 건수 칸에 그 쪽의 줄 수를 적는 원천이 있어, 쪽이 꽉 찼거나 첫 쪽이 딱 떨어지면 한 쪽 더 본다
                     if total and got >= total and len(items) < size and not (page == 1 and total % 10 == 0):
