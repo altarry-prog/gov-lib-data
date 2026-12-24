@@ -69,6 +69,33 @@ class T(unittest.TestCase):
             self.assertIn("보고서 파일", src["333"]["상태"])
             self.assertIn("오픈API", src["444"]["상태"])
 
+    def test_contacts_in_titles_are_removed(self):
+        # 과제명 칸에 게시글 본문이 온 자료(15151160): 글 속 메일·전화는 지우고, 앞 판에서 지킨 줄도 거른다
+        mail, tel = "hong" + "@example.or.kr", "010" + "-1234-5678"   # 검역이 진짜 연락처로 보지 않게 나눠 씀
+
+        def get(url, timeout=0):
+            if "FILE_000111" in url:
+                return f"연번,과제명,수행기관\n1,보고서 신청은 {mail} 또는 {tel} 로,가나연구원\n".encode("cp949")
+            return fake(url)
+        with tempfile.TemporaryDirectory() as d:
+            quiet = lambda *a: None   # noqa: E731
+            R.run(d, get=get, post=fpost, rows=LIST, today="2026-12-24", delay=0, log=quiet)
+            p = os.path.join(d, R.OUT, "projects.csv")
+            with open(p, encoding="utf-8-sig") as f:
+                text = f.read()
+            self.assertNotIn("hong@", text)
+            self.assertNotIn("1234-5678", text)
+            self.assertIn("[메일 지움]", text)
+            with open(p, "w", encoding="utf-8-sig") as f:   # 앞 판에 남아 있던 메일
+                f.write(text.replace("[메일 지움]", mail))
+
+            def down(url, timeout=0):
+                raise OSError("closed")
+            R.run(d, get=down, post=fpost, rows=LIST, today="2026-12-25", delay=0, log=quiet)
+            for name in ("projects.csv", "culture.csv"):
+                self.assertFalse(any("hong@" in r["과제명"] for r in self._read(d, name)))
+            self.assertTrue(any("[메일 지움]" in r["과제명"] for r in self._read(d, "projects.csv")))
+
     def _read(self, d, name):
         return list(csv.DictReader(open(os.path.join(d, R.OUT, name), encoding="utf-8-sig")))
 
