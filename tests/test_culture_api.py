@@ -348,8 +348,9 @@ class TSkipPages(unittest.TestCase):
 
     def test_main_sets_deadline_from_budget(self):
         seen = {}
-        def fake(job, max_pages=None, log=print):
+        def fake(job, max_pages=None, log=print, get=None):
             seen['dl'] = job.get('deadline')
+            seen['get'] = get
             return {"상태": "키 없음", "키": job["key"]}
         orig = ca.run_job
         ca.run_job = fake
@@ -361,6 +362,7 @@ class TSkipPages(unittest.TestCase):
             ca.run_job = orig
         self.assertIsNotNone(seen.get('dl'))
         self.assertGreater(seen['dl'], time.time() + 30 * 60)
+        self.assertIs(seen['get'], ca.press_get)   # 느린 원천은 기다림을 늘려 가며 묻는다
         self.assertNotIn("deadline", [j for j in ca.JOBS if j["id"] == "mcst-press"][0])
 
     def test_mcst_press_has_flag(self):

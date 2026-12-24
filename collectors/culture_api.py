@@ -124,6 +124,7 @@ for _j in JOBS:
         _j["resume"] = True
         _j["uid"] = ("localId", "url")
         _j["budget_min"] = 150
+        _j["slow"] = True   # 2026-12-24: 1,261쪽에서 60초 시간 초과가 되풀이 → 기다림을 늘려 가며 묻는다(press_get)
 
 
 def http_get(url, timeout=60):
@@ -136,6 +137,36 @@ def http_get(url, timeout=60):
             if attempt == 4:
                 raise
             time.sleep(5 * (attempt + 1))
+
+
+def slow_get(url, timeouts=(60, 120, 180, 240), tries=5, wait=30, get=None, sleep=time.sleep):
+    """느린 원천용(2026-12-24). 시간 초과면 다음에는 더 오래 기다린다.
+    kcisa-131 이 850쪽 뒤에서 60초씩 다섯 번을 모두 채우고 끊기기를 네 번 되풀이했고(같은 60초로는 몇 번을 물어도 같다),
+    182 는 한 쪽에 106초(첫 물음이 60초에 끊기고 다시 물어 받는 만큼)가 걸렸다. 한 쪽에 쓰는 시간은 앞과 같게 11분 안.
+    429·5xx 는 wait 초씩 늘려 쉬고, 404(주소가 틀림)는 짧게 세 번만."""
+    get = get or _get_once
+    slow = 0
+    for i in range(tries):
+        try:
+            return get(url, timeout=timeouts[slow])
+        except Exception as e:  # noqa: BLE001
+            timed_out = "timed out" in str(e).lower()
+            missing = getattr(e, "code", None) == 404
+            slow += timed_out
+            if i == tries - 1 or slow >= len(timeouts) or (missing and i >= 2):
+                raise
+            sleep(10 if timed_out else 5 if missing else wait * (i + 1))
+
+
+def _get_once(url, timeout=60):
+    req = urllib.request.Request(url, headers={"User-Agent": "gov-lib-data", "Accept": "application/json, */*"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.read().decode("utf-8", "replace")
+
+
+def press_get(url):
+    """mcst-press: 한 쪽에 6분 남짓까지만(작업 150분 + 마지막 한 쪽이 워크플로의 160분 한도를 넘지 않게)."""
+    return slow_get(url, timeouts=(60, 120, 180))
 
 
 def redact(text, key):
@@ -942,7 +973,7 @@ def main(argv=None):
         if budget > 0:
             job = dict(job, deadline=time.time() + budget * 60)
         try:
-            res = run_resumable(job, max_pages=a.max_pages)
+            res = run_resumable(job, max_pages=a.max_pages, get=press_get if job.get("slow") else None)
         except Exception as e:  # noqa: BLE001
             res = {"상태": "오류", "비고": redact(str(e), os.environ.get(job["key"], ""))[:200]}
         if res["상태"] == "키 없음":
