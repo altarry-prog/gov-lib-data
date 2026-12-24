@@ -41,7 +41,7 @@ class TKinds(unittest.TestCase):
             with tempfile.TemporaryDirectory() as d:
                 kw = dict(root=d, get=get, log=lambda *a: None, kind="small")
                 m = L.run([2022, 2023, 2024], today=_d.date(2026, 12, 8), **kw)
-                n = len(L.places(d))
+                n = len(L.places(d)) - 1   # 세종은 시군구 없이 묻는다(2026-12-24)
                 self.assertEqual(sum(1 for y, _ in calls if y == 2022), n)
                 self.assertEqual(sum(1 for y, _ in calls if y == 2023), 12)
                 self.assertEqual(sum(1 for y, _ in calls if y == 2024), n)
@@ -110,7 +110,7 @@ class TCount(unittest.TestCase):
             calls.clear()
             m = L.run([2024, 2025], get=get, **kw)
             n = len(L.places(d))
-            self.assertEqual({y for y, _ in calls[:n]}, {2024})   # 안 받은 2024 먼저, 다시 받는 2025 는 뒤
+            self.assertEqual({y for y, _ in calls[:n - 1]}, {2024})   # 안 받은 2024 먼저, 다시 받는 2025 는 뒤
             self.assertEqual(m["이번에 새로 받음"], n)
 
 
@@ -373,8 +373,7 @@ class TArea(unittest.TestCase):
             self.assertEqual(numbers["경기", L.OTHER], 1)
             self.assertEqual(stats["시군구 충돌"], 1)
             Path(d, "서울-중구.csv").write_text("libCode\n1\n", encoding="utf8")
-            with self.assertRaises(ValueError):
-                L.counts(d, 2025, stats)
+            self.assertEqual(sum(dict(L.counts(d, 2025, stats)).values()), 1)   # 시도가 갈려도 멈추지 않고 한 번만 센다
 
     def test_page_limit(self):
         import libsta_all as L
@@ -386,3 +385,87 @@ class TArea(unittest.TestCase):
         import libsta_all as L
         with self.assertRaises(ValueError):
             L.checked([{"libCode": " "}], "경기", "")
+
+
+class TNeighbor(unittest.TestCase):
+    """2026-12-24: '서구'에 달서구, '양주시'에 남양주시가 섞여 옴 · 공공도서관에 어린이도서관 107관 빠짐 · 검사 하나에 집계 전체 멈춤"""
+
+    def setUp(self):
+        import libsta_all as L
+        self.L = L
+        self.slept, L.time.sleep = L.time.sleep, (lambda *a: None)
+
+    def tearDown(self):
+        self.L.time.sleep = self.slept
+
+    def _ref(self, d, year=2024):
+        import csv, gzip, os
+        p = os.path.join(d, "data", "libsta_ref", "tables")
+        os.makedirs(p)
+        with gzip.open(os.path.join(p, f"{year}_원자료_분석용.csv.gz"), "wt", encoding="utf-8-sig", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["도서관명", "구분", "지역", "시군구", "도서관코드"])
+            w.writerows([["가", "공공(일반)", "대구", "서구", "1"], ["나", "공공(일반)", "대구", "달서구", "2"], ["다", "공공(어린이)", "대구", "서구", "3"],
+                         ["라", "공공(일반)", "인천", "서구", "4"], ["마", "공공(일반)", "강원", "영월군", "5"]])
+
+    def test_neighbor_rows_dropped_not_whole_place(self):
+        L = self.L
+        rows = [{"지역": "대구", "시군구": "달서구", "도서관명": "나"}, {"지역": "대구", "시군구": "서구", "도서관명": "가"}]
+        self.assertEqual([r["도서관명"] for r in L.checked(rows, "대구", "서구")], ["가"])
+        self.assertEqual(L.checked(rows[:1], "대구", "서구"), [])          # 이웃 것만 오면 빈 곳
+        with self.assertRaises(ValueError):
+            L.checked([{"지역": "서울", "시군구": "서구", "도서관명": "x"}], "대구", "서구")   # 모두 다른 시도면 잘못 온 답
+
+    def test_old_files_cleaned_without_refetch(self):
+        """번호 칸이 없는 표: 섞인 줄만 빠지고, 세종 두 파일은 하나로, 비워진 파일은 머리글만 남는다"""
+        import csv, os, tempfile
+        L = self.L
+        with tempfile.TemporaryDirectory() as d:
+            def put(fn, rows):
+                L.write_rows(os.path.join(d, fn), [dict(zip(("지역", "시군구", "도서관명"), r)) for r in rows])
+            put("경기-양주시.csv", [("경기", "양주시", "a"), ("경기", "남양주시", "b")])
+            put("경기-남양주시.csv", [("경기", "남양주시", "b")])
+            put("대구-서구.csv", [("대구", "달서구", "c")])
+            put("세종-.csv", [("세종", "세종시", "s"), ("세종", "세종시", "t")])
+            put("세종-세종시.csv", [("세종", "세종시", "s")])
+            self.assertEqual(L.clean_files(d), 3)
+            self.assertEqual(L.clean_files(d), 0)      # 다시 해도 그대로
+            self.assertTrue(os.path.exists(os.path.join(d, "대구-서구.csv")))
+            got = dict(L.counts(d, "2022", {"번호 없음": 0, "중복 행": 0, "시군구 충돌": 0}))
+            self.assertEqual(got, {("경기", "양주시"): 1, ("경기", "남양주시"): 1, ("대구", "서구"): 0, ("세종", "세종시"): 2})
+
+    def test_public_uses_published_table(self):
+        """지역 칸이 없는 공공도서관: 결과표로 소속을 가리고 어린이도서관까지 센다. 시도 하나가 망 오류여도 끝까지"""
+        import csv, datetime as _d, os, tempfile
+        L = self.L
+
+        def get(name, params):
+            r, c = params["region"], params["city"]
+            if r == "부산":
+                raise OSError("timed out")
+            rows = {("대구", "서구"): ["1", "2"], ("대구", "달서구"): ["2"], ("인천", "서해구"): ["4"], ("강원", "태백시"): ["5"], ("강원", "영월군"): ["5"]}.get((r, c), [])
+            return {"result": {"list": [{"libCode": k, "값": 1} for k in rows] if params["page"] == 1 else []}}
+        with tempfile.TemporaryDirectory() as d:
+            self._ref(d)
+            os.makedirs(os.path.join(d, "data", "population"))
+            with open(os.path.join(d, "data", "population", "by_sigungu.csv"), "w", encoding="utf-8-sig") as f:
+                f.write("시도,시군구\n대구광역시,서구\n대구광역시,달서구\n인천광역시,서해구\n강원특별자치도,태백시\n강원특별자치도,영월군\n부산광역시,중구\n")
+            m = L.run([2024], root=d, get=get, today=_d.date(2026, 12, 24), log=lambda *a: None)
+            y = os.path.join(d, "data", "libsta", "2024")
+            with open(os.path.join(y, "대구-서구.csv"), encoding="utf-8-sig") as f:
+                self.assertEqual([r["libCode"] for r in csv.DictReader(f)], ["1"])
+            self.assertTrue(os.path.exists(os.path.join(y, "인천-서해구.csv")))     # 결과표의 '서구' = 지금의 서해구
+            self.assertFalse(os.path.exists(os.path.join(y, "강원-태백시.csv")))
+            with open(os.path.join(d, "data", "libsta", "by_sigungu.csv"), encoding="utf-8-sig") as f:
+                got = {(r["시도"], r["시군구"]): r["값"] for r in csv.DictReader(f) if r["항목"] == "공공도서관 수(국가도서관통계)"}
+            self.assertEqual(got, {("대구", "서구"): "2", ("대구", "달서구"): "1", ("인천", "서구"): "1", ("강원", "영월군"): "1"})
+            self.assertEqual(m["결과표로 센 관 수"]["2024"]["어린이"], 1)
+            self.assertTrue(any("부산" in f for f in m["실패"]))
+
+    def test_no_published_table_is_partial(self):
+        import datetime as _d, tempfile
+        L = self.L
+        with tempfile.TemporaryDirectory() as d:
+            m = L.run([2024], root=d, get=lambda n, p: {"result": {"list": [{"libCode": p["region"] + p["city"]}] if p["page"] == 1 else []}},
+                      today=_d.date(2026, 12, 24), log=lambda *a: None)
+            self.assertTrue(m["상태"].startswith("일부(어린이도서관 빠짐: 2024년"))

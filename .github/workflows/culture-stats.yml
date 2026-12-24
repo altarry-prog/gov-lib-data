@@ -22,7 +22,7 @@ jobs:
       - name: 비공개로 옮긴 앞선 자료 되돌리기(H27, 이어받기·계산용)
         continue-on-error: true
         env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}" }
-        run: bash collectors/move_private.sh restore data/libsta data/libsta_small data/libsta_disabled
+        run: bash collectors/move_private.sh restore data/libsta data/libsta_small data/libsta_disabled data/libsta_ref   # 결과표(libsta_ref)는 읽기만: 어린이도서관·시군구 소속(12-24)
       - name: 시험
         run: python3 -m unittest discover -s tests
       - name: KOPIS 공연 통계
