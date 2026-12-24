@@ -9,7 +9,7 @@
  "15005172": {
   "명세 상태": "일부",
   "상태": "호출 주소 없음",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "경상남도 거제시 공연행사 현황"
  },
  "15006969-1-festv-do": {
@@ -30,7 +30,7 @@
  "15008883": {
   "명세 상태": "일부",
   "상태": "호출 주소 없음",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "경상남도 의령군_도시공원정보"
  },
  "15034022-1-getTblClthrtStusInfo": {
@@ -63,7 +63,7 @@
  },
  "15037581-1-childPilbkInfo": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "산림청 국립수목원_어린이생물도감서비스 · 어린이생물도감 상세정보 조회",
   "필요한 변수": [
    "reqChildLvbngPilbkNo"
@@ -78,7 +78,7 @@
  },
  "15037581-3-childPilbkInfo": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "산림청 국립수목원_어린이생물도감서비스 · 어린이생물도감 상세정보 조회",
   "필요한 변수": [
    "reqChildLvbngPilbkNo"
@@ -94,7 +94,7 @@
  "15056830": {
   "사유": "개인정보가 섞여 비공개로 옮김(2026-12-23 사용자 결정). 다시 받으면 공개 본문에 올라오므로 멈춤",
   "상태": "제외",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "한국마사회 승용마 상세정보"
  },
  "15056830-1-saddleHorseInfo": {
@@ -107,19 +107,19 @@
  "15056888": {
   "명세 상태": "일부",
   "상태": "호출 주소 없음",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "경상남도 의령군_의병박물관유물"
  },
  "15057207": {
   "명세 상태": "일부",
   "상태": "호출 주소 없음",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "경상남도 의령군_보호수"
  },
  "15058097": {
   "명세 상태": "일부",
   "상태": "호출 주소 없음",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "전라북도 완주군_공연행사 정보 서비스"
  },
  "15058295-1-horseRidingCourseInfo": {
@@ -132,7 +132,7 @@
  "15058579": {
   "명세 상태": "일부",
   "상태": "호출 주소 없음",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "경상남도 의령군 문화재"
  },
  "15059373-1-getEduInfoList": {
@@ -154,7 +154,7 @@
  "15061491": {
   "사유": "개인정보가 섞여 비공개로 옮김(2026-12-23 사용자 결정). 다시 받으면 공개 본문에 올라오므로 멈춤",
   "상태": "제외",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "대구광역시_평생학습포털_강좌조회서비스"
  },
  "15061491-1-lectureList-do": {
@@ -182,7 +182,7 @@
  },
  "15061492-1-officeDetail-do": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "대구광역시_평생학습포털_기관조회서비스 · 기관상세 조회",
   "필요한 변수": [
    "ord_cd"
@@ -197,18 +197,18 @@
  },
  "15061492-3-organDetailV3": {
   "건수": 0,
-  "비고": "https://apis.data.go.kr/6270000/organServiceV3/organDetailV3: 1쪽에서 끊김: <urlopen error timed out>",
+  "비고": "https://apis.data.go.kr/6270000/organServiceV3/organDetailV3: 빈 응답: 원천 오류 1 APPLICATION_ERROR / <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><header><resultCode>1</resultCode><resu",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "원천 서버 오류",
+  "수집일": "2026-12-24",
+  "원인": "빈 응답",
   "이름": "대구광역시_평생학습포털_기관조회서비스 · 기관상세 조회"
  },
  "15062469-1-gyeongnamstadiumlist": {
   "건수": 0,
-  "비고": "https://bigdata.gyeongnam.go.kr/opendata/services/gyeongnamstadiumsituation/gyeongnamstadiumlist: 빈 응답: <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?> <result>     <resultCode>99</resultCode>",
+  "비고": "https://bigdata.gyeongnam.go.kr/opendata/services/gyeongnamstadiumsituation/gyeongnamstadiumlist: 1쪽에서 끊김: <urlopen error timed out>",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "빈 응답",
+  "수집일": "2026-12-24",
+  "원인": "원천 서버 오류",
   "이름": "경상남도_경기장 · 경상남도 경기장 현황"
  },
  "15062469-2-gyeongnamstadiumlist": {
@@ -234,10 +234,10 @@
  },
  "15062509-1-gyeongnalibraryList": {
   "건수": 0,
-  "비고": "https://bigdata.gyeongnam.go.kr/opendata/services/gyeongnamlibrarysituation/gyeongnalibraryList: 1쪽에서 끊김: <urlopen error timed out>",
+  "비고": "https://bigdata.gyeongnam.go.kr/opendata/services/gyeongnamlibrarysituation/gyeongnalibraryList: 빈 응답: 원천 오류 99 UNKNOWN_ERROR / <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?> <result>     <re",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "원천 서버 오류",
+  "수집일": "2026-12-24",
+  "원인": "빈 응답",
   "이름": "경상남도_도서관 · 경상남도 도서관정보"
  },
  "15062509-2-gyeongnalibraryList": {
@@ -285,10 +285,10 @@
  },
  "15062560-1-gyeongnamforestmuseumcollectionlist": {
   "건수": 0,
-  "비고": "https://bigdata.gyeongnam.go.kr/opendata/services/gyeongnamforestmuseumcollectiondata/gyeongnamforestmuseumcollectionlist: 1쪽에서 끊김: <urlopen error timed out>",
+  "비고": "https://bigdata.gyeongnam.go.kr/opendata/services/gyeongnamforestmuseumcollectiondata/gyeongnamforestmuseumcollectionlist: 빈 응답: 원천 오류 99 UNKNOWN_ERROR / <?xml version=\"1.0\" encoding=\"UTF-8\" standalon",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "원천 서버 오류",
+  "수집일": "2026-12-24",
+  "원인": "빈 응답",
   "이름": "경상남도_산림박물관 소장자료 · 경상남도 산림박물관 소장자료 목록"
  },
  "15062560-2-gyeongnamforestmuseumcollectionlist": {
@@ -307,10 +307,10 @@
  },
  "15062924-1-gyeongnamticketsellcustomertypedb": {
   "건수": 0,
-  "비고": "https://bigdata.gyeongnam.go.kr/opendata/services/gyeongnamticketsellcustomerdivision/gyeongnamticketsellcustomertypedb: 빈 응답: <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?> <result>     <res",
+  "비고": "https://bigdata.gyeongnam.go.kr/opendata/services/gyeongnamticketsellcustomerdivision/gyeongnamticketsellcustomertypedb: 1쪽에서 끊김: <urlopen error timed out>",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "빈 응답",
+  "수집일": "2026-12-24",
+  "원인": "원천 서버 오류",
   "이름": "경상남도_티켓판매 고객구분 내역 · 경상남도 티켓판매 고객구분 내역DB"
  },
  "15062924-2-gyeongnamticketsellcustomertypedb": {
@@ -323,7 +323,7 @@
  "15063439": {
   "명세 상태": "일부",
   "상태": "호출 주소 없음",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "경상남도 의령군_가로수길정보"
  },
  "15063500-1-getFestivalKr": {
@@ -511,50 +511,50 @@
  },
  "15078113-1-getCollectionList": {
   "건수": 0,
-  "비고": "https://apis.data.go.kr/1383000/eyis/collectionService/getCollectionList: 1쪽에서 끊김: <urlopen error timed out>",
+  "비고": "https://apis.data.go.kr/1383000/eyis/collectionService/getCollectionList: 빈 응답: 원천 오류 10 INVALID_REQUEST_PARAMETER_ERROR - [type is required.] / <?xml version='1.0' encoding='UTF-8'?> <response>   <he",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "원천 서버 오류",
+  "수집일": "2026-12-24",
+  "원인": "요청 변수",
   "이름": "여성가족부_여성사전시관 소장품 정보 · getCollectionList"
  },
  "15078114-1-getBookList": {
   "건수": 0,
-  "비고": "https://apis.data.go.kr/1383000/eyis/bookListService/getBookList: 빈 응답: <?xml version='1.0' encoding='UTF-8'?> <response>   <header>     <resultCode>10</resultCode>     <resultMsg>INVALID_REQUEST_PARA",
+  "비고": "https://apis.data.go.kr/1383000/eyis/bookListService/getBookList: 1쪽에서 끊김: <urlopen error timed out>",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "요청 변수",
+  "수집일": "2026-12-24",
+  "원인": "원천 서버 오류",
   "이름": "여성가족부_여성사전시관 도서 정보 서비스 · getBookList"
  },
  "15078117-1-getVideoList": {
   "건수": 0,
-  "비고": "https://apis.data.go.kr/1383000/eyis/videoService/getVideoList: 1쪽에서 끊김: <urlopen error timed out>",
+  "비고": "https://apis.data.go.kr/1383000/eyis/videoService/getVideoList: 빈 응답: 원천 오류 10 INVALID_REQUEST_PARAMETER_ERROR - [type is required.] / <?xml version='1.0' encoding='UTF-8'?> <response>   <header>     ",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "원천 서버 오류",
+  "수집일": "2026-12-24",
+  "원인": "요청 변수",
   "이름": "여성가족부_여성사전시관 영상물 정보 서비스 · getVideoList"
  },
  "15078118-1-getPersonResearchList": {
   "건수": 0,
-  "비고": "https://apis.data.go.kr/1383000/eyis/personResearchService/eyis/getPersonResearchList: 빈 응답: <?xml version='1.0' encoding='UTF-8'?> <response>   <header>     <resultCode>10</resultCode>     <resultMsg",
+  "비고": "https://apis.data.go.kr/1383000/eyis/personResearchService/eyis/getPersonResearchList: 1쪽에서 끊김: <urlopen error timed out>",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "요청 변수",
+  "수집일": "2026-12-24",
+  "원인": "원천 서버 오류",
   "이름": "여성가족부_여성사전시관 인물연구 정보 서비스 · getPersonResearchList"
  },
  "15078219-1-getWomenIndependeceActivistList": {
   "건수": 0,
-  "비고": "https://apis.data.go.kr/1383000/eyis/womenIndependeceActivistService/getWomenIndependeceActivistList: 빈 응답: <?xml version='1.0' encoding='UTF-8'?> <response>   <header>     <resultCode>10</resultCode>",
+  "비고": "https://apis.data.go.kr/1383000/eyis/womenIndependeceActivistService/getWomenIndependeceActivistList: 빈 응답: 원천 오류 10 INVALID_REQUEST_PARAMETER_ERROR - [type is required.] / <?xml version='1.0' encodin",
   "상태": "실패",
-  "수집일": "2026-12-21",
+  "수집일": "2026-12-24",
   "원인": "요청 변수",
   "이름": "여성가족부_여성사전시관 여성독립운동가 정보 서비스 · getWomenIndependeceActivistList"
  },
  "15078220-1-getOralDataList": {
   "건수": 0,
-  "비고": "https://apis.data.go.kr/1383000/eyis/oralDataService/getOralDataList: 빈 응답: <?xml version='1.0' encoding='UTF-8'?> <response>   <header>     <resultCode>10</resultCode>     <resultMsg>INVALID_REQUEST_",
+  "비고": "https://apis.data.go.kr/1383000/eyis/oralDataService/getOralDataList: 1쪽에서 끊김: <urlopen error timed out>",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "요청 변수",
+  "수집일": "2026-12-24",
+  "원인": "원천 서버 오류",
   "이름": "여성가족부_여성사전시관 구술자료 정보 서비스 · getOralDataList"
  },
  "15080837-1-getBusanCultureStoryTelling": {
@@ -791,7 +791,7 @@
  "15094334": {
   "명세 상태": "실패",
   "상태": "호출 주소 없음",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "국가유산청 국립무형유산원_공예품 정보 목록 조회 서비스"
  },
  "15094340-1-wshopFdList": {
@@ -811,11 +811,10 @@
   "이름": "국가유산청 국립무형유산원_무형유산 기록화 사진 정보 목록 조회 서비스 · 무형유산 기록화 사진 정보 목록 조회"
  },
  "15094342-2-recordImageList": {
-  "건수": 0,
-  "비고": "https://apis.data.go.kr/1550246/recordImageView/recordImageList: 1쪽에서 끊김: <urlopen error timed out>",
-  "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "원천 서버 오류",
+  "건수": 100000,
+  "비고": "페이지 한도 50쪽 도달 / 100000/56195건",
+  "상태": "일부",
+  "수집일": "2026-12-24",
   "이름": "국가유산청 국립무형유산원_무형유산 기록화 사진 정보 목록 조회 서비스 · 무형유산 기록화 사진 정보 목록 조회"
  },
  "15094344-1-recodeVideoList": {
@@ -1042,7 +1041,7 @@
  "15097891": {
   "사유": "보호구역 교통 안전시설 — 문화 정책과 무관",
   "상태": "제외",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "부산광역시 연제구_보호구역 내 교통 환경 안전시설 조회"
  },
  "15098014-1-getUlsanexhandmusList": {
@@ -1061,7 +1060,7 @@
  },
  "15098174-1-search-do": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "국회 국회도서관_자료검색 서비스 · 통합검색 목록조회",
   "필요한 변수": [
    "search"
@@ -1086,7 +1085,7 @@
  "15098175": {
   "명세 상태": "실패",
   "상태": "호출 주소 없음",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "국회 국회도서관_상세정보조회 서비스"
  },
  "15098368-1-sj-00000280": {
@@ -1166,7 +1165,7 @@
  },
  "15101972-1-locgoRegnVisitrDDList": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "한국관광공사_빅데이터_지역별 방문자수_GW · 기초 지자체 지역방문자수 집계 데이터 정보 조회",
   "필요한 변수": [
    "startYmd",
@@ -1175,15 +1174,15 @@
  },
  "15101972-2-metcoRegnVisitrDDList": {
   "건수": 0,
-  "비고": "원천 오류: NO_MANDATORY_REQUEST_PARAMETERS_ERROR1(startYmd)",
+  "비고": "https://apis.data.go.kr/B551011/DataLabService/metcoRegnVisitrDDList: 1쪽에서 끊김: <urlopen error timed out>",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "요청 변수",
+  "수집일": "2026-12-24",
+  "원인": "원천 서버 오류",
   "이름": "한국관광공사_빅데이터_지역별 방문자수_GW · 광역 지자체 지역방문자수 집계 데이터 정보 조회"
  },
  "15101972-3-locgoRegnVisitrDDList": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "한국관광공사_빅데이터_지역별 방문자수_GW · 기초 지자체 지역방문자수 집계 데이터 정보 조회",
   "필요한 변수": [
    "startYmd",
@@ -1255,7 +1254,7 @@
  "15107304": {
   "사유": "발전소 운전시간 — 문화 정책과 무관",
   "상태": "제외",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "한국동서발전(주)_연간운전시간 조회 서비스"
  },
  "15107785-1-TODZ-SOMA-SCLPTR": {
@@ -1276,7 +1275,7 @@
  },
  "15107805-1-getCjFPGovInfo": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "충청북도 충주시_충주의발자취 · 충청북도 충주시 행정 데이터 조회",
   "필요한 변수": [
    "(같은 기능을 apis.data.go.kr 로 받음)"
@@ -1309,34 +1308,34 @@
  },
  "15107866-2-todz-api-reserve-tour-i": {
   "건수": 0,
-  "비고": "https://apis.data.go.kr/B551014/SRVC_OD_API_RESERVE_TOUR/todz_api_reserve_tour_i: 1쪽에서 끊김: <urlopen error timed out>",
+  "비고": "https://apis.data.go.kr/B551014/SRVC_OD_API_RESERVE_TOUR/todz_api_reserve_tour_i: 빈 응답: 원천 오류 10 INVALID_REQUEST_PARAMETER_ERROR[resultType] / <?xml version=\"1.0\" encoding=\"UTF-8\"?><response>   <heade",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "원천 서버 오류",
+  "수집일": "2026-12-24",
+  "원인": "요청 변수",
   "이름": "서울올림픽기념국민체육진흥공단_소마미술관 투어 정보_GW · 조각작품투어예약 정보 조회"
  },
  "15107866-3-todz-api-book-i": {
   "건수": 0,
-  "비고": "https://apis.data.go.kr/B551014/SRVC_OD_API_RESERVE_TOUR/todz_api_book_i: 1쪽에서 끊김: <urlopen error timed out>",
+  "비고": "https://apis.data.go.kr/B551014/SRVC_OD_API_RESERVE_TOUR/todz_api_book_i: 빈 응답: 원천 오류 10 INVALID_REQUEST_PARAMETER_ERROR[resultType] / <?xml version=\"1.0\" encoding=\"UTF-8\"?><response>   <header>     <",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "원천 서버 오류",
+  "수집일": "2026-12-24",
+  "원인": "요청 변수",
   "이름": "서울올림픽기념국민체육진흥공단_소마미술관 투어 정보_GW · 미술관 소장도서 목록 조회"
  },
  "15107866-4-todz-api-gallary-i": {
   "건수": 0,
-  "비고": "https://apis.data.go.kr/B551014/SRVC_OD_API_RESERVE_TOUR/todz_api_gallary_i: 1쪽에서 끊김: <urlopen error timed out>",
+  "비고": "https://apis.data.go.kr/B551014/SRVC_OD_API_RESERVE_TOUR/todz_api_gallary_i: 빈 응답: 원천 오류 10 INVALID_REQUEST_PARAMETER_ERROR[resultType] / <?xml version=\"1.0\" encoding=\"UTF-8\"?><response>   <header>   ",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "원천 서버 오류",
+  "수집일": "2026-12-24",
+  "원인": "요청 변수",
   "이름": "서울올림픽기념국민체육진흥공단_소마미술관 투어 정보_GW · 미술관 소장품 목록 조회"
  },
  "15107866-5-todz-api-display-i": {
   "건수": 0,
-  "비고": "https://apis.data.go.kr/B551014/SRVC_OD_API_RESERVE_TOUR/todz_api_display_i: 1쪽에서 끊김: <urlopen error timed out>",
+  "비고": "https://apis.data.go.kr/B551014/SRVC_OD_API_RESERVE_TOUR/todz_api_display_i: 빈 응답: 원천 오류 10 INVALID_REQUEST_PARAMETER_ERROR[resultType] / <?xml version=\"1.0\" encoding=\"UTF-8\"?><response>   <header>   ",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "원천 서버 오류",
+  "수집일": "2026-12-24",
+  "원인": "요청 변수",
   "이름": "서울올림픽기념국민체육진흥공단_소마미술관 투어 정보_GW · 미술관 전시정보 조회"
  },
  "15107866-6-todz-api-soma-entr-person-i": {
@@ -1364,7 +1363,7 @@
  },
  "15107898-1-getCjHistTimeLineInfo": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "충청북도 충주시_충주의역사 · 충청북도 충주시 연표 데이터",
   "필요한 변수": [
    "(같은 기능을 apis.data.go.kr 로 받음)"
@@ -1388,7 +1387,7 @@
  },
  "15107901-1-getCjOrgLegendInfo": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "충청북도 충주시_충주의 유래 · 충청북도 충주시 전설 데이터",
   "필요한 변수": [
    "(같은 기능을 apis.data.go.kr 로 받음)"
@@ -1430,7 +1429,7 @@
  "15107922": {
   "사유": "개인정보가 섞여 비공개로 옮김(2026-12-23 사용자 결정). 다시 받으면 공개 본문에 올라오므로 멈춤",
   "상태": "제외",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "여성가족부_여성사전시관 게시판 정보 서비스"
  },
  "15107922-1-getWomanBbsList": {
@@ -1496,7 +1495,7 @@
  },
  "15108489-1-getHadongTeaMuseum360": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "경상남도 하동군_야생차박물관_360 VR 이미지 메타데이터 · 야생차박물관 360 VR 이미지 메타데이터",
   "필요한 변수": [
    "format"
@@ -1504,7 +1503,7 @@
  },
  "15108489-2-getHadongTeaMuseum360": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "경상남도 하동군_야생차박물관_360 VR 이미지 메타데이터 · 야생차박물관 360 VR 이미지 메타데이터",
   "필요한 변수": [
    "format"
@@ -1512,7 +1511,7 @@
  },
  "15108491-1-getHadongTeaMuseumAir": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "경상남도 하동군_야생차박물관_항공촬영 이미지 메타데이터 · 야생차박물관 항공촬영 이미지 메타데이터",
   "필요한 변수": [
    "format"
@@ -1520,7 +1519,7 @@
  },
  "15108491-2-getHadongTeaMuseumAir": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "경상남도 하동군_야생차박물관_항공촬영 이미지 메타데이터 · 야생차박물관 항공촬영 이미지 메타데이터",
   "필요한 변수": [
    "format"
@@ -1528,7 +1527,7 @@
  },
  "15108502-1-getHadongTeaMuseumArtifact": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "경상남도 하동군_야생차박물관_소장유물 2D 이미지 메타데이터 · 야생차박물관 소장유물 2D 이미지 메타데이터",
   "필요한 변수": [
    "format"
@@ -1536,7 +1535,7 @@
  },
  "15108502-2-getHadongTeaMuseumArtifact": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "경상남도 하동군_야생차박물관_소장유물 2D 이미지 메타데이터 · 야생차박물관 소장유물 2D 이미지 메타데이터",
   "필요한 변수": [
    "format"
@@ -1567,13 +1566,13 @@
  "15108783": {
   "사유": "전통시장 상세 — 문화 정책과 무관",
   "상태": "제외",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "충청남도 천안시_천안역전시장"
  },
  "15108793": {
   "명세 상태": "일부",
   "상태": "호출 주소 없음",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "한국산업인력공단_과정평가형일학습병행 HRDNET연계 편성기준 시설기준"
  },
  "15109399-1-getData-do": {
@@ -1713,7 +1712,7 @@
  },
  "15109490-1-kinderschInfo-do": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "대전광역시_대전광역시 유치원 정보 · 대전광역시 유치원 정보",
   "필요한 변수": [
    "gu"
@@ -1729,7 +1728,7 @@
  },
  "15109495-1-midHighSchInfo-do": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "대전광역시_대전광역시 중고등학교 정보 · 대전광역시 중고등학교 정보",
   "필요한 변수": [
    "gu"
@@ -1820,7 +1819,7 @@
  },
  "15109600-1-getFacilityList": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "대구광역시_공원시설물정보API · 공원시설 리스트 조회[위치기반]",
   "필요한 변수": [
    "parkMngNo",
@@ -1858,7 +1857,7 @@
  },
  "15109625-1-getParkList": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "대구광역시_야외운동기구정보API · 공원 리스트 조회[위치기반]",
   "필요한 변수": [
    "lat",
@@ -1973,12 +1972,12 @@
  "15110460": {
   "사유": "전기차 충전소 — 문화 정책과 무관",
   "상태": "제외",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "대구광역시 동구_아파트 전기차 충전시설현황"
  },
  "15110530-1-getVideoView-do": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "문화재청 국립해양문화재연구소_수중 발굴 및 조사 연구 영상 정보 · 해양문화유산 수중 발굴 및 조사연〮구 영상 정보",
   "필요한 변수": [
    "smvideoNm"
@@ -2054,13 +2053,13 @@
  "15112075": {
   "명세 상태": "실패",
   "상태": "호출 주소 없음",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "경상남도 의령군_보호수 서비스"
  },
  "15112078": {
   "명세 상태": "실패",
   "상태": "호출 주소 없음",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "경상남도 의령군_문화재 서비스"
  },
  "15112086-1-getUiryeongsttreestretListNew": {
@@ -2152,12 +2151,12 @@
  "15112147": {
   "명세 상태": "실패",
   "상태": "호출 주소 없음",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "강원도 춘천시_관내_문화축제_데이터_조회_서비스"
  },
  "15113932-1-getBrJungLibInfo": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "충청남도 보령시_중앙도서관희망도서구입목록조회서비스 · 충청남도 보령시 중앙도서관희망도서구입목록 조회",
   "필요한 변수": [
    "(같은 기능을 apis.data.go.kr 로 받음)"
@@ -2173,7 +2172,7 @@
  },
  "15113941-1-getBrJukjLibInfo": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "충청남도 보령시_죽정도서관희망도서구입목록조회서비스 · 충청남도 보령시 죽정도서관희망도서구입목록 조회",
   "필요한 변수": [
    "(같은 기능을 apis.data.go.kr 로 받음)"
@@ -2206,7 +2205,7 @@
   "건수": 0,
   "비고": "연도별 모두 빈 응답 ",
   "상태": "실패",
-  "수집일": "2026-12-21",
+  "수집일": "2026-12-24",
   "원인": "빈 응답",
   "이름": "한국산업인력공단_일학습병행 신기술 능력단위 정보 · 신기술 능력단위 목록"
  },
@@ -2236,7 +2235,7 @@
  },
  "15117589-1-list-xml": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "대전도시공사_오월드 입장객현황 · 오월드 입장객현황",
   "필요한 변수": [
    "svcId",
@@ -2246,15 +2245,15 @@
  },
  "15117589-2-getOworldEntryCnt": {
   "건수": 0,
-  "비고": "https://apis.data.go.kr/B552519/oworldEntryCnt/getOworldEntryCnt: 빈 응답: <?xml version=\"1.0\" encoding=\"EUC-KR\"?>\r <response>\r \t<header>\r \t\t<resultCode>P1</resultCode><resultMsg>[�Ķ���Ϳ���] ���񽺾��̵� Ȯ��",
+  "비고": "https://apis.data.go.kr/B552519/oworldEntryCnt/getOworldEntryCnt: 1쪽에서 끊김: <urlopen error timed out>",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "빈 응답",
+  "수집일": "2026-12-24",
+  "원인": "원천 서버 오류",
   "이름": "대전도시공사_오월드 입장객현황 · 오월드 입장객현황"
  },
  "15117629-1-list-xml": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "대전도시공사_오월드 홈페이지 방문현황 · 오월드 홈페이지 방문현황",
   "필요한 변수": [
    "svcId",
@@ -2264,15 +2263,15 @@
  },
  "15117629-2-getOworldHomeCnt": {
   "건수": 0,
-  "비고": "https://apis.data.go.kr/B552519/oworldHomeCnt/getOworldHomeCnt: 1쪽에서 끊김: <urlopen error timed out>",
+  "비고": "https://apis.data.go.kr/B552519/oworldHomeCnt/getOworldHomeCnt: 빈 응답: 원천 오류 P1 [�Ķ���Ϳ���] ���񽺾��̵� Ȯ���Ͻñ� �ٶ��ϴ�. / <?xml version=\"1.0\" encoding=\"EUC-KR\"?>\r <response>\r \t<header>\r \t\t<resultCode>P1</",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "원천 서버 오류",
+  "수집일": "2026-12-24",
+  "원인": "빈 응답",
   "이름": "대전도시공사_오월드 홈페이지 방문현황 · 오월드 홈페이지 방문현황"
  },
  "15117630-1-list-xml": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "대전도시공사_오월드 사파리 입장객현황 · 오월드 사파리 입장객현황",
   "필요한 변수": [
    "svcId",
@@ -2282,9 +2281,9 @@
  },
  "15117630-2-getOworldSafari": {
   "건수": 0,
-  "비고": "https://apis.data.go.kr/B552519/oworldSafari/getOworldSafari: 빈 응답: <?xml version=\"1.0\" encoding=\"EUC-KR\"?>\r <response>\r \t<header>\r \t\t<resultCode>P1</resultCode><resultMsg>[�Ķ���Ϳ���] ���񽺾��̵� Ȯ���Ͻñ�",
+  "비고": "https://apis.data.go.kr/B552519/oworldSafari/getOworldSafari: 빈 응답: 원천 오류 P1 [�Ķ���Ϳ���] ���񽺾��̵� Ȯ���Ͻñ� �ٶ��ϴ�. / <?xml version=\"1.0\" encoding=\"EUC-KR\"?>\r <response>\r \t<header>\r \t\t<resultCode>P1</re",
   "상태": "실패",
-  "수집일": "2026-12-21",
+  "수집일": "2026-12-24",
   "원인": "빈 응답",
   "이름": "대전도시공사_오월드 사파리 입장객현황 · 오월드 사파리 입장객현황"
  },
@@ -2351,7 +2350,7 @@
  },
  "15125628-1-newBookList-do": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "대구광역시_스마트도서관 도서검색서비스 · 대구 스마트도서관 신착도서 검색",
   "필요한 변수": [
    "code",
@@ -2395,7 +2394,7 @@
  "15126343": {
   "명세 상태": "일부",
   "상태": "호출 주소 없음",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "문화체육관광부 국립민속박물관_한국민속대백과사전멀티미디어서비스JSON"
  },
  "15126482-1-getLectureList-do": {
@@ -2448,7 +2447,7 @@
  },
  "15128555-1-tatsCnctrRatedList": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "한국관광공사_관광지 집중률 방문자 추이 예측 정보 · 관광지 집중률 정보 목록조회",
   "필요한 변수": [
    "areaCd",
@@ -2457,7 +2456,7 @@
  },
  "15128555-2-tatsCnctrRatedList": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "한국관광공사_관광지 집중률 방문자 추이 예측 정보 · 관광지 집중률 정보 목록조회",
   "필요한 변수": [
    "areaCd",
@@ -2466,7 +2465,7 @@
  },
  "15128559-1-areaBasedList1": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "한국관광공사_기초지자체 중심 관광지 정보 · 지역기반 중심 관광지 정보 목록 조회",
   "필요한 변수": [
    "baseYm",
@@ -2476,7 +2475,7 @@
  },
  "15128559-2-areaBasedList1": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "한국관광공사_기초지자체 중심 관광지 정보 · 지역기반 중심 관광지 정보 목록 조회",
   "필요한 변수": [
    "baseYm",
@@ -2486,7 +2485,7 @@
  },
  "15128560-1-searchKeyword1": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "한국관광공사_관광지별 연관 관광지 정보 · 키워드 검색 관광지별 연관 관광지 정보 목록 조회",
   "필요한 변수": [
    "baseYm",
@@ -2497,15 +2496,15 @@
  },
  "15128560-2-areaBasedList1": {
   "건수": 0,
-  "비고": "https://apis.data.go.kr/B551011/TarRlteTarService1/areaBasedList1: 1쪽에서 끊김: <urlopen error timed out>",
+  "비고": "https://apis.data.go.kr/B551011/TarRlteTarService1/areaBasedList1: 빈 응답: 원천 오류 11 NO_MANDATORY_REQUEST_PARAMETERS_ERROR1(areaCd) / <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><hea",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "원천 서버 오류",
+  "수집일": "2026-12-24",
+  "원인": "요청 변수",
   "이름": "한국관광공사_관광지별 연관 관광지 정보 · 지역기반 관광지별 연관 관광지 정보 목록 조회"
  },
  "15128560-3-searchKeyword1": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "한국관광공사_관광지별 연관 관광지 정보 · 키워드 검색 관광지별 연관 관광지 정보 목록 조회",
   "필요한 변수": [
    "baseYm",
@@ -2516,7 +2515,7 @@
  },
  "15129361-1-list-xml": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "대전도시공사_오월드 에너지(전기, 가스) 사용량 현황 · 오월드 에너지(전기, 가스) 사용량 현황 조회",
   "필요한 변수": [
    "svcId",
@@ -2526,15 +2525,15 @@
  },
  "15129361-2-getOworldEnergy": {
   "건수": 0,
-  "비고": "https://apis.data.go.kr/B552519/oworldEnergy/getOworldEnergy: 1쪽에서 끊김: <urlopen error timed out>",
+  "비고": "https://apis.data.go.kr/B552519/oworldEnergy/getOworldEnergy: 빈 응답: 원천 오류 P1 [�Ķ���Ϳ���] ���񽺾��̵� Ȯ���Ͻñ� �ٶ��ϴ�. / <?xml version=\"1.0\" encoding=\"EUC-KR\"?>\r <response>\r \t<header>\r \t\t<resultCode>P1</re",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "원천 서버 오류",
+  "수집일": "2026-12-24",
+  "원인": "빈 응답",
   "이름": "대전도시공사_오월드 에너지(전기, 가스) 사용량 현황 · 오월드 에너지(전기, 가스) 사용량 현황 조회"
  },
  "15132609-1-getFestivalImgList": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "전라남도_남도여행길잡이_축제 정보 · 남도여행길잡이 축제 이미지 목록",
   "필요한 변수": [
    "festivalId"
@@ -2550,7 +2549,7 @@
  },
  "15132609-3-getFestivalImgList": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "전라남도_남도여행길잡이_축제 정보 · 남도여행길잡이 축제 이미지 목록",
   "필요한 변수": [
    "festivalId"
@@ -2574,9 +2573,9 @@
  },
  "15138930-1-artgallery": {
   "건수": 0,
-  "비고": "http://www.culture.go.kr/nopenapi/rest/cultureartspaces/artgallery: 빈 응답: <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><header><resultCode>99</resultCode><resultMsg>기타  에러입니다.</res",
+  "비고": "http://www.culture.go.kr/nopenapi/rest/cultureartspaces/artgallery: 빈 응답: 원천 오류 99 기타  에러입니다. / <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><header><resultCode>99</resultCode><res",
   "상태": "실패",
-  "수집일": "2026-12-21",
+  "수집일": "2026-12-24",
   "원인": "빈 응답",
   "이름": "한국문화정보원_문화시설조회서비스 · 미술관정보목록조회"
  },
@@ -2606,10 +2605,10 @@
  },
  "15138930-5-detail": {
   "건수": 0,
-  "비고": "https://apis.data.go.kr/B553457/nopenapi/rest/cultureartspaces/detail: 1쪽에서 끊김: <urlopen error timed out>",
+  "비고": "https://apis.data.go.kr/B553457/nopenapi/rest/cultureartspaces/detail: 빈 응답: <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><header><resultCode>00</resultCode><resultMsg>정상입니다.</resu",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "원천 서버 오류",
+  "수집일": "2026-12-24",
+  "원인": "빈 응답",
   "이름": "한국문화정보원_문화시설조회서비스 · 문화예술공간정보상세정보조회"
  },
  "15138930-6-performingplace": {
@@ -2630,7 +2629,7 @@
  },
  "15139018-1-congestion": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "문화체육관광부 국립현대미술관_국립현대미술관 전시실 혼잡도 정보 · 전시실밀집도",
   "필요한 변수": [
    "spaceCode"
@@ -2638,7 +2637,7 @@
  },
  "15139018-2-congestion": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "문화체육관광부 국립현대미술관_국립현대미술관 전시실 혼잡도 정보 · 전시실밀집도",
   "필요한 변수": [
    "spaceCode"
@@ -2885,7 +2884,7 @@
  "15143184": {
   "사유": "개인정보가 섞여 비공개로 옮김(2026-12-23 사용자 결정). 다시 받으면 공개 본문에 올라오므로 멈춤",
   "상태": "제외",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "부산광역시_부산문화재단 홈페이지 문화예술행사 정보"
  },
  "15143184-1-getBsArt": {
@@ -2960,7 +2959,7 @@
  },
  "15151365-1-areaExpDivList": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "한국관광공사_지역별 관광 다양성 · 지역별 관광 소비 다양성 정보 목록 조회",
   "필요한 변수": [
    "baseYm",
@@ -2969,15 +2968,15 @@
  },
  "15151365-2-areaTouDivList": {
   "건수": 0,
-  "비고": "원천 오류: NO_MANDATORY_REQUEST_PARAMETERS_ERROR1(areaCd)",
+  "비고": "https://apis.data.go.kr/B551011/AreaTarDivService/areaTouDivList: 빈 응답: 원천 오류 11 NO_MANDATORY_REQUEST_PARAMETERS_ERROR1(areaCd) / <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><head",
   "상태": "실패",
-  "수집일": "2026-12-21",
+  "수집일": "2026-12-24",
   "원인": "요청 변수",
   "이름": "한국관광공사_지역별 관광 다양성 · 지역별 관광객 다양성 정보 목록 조회"
  },
  "15151365-3-areaExpDivList": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "한국관광공사_지역별 관광 다양성 · 지역별 관광 소비 다양성 정보 목록 조회",
   "필요한 변수": [
    "baseYm",
@@ -2986,15 +2985,15 @@
  },
  "15151365-4-areaIntlDivList": {
   "건수": 0,
-  "비고": "원천 오류: NO_MANDATORY_REQUEST_PARAMETERS_ERROR1(areaCd)",
+  "비고": "https://apis.data.go.kr/B551011/AreaTarDivService/areaIntlDivList: 빈 응답: 원천 오류 11 NO_MANDATORY_REQUEST_PARAMETERS_ERROR1(areaCd) / <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><hea",
   "상태": "실패",
-  "수집일": "2026-12-21",
+  "수집일": "2026-12-24",
   "원인": "요청 변수",
   "이름": "한국관광공사_지역별 관광 다양성 · 지역별 국제적 다양성 정보 목록 조회"
  },
  "15151868-1-areaTarExpDsList": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "한국관광공사_지역별 관광 수요 강도 · 지역별 관광 소비 강도 정보 목록 조회",
   "필요한 변수": [
    "baseYm",
@@ -3003,15 +3002,15 @@
  },
  "15151868-2-areaTarSjrnDsList": {
   "건수": 0,
-  "비고": "https://apis.data.go.kr/B551011/AreaTarDemDsService/areaTarSjrnDsList: 1쪽에서 끊김: <urlopen error timed out>",
+  "비고": "https://apis.data.go.kr/B551011/AreaTarDemDsService/areaTarSjrnDsList: 빈 응답: 원천 오류 11 NO_MANDATORY_REQUEST_PARAMETERS_ERROR1(areaCd) / <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response>",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "원천 서버 오류",
+  "수집일": "2026-12-24",
+  "원인": "요청 변수",
   "이름": "한국관광공사_지역별 관광 수요 강도 · 지역별 관광 체류 강도 정보 목록 조회"
  },
  "15151868-3-areaTarExpDsList": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "한국관광공사_지역별 관광 수요 강도 · 지역별 관광 소비 강도 정보 목록 조회",
   "필요한 변수": [
    "baseYm",
@@ -3021,7 +3020,7 @@
  "15152138": {
   "명세 상태": "실패",
   "상태": "호출 주소 없음",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "한국관광공사_지역별 관광 자원 수요"
  },
  "15156853-1-T-OPD-ASBS-UNITY": {
@@ -3049,7 +3048,7 @@
  },
  "15158830-1-getOvseaTuristStatsList": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "한국문화관광연구원_출입국관광통계서비스_GW · 국민해외관광객통계조회",
   "필요한 변수": [
    "YM"
@@ -3057,15 +3056,15 @@
  },
  "15158830-2-getEdrcntTourismStatsList": {
   "건수": 0,
-  "비고": "https://apis.data.go.kr/B551940/EdrcntTourismStatsService/getEdrcntTourismStatsList: 1쪽에서 끊김: <urlopen error timed out>",
+  "비고": "https://apis.data.go.kr/B551940/EdrcntTourismStatsService/getEdrcntTourismStatsList: 빈 응답: <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><header><resultCode>0000</resultCode><result",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "원천 서버 오류",
+  "수집일": "2026-12-24",
+  "원인": "빈 응답",
   "이름": "한국문화관광연구원_출입국관광통계서비스_GW · 출입국관광통계조회"
  },
  "15158830-3-getOvseaTuristStatsList": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "한국문화관광연구원_출입국관광통계서비스_GW · 국민해외관광객통계조회",
   "필요한 변수": [
    "YM"
@@ -3073,50 +3072,50 @@
  },
  "15158830-4-getForeignTuristStatsList": {
   "건수": 0,
-  "비고": "https://apis.data.go.kr/B551940/EdrcntTourismStatsService/getForeignTuristStatsList: 1쪽에서 끊김: <urlopen error timed out>",
+  "비고": "https://apis.data.go.kr/B551940/EdrcntTourismStatsService/getForeignTuristStatsList: 빈 응답: <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><header><resultCode>0000</resultCode><result",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "원천 서버 오류",
+  "수집일": "2026-12-24",
+  "원인": "빈 응답",
   "이름": "한국문화관광연구원_출입국관광통계서비스_GW · 방한외래관광객세부통계조회"
  },
  "15158830-5-getForeignTuristAvrgList": {
   "건수": 0,
-  "비고": "https://apis.data.go.kr/B551940/EdrcntTourismStatsService/getForeignTuristAvrgList: 1쪽에서 끊김: <urlopen error timed out>",
+  "비고": "https://apis.data.go.kr/B551940/EdrcntTourismStatsService/getForeignTuristAvrgList: 빈 응답: <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><header><resultCode>0000</resultCode><resultM",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "원천 서버 오류",
+  "수집일": "2026-12-24",
+  "원인": "빈 응답",
   "이름": "한국문화관광연구원_출입국관광통계서비스_GW · 방한외래관광객평균체재일조회"
  },
  "15158830-6-getTourismBalcList": {
   "건수": 0,
-  "비고": "https://apis.data.go.kr/B551940/EdrcntTourismStatsService/getTourismBalcList: 1쪽에서 끊김: <urlopen error timed out>",
+  "비고": "https://apis.data.go.kr/B551940/EdrcntTourismStatsService/getTourismBalcList: 빈 응답: <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><header><resultCode>0000</resultCode><resultMsg>OK<",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "원천 서버 오류",
+  "수집일": "2026-12-24",
+  "원인": "빈 응답",
   "이름": "한국문화관광연구원_출입국관광통계서비스_GW · 관광수지조회"
  },
  "15158832-1-getTourismBsnesCoList": {
   "건수": 0,
   "비고": "연도별 모두 빈 응답 ",
   "상태": "실패",
-  "수집일": "2026-12-21",
+  "수집일": "2026-12-24",
   "원인": "빈 응답",
   "이름": "한국문화관광연구원_관광실태조사서비스_GW · 관광사업체수조회"
  },
  "15158832-10-getTourismBsnesEnfsnCoList": {
   "건수": 0,
-  "비고": "https://apis.data.go.kr/B551940/TourismAccdtService/getTourismBsnesEnfsnCoList: 빈 응답: <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><header><resultCode>0000</resultCode><resultMsg>O",
+  "비고": "https://apis.data.go.kr/B551940/TourismAccdtService/getTourismBsnesEnfsnCoList: 1쪽에서 끊김: <urlopen error timed out>",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "빈 응답",
+  "수집일": "2026-12-24",
+  "원인": "원천 서버 오류",
   "이름": "한국문화관광연구원_관광실태조사서비스_GW · 관광사업체종사자수조회"
  },
  "15158832-11-getTourismBsnesSalamtList": {
   "건수": 0,
-  "비고": "https://apis.data.go.kr/B551940/TourismAccdtService/getTourismBsnesSalamtList: 빈 응답: <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><header><resultCode>0000</resultCode><resultMsg>OK",
+  "비고": "https://apis.data.go.kr/B551940/TourismAccdtService/getTourismBsnesSalamtList: 1쪽에서 끊김: <urlopen error timed out>",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "빈 응답",
+  "수집일": "2026-12-24",
+  "원인": "원천 서버 오류",
   "이름": "한국문화관광연구원_관광실태조사서비스_GW · 관광사업체매출액조회"
  },
  "15158832-12-getTourismBsnesCoList": {
@@ -3128,71 +3127,71 @@
  },
  "15158832-2-getTourismTotqyList": {
   "건수": 0,
-  "비고": "https://apis.data.go.kr/B551940/TourismAccdtService/getTourismTotqyList: 빈 응답: <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><header><resultCode>0000</resultCode><resultMsg>OK</resu",
+  "비고": "https://apis.data.go.kr/B551940/TourismAccdtService/getTourismTotqyList: 1쪽에서 끊김: <urlopen error timed out>",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "빈 응답",
+  "수집일": "2026-12-24",
+  "원인": "원천 서버 오류",
   "이름": "한국문화관광연구원_관광실태조사서비스_GW · 국민여행총량조회"
  },
  "15158832-3-getTourismExprncrtList": {
   "건수": 0,
-  "비고": "https://apis.data.go.kr/B551940/TourismAccdtService/getTourismExprncrtList: 빈 응답: <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><header><resultCode>0000</resultCode><resultMsg>OK</r",
+  "비고": "https://apis.data.go.kr/B551940/TourismAccdtService/getTourismExprncrtList: 1쪽에서 끊김: <urlopen error timed out>",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "빈 응답",
+  "수집일": "2026-12-24",
+  "원인": "원천 서버 오류",
   "이름": "한국문화관광연구원_관광실태조사서비스_GW · 국민여행경험률조회"
  },
  "15158832-4-getTourismCoList": {
   "건수": 0,
-  "비고": "https://apis.data.go.kr/B551940/TourismAccdtService/getTourismCoList: 빈 응답: <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><header><resultCode>0000</resultCode><resultMsg>OK</resultM",
+  "비고": "https://apis.data.go.kr/B551940/TourismAccdtService/getTourismCoList: 1쪽에서 끊김: <urlopen error timed out>",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "빈 응답",
+  "수집일": "2026-12-24",
+  "원인": "원천 서버 오류",
   "이름": "한국문화관광연구원_관광실태조사서비스_GW · 국민여행횟수조회"
  },
  "15158832-5-getTourismDaycntList": {
   "건수": 0,
-  "비고": "https://apis.data.go.kr/B551940/TourismAccdtService/getTourismDaycntList: 빈 응답: <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><header><resultCode>0000</resultCode><resultMsg>OK</res",
+  "비고": "https://apis.data.go.kr/B551940/TourismAccdtService/getTourismDaycntList: 1쪽에서 끊김: <urlopen error timed out>",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "빈 응답",
+  "수집일": "2026-12-24",
+  "원인": "원천 서버 오류",
   "이름": "한국문화관광연구원_관광실태조사서비스_GW · 국민여행일수조회"
  },
  "15158832-6-getTourismExpndtrList": {
   "건수": 0,
-  "비고": "https://apis.data.go.kr/B551940/TourismAccdtService/getTourismExpndtrList: 빈 응답: <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><header><resultCode>0000</resultCode><resultMsg>OK</re",
+  "비고": "https://apis.data.go.kr/B551940/TourismAccdtService/getTourismExpndtrList: 1쪽에서 끊김: <urlopen error timed out>",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "빈 응답",
+  "수집일": "2026-12-24",
+  "원인": "원천 서버 오류",
   "이름": "한국문화관광연구원_관광실태조사서비스_GW · 국민여행지출조회"
  },
  "15158832-7-getForeignTuristAreaRateList": {
   "건수": 0,
-  "비고": "https://apis.data.go.kr/B551940/TourismAccdtService/getForeignTuristAreaRateList: 빈 응답: <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><header><resultCode>0000</resultCode><resultMsg",
+  "비고": "https://apis.data.go.kr/B551940/TourismAccdtService/getForeignTuristAreaRateList: 1쪽에서 끊김: <urlopen error timed out>",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "빈 응답",
+  "수집일": "2026-12-24",
+  "원인": "원천 서버 오류",
   "이름": "한국문화관광연구원_관광실태조사서비스_GW · 외래관광객지역비율조회"
  },
  "15158832-8-getForeignTuristWtrsnRateList": {
   "건수": 0,
-  "비고": "https://apis.data.go.kr/B551940/TourismAccdtService/getForeignTuristWtrsnRateList: 빈 응답: <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><header><resultCode>0000</resultCode><resultMs",
+  "비고": "https://apis.data.go.kr/B551940/TourismAccdtService/getForeignTuristWtrsnRateList: 1쪽에서 끊김: <urlopen error timed out>",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "빈 응답",
+  "수집일": "2026-12-24",
+  "원인": "원천 서버 오류",
   "이름": "한국문화관광연구원_관광실태조사서비스_GW · 외래관광객방한활동비율조회"
  },
  "15158832-9-getForeignTuristExpndtrList": {
   "건수": 0,
-  "비고": "https://apis.data.go.kr/B551940/TourismAccdtService/getForeignTuristExpndtrList: 빈 응답: <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><response><header><resultCode>0000</resultCode><resultMsg>",
+  "비고": "https://apis.data.go.kr/B551940/TourismAccdtService/getForeignTuristExpndtrList: 1쪽에서 끊김: <urlopen error timed out>",
   "상태": "실패",
-  "수집일": "2026-12-21",
-  "원인": "빈 응답",
+  "수집일": "2026-12-24",
+  "원인": "원천 서버 오류",
   "이름": "한국문화관광연구원_관광실태조사서비스_GW · 외래관광객지출조회"
  },
  "15158833-1-getTourismExpndtrPrspectList": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "한국문화관광연구원_관광산업통계서비스_GW · 국민관광지출전망지수조회",
   "필요한 변수": [
    "YQ",
@@ -3208,7 +3207,7 @@
  },
  "15158833-3-getTourismExpndtrPrspectList": {
   "상태": "조건 필요",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "한국문화관광연구원_관광산업통계서비스_GW · 국민관광지출전망지수조회",
   "필요한 변수": [
    "YQ",
@@ -3218,55 +3217,55 @@
  "3036600": {
   "명세 상태": "일부",
   "상태": "호출 주소 없음",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "전북특별자치도 전주시_공연행사"
  },
  "3036602": {
   "명세 상태": "일부",
   "상태": "호출 주소 없음",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "전북특별자치도 전주시_공원 정보"
  },
  "3069053": {
   "명세 상태": "일부",
   "상태": "호출 주소 없음",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "전북특별자치도 전주시_무형문화재"
  },
  "3069055": {
   "명세 상태": "일부",
   "상태": "호출 주소 없음",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "전북특별자치도 전주시_문화재 현황"
  },
  "3069073": {
   "명세 상태": "일부",
   "상태": "호출 주소 없음",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "전북특별자치도 전주시_평생학습 교육강좌"
  },
  "3074284": {
   "명세 상태": "일부",
   "상태": "호출 주소 없음",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "전북특별자치도 전주시_작은도서관"
  },
  "3075291": {
   "명세 상태": "일부",
   "상태": "호출 주소 없음",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "강북구도시관리공단_강북문화정보도서관 소장자료정보"
  },
  "3075292": {
   "명세 상태": "일부",
   "상태": "호출 주소 없음",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "강북구도시관리공단 일반열람실 현황조회"
  },
  "3079545": {
   "명세 상태": "일부",
   "상태": "호출 주소 없음",
-  "수집일": "2026-12-23",
+  "수집일": "2026-12-24",
   "이름": "경상남도 거제시 문화재 현황"
  }
 }
