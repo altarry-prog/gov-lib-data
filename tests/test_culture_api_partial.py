@@ -168,6 +168,15 @@ class TResume(unittest.TestCase):
             self.assertEqual(len(r["rows"]), 6)          # 6·7·8쪽(이번 실행 한도 3쪽)
             self.assertEqual(r.get("다음쪽"), 9)
 
+    def test_resume_past_2000_pages_grows(self):
+        # 2026-12-25: 2,000쪽 뒤를 이어받아도 한도(3쪽)에 묶이지 않고 전체 건수만큼 늘어난다(kcisa-182, 3,268쪽)
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"ZZ_KEY": "K"}), mock.patch.object(C.time, "sleep"):
+            get, calls = self.source(total=4020)         # 한 쪽 2건 → 2,010쪽
+            r = C.run_job(dict(self.job(max_pages=3, grow=True), start_page=2001), get=get)
+            self.assertEqual((calls[0], calls[-1]), (2001, 2010))
+            self.assertEqual(len(r["rows"]), 20)
+            self.assertIsNone(r.get("다음쪽"))
+
     def test_resume_past_page_cap_network_error_keeps_going(self):
         # 망 오류(7쪽 끊김)가 나도 건너뛰고 끝까지 간다
         with tempfile.TemporaryDirectory() as d, mock.patch.dict(os.environ, {"ZZ_KEY": "K"}):
