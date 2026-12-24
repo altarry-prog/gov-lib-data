@@ -9645,101 +9645,589 @@
 "works|도서관|2026-12": "2026-12-22"
 },
 "실패": {
+"bid|공연장|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"bid|공연장|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"bid|관광|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
 "bid|관광|2026-12": {
-"날짜": "2026-12-22",
-"오류": "Remote end closed connection without response"
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"bid|국가유산|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"bid|국가유산|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"bid|기록관|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"bid|기록관|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"bid|도서관|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"bid|도서관|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"bid|독서|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
 },
 "bid|독서|2026-12": {
-"날짜": "2026-12-22",
-"오류": "Remote end closed connection without response"
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
 },
 "bid|문화도시|2026-11": {
-"날짜": "2026-12-22",
-"오류": "Remote end closed connection without response"
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
 },
 "bid|문화도시|2026-12": {
-"날짜": "2026-12-22",
-"오류": "Remote end closed connection without response"
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"bid|문화시설|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"bid|문화시설|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"bid|문화예술|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"bid|문화예술|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"bid|문화예술회관|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"bid|문화예술회관|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"bid|문화원|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"bid|문화원|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"bid|문화재|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"bid|문화재|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"bid|문화재단|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"bid|문화재단|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"bid|미술관|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"bid|미술관|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"bid|박물관|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"bid|박물관|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
 },
 "bid|생활문화|2026-11": {
-"날짜": "2026-12-22",
-"오류": "Remote end closed connection without response"
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
 },
 "bid|생활문화|2026-12": {
-"날짜": "2026-12-22",
-"오류": "<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"bid|지역문화|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
 },
 "bid|지역문화|2026-12": {
-"날짜": "2026-12-22",
-"오류": "Remote end closed connection without response"
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"bid|체육시설|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"bid|체육시설|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"contract|공연장|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"contract|공연장|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"contract|관광|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"contract|관광|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"contract|국가유산|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"contract|국가유산|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
 },
 "contract|기록관|2026-11": {
-"날짜": "2026-12-22",
-"오류": "<urlopen error _ssl.c:994: The handshake operation timed out>"
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"contract|기록관|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"contract|도서관|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"contract|도서관|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"contract|독서|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
 },
 "contract|독서|2026-12": {
-"날짜": "2026-12-22",
-"오류": "<urlopen error _ssl.c:994: The handshake operation timed out>"
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"contract|문화도시|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"contract|문화도시|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"contract|문화시설|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"contract|문화시설|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"contract|문화예술|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
 },
 "contract|문화예술|2026-12": {
-"날짜": "2026-12-22",
-"오류": "Remote end closed connection without response"
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"contract|문화예술회관|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"contract|문화예술회관|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"contract|문화원|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"contract|문화원|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
 },
 "contract|문화재|2026-11": {
-"날짜": "2026-12-22",
-"오류": "Remote end closed connection without response"
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"contract|문화재|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"contract|문화재단|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"contract|문화재단|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"contract|미술관|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"contract|미술관|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"contract|박물관|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"contract|박물관|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"contract|생활문화|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
 },
 "contract|생활문화|2026-12": {
-"날짜": "2026-12-22",
-"오류": "Remote end closed connection without response"
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"contract|지역문화|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"contract|지역문화|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"contract|체육시설|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
 },
 "contract|체육시설|2026-12": {
-"날짜": "2026-12-22",
-"오류": "Remote end closed connection without response"
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"prespec|공연장|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"prespec|공연장|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"prespec|관광|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"prespec|관광|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"prespec|국가유산|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"prespec|국가유산|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
 },
 "prespec|기록관|2026-11": {
-"날짜": "2026-12-22",
-"오류": "Remote end closed connection without response"
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"prespec|기록관|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"prespec|도서관|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"prespec|도서관|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"prespec|독서|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"prespec|독서|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"prespec|문화도시|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"prespec|문화도시|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"prespec|문화시설|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"prespec|문화시설|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"prespec|문화예술|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"prespec|문화예술|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"prespec|문화예술회관|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"prespec|문화예술회관|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"prespec|문화원|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"prespec|문화원|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"prespec|문화재|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"prespec|문화재|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"prespec|문화재단|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"prespec|문화재단|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"prespec|미술관|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"prespec|미술관|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"prespec|박물관|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"prespec|박물관|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"prespec|생활문화|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"prespec|생활문화|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"prespec|지역문화|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"prespec|지역문화|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
 },
 "prespec|체육시설|2026-11": {
-"날짜": "2026-12-22",
-"오류": "Remote end closed connection without response"
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"prespec|체육시설|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"result|공연장|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"result|공연장|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
 },
 "result|관광|2026-11": {
-"날짜": "2026-12-22",
-"오류": "Remote end closed connection without response"
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
 },
 "result|관광|2026-12": {
-"날짜": "2026-12-22",
-"오류": "Remote end closed connection without response"
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"result|국가유산|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"result|국가유산|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"result|기록관|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"result|기록관|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"result|도서관|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"result|도서관|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
 },
 "result|독서|2026-11": {
-"날짜": "2026-12-22",
-"오류": "Remote end closed connection without response"
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"result|독서|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
 },
 "result|문화도시|2026-11": {
-"날짜": "2026-12-22",
-"오류": "<urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1011)>"
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
 },
 "result|문화도시|2026-12": {
-"날짜": "2026-12-22",
-"오류": "Remote end closed connection without response"
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"result|문화시설|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"result|문화시설|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"result|문화예술|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
 },
 "result|문화예술|2026-12": {
-"날짜": "2026-12-22",
-"오류": "Remote end closed connection without response"
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"result|문화예술회관|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"result|문화예술회관|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
 },
 "result|문화원|2026-11": {
-"날짜": "2026-12-22",
-"오류": "Remote end closed connection without response"
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"result|문화원|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"result|문화재|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"result|문화재|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"result|문화재단|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"result|문화재단|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
 },
 "result|미술관|2026-11": {
-"날짜": "2026-12-22",
-"오류": "Remote end closed connection without response"
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"result|미술관|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
 },
 "result|박물관|2026-11": {
-"날짜": "2026-12-22",
-"오류": "<urlopen error _ssl.c:994: The handshake operation timed out>"
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"result|박물관|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"result|생활문화|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"result|생활문화|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"result|지역문화|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"result|지역문화|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"result|체육시설|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"result|체육시설|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"works|도서관|2026-11": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
+},
+"works|도서관|2026-12": {
+"날짜": "2026-12-23",
+"오류": "<urlopen error timed out>"
 }
 },
 "종류판": {
