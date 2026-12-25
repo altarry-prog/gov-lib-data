@@ -93,6 +93,11 @@ class TEstat(unittest.TestCase):
 
 
 class TOds(unittest.TestCase):
+    def test_old_mac_newlines(self):
+        import intl_ods as O
+        cols, rows = O.clean_csv(b"Library,Loans\rA,1\rB,2\r")
+        self.assertEqual((cols, len(rows)), (["Library", "Loans"], 2))
+
     def test_udata_drops_contact_and_continues(self):
         import intl_ods as O
         cat = {"data": [

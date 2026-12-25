@@ -4,6 +4,8 @@ name: intl-stats
 on:
   schedule: [{ cron: "53 20 10 * *" }]   # 매월 11일 05:53(한국 시각)
   workflow_dispatch:
+    inputs:
+      only: { description: "한 자료만: imls eurostat estat ods dk uis bea sg eval pxweb nl oecd (비우면 모두)", required: false, default: "" }
 permissions:
   contents: write
 concurrency: { group: "${{ github.workflow }}", cancel-in-progress: false }
@@ -12,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     # 2026-12-02: 단계 제한 합(25·25·25·60·40·20·15분)보다 작게 60분이라, 12-02 두 번 다 해외 포털·덴마크 단계에서 일 전체가 취소되고
     # '반영'(if: !cancelled())도 건너뛰어 아무것도 안 남음 → 단계 합 + 여유
-    timeout-minutes: 230
+    timeout-minutes: 310   # 2026-12-25: 단계 제한 합 295분(앞서 260분인데 230이었음)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -20,42 +22,66 @@ jobs:
       - name: 시험
         run: python3 -m unittest discover -s tests
       - name: 미국 IMLS 공공도서관 조사
+        if: ${{ !inputs.only || inputs.only == 'imls' }}
         timeout-minutes: 25
         continue-on-error: true
         run: python3 -u collectors/intl_imls.py run
       - name: Eurostat 문화 통계
+        if: ${{ !inputs.only || inputs.only == 'eurostat' }}
         timeout-minutes: 25
         continue-on-error: true
         run: python3 -u collectors/intl_eurostat.py run
       - name: 일본 e-Stat 도서관 통계(사회교육조사·학교도서관)
+        if: ${{ !inputs.only || inputs.only == 'estat' }}
         timeout-minutes: 25
         continue-on-error: true
         env: { ESTAT_APPID: "${{ secrets.ESTAT_APPID }}" }
         run: python3 -u collectors/intl_estat.py run
       - name: 해외 정부 공개자료 포털(프랑스·미국·영국·독일·캐나다·호주·핀란드, 키 없음)
+        if: ${{ !inputs.only || inputs.only == 'ods' }}
         timeout-minutes: 60
         continue-on-error: true
         run: python3 -u collectors/intl_ods.py
       - name: 덴마크 통계청 문화 표(키 없음)
+        if: ${{ !inputs.only || inputs.only == 'dk' }}
         timeout-minutes: 40
         continue-on-error: true
         run: python3 -u collectors/intl_dk.py
       - name: UNESCO UIS 문화 지표(키 없음)
+        if: ${{ !inputs.only || inputs.only == 'uis' }}
         timeout-minutes: 20
         continue-on-error: true
         run: python3 -u collectors/intl_uis.py
       - name: 미국 문화예술 위성계정 BEA ACPSA(키 없음)
+        if: ${{ !inputs.only || inputs.only == 'bea' }}
         timeout-minutes: 15
         continue-on-error: true
         run: python3 -u collectors/intl_bea.py
       - name: 싱가포르 data.gov.sg 문화·도서관·체육·관광 표(키 없음)
+        if: ${{ !inputs.only || inputs.only == 'sg' }}
         timeout-minutes: 30
         continue-on-error: true
         run: python3 -u collectors/intl_sg.py
       - name: 해외 정책 검증·평가 목록(영국 NAO·DCMS·재무부 Green Book, 키 없음)
+        if: ${{ !inputs.only || inputs.only == 'eval' }}
         timeout-minutes: 20
         continue-on-error: true
         run: python3 -u collectors/intl_eval.py
+      - name: 노르웨이·에스토니아 공공도서관 표(PxWeb, 키 없음)
+        if: ${{ !inputs.only || inputs.only == 'pxweb' }}
+        timeout-minutes: 15
+        continue-on-error: true
+        run: python3 -u collectors/intl_pxweb.py
+      - name: 네덜란드 통계청 도서관 거리·공공도서관 표(키 없음)
+        if: ${{ !inputs.only || inputs.only == 'nl' }}
+        timeout-minutes: 10
+        continue-on-error: true
+        run: python3 -u collectors/intl_nl.py
+      - name: OECD 문화·여가 정부 지출(키 없음)
+        if: ${{ !inputs.only || inputs.only == 'oecd' }}
+        timeout-minutes: 10
+        continue-on-error: true
+        run: python3 -u collectors/intl_oecd.py
       - name: 반영
         if: ${{ !cancelled() }}
         run: |
