@@ -25,3 +25,19 @@ class T(unittest.TestCase):
             for root, _, fs in os.walk(os.path.join(d, "data", "facility_space")):
                 for f in fs:
                     self.assertNotIn("어딘가", open(os.path.join(root, f), encoding="utf-8-sig").read())
+
+    def test_metro_foundation_is_sido_row(self):
+        """2026-12-25: 시도 코드(…000)로 온 광역 문화재단이 있는 곳의 시군구(춘천시·수원시) 줄로 섞이지 않는다"""
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "data", "codes"))
+            with open(os.path.join(d, "data", "codes", "sigungu.csv"), "w", encoding="utf-8-sig") as f:
+                f.write("시도,시군구,시군구코드,행정기관코드\n강원특별자치도,춘천시,51110,5111000000\n")
+            os.makedirs(os.path.join(d, "data", "chongram-foundation"))
+            with open(os.path.join(d, "data", "chongram-foundation", "list.csv"), "w", encoding="utf-8-sig") as f:
+                f.write("lcclFndtNm,fcar,sggCd,crtrYr,instAddr\n강원문화재단,1197,51000,2024,강원특별자치도 춘천시 어딘가로 1\n"
+                        "춘천문화재단,500,51110,2024,강원특별자치도 춘천시 어딘가로 2\n")
+            m = S.run(root=d, today="2026-12-25", log=lambda *a: None)
+            self.assertEqual(m["시설종류별 수"], {"지역문화재단": 1, "광역문화재단": 1})
+            with open(os.path.join(d, "data", "facility_space", "by_sigungu.csv"), encoding="utf-8-sig") as f:
+                got = [(r["시도"], r["시군구"], r["시군구코드"], r["항목"], r["값"]) for r in csv.DictReader(f) if r["항목"].endswith(" 수")]
+            self.assertEqual(sorted(got), [("강원특별자치도", "", "51000", "광역문화재단 수", "1"), ("강원특별자치도", "춘천시", "51110", "지역문화재단 수", "1")])
