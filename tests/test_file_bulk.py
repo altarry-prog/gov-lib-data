@@ -184,6 +184,26 @@ class TBucheonFirst(unittest.TestCase):
         self.assertEqual([x["pk"] for x in FB.pick(rows)], ["2003", "2002", "2001"])
 
 
+class TUnseenFirst(unittest.TestCase):
+    def test_unseen_then_bucheon_then_library(self):
+        # 2026-12-25: 수정일만 바뀐 자료가 많을 때 한 번도 안 본 자료를 먼저 받는다
+        def row(pk, name, org):
+            return {"목록명": name, "목록유형": "FILE", "기관명": org, "분류체계": "문화관광", "데이터 확장자": "CSV", "목록 수정일": "2026-11-01",
+                    "다운로드_활용신청건수": "9", "목록 URL": f"https://www.data.go.kr/data/{pk}/fileData.do"}
+        rows = [row(1, "가시_축제", "가시"), row(2, "나시_도서관 현황", "나시"), row(3, "부천시_축제", "경기도 부천시"), row(4, "다시_축제", "다시")]
+        seen, log = [], []
+        def spy(url, timeout=0):
+            if url.endswith("fileData.do"):
+                seen.append(url.split("/data/")[1].split("/")[0])
+            raise OSError("closed connection")
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "data")
+            os.makedirs(out)
+            FB.save_csv(os.path.join(out, "_state.csv"), [{"pk": str(i), "수정일": "2025-01-01", "상태": "성공"} for i in (1, 2, 3)], ["pk", "수정일", "상태"])
+            FB.run(out, os.path.join(d, "raw"), "K", get=spy, post=post, rows=rows, today="2026-12-25", log=log.append, delay=0)
+        self.assertEqual(list(dict.fromkeys(seen)), ["4", "3", "2", "1"])
+
+
 class TLicense(unittest.TestCase):
     """H27: 공공누리 3·4유형(변경금지)·미확인은 정리본·시군구 집계를 공개하지 않고 원본만 Release 로."""
     def test_type4_keeps_raw_only(self):

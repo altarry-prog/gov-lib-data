@@ -77,6 +77,14 @@ def pick(rows):
     return [x for x in out if x["pk"]]
 
 
+def turn(c, state):
+    """받는 차례(작을수록 먼저). 같은 값끼리는 pick 이 세운 순서(부천 → 정책 핵심 → 경기 → 전국)를 지킨다."""
+    if c["pk"] not in state:
+        return 0
+    t = c["기관"] + " " + c["목록명"]
+    return 1 if "부천" in t or POLICY_FIRST.search(t) else 2 if re.search(r"도서관|독서", t + c["분야"]) else 3
+
+
 EXTRA = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "catalog", "file_extra.json")
 
 
@@ -542,6 +550,8 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
     redo = [by_pk[pk] for pk in refetch if pk in by_pk and by_pk[pk] not in fresh and by_pk[pk] not in again
             and state.get(pk, {}).get("수집일", "") < day]   # 2026-12-07: 원본이 Release 에 없는 자료 다시 받기(3·4유형 먼저)
     forced = {c["pk"] for c in redo} | {c["pk"] for c in fresh if leaked(c["pk"])}   # 원본이나 정리본을 꼭 다시 만들어야 하는 것
+    # 2026-12-25: 새 목록 판에서는 수정일만 바뀐 자료가 8천여 종이고 그 셋 중 둘은 열어 보면 같은 파일이었다 → 한 번도 안 본 자료를 앞에, 그다음 부천·정책 핵심, 도서관·독서, 나머지
+    fresh.sort(key=lambda c: turn(c, state))
     todo = fresh + redo + again   # 새로 받을 것 먼저, 원본 다시 받기, 실패 다시 하기는 맨 끝
     log(f"문화 파일데이터 {len(cand)} — 이번에 볼 것 {len(todo)} (원본 다시 받기 {len(redo)}, 이미 같은 판 {len(cand) - len(todo)})")
     t0, done = time.time(), 0
