@@ -7,9 +7,9 @@
  "기준일": "1990~2025년(나라·항목마다 다름)",
  "이용조건": "출처 표시 후 이용. 줄마다 '이용조건' 칸의 원천 조건을 따름(에스토니아 CC BY-SA 4.0, UNESCO UIS CC BY-SA 3.0 IGO 줄은 고쳐 낼 때 같은 조건)",
  "정의": "catalog/intl_compare.json",
- "건수": 3473,
- "1인당·비율 줄": 1799,
- "그중 값 있는 줄": 1143,
+ "건수": 3672,
+ "1인당·비율 줄": 2025,
+ "그중 값 있는 줄": 1170,
  "나라 수": 49,
  "항목 수": 23,
  "공간 단위": "나라(캐나다 퀘벡주·온타리오주, 잉글랜드는 그 지역만)",
@@ -83,8 +83,11 @@
    "원천id": "lv",
    "나라코드": "LVA",
    "폴더": "data/intl/lv",
-   "줄": 0,
-   "상태": "못 씀"
+   "줄": 199,
+   "상태": "완료",
+   "수집일": "2026-12-25",
+   "이용조건": "CC0(API config 응답의 license). 출처(Central Statistical Bureau of Latvia) 표시",
+   "원천주소": "https://data.stat.gov.lv/pxweb/en/OSP_PUB/START__IZG__BI__BIB/BIB010"
   },
   {
    "원천id": "nl",
@@ -195,7 +198,6 @@
   }
  ],
  "건너뜀": [
-  "lv: 아직 받지 않음(다음 수집 뒤 자동으로 들어감)",
   "pl: 아직 받지 않음(다음 수집 뒤 자동으로 들어감)"
  ],
  "두 판이 다른 값(새 판을 씀)": [],
@@ -250,8 +252,8 @@
   }
  ],
  "쓴 파일": {
-  "data/indicators/by_sigungu_2024.csv": "sha256:7a9da3678b1c2b95fb0e3f37b8400ad0650d3b78d7b5342f8936de79b3ff0b4c",
-  "data/indicators/by_sigungu_2025.csv": "sha256:a59fba1441e4caea24aca504531c8fea766e15b6452f5aace21d8c20e01ea26f",
+  "data/indicators/by_sigungu_2024.csv": "sha256:c47f1395a06c84ec2fbf8641dc08dcc45a4ca0b26669e6593344ce9e1805d538",
+  "data/indicators/by_sigungu_2025.csv": "sha256:d25e8d5ff504b605450f58bf4a89be3e6bdf69cf6dd85f467ba87eb3ae79f596",
   "data/intl/au-public-libraries-2023-24/au2324_national_5yr.csv.gz": "sha256:f319b8a4625bcdbe55696018edac2f7aad3fd0535cc6c6b51df3cc7ffa486f89",
   "data/intl/au-public-libraries-2024-25/au2425_national_5yr.csv.gz": "sha256:6114c1c98f4125482a8272834cd96dc5d4c0055fed581dd6b975855f46f55312",
   "data/intl/ca-ontario-2025/ontario2025_OpenData.csv.gz": "sha256:a28f7c745a11097b956d3f847ba27ceb5253dcfc396aedcdc6c41d1901fcc0be",
@@ -295,6 +297,7 @@
   "data/intl/jp-shakai-kyoiku-lib/2024_69-1_000040439478.csv.gz": "sha256:8d67b90790c796c08a39ee42f3674a8da3a20ab2215bdd496d193f3e4623c55e",
   "data/intl/jp-shakai-kyoiku-lib/2024_82_000040439491.csv.gz": "sha256:1136ae363ddae3062386f60f5c0b7670f21398bf59e4dba1581b7bb4eacf6f69",
   "data/intl/jp-shakai-kyoiku-lib/2024_86_000040439495.csv.gz": "sha256:5a8dfd109d8aeded4dc0d764f525fb4929e82ec53a8a54c0811eec5f7b6170b6",
+  "data/intl/lv/BIB010.csv.gz": "sha256:5f5e1ddc5997cff23528595dfd21665d3b09a2026416c6480a646ed2ddc036ec",
   "data/intl/nl/70763ned.csv.gz": "sha256:caad4b73afe78254fdb39d2fa9581abe5d56c0eba6b7290891311f529f449033",
   "data/intl/nl/82469NED.csv.gz": "sha256:e4b81b6e3d28d8e24efb3143913e0c967bf9fcd560ee2ef02d014746e9a72701",
   "data/intl/no/11758.csv.gz": "sha256:0dc05a69a9eda40ef43832c5da6e41c87e7941f9ea9d6345d715675e11db66e2",
@@ -308,9 +311,9 @@
   "data/population/by_sigungu_202512.csv": "sha256:f7d502ce40218d09572777619eb830c2089192eecfa0c1f29eddc4e2e97a97be"
  },
  "지문": {
-  "by_country.csv": "sha256:c81a0ec5dc5ec4352363b5deef5e347ad8c0d85f2dee2b9aec90b2a439099cc6",
-  "per_capita.csv": "sha256:07f207a909bacd368ebb260670cfa00694f26572b4de7fd91fb6583dd15f1650",
-  "latest.csv": "sha256:be59f7a19b0a220efb86d1b4e0c08f4fadada989402dcbb90cf553d8943d7e50"
+  "by_country.csv": "sha256:4d2397919b2dc9e018e311ce86044f0a02fc5a032bb35fc65986348eaec8630b",
+  "per_capita.csv": "sha256:2ad4d17978579dc28ad3affae363965791eae3a264ca17bfef2197c2a1206c21",
+  "latest.csv": "sha256:b0be716c8f3dcc772ce576aa857ba7e8b4037af2d1d8eadc1a5d7fddc2046bf0"
  },
  "세분화": "해외 지도 INT",
  "상태": "일부"
