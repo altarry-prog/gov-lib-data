@@ -4,10 +4,7 @@
  "정의": "catalog/indicators.json",
  "지표 수": 19,
  "시군구 수": 228,
- "인구와 못 맞춘 시군구": [
-  "인천 서구(서해구·검단구)",
-  "인천 중구·동구(제물포구·영종구)"
- ],
+ "인구와 못 맞춘 시군구": [],
  "기준": "국가도서관통계 2024년 결과표, 주민등록 인구 202412",
  "원천": [
   "https://www.libsta.go.kr",
@@ -17,20 +14,6 @@
  "주의": "범위는 공공도서관 결과표(작은도서관·학교도서관 제외). 결과표의 결산은 그 해 결산, 인구는 기준 연월 값이라 해가 다를 수 있음. 인과로 읽지 않는다",
  "상태": "완료",
  "계산 안 된 지표": [
-  "acq_pc",
-  "area_per_1k",
-  "books_pc",
-  "budget_pc",
-  "e_use_pc",
-  "lib_per_100k",
-  "loans_pc",
-  "members_rate",
-  "new_books_per_1k",
-  "pop_65_share",
-  "pop_child_share",
-  "pop_per_librarian",
-  "program_per_1k",
-  "seats_per_1k",
-  "visits_pc"
+  "pop_per_librarian"
  ]
 }

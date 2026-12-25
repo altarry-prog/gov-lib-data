@@ -77,7 +77,7 @@ def population(root, year=None):
             m = re.fullmatch(r"(male|feml)(\d+)AgeNmprCnt", k or "")
             if m and num(v) is not None:
                 ages[int(m.group(2))] = ages.get(int(m.group(2)), 0) + num(v)
-        k = POP_GROUP.get((sd, sg), (sd, sg))
+        k = POP_GROUP.get((sd, sg)) or LIB_GROUP.get((sd, sg), (sd, sg))   # 2026-12-25: 연말 인구 파일은 옛 이름(중구·동구·서구)이라 옛 이름도 묶는다
         cur = out.setdefault(k, {"인구": 0, "인구70+": 0, "인구0-19": 0})
         cur["인구"] += num(r.get("총인구") or r.get("totNmprCnt")) or 0
         cur["인구70+"] += sum(v for a, v in ages.items() if a >= 70)
