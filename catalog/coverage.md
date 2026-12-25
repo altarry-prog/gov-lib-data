@@ -4,17 +4,17 @@
 
 | 분야 | 자료 | 성공 | 시군구 자료 | 저장소 |
 |---|---|---|---|---|
-| 도서관·독서 | 998 | 950 | 859 | culture-files, culture-standard, gov-lib-data |
+| 도서관·독서 | 1000 | 952 | 861 | culture-files, culture-standard, gov-lib-data |
 | 출판·서점 | 216 | 214 | 195 | culture-files, gov-lib-data |
 | 공연예술 | 294 | 292 | 261 | culture-files, culture-standard, gov-lib-data |
 | 시각예술·전시 | 457 | 454 | 402 | culture-files, culture-standard, gov-lib-data |
-| 박물관 | 307 | 295 | 215 | culture-files, culture-standard, gov-lib-data |
+| 박물관 | 308 | 296 | 216 | culture-files, culture-standard, gov-lib-data |
 | 영화·영상 | 214 | 211 | 173 | culture-files, gov-lib-data |
-| 국가유산·기록 | 1051 | 1038 | 578 | culture-files, culture-standard, gov-lib-data |
+| 국가유산·기록 | 1052 | 1039 | 579 | culture-files, culture-standard, gov-lib-data |
 | 생활문화·축제·관광 | 2120 | 2114 | 1863 | culture-files, culture-standard, gov-lib-data |
 | 문화시설·공간 | 468 | 464 | 429 | culture-files, culture-standard, gov-lib-data |
 | 체육 | 1058 | 1052 | 948 | culture-files, culture-standard, gov-lib-data |
-| 평생학습·인문 | 643 | 639 | 608 | culture-files, culture-standard, gov-lib-data |
+| 평생학습·인문 | 644 | 640 | 609 | culture-files, culture-standard, gov-lib-data |
 | 재정·정책 | 286 | 250 | 170 | culture-files, gov-lib-data |
 | 대상 인구·지역 기초 | 133 | 129 | 110 | culture-files, gov-lib-data |
 | 콘텐츠·산업 | 710 | 701 | 468 | culture-files, gov-lib-data |
