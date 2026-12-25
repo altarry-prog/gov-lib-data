@@ -57,6 +57,9 @@ FIELDS = [  # 설계 문서 6절 분야 지도(이름 낱말로 대략 나눔)
 ]
 
 
+SIDO_FULL = set(SIDO_ALIAS.values()) | {"강원도", "전라북도", "제주도"}
+
+
 def norm_sido(s):
     # 원천이 '-경기'·'-경기도'처럼 앞에 '-'를 붙이거나 줄임말을 쓰는 경우(kcisa-664 아동서점, 2026-12-02)
     s = re.sub(r"^[\s\-·]+|[\s\-·]+$", "", s or "")
@@ -67,10 +70,17 @@ def norm_sido(s):
 LEGACY = {("인천광역시", "중구"): "제물포구", ("인천광역시", "동구"): "제물포구", ("인천광역시", "서구"): "서해구"}
 
 
+def bare(sido, sgg):
+    """시군구 칸에 시도까지 적은 이름('대구광역시 중구')에서 시도를 뗀다(2026-12-26, '대구광역시' 하나로 묶이던 것)."""
+    a, _, rest = re.sub(r"\s+", " ", (sgg or "").strip()).partition(" ")
+    return rest if re.match(r"\S+[시군구]( |$)", rest) and a in SIDO_FULL and norm_sido(a) == sido else (a + " " + rest).strip()
+
+
 def norm_sgg(sido, sgg):
     sgg = re.sub(r"\s+", " ", (sgg or "").strip())
     if sido == "세종특별자치시":
         return "세종특별자치시"         # 세종은 시군구가 없음(읍·면·동이 와도 시 하나로)
+    sgg = bare(sido, sgg)
     t = sgg.split(" ")
     if len(t) >= 2 and t[0].endswith("시") and t[1].endswith("구"):
         sgg = t[0]                      # 부천시 원미구 → 부천시 (시 단위로 묶음)
@@ -322,6 +332,78 @@ def drop_gu(rows):
     return out
 
 
+# 더하면 뜻이 없는 항목(비율·지수·평균·몇 명당). '(A)'·'(B)' 로 끝나는 분자·분모는 더해도 된다. '법률'은 비율이 아니다
+NOT_SUM = re.compile(r"비율|(?<!법)[율률](?![가-힣])|지수(?![가-힣])|평균|자립도|자주도|순위|÷|%|[명천만인관곳권㎡]당(?![가-힣])")
+NOT_SUM_UNIT = {"%", "점", "‰", "배"}
+
+
+def additive(item, unit=""):
+    last = re.split(r":\s", item or "")[-1]
+    if re.search(r"\([A-Z]\)\s*$", last):
+        return unit not in NOT_SUM_UNIT
+    return unit not in NOT_SUM_UNIT and not NOT_SUM.search(last)
+
+
+def fold(block, whole=None, tally=None):
+    """이름을 맞추고 나서 한 시군구가 여러 줄이 된 것을 한 줄로(2026-12-26). 등록장애인처럼 원천이 구 값만 내는 자료에서 부천시가 세 줄이 됐다.
+    block: [(줄, 원천이 적은 (시도, 시군구), 단위, 항목 칸이 있었나)], tally: 셈을 더할 사전.
+    whole: 통계표({(시도, 시군구): 그곳을 다 채우는 원천 이름 묶음들}). 구가 다 있을 때만 더하고, 모자라면 시 값이 아니므로 뺀다. None 이면 센 표라 없는 구를 0 으로 본다.
+    - 더할 수 있는 수: 더해서 한 줄. 시 줄이 구 줄의 합과 같으면(스물 이상, 구 둘 이상) 시 줄이 이미 품은 것이라 시 줄만.
+    - 비율·지수·평균: 구 값은 시 값이 아니므로 뺀다. 시 줄이 있으면 시 줄만.
+    - 원천이 같은 곳을 두 번 적었거나 숫자가 아니면 까닭을 모르므로 그대로 둔다."""
+    tally = {} if tally is None else tally
+    count = lambda k, n=1: tally.__setitem__(k, tally.get(k, 0) + n)
+    groups = {}
+    for x in block:
+        r = x[0]
+        groups.setdefault((r["시도"], r["시군구"], r["시군구코드"], r["항목"], r["기준일"]), []).append(x)
+    out = []
+    for (sido, sgg, _code, item, _d), xs in groups.items():
+        own = [x for x in xs if x[1][1] == sgg and x[1][0] == sido]
+        parts = [x for x in xs if x not in own]
+        gu = [x for x in parts if re.fullmatch(r"\S+시 \S+구", x[1][1])]
+        ok = not xs[0][3] or additive(item, xs[0][2])
+        need = (whole or {}).get((sido, sgg)) or []
+        short = whole is not None and all(x[1][1] != sgg for x in xs) and need and not any(n <= {x[1][1] for x in xs} for n in need)
+        if short or (not ok and not own and (gu or len(xs) > 1)):
+            count("뺀 줄", len(xs))
+            continue
+        if len(xs) == 1:
+            out.append(xs[0][0])
+            continue
+        try:
+            vals = [float(str(x[0]["값"]).replace(",", "")) for x in xs]
+        except ValueError:
+            vals = []
+        if not vals or len({x[1] for x in xs}) < len(xs):
+            out += [x[0] for x in xs]
+            count("그대로 둔 줄", len(xs))
+            continue
+        if own:
+            mine = float(str(own[0][0]["값"]).replace(",", ""))
+            rest = sum(vals) - mine
+            if not ok or (len(parts) >= 2 and mine >= 20 and abs(mine - rest) < 0.5):
+                out.append(own[0][0])
+                count("뺀 줄", len(parts))
+                continue
+        total = round(sum(vals), 6)
+        out.append({**xs[0][0], "값": str(int(total)) if total == int(total) and not any("." in str(x[0]["값"]) for x in xs) else str(total)})
+        count("더해서 한 줄이 된 줄", len(xs))
+    return out
+
+
+def gu_sets(code_rows):
+    """통계표에서 시·합친 구 하나를 다 채우는 원천 이름들: {(시도, 시군구): [{'부천시 원미구', …}]}."""
+    out = {}
+    for r in code_rows:
+        city, _, gu = r["시군구"].partition(" ")
+        if gu:
+            out.setdefault((r["시도"], city), [set()])[0].add(r["시군구"])
+    for (sido, old), new in LEGACY.items():
+        out.setdefault((sido, new), [set()])[0].add(old)
+    return out
+
+
 def keep_out(repo, folder, meta, private, conf):
     if repo == "gov-lib-data" and folder in private:
         return True
@@ -331,7 +413,7 @@ def keep_out(repo, folder, meta, private, conf):
 NOT_REGION = ("(지역 이름 아님)", "(뺀 줄)")
 
 
-def gather(sources, codes, today, refresh=None, now=None, fill=None, root=ROOT, spots=None):
+def gather(sources, codes, today, refresh=None, now=None, fill=None, root=ROOT, spots=None, whole=None, tally=None):
     """spots(목록)를 주면 색인 줄마다 (줄, meta, 폴더 길, 열지 않을 비공개 자료인가)를 담는다(index_more 가 씀)."""
     long, index, unmatched, work, coded, hidden = [], [], {}, [], {}, {}
     fill = load_fill() if fill is None else fill
@@ -390,6 +472,7 @@ def gather(sources, codes, today, refresh=None, now=None, fill=None, root=ROOT, 
             if fl.get("구 줄 빼기"):
                 rows = drop_gu(rows)
             item_col = fl.get("항목 칸", "")   # 2026-12-25: 항목 이름이 다른 칸(지표·종목)에 있는 자료
+            block = []
             for r in rows:
                 sido = norm_sido(r.get("시도"))
                 sgg = norm_sgg(sido, r.get("시군구"))
@@ -402,13 +485,19 @@ def gather(sources, codes, today, refresh=None, now=None, fill=None, root=ROOT, 
                 if secret:   # 값은 안 싣고, 색인의 공간 단위를 정하는 데만 줄 수를 센다
                     hidden[(repo, name)] = hidden.get((repo, name), 0) + (1 if code else 0)
                     continue
-                if code:
+                raw = (sido if r.get("시도") in (None, "", sido) else r["시도"].strip(), bare(sido, r.get("시군구")))
+                if sido == "세종특별자치시" and raw[1] in ("", "세종시"):
+                    raw = (raw[0], sgg)
+                named = r.get("항목") or r.get(item_col)
+                block.append(({"저장소": repo, "자료id": name, "자료": title, "시도": sido, "시군구": sgg, "시군구코드": code,
+                             "항목": named or title, "값": r.get("값"), "기준일": r.get("기준일") or r.get("연도") or basis,
+                             "수집일": got, "이용조건": lic or "미확인", "원천": src}, raw, (r.get("단위") or "").strip(), bool(named)))
+            for r in fold(block, (whole or {}) if fl.get("구 줄 빼기") else None, tally):   # '구 줄 빼기' 는 통계표(구가 다 있어야 시 값)
+                if r["시군구코드"]:
                     coded[(repo, name)] = coded.get((repo, name), 0) + 1
                 else:
-                    unmatched[(sido, sgg)] = unmatched.get((sido, sgg), 0) + 1
-                long.append({"저장소": repo, "자료id": name, "자료": title, "시도": sido, "시군구": sgg, "시군구코드": code,
-                             "항목": r.get("항목") or r.get(item_col) or title, "값": r.get("값"), "기준일": r.get("기준일") or r.get("연도") or basis,
-                             "수집일": got, "이용조건": lic or "미확인", "원천": src})
+                    unmatched[(r["시도"], r["시군구"])] = unmatched.get((r["시도"], r["시군구"]), 0) + 1
+                long.append(r)
     for row, m, cols, unit, name in work:   # 코드 붙은 줄을 다 센 뒤 공간 단위를 정한다(묶음 하위는 한 표에 안 들어가 0)
         in_table = row["폴더"].count("/") == 1
         row["코드 붙은 줄"] = coded.get((row["저장소"], name), 0) if in_table else 0
@@ -467,8 +556,8 @@ def run(root=ROOT, others=(), today=None, log=print, now=None):
     codes = Codes(code_rows)
     sources = [("gov-lib-data", os.path.join(root, "data")), ("gov-lib-data", os.path.join(root, "data", "dg"))] + [(n, os.path.join(p, "data")) for n, p in others]
     refresh = load_refresh(os.path.join(root, "catalog", "refresh_rules.json"), os.path.join(root, ".github", "workflows"))
-    spots = []
-    long, index, unmatched = gather(sources, codes, today, refresh, now, load_fill(os.path.join(root, "catalog", "meta_fill.json")), root, spots)
+    spots, folded = [], {}
+    long, index, unmatched = gather(sources, codes, today, refresh, now, load_fill(os.path.join(root, "catalog", "meta_fill.json")), root, spots, gu_sets(code_rows), folded)
     pop = population_long(root, codes)
     for r in index:   # 인구는 넓은 표라 따로 넣으므로 줄 수도 따로 센다
         if (r["저장소"], r["폴더"]) == ("gov-lib-data", "data/population"):
@@ -494,7 +583,7 @@ def run(root=ROOT, others=(), today=None, log=print, now=None):
         f.write(coverage_md(index, today))
     matched = sum(1 for r in long if r["시군구코드"])
     meta = {"자료": "정리층: 시군구 자료 통합(긴 표)", "수집일": today, "줄": len(long), "코드 붙은 줄": matched,
-            "코드 못 붙인 지역": len(unmatched), "자료 수": len(index), "읽은 저장소": [s for s, _ in sources],
+            "코드 못 붙인 지역": len(unmatched), "한 시군구로 묶기": folded, "자료 수": len(index), "읽은 저장소": [s for s, _ in sources],
             "이용조건": "각 줄의 이용조건 칸(원천마다 다름)", "상태": "성공",
             "주의": "인천 옛 중구·동구→제물포구, 서구→서해구로 붙임(2026 개편, 나뉜 영종구·검단구 몫은 구별 못 함). 광주·전남은 인구 자료가 비어 코드가 없을 수 있음"}
     with open(os.path.join(root, "data", "unified", "meta.json"), "w", encoding="utf-8") as f:

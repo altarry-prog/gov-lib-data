@@ -43,6 +43,7 @@ class TBasis(unittest.TestCase):
         self.assertEqual(X.basis_of(api, "", "2026-12-22", [], 0), "")                               # 받은 줄이 없으면 비움
         self.assertEqual(X.basis_of({"호출주소": "u", "상태": "실패"}, "", "2026-12-22", [], 3), "")
         self.assertEqual(X.basis_of({}, "", "2026-12-22", [], 3), "")                                # 목록 API 꼴이 아니면 짐작하지 않음
+        self.assertEqual(X.basis_of({"상태": "성공"}, "", "2026-12-22", [], 3), "수집 시점(2026-12-22)")                    # 수정일을 안 준 파일데이터(2026-12-26)
         self.assertEqual(X.basis_of({}, "", "2026-12-22", [], 3, "수집 시점({수집일})"), "수집 시점(2026-12-22)")
         self.assertEqual(X.basis_of({"기간": ["2026-12", "2027-01"]}, "", "", [], 3), "2026-12~2027-01")
 

@@ -191,7 +191,7 @@ def basis_of(meta, basis, got, cols, n, fill="", d=""):
     c = next((x for x in cols if ROW_DATE.match(x)), "")
     if c:
         return f"줄마다 다름({c} 칸)"
-    if got and ("호출주소" in meta or "원천전체건수" in meta):
+    if got and ("호출주소" in meta or "원천전체건수" in meta or str(meta.get("상태", "")).startswith("성공")):   # 2026-12-26: 원천이 수정일을 안 준 파일데이터 18종도
         return f"수집 시점({got})"
     return ""
 

@@ -67,9 +67,48 @@ class TGuRows(unittest.TestCase):
             U.run(root, today="2026-12-25", log=lambda *a: None)
             rows = list(csv.DictReader(open(os.path.join(root, "data/unified/by_sigungu.csv"), encoding="utf-8-sig")))
             got = lambda n: [(r["시군구"], r["값"]) for r in rows if r["자료id"] == n]
-            self.assertEqual(got("visit"), [("부천시", "10"), ("고양시", "3"), ("고양시", "4")])   # 시 줄이 없는 고양은 구 줄을 그대로
-            self.assertEqual(len(got("count")), 5)   # 규칙이 없는 자료는 그대로(시·구 줄을 더해야 하는 수)
+            self.assertEqual(got("visit"), [("부천시", "10"), ("고양시", "7")])   # 시 줄이 없는 고양은 구 줄을 더함(2026-12-26)
+            self.assertEqual(got("count"), [("부천시", "23"), ("고양시", "7")])   # 센 표는 시·구 줄을 더해 한 줄
             self.assertEqual({r["항목"]: r["값"] for r in rows if r["자료id"] == "ind"}, {"관 수": "2", "좌석 수": "9"})
+
+
+class TFold(unittest.TestCase):
+    """2026-12-26: 이름을 맞춘 뒤 한 시군구가 여러 줄이 되지 않는다(등록장애인 부천 세 줄)."""
+    B = [("부천시 원미구", "17534"), ("부천시 소사구", "11301"), ("부천시 오정구", "8558")]
+    GU = {("경기도", "부천시"): [{"부천시 원미구", "부천시 소사구", "부천시 오정구"}], ("인천광역시", "제물포구"): [{"중구", "동구"}]}
+
+    def go(self, pairs, item="인원 · 합계", unit="명", whole=None, sido="경기도", sgg="부천시", tally=None):
+        block = [({"시도": sido, "시군구": sgg, "시군구코드": "1", "항목": item, "기준일": "2025", "값": v}, (sido, n), unit, True) for n, v in pairs]
+        return [r["값"] for r in U.fold(block, whole, tally)]
+
+    def test_sum_only_when_all_gu(self):
+        t = {}
+        self.assertEqual(self.go(self.B, whole=self.GU, tally=t), ["37393"])
+        self.assertEqual(t, {"더해서 한 줄이 된 줄": 3})
+        self.assertEqual(self.go(self.B[:2], whole=self.GU), [])       # 통계표에서 구가 모자라면 시 값이 아니다
+        self.assertEqual(self.go(self.B[:1], whole=self.GU), [])
+        self.assertEqual(self.go(self.B[:2]), ["28835"])                # 센 표는 없는 구가 0
+        self.assertEqual(self.go([("부천시", "37393")], whole=self.GU), ["37393"])
+
+    def test_rates_are_not_summed(self):
+        for item, unit in (("재정자립도: 재정자립도(세입과목개편후)", "%"), ("1인가구비율: 1인가구비율 (A÷B×100)", ""), ("교통문화지수: 지수 · 계", "점"),
+                           ("유아 천명당 보육시설수: 유아 천명당 보육시설수 (A÷B×1000)", "")):
+            self.assertEqual(self.go([("중구", "3.1"), ("동구", "4.2")], item, unit, self.GU, "인천광역시", "제물포구"), [], item)
+        self.assertEqual(self.go([("중구", "3"), ("동구", "4")], "유아 천명당 보육시설수: 보육시설 (A)", "개", self.GU, "인천광역시", "제물포구"), ["7"])
+        self.assertEqual(self.go([("부천시", "5.0"), ("부천시 원미구", "4.0")], "참여율", "%"), ["5.0"])
+        self.assertTrue(U.additive("법률 수") and U.additive("공립 초중고 학교 수") and U.additive("도서관 연면적 합(㎡)"))
+
+    def test_city_total_same_place_and_text(self):
+        self.assertEqual(self.go(self.B + [("부천시", "37393")]), ["37393"])   # 시 줄이 이미 품은 합
+        self.assertEqual(self.go([("부천시", "1"), ("부천시", "1")]), ["1", "1"])   # 원천이 같은 곳을 두 번 적은 것은 까닭을 모르므로 그대로
+        self.assertEqual(self.go([("부천시 원미구", "약 3"), ("부천시 소사구", "4")]), ["약 3", "4"])
+
+    def test_sido_in_sgg(self):
+        self.assertEqual(U.norm_sgg("대구광역시", "대구광역시 중구"), "중구")
+        self.assertEqual(U.norm_sgg("경기도", "부천시 원미구"), "부천시")
+        self.assertEqual(U.norm_sgg("인천광역시", "인천광역시 서구"), "서해구")
+        self.assertEqual(U.norm_sgg("경기도", "광주시"), "광주시")
+        self.assertEqual(U.norm_sgg("제주특별자치도", "제주도 일원"), "제주도 일원")
 
 
 class TPrivate(unittest.TestCase):
