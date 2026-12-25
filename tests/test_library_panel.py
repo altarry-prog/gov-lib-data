@@ -317,6 +317,18 @@ class Panel(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("저장소 밖", r.stderr)
 
+    # ── 워크플로 ──
+    def test_workflow_step(self):
+        wf = read(os.path.join(HERE, ".github", "workflows", "unify.yml"))
+        steps = re.split(r"\n      - ", wf)
+        at = {k: next(i for i, s in enumerate(steps) if re.search(k, s)) for k in ("move_private.sh restore", "collectors/indicators.py", "collectors/library_panel.py", r"run: bash collectors/move_private.sh\s*$")}
+        order = list(at.values())
+        self.assertEqual(order, sorted(order))                                        # 원표를 되돌린 뒤, 다시 옮기기 앞
+        mine = steps[at["collectors/library_panel.py"]]
+        self.assertIn("continue-on-error: true", mine)                                # 실패해도 나머지를 막지 않는다
+        self.assertRegex(mine, r"--private /tmp/")
+        self.assertNotIn("data/library_panel/library_", mine)
+
     # ── 올린 표 ──
     def test_committed_tables(self):
         d = os.path.join(HERE, "data", "library_panel")

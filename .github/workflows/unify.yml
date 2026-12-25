@@ -59,6 +59,15 @@ jobs:
           python3 -u collectors/lib_tables.py --files ../culture-files --standard ../culture-standard --private /tmp/lib_tables --loans /tmp/loans
           gh release view "$T" -R "$R" >/dev/null 2>&1 || gh release create "$T" -R "$R" -t "도서관 프로그램 한 틀 표" -n "culture-files 의 도서관 프로그램 자료를 한 틀로 이은 표. 제목에 강사 이름이 남을 수 있어 비공개. 만듦: gov-lib-data unify(collectors/lib_tables.py), 설명은 gov-lib-data data/lib_tables/meta.json" >/dev/null
           for f in /tmp/lib_tables/*.csv.gz; do gh release upload "$T" "$f" --clobber -R "$R"; done
+      - name: 도서관 해마다 표(2007~, 같은 관 잇기, data/library_panel, 정의 catalog/library_panel.json, 망 요청 없음)
+        continue-on-error: true
+        timeout-minutes: 10
+        env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}" }
+        run: |   # 관마다의 줄은 저장소 밖(/tmp)에 쓰고 비공개 Release 로만 올린다. 원표를 못 되돌린 날은 앞선 표를 그대로 둔다
+          R=altarry-prog/culture-research; T=lib-tables
+          python3 -u collectors/library_panel.py --private /tmp/library_panel
+          gh release view "$T" -R "$R" >/dev/null 2>&1 || gh release create "$T" -R "$R" -t "도서관 프로그램 한 틀 표" -n "culture-files 의 도서관 프로그램 자료를 한 틀로 이은 표와 도서관 해마다 표. 만듦: gov-lib-data unify, 설명은 gov-lib-data data/lib_tables/meta.json, data/library_panel/meta.json" >/dev/null
+          for f in /tmp/library_panel/*.csv.gz; do [ -e "$f" ] || continue; gh release upload "$T" "$f" --clobber -R "$R" || echo "::warning::$(basename "$f") 올리기 실패(다음 실행에 다시)"; done
       - name: 시군구 프로필 1) KOSIS 지방지표 펴기(data/region_profile, 원본이 바뀐 때만 93MB 를 받음)
         continue-on-error: true
         timeout-minutes: 10
