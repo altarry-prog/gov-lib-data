@@ -31,7 +31,7 @@ jobs:
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
           ONLY: ${{ github.event.inputs.only }}
-        run: python3 collectors/standard.py --out target/data --raw raw ${ONLY:+--only "$ONLY"}
+        run: python3 -u collectors/standard.py --out target/data --raw raw --minutes 120 ${ONLY:+--only "$ONLY"}
       - name: 개인정보가 든 표의 온전한 원본(비공개 culture-research Release)
         # 2026-12-23 사용자 결정: 개인정보는 비공개 자료에만. 공개 쪽에는 뺀 정리본만 둔다(collectors/personal.py). 실패해도 공개 쪽 정리는 계속한다(내일 다시 올림)
         env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}" }
