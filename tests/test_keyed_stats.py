@@ -84,6 +84,50 @@ class TKobis(unittest.TestCase):
             self.assertEqual(m["상태"], "성공")
 
 
+class TKosisLong(unittest.TestCase):
+    """2026-12-25: 월 단위 생활인구 표는 45개월까지 묻는다. 그 물음이 안 되면 10개로 내려와 끝까지 간다"""
+    TBL = "DT_1YL12001E"
+
+    def go(self, bad=()):
+        asked = []
+
+        def get(u, timeout=0):
+            x = q(u)
+            if x.get("type") == "PRD":
+                return json.dumps([{"PRD_SE": "월", "STRT_PRD_DE": "2024.01", "END_PRD_DE": "2026.06"}]).encode()
+            if x.get("type") == "ITM":
+                return json.dumps([{"OBJ_ID_SN": "1"}]).encode()
+            asked.append(int(x["newEstPrdCnt"]))
+            if asked[-1] in bad:
+                return json.dumps({"err": "21", "errMsg": "잘못된 요청"}).encode()
+            return json.dumps([{"PRD_DE": "202401", "C1": "1", "C1_NM": "연천군", "DT": "5"}] * asked[-1]).encode()
+        return get, asked
+
+    def test_asks_long_then_falls_back(self):
+        for bad, want in (((), [45]), ((45, 24), [45, 24, 10])):
+            get, asked = self.go(bad)
+            rows, note = S.fetch_table(get, "K", "101", self.TBL)
+            self.assertEqual((asked, len(rows)), (want, want[-1]))
+            self.assertIn(S.LONG_MARK, note)
+        get, asked = self.go()
+        self.assertNotIn(S.LONG_MARK, S.fetch_table(get, "K", "101", "DT_OTHER")[1])
+        self.assertEqual(asked, [10])
+
+    def test_table_got_two_days_ago_is_asked_again_once(self):
+        with tempfile.TemporaryDirectory() as d:
+            word = "/".join(S.WORDS)
+            S.save(os.path.join(d, "tables.csv"), [{"기관코드": "101", "표ID": t, "표이름": t, "찾은 낱말": word} for t in (self.TBL, "DT_OTHER")],
+                   ["기관코드", "표ID", "표이름", "찾은 낱말"])
+            S.save(os.path.join(d, "_state.csv"), [{"기관코드": "101", "표ID": t, "받은날": "2026-12-23", "줄": 10, "상태": "성공", "비고": "최근 10개"}
+                                                   for t in (self.TBL, "DT_OTHER")], ["기관코드", "표ID", "받은날", "줄", "상태", "비고"])
+            with open(os.path.join(d, "_found.json"), "w") as f:
+                json.dump({"찾은날": "2026-12-20"}, f)
+            get, asked = self.go()
+            for day, n in ((25, [45]), (26, [45])):       # 이튿날에는 다시 묻지 않는다
+                S.run(out=d, key="K", get=get, today=dt.date(2026, 12, day), log=lambda *a: None)
+                self.assertEqual(asked, n)
+
+
 class TKosis(unittest.TestCase):
     def get(self, u):
         x = q(u)

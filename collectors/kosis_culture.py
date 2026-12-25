@@ -66,6 +66,10 @@ def find_tables(get, key, words=WORDS, log=print):
 
 PRD_CODE = {"년": "Y", "반기": "H", "분기": "Q", "월": "M", "일": "D", "부정기": "IR"}   # 그 밖(2년·3년·5년 등)은 F(다년)
 
+# 최근 10개로는 모자란 표: 월 단위 인구감소지역 생활인구(2024.01~, 연령별이 한 달 856줄이라 45개월까지 4만 셀 안). 2026-12-25
+LONG = {"DT_1YL12001E": 45, "DT_1YL12002E": 45}
+LONG_MARK = "긴 기간 표"
+
 
 def fetch_table(get, key, org, tbl, log=print):
     """표 정보(주기, 분류 단수)를 먼저 물은 뒤 한 번에 받는다. 셀이 많으면 시점 수를 줄인다. (줄들, 비고)"""
@@ -78,14 +82,16 @@ def fetch_table(get, key, org, tbl, log=print):
     code = PRD_CODE.get(se, "F")
     depth = max([int(x.get("OBJ_ID_SN") or 0) for x in itm] or [0])
     last = ""
-    for n in (10, 3, 1):
+    more = [LONG[tbl], 24] if tbl in LONG else []
+    mark = f", {LONG_MARK}" if more else ""
+    for n in (*more, 10, 3, 1):
         q = {"orgId": org, "tblId": tbl, "itmId": "ALL", "prdSe": code, "newEstPrdCnt": n}
         q.update({f"objL{i}": "ALL" for i in range(1, depth + 1)})
         d = call(get, "Param/statisticsParameterData.do", key, **q)
         if isinstance(d, list):
-            return d, f"주기 {se}({code}), 최근 {n}개, 분류 {depth}단, {prd[0].get('STRT_PRD_DE', '')}~{prd[0].get('END_PRD_DE', '')}"
+            return d, f"주기 {se}({code}), 최근 {n}개, 분류 {depth}단, {prd[0].get('STRT_PRD_DE', '')}~{prd[0].get('END_PRD_DE', '')}{mark}"
         last = f"{d.get('err')}:{d.get('errMsg', '')}"[:120]
-        if str(d.get("err")) != "31":          # 31 = 4만 셀 넘음 → 시점 수 줄여 다시
+        if str(d.get("err")) != "31" and n not in more:   # 31 = 4만 셀 넘음 → 시점 수 줄여 다시. 긴 기간은 다른 까닭으로 안 돼도 10개로 다시
             break
     return [], f"주기 {se}({code}), 분류 {depth}단 → {last}"
 
@@ -140,7 +146,8 @@ def run(out=OUT, key=None, get=http_get, minutes=60, today=None, log=print, refi
     for t in tables:
         k = (t["기관코드"], t["표ID"])
         s = state.get(k)
-        if s and s.get("받은날") and (today - dt.date.fromisoformat(s["받은날"])).days < refind_days:  # 다시 받을 때 아님
+        if s and s.get("받은날") and (today - dt.date.fromisoformat(s["받은날"])).days < refind_days \
+                and (k[1] not in LONG or LONG_MARK in (s.get("비고") or "")):  # 다시 받을 때 아님(긴 기간으로 아직 안 물은 표는 바로 다시)
             continue
         if time.time() - t0 > minutes * 60:
             break
@@ -155,7 +162,7 @@ def run(out=OUT, key=None, get=http_get, minutes=60, today=None, log=print, refi
     ok = sum(1 for s in state.values() if s["상태"] == "성공")
     meta = {"자료": "KOSIS 문화 분야 통계표(찾은 낱말: " + ", ".join(WORDS) + ")", "원천": "https://kosis.kr/openapi/",
             "호출": [BASE + "statisticsSearch.do", BASE + "Param/statisticsParameterData.do"], "수집일": today.isoformat(),
-            "기준일": "표마다 최근 10개 시점(셀이 많으면 3·1개)", "이용조건": "KOSIS 공유서비스 이용약관(출처: 통계청 KOSIS, 작성기관 표시)",
+            "기준일": "표마다 최근 10개 시점(셀이 많으면 3·1개, 인구감소지역 생활인구는 45개월까지)", "이용조건": "KOSIS 공유서비스 이용약관(출처: 통계청 KOSIS, 작성기관 표시)",
             "상태": "일부" if left else "성공", "통계표": len(tables), "받은 표": ok, "실패 표": len(state) - ok, "남은 표": left, "이번에 받은 표": done_now}
     json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     log(f"KOSIS 표 {len(tables)} 중 받음 {ok}, 실패 {len(state) - ok}, 남음 {left}")
