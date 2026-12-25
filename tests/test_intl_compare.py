@@ -291,6 +291,13 @@ class TPoland(unittest.TestCase):
         self.assertEqual((sorted(m["이번에"]), len(m["건너뜀"])), ([1230, 1232, 1233, 1234, 1235], 1))
         self.assertEqual(seen, ["1230", "1232", "1233", "1234", "1235"])   # 차례는 늘 같다
 
+    def test_budget_saves_what_it_has(self):
+        with tempfile.TemporaryDirectory() as d:
+            B.run(get=bdl, wait=0, root=d, **QUIET)
+            n = len(self.rows(d))
+            m = B.run(get=bdl, wait=0, root=d, budget=-1, **QUIET)
+            self.assertEqual((len(m["건너뜀"]), len(self.rows(d))), (6, n))   # 앞서 받은 값은 그대로
+
     def test_all_fail(self):
         def dead(url, wait=0):
             raise RuntimeError("끊김")

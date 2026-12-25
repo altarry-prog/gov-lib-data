@@ -63,7 +63,12 @@ def one(vid, get, wait):
     return rows, unit, empty
 
 
-def run(get=C.http, log=print, today=None, wait=5, root=C.ROOT):
+def http(url, wait=5):
+    return C.http(url, tries=2, wait=wait, timeout=60)   # 한도에 걸리면 한 번에 90초까지만 쉰다(네 번이면 5분)
+
+
+def run(get=http, log=print, today=None, wait=5, root=C.ROOT, budget=300):
+    """budget 초가 지나면 남은 변수는 다음에 받고, 받은 것까지 저장한다(단계 제한 10분에 걸려 다 잃지 않게)."""
     today = today or dt.date.today().isoformat()
     out = os.path.join(root, "data", "intl", "pl")
     f, cp = os.path.join(out, "libraries.csv.gz"), os.path.join(out, "catalog.csv")
@@ -74,12 +79,15 @@ def run(get=C.http, log=print, today=None, wait=5, root=C.ROOT):
                 was.setdefault(r[0], []).append(r)
     os.makedirs(out, exist_ok=True)
     rows, cat, skipped, done = [], [], [], []
+    t0 = time.monotonic()
     late, turn = [], 0   # 한도(429)에 걸린 변수는 쉬었다가 맨 끝에 한 번만 더 받는다
     todo = list(VARS)
     while todo:
         vid = todo.pop(0)
         sub, name, use = VARS[vid]
         try:
+            if time.monotonic() - t0 > budget:
+                raise RuntimeError("시간 예산이 다 됨, 다음에 받음")
             got, unit, empty = one(vid, get, wait)
             ys = sorted({r[6] for r in got})
             cat.append({"변수": vid, "묶음": sub, "항목": name, "쓰임": use, "단위": unit, "기간": f"{ys[0]}~{ys[-1]}", "줄 수": len(got),
