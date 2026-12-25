@@ -83,11 +83,16 @@ def decode(b):
             return b.decode(enc)
         except UnicodeDecodeError:
             continue
-    return b.decode("utf-8", "replace")
+    # 2026-12-25: 글자 한두 개만 깨진 cp949 파일을 utf-8 로 읽어 표 전체가 깨졌다(강서구립도서관 소장도서 71만 줄 등) → 덜 깨지는 쪽으로
+    if b[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return b.decode("utf-16", "replace")
+    return min((b.decode(enc, "replace") for enc in ("utf-8-sig", "cp949")), key=lambda s: s.count("\ufffd"))
 
 
 def read_csv(b):
-    return list(csv.reader(io.StringIO(decode(b), newline="")))
+    s = decode(b)
+    head = s.split("\n", 1)[0]
+    return list(csv.reader(io.StringIO(s, newline=""), delimiter="\t" if "\t" in head and "," not in head else ","))   # 엑셀이 '유니코드 텍스트'로 저장한 것은 탭으로 나뉨
 
 
 def read_xlsx(b):
