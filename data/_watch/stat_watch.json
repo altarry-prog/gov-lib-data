@@ -1,0 +1,30 @@
+{
+ "mcst-report": {
+  "본 키": [],
+  "마지막 실패": {
+   "날짜": "2026-12-25",
+   "오류": "Remote end closed connection without response"
+  }
+ },
+ "slibrary-data": {
+  "본 키": [],
+  "마지막 실패": {
+   "날짜": "2026-12-25",
+   "오류": "<urlopen error timed out>"
+  }
+ },
+ "slibrary-notice": {
+  "본 키": [],
+  "마지막 실패": {
+   "날짜": "2026-12-25",
+   "오류": "<urlopen error timed out>"
+  }
+ },
+ "libsta": {
+  "본 키": [],
+  "마지막 실패": {
+   "날짜": "2026-12-25",
+   "오류": "<urlopen error timed out>"
+  }
+ }
+}
