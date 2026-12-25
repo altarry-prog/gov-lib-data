@@ -11,6 +11,7 @@
 - meta.json
 2026-12-23: 이번에 못 받은 원천(접속 실패 등)은 앞 판의 줄을 그대로 두고 sources.csv 에 '앞서 받음(날짜)'으로 적는다
             (표를 처음부터 다시 써서 과제가 55,336 → 24,551 로 줄던 고장). 실패한 것은 맨 끝에 한 번 더 묻는다.
+2026-12-25: 제목 줄(칸 이름) 없는 파일은 첫 줄도 자료로 읽고, 연구용역이 아닌 자료 모음은 뺀다(NOT_RESEARCH). 과제명 자리에 온 긴 본문은 첫 구절만.
 """
 import argparse
 import csv
@@ -40,6 +41,18 @@ AMOUNT = re.compile(r"금액|용역비|계약금|연구비|예산|사업비", re
 PERFORMER = re.compile(r"수행기관|연구기관|계약상대|용역사|업체|수행처|연구수행", re.I)
 DEPT = re.compile(r"부서|담당과|발주", re.I)
 PERSON = re.compile(r"책임|연구원|저자|성명|담당자|연구자|전화|연락|이메일|메일", re.I)
+YEAR_NOT = re.compile(PERSON.pattern + r"|기관", re.I)   # 2026-12-25: '발행기관명' 을 연도 칸으로 골라 연도가 비던 것(15153678)
+# 연구용역 목록이 아닌 자료: 표에서 빼고 sources.csv 에 까닭만 남긴다
+NOT_RESEARCH = {
+    "15134775": "뉴스·법령·통계·해외 글이 섞인 자료 모음(2만 2천여 줄)이라 과제 목록이 아님",
+    "15176396": "공모 공고의 첨부 파일 목록이라 과제 목록이 아님",
+}
+# 제목 줄이 없는 파일의 칸 이름(원천 화면의 칸 설명). 칸 수가 맞을 때만 쓴다
+KNOWN_COLS = {   # https://www.data.go.kr/data/15151160/fileData.do (2026-12-25 봄)
+    "15151160": ["구분", "제목(서명)", "참여자", "펴낸 곳", "발행일(펴낸 때)", "주요 내용", "자료조회", "저작권 유형", "저작권 유형 설명", "등록일시"],
+}
+TITLE_LONG, TITLE_MAX = 150, 300   # 이보다 길면 본문이 섞였는지 본다 / 여기서 자른다(긴 영문 과제명은 그대로)
+DATE_CELL = re.compile(r"\s*(19|20)\d\d\s*($|[-./년]|\d{4}\s*$)")
 CULTURE = [
     ("도서관·독서·출판", "도서관 독서 출판 서점 책읽기"),
     ("문화예술", "문화예술 예술 공연 전시 박물관 미술관 음악 미술 연극 무용 국악 공예 문예 뮤지컬 오페라"),
@@ -110,12 +123,50 @@ def read_xlsx(b):
     return rows
 
 
+LINK = re.compile(r"https?://|\.(hwpx?|pdf|docx?|xlsx?|zip)\b", re.I)
+
+
+def looks_data(c):
+    """칸 이름 자리에 자료 글이 온 것: 주소·파일 이름, 연도가 든 글, 괄호를 빼고도 20자가 넘는 글."""
+    s = re.sub(r"[(（\[][^)）\]]*[)）\]]", "", c or "").strip()
+    return bool(LINK.search(c or "") or re.search(r"(19|20)\d\d", s) or len(s) > 20)
+
+
 def header_index(rows):
-    """제목 줄 찾기: 과제명 비슷한 칸이 있는 첫 줄(앞 10줄 안)."""
+    """제목 줄 찾기: 과제명 비슷한 칸이 있는 첫 줄(앞 10줄 안). 그 칸이 자료 글이면(위에 붙은 자료 제목이거나 제목 줄이 없는 파일)
+    그 아래에서 짧고 뚜렷한 과제명 칸이 있는 줄을 찾고, 없으면 None(제목 줄 없음)."""
     for i, r in enumerate(rows[:10]):
-        if any(TITLE.search(c or "") for c in r):
+        cells = [c for c in r if TITLE.search(c or "")]
+        if not cells:
+            continue
+        if any(not looks_data(c) for c in cells):
             return i
+        for j, q in enumerate(rows[i + 1:10], i + 1):
+            full = [c for c in q if (c or "").strip()]
+            if len(full) > 1 and not any(looks_data(c) for c in full) and any(REAL_TITLE.search(c) and len(c.strip()) <= 12 for c in full):
+                return j
+        return None
     return 0
+
+
+def year_col(cols, body):
+    """연도 칸: 이름이 맞는 칸 가운데 실제로 연도가 들어 있는 첫 칸('발행번호' 같은 번호 칸은 맨 뒤). 기관 칸은 보지 않는다."""
+    cand = [i for i, c in enumerate(cols) if YEAR.search(c or "") and not YEAR_NOT.search(c or "")]
+    cand.sort(key=lambda i: "번호" in cols[i])
+    for i in cand:
+        if any(i < len(r) and year_of(r[i]) for r in body[:200]):
+            return i
+    return cand[0] if cand else None
+
+
+def first_phrase(t):
+    """과제명 자리에 본문이 통째로 온 긴 글은 첫 구절만(차례 번호·글머리·줄바꿈 앞까지), 그래도 길면 자른다."""
+    t = (t or "").strip()
+    if len(t) <= TITLE_LONG:
+        return t
+    head = re.split(r"\n|(?<=[가-힣)])\s{2,}|\s*[Ⅰ□❍○•]|\s+0?1\.\s|\s*제\s?1\s?[장과부절]", t, maxsplit=1)[0].strip()
+    t = head if len(head) >= 8 else t
+    return t if len(t) <= TITLE_MAX else t[:TITLE_MAX - 1].rstrip() + "…"
 
 
 def pick(cols, pat, exclude=None):
@@ -171,11 +222,26 @@ def normalize(table, org, pk):
     if not table:
         return [], {}
     h = header_index(table)
-    cols = [c.strip() for c in table[h]]
+    note = {}
+    if h is None:   # 제목 줄 없음: 첫 줄도 자료다. 원천 화면에서 본 칸 이름이 있으면 그것으로, 없으면 과제명처럼 보이는 칸만 읽는다
+        width, known = max(len(r) for r in table[:50]), KNOWN_COLS.get(pk)
+        note = {"제목 줄": "없음", "칸 수": width}
+        if known and len(known) == width:
+            cols = known
+        else:
+            it = next((i for i, c in enumerate(table[0]) if TITLE.search(c or "") and not LINK.search(c)), None)
+            cols = ["과제명" if i == it else "" for i in range(width)]
+            day = next((i for i in range(width) if i != it and len(table) > 1
+                        and sum(bool(DATE_CELL.match(r[i] if i < len(r) else "")) for r in table[:200]) >= 0.8 * len(table[:200])), None)
+            if day is not None:
+                cols[day] = "등록일"
+        h = -1
+    else:
+        cols = [c.strip() for c in table[h]]
     it = title_col(cols)
     if it is None:
-        return [], {"제목칸": None, "칸": cols[:12]}
-    iy = pick(cols, YEAR, PERSON)
+        return [], {"제목칸": None, "칸": cols[:12], **note}
+    iy = year_col(cols, table[h + 1:])
     ia = pick(cols, AMOUNT, PERSON)
     ip = pick(cols, PERFORMER, re.compile(r"책임|연구원\b|저자|성명|담당자|전화|연락|메일"))
     idp = pick(cols, DEPT, PERSON)
@@ -188,7 +254,7 @@ def normalize(table, org, pk):
         out.append({"원천pk": pk, "발주기관": org, "발주부서": g(idp), "과제명": title, "연도": year_of(g(iy)),
                     "금액(원)": amount_of(g(ia)), "수행기관": g(ip)})
     used = {"제목칸": cols[it], "연도칸": cols[iy] if iy is not None else None, "금액칸": cols[ia] if ia is not None else None,
-            "수행기관칸": cols[ip] if ip is not None else None}
+            "수행기관칸": cols[ip] if ip is not None else None, **note}
     return out, used
 
 
@@ -321,6 +387,13 @@ def run(root=".", key=None, get=http_get, post=http_post, today=None, limit=None
     found = [r for r in rows if NAME.search(ac.g(r, "목록명"))]
     log(f"후보 {len(found)} / 전체 {total}")
     prev = load_prev(os.path.join(root, OUT), "projects.csv")
+    for pk in list(prev[1]):   # 앞 판에 남은 잘못 읽은 줄(연구 아닌 자료, 주소·첨부 파일 이름이 과제명인 줄)은 지키지 않는다
+        left = [] if pk in NOT_RESEARCH else [r for r in prev[1][pk] if not LINK.search(r.get("과제명") or "")]
+        if left:
+            prev[1][pk] = left
+        else:
+            prev[1].pop(pk)
+            prev[0].pop(pk, None)
     srcs, projects, again = [], [], []
 
     def one(st, org, url, pk):
@@ -348,7 +421,9 @@ def run(root=".", key=None, get=http_get, post=http_post, today=None, limit=None
         ext = ac.g(r, "데이터 확장자").lower()
         st = {"원천pk": pk, "발주기관": org, "목록명": name, "유형": typ, "확장자": ext, "수정일": ac.g(r, "목록 수정일"),
               "원천": url, "분야(자료명)": " / ".join(culture_axes(name)), "받은 줄": 0, "상태": "", "비고": "", "받은 날": ""}
-        if typ != "FILE":
+        if pk in NOT_RESEARCH:
+            st.update({"상태": "뺌(연구용역 목록 아님)", "비고": NOT_RESEARCH[pk]})
+        elif typ != "FILE":
             st["상태"] = "목록만(오픈API, 활용신청 필요)"
         elif ext not in ("csv", "xlsx", "xls"):
             st["상태"] = "목록만(보고서 파일)"
@@ -382,12 +457,13 @@ def run(root=".", key=None, get=http_get, post=http_post, today=None, limit=None
     CORG = re.compile(r"문화체육관광부|문화|예술|관광|체육|스포츠|박물관|미술관|도서관|콘텐츠|국가유산|문화재|출판|영화|국악|공예")
     for p in projects:
         src = next((s for s in srcs if s["원천pk"] == p["원천pk"]), {})
-        axes = culture_axes(p["과제명"])
+        axes = culture_axes(first_phrase(p["과제명"]))
         if not axes and CORG.search(p["발주기관"]):
             axes = culture_axes(p["발주기관"]) or ["문화 기관 발주"]
         p["분야"] = " / ".join(axes)
         for c in ("발주부서", "과제명", "수행기관"):   # 2026-12-24: 과제명 칸에 게시글 본문이 온 원천(15151160)에서 연락 메일 2개가 공개됨. 앞 판에서 지킨 줄도 거른다
             p[c] = ca.scrub(p.get(c) or "")
+        p["과제명"] = first_phrase(p["과제명"])
         p["원천"] = src.get("원천", "")
     raw_n = sum(max(1, int(p.get(SAME) or 1)) for p in projects)
     projects = merge_same(projects)
@@ -399,7 +475,7 @@ def run(root=".", key=None, get=http_get, post=http_post, today=None, limit=None
     meta = {"자료": "공개된 정책연구용역 목록(공공데이터포털에 기관이 올린 연구용역 현황·연구보고서 자료)",
             "원천": ac.SRC, "찾는 법": "목록개방현황 목록명에 " + NAME.pattern, "수집일": today, "기준일": "자료마다 원천 수정일(sources.csv)",
             "이용조건": "각 원천 자료 화면의 이용허락범위(공공데이터포털 목록 칸은 비어 있어 미확인)", "상태": "일부" if any(s["상태"] in ("실패", "미룸") or is_kept(s) for s in srcs) else "성공",
-            "찾은 자료": len(srcs), "받은 자료": sum(s["상태"] == "성공" for s in srcs), "앞서 받은 자료": kept, "과제": len(projects), "원천 줄(겹침 포함)": raw_n, "문화 분야 과제": len(culture),
+            "찾은 자료": len(srcs), "받은 자료": sum(s["상태"] == "성공" for s in srcs), "앞서 받은 자료": kept, "뺀 자료": sum(s["상태"].startswith("뺌") for s in srcs), "과제": len(projects), "원천 줄(겹침 포함)": raw_n, "문화 분야 과제": len(culture),
             "뺀 칸": "책임연구원·저자·담당자 이름, 전화·이메일", "겹친 줄": f"모든 칸이 같은 줄은 하나로 합치고 '{SAME}' 칸에 몇 줄이었는지 적음(2026-12-24). 기관에 따라 과제가 아니라 논문·특허마다 한 줄인 자료도 있어 '과제'는 대략값",
             "한계": "프리즘(중앙부처 정책연구)은 이 표가 아니라 prism.csv 에, 시도 연구원 보고서는 하위 폴더에 따로 있음"}
     with open(os.path.join(root, OUT, "meta.json"), "w", encoding="utf-8") as f:
