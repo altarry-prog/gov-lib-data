@@ -1,0 +1,21 @@
+{
+ "자료": "OECD 나라별 문화·여가·종교 정부 지출(COFOG GF08, 한국 포함)",
+ "원천": "OECD Data Explorer, Annual government expenditure by function (COFOG), DSD_NASEC10@DF_TABLE11",
+ "원천주소": "https://sdmx.oecd.org/public/rest/dataflow/OECD.SDD.NAD/DSD_NASEC10@DF_TABLE11",
+ "수집일": "2026-12-25",
+ "기준일": "2000~2025년(한국 2000~2024년)",
+ "건수": 12677,
+ "나라 수": 39,
+ "한국에 있는 기능": [
+  "GF08",
+  "_T"
+ ],
+ "이용조건": "OECD 이용 약관: 출처 표시 후 자유 이용(상업 이용 포함). 출처 표시와 가공 표시",
+ "이용조건 주소": "https://www.oecd.org/en/about/terms-conditions.html",
+ "건너뜀": [],
+ "공간 단위": "나라",
+ "가공함": "share.csv 의 비중은 OECD 값으로 우리가 셈(소수 둘째 자리). cofog_culture 의 숫자는 고치지 않음",
+ "주의": "한국은 문화서비스(GF0802)를 내지 않아 GF08 합만 견줄 수 있음(체육·방송·종교가 함께 듦). 도서관 예산 비교로 쓰지 않음. 정부 사이 이전 때문에 지방정부 몫은 어림",
+ "세분화": "해외 지도 INT",
+ "상태": "완료"
+}
