@@ -103,6 +103,7 @@ class TestValues(unittest.TestCase):
         self.assertEqual(T.hide_people("특강(강사 : 홍길동)"), "특강(강사 : [이름 지움])")
         self.assertEqual(T.hide_people("그림책 작가와의 만남"), "그림책 작가와의 만남")
         self.assertEqual(T.hide_people("전문 강사와 함께하는 요가"), "전문 강사와 함께하는 요가")
+        self.assertEqual(T.hide_people("초등 양육자 교육: 마인드 스포츠", {"양육자", "마인드"}), "초등 양육자 교육: 마인드 스포츠")   # '웹툰작가 마인드C' 같은 제목에서 이름으로 잘못 모인 낱말
         self.assertEqual(T.hide_people("홍길동의 심리수업", {"홍길동"}), "[이름 지움]의 심리수업")
         self.assertEqual(T.hide_people("홍길동 시 읽기", writers={"홍길동"}), "[이름 지움] 시 읽기")
         self.assertEqual(T.hide_people("지구를 지켜라", writers={"지구를"}), "지구를 지켜라")
@@ -296,6 +297,51 @@ class TestTables(unittest.TestCase):
         f.rules["프로그램"]["15000020"] = {"관": "운영도서관", "관꼬리": "작은도서관", "관바꿈": {"약대 신나는가족": "약대신나는가족도서관"}, "제목": "강좌명", "시작": "시작"}
         self.assertEqual([r["관"] for r in f.run()[0]["programs"]], ["행복한작은도서관", "약대신나는가족도서관", "상동도서관"])
 
+    def test_closed_days_count_only_whole_years(self):
+        """쉬는 날 달력 세 가지 꼴 → 해마다의 휴관일수. 쉰 날이 없는 달이 있는 해는 빼고, 같은 날이 두 번 적혀도 한 번만 센다."""
+        f = self.f
+        full = [[f"2024-{m:02d}-01"] for m in range(1, 13)]
+        f.add("15000040", "경기도 파주시_휴관일", "경기도 파주시", ["관", "날"], [["중앙도서관", d] for d, in full + full[:2] + [["2024-01-08"], ["2023-05-01"]]] + [["[폐관]옛도서관", d] for d, in full])
+        f.rules["이용"]["15000040"] = {"관": "관", "휴관셈": {"날": "날"}, "버릴줄": {"관": "폐관"}}
+        f.add("15000041", "경기도 부천시_정기휴관일", "경기도 부천시", ["관", "월", "날들"], [["상동도서관", f"2025-{m:02d}", "01, 05, 31"] for m in range(1, 13)])
+        f.rules["이용"]["15000041"] = {"관": "관", "휴관셈": {"달": "월", "날들": "날들"}}
+        f.add("15000042", "울산광역시 남구_휴관일", "울산광역시 남구", ["날", "도산", "신복"], [[d, "Y", "N"] for d, in full])
+        f.rules["이용"]["15000042"] = {"휴관셈": {"날": "날", "관칸": {"도산": "도산도서관", "신복": "신복도서관"}}}
+        got, srcs, _ = f.run()
+        self.assertEqual([(r["관"], r["기간"], r["항목"], r["값"], r["줄구실"]) for r in got["usage"]],
+                         [("중앙도서관", "2024", "휴관일수", 13, "관합계"), ("상동도서관", "2025", "휴관일수", 31, "관합계"), ("도산도서관", "2024", "휴관일수", 12, "관합계")])   # 31일이 없는 달의 31은 날이 아님
+        self.assertIn("계획 포함", got["usage"][1]["표시"])
+        self.assertIn("쉰 날이 없는 달이 있는 해", srcs["15000040"]["버린 줄"])
+
+    def test_outreach_points(self):
+        f = self.f
+        f.add("15000050", "경기도 파주시_스마트도서관", "경기도 파주시", ["곳", "주소", "운영", "일반", "어린이", "설치", "맡은"], [
+            ["야당역 대합실", "경기도 파주시 소리천로 10", "(평일)05:00~23:00+(주말)06:00~23:00+(공휴일)휴관", "310", "90", "2020-04-02", "파주시중앙도서관"], ["예약대출기 앞", "", "", "00:00", "5", "", ""], ["", "", "", "", "", "", ""]])
+        f.rules["거점"] = {"15000050": {"구분": "스마트도서관", "구분표": [["예약대출기", "예약대출기"]], "장소칸": "곳", "소재지": "주소", "요일글": "운영", "권수": ["일반", "어린이"], "권수뜻": "적재수량", "연때": "설치", "맡은칸": "맡은"}}
+        f.standard("15013109", "lbrry", "전국도서관표준데이터", ["INSTT_NM", "RDNMADR", "LBRRY_NM", "여는", "닫는", "쉬는날", "권"], [
+            ["서울특별시 광진구", "서울특별시 광진구 1", "신림역 U-도서관", "00:00", "00:00", "일+공휴일", "112"], ["경기도 부천시", "경기도 부천시 2", "상동도서관", "09:00", "18:00", "", "9"]])
+        f.rules["거점"]["15013109"] = {"지역칸": "INSTT_NM", "주소칸": "RDNMADR", "고를줄": {"LBRRY_NM": "U-도서관"}, "구분": "스마트도서관", "이름칸": "LBRRY_NM", "평일": ["여는", "닫는"], "공휴일": ["여는", "닫는"], "쉬는칸": "쉬는날", "권수": "권", "권수뜻": "자료수", "표시": "표준데이터"}
+        f.add("15000051", "경기도 부천시_이동도서관 일정", "경기도 부천시", ["날", "글"], [
+            ["2024-01-02", "옛 정류장 10:00~11:00"], ["2025-03-04", "창우 부영 APT15:00~16:30"], ["2025-03-11", "▶ 창우부영아파트(경로당 앞) 15:00~16:40"], ["2025-03-18", "*임시휴관*창우 부영 APT15:00~16:30"], ["2025-03-20", "10:00~11:00(정문)"]])
+        f.rules["거점"]["15000051"] = {"구분": "이동도서관 정류장", "일정": {"날": "날", "글": "글", "버릴글": "휴관", "이날부터": "2025-01-01"}}
+        with tempfile.TemporaryDirectory() as out:
+            got, srcs, meta = f.run(out)
+            a, b, bus, u = got["outreach"]
+            self.assertEqual((a["평일"], a["주말"], a["공휴일"], a["권수"], a["권수 뜻"], a["연 때"], a["도서관코드"]), ("05:00~23:00", "06:00~23:00", "휴관", 400, "적재수량", "2020-04-02", "2060141070"))
+            self.assertEqual((b["구분"], b["권수"], b["권수 뜻"], b["평일"]), ("예약대출기", "", "", ""))                 # '00:00' 은 권수가 아니므로 비운다
+            self.assertEqual((u["시군구"], u["공휴일"], u["평일"]), ("광진구", "휴관", "00:00~00:00"))
+            self.assertIn("하루 종일인지", u["표시"])
+            self.assertEqual((bus["이름"], bus["장소"], bus["운영시간"], bus["첫날"], bus["마지막날"], bus["날수"], bus["서는 요일"]), ("창우부영아파트", "경로당 앞", "15:00~16:40", "2025-03-04", "2025-03-11", 2, ""))
+            self.assertEqual(meta["표"]["outreach.csv"]["구분"], {"스마트도서관": 2, "예약대출기": 1, "이동도서관 정류장": 1})
+            self.assertIn("권수←일반+어린이", srcs["15000050"]["짝지은 칸"])
+            self.assertTrue(os.path.exists(os.path.join(out, "outreach.csv")))
+
+    def test_date_in_three_columns(self):
+        f = self.f
+        f.add("15000060", "경기도 부천시_영화", "경기도 부천시", ["제목", "연도", "월", "일"], [["벨루와 친구들", "2026", "1", "11"], ["날 없음", "2026", "", ""]])
+        f.rules["프로그램"]["15000060"] = {"제목": "제목", "연월일": ["연도", "월", "일"], "유형": "영화상영"}
+        self.assertEqual([(r["시작일"], r["기간"]) for r in f.run()[0]["programs"]], [("2026-01-11", "2026-01"), ("", "")])
+
     def test_rooms(self):
         f = self.f
         f.add("15000021", "경기도 부천시_도서관 대관실", "경기도 부천시", ["도서관명", "대관실명", "면적", "최소", "최대", "요금"], [
@@ -367,7 +413,7 @@ def rules_ok(kind, rule):
 class TestRules(unittest.TestCase):
     def test_real_rules_are_well_formed(self):
         rules = T.load_json(T.RULES)
-        seen = [pk for k in ("프로그램", "책목록", "이용", "공간", "안 씀") for pk in rules[k]]
+        seen = [pk for k in ("프로그램", "책목록", "이용", "공간", "거점", "안 씀") for pk in rules[k]]
         self.assertEqual(len(seen), len(set(seen)))                        # 한 자료는 한 곳에만
         for pk, r in rules["프로그램"].items():
             self.assertIn("제목", r, pk)
@@ -378,10 +424,13 @@ class TestRules(unittest.TestCase):
             self.assertIn("책", r, pk)
         for pk, r in rules["공간"].items():
             self.assertIn("공간", r, pk)
-        for k in ("프로그램", "책목록", "이용", "공간"):
+        for pk, r in rules["거점"].items():
+            self.assertTrue(r.get("구분") and (r.get("이름칸") or r.get("장소칸") or r.get("일정")), pk)
+            self.assertEqual(bool(r.get("권수") or r.get("권수글")), bool(r.get("권수뜻")), pk)      # 권수가 무엇을 센 것인지 늘 적는다
+        for k in ("프로그램", "책목록", "이용", "공간", "거점"):
             for pk, r in rules[k].items():
                 self.assertFalse([c for c in T.columns_of(r) if T.personal.is_person_col(c) and c not in rules_ok(k, r)], pk)   # 사람 칸을 쓰지 않는다
-        self.assertFalse(set(rules["비공개 이용"]) & {pk for k in ("프로그램", "책목록", "이용", "공간") for pk in rules[k]})      # 비공개로 정한 자료는 공개 표에 넣지 않는다
+        self.assertFalse(set(rules["비공개 이용"]) & {pk for k in ("프로그램", "책목록", "이용", "공간", "거점") for pk in rules[k]})      # 비공개로 정한 자료는 공개 표에 넣지 않는다
         units = {}
         for pk, r in rules["이용"].items():
             for one in (r.get("표") or {"": r}).values():
