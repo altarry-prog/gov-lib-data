@@ -5,7 +5,7 @@ on:
   schedule: [{ cron: "53 20 10 * *" }]   # 매월 11일 05:53(한국 시각)
   workflow_dispatch:
     inputs:
-      only: { description: "한 자료만: imls eurostat estat ods dk uis bea sg eval pxweb nl oecd (비우면 모두)", required: false, default: "" }
+      only: { description: "한 자료만: imls eurostat estat ods dk uis bea sg eval pxweb nl pl oecd compare (비우면 모두)", required: false, default: "" }
 permissions:
   contents: write
 concurrency: { group: "${{ github.workflow }}", cancel-in-progress: false }
@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     # 2026-12-02: 단계 제한 합(25·25·25·60·40·20·15분)보다 작게 60분이라, 12-02 두 번 다 해외 포털·덴마크 단계에서 일 전체가 취소되고
     # '반영'(if: !cancelled())도 건너뛰어 아무것도 안 남음 → 단계 합 + 여유
-    timeout-minutes: 310   # 2026-12-25: 단계 제한 합 295분(앞서 260분인데 230이었음)
+    timeout-minutes: 325   # 2026-12-25: 단계 제한 합 310분(폴란드 10분·비교표 5분 더함)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -67,7 +67,7 @@ jobs:
         timeout-minutes: 20
         continue-on-error: true
         run: python3 -u collectors/intl_eval.py
-      - name: 노르웨이·에스토니아 공공도서관 표(PxWeb, 키 없음)
+      - name: 노르웨이·에스토니아·라트비아 공공도서관 표(PxWeb, 키 없음)
         if: ${{ !inputs.only || inputs.only == 'pxweb' }}
         timeout-minutes: 15
         continue-on-error: true
@@ -77,11 +77,21 @@ jobs:
         timeout-minutes: 10
         continue-on-error: true
         run: python3 -u collectors/intl_nl.py
+      - name: 폴란드 통계청 공공도서관 표(BDL API, 키 없음)
+        if: ${{ !inputs.only || inputs.only == 'pl' }}
+        timeout-minutes: 10
+        continue-on-error: true
+        run: python3 -u collectors/intl_bdl.py
       - name: OECD 문화·여가 정부 지출(키 없음)
         if: ${{ !inputs.only || inputs.only == 'oecd' }}
         timeout-minutes: 10
         continue-on-error: true
         run: python3 -u collectors/intl_oecd.py
+      - name: 나라 비교표(위에서 받은 것과 한국 지표를 한 틀로, 망 안 씀)
+        if: ${{ !cancelled() }}
+        timeout-minutes: 5
+        continue-on-error: true
+        run: python3 -u collectors/intl_compare.py
       - name: 반영
         if: ${{ !cancelled() }}
         run: |

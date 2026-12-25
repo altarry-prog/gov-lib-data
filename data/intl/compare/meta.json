@@ -1,0 +1,317 @@
+{
+ "자료": "나라 비교표: 도서관·문화 통계를 공통 항목으로 이은 긴 표와 1인당 값(한국 포함)",
+ "원천": "이 저장소 data/intl/ 의 나라별 통계와 data/indicators·data/population(원천별 표시는 '원천별' 칸)",
+ "원천주소": "https://github.com/altarry-prog/gov-lib-data/tree/main/data/intl",
+ "만든 날": "2026-12-25",
+ "수집일": "2026-12-25",
+ "기준일": "1990~2025년(나라·항목마다 다름)",
+ "이용조건": "출처 표시 후 이용. 줄마다 '이용조건' 칸의 원천 조건을 따름(에스토니아 CC BY-SA 4.0, UNESCO UIS CC BY-SA 3.0 IGO 줄은 고쳐 낼 때 같은 조건)",
+ "정의": "catalog/intl_compare.json",
+ "건수": 3473,
+ "1인당·비율 줄": 1799,
+ "그중 값 있는 줄": 1143,
+ "나라 수": 49,
+ "항목 수": 23,
+ "공간 단위": "나라(캐나다 퀘벡주·온타리오주, 잉글랜드는 그 지역만)",
+ "가공함": "공통 항목으로 이름을 맞추고 단위(천·백만)를 낱개로 풂. 숫자를 짐작해 메우지 않음. 더해서 만든 값은 '원래 항목 이름' 에 + 로 적음",
+ "주의": "나라마다 세는 법이 달라 '견줌'·'주의' 칸을 먼저 볼 것. '견줄 수 없음' 은 배수를 셈하지 않음. 돈은 그 나라 통화 그대로(환율·구매력 자료가 저장소에 없어 바꾸지 않음). 2020~2022년은 코로나로 방문·대출이 크게 줄었던 해. 함께 움직인다는 것까지만 말하고 까닭으로 읽지 않는다",
+ "원천별": [
+  {
+   "원천id": "kr",
+   "나라코드": "KOR",
+   "폴더": "data/indicators",
+   "줄": 20,
+   "상태": "완료",
+   "수집일": "2026-12-25",
+   "이용조건": "국가도서관통계 공개 통계(출처: 국립중앙도서관)·주민등록 인구 통계(출처: 행정안전부)",
+   "원천주소": [
+    "https://www.libsta.go.kr",
+    "https://www.data.go.kr/data/15108071/openapi.do"
+   ]
+  },
+  {
+   "원천id": "us",
+   "나라코드": "USA",
+   "폴더": "data/intl/imls",
+   "줄": 320,
+   "상태": "완료",
+   "수집일": "2026-12-16",
+   "이용조건": "IMLS Public Libraries Survey 공개 이용 자료(public-use, 라이선스 불필요). 출처: Institute of Museum and Library Services",
+   "원천주소": "https://www.imls.gov/research-evaluation/surveys/public-libraries-survey-pls"
+  },
+  {
+   "원천id": "jp",
+   "나라코드": "JPN",
+   "폴더": "data/intl/jp-shakai-kyoiku-lib",
+   "줄": 49,
+   "상태": "완료",
+   "수집일": "2026-12-23",
+   "이용조건": "e-Stat 이용규약(CC BY 4.0과 호환, 상업 이용 가능). 출처 표시와 가공 표시 의무. 출처: 政府統計の総合窓口 e-Stat, 文部科学省 社会教育調査. 제3자 권리가 있는 부분은 이용자가 확인",
+   "원천주소": "https://www.e-stat.go.jp/stat-search/files?tstat=000001017254"
+  },
+  {
+   "원천id": "dk",
+   "나라코드": "DNK",
+   "폴더": "data/intl/dk",
+   "줄": 206,
+   "상태": "완료",
+   "수집일": "2026-12-16",
+   "이용조건": "Statistics Denmark — 출처 표시 후 자유 이용(Danmarks Statistik 이용 조건)",
+   "원천주소": "https://www.statbank.dk"
+  },
+  {
+   "원천id": "no",
+   "나라코드": "NOR",
+   "폴더": "data/intl/no",
+   "줄": 55,
+   "상태": "완료",
+   "수집일": "2026-12-25",
+   "이용조건": "CC BY 4.0(SSB API 안내 쪽). 출처(Statistics Norway) 표시",
+   "원천주소": "https://www.ssb.no/en/statbank"
+  },
+  {
+   "원천id": "ee",
+   "나라코드": "EST",
+   "폴더": "data/intl/ee",
+   "줄": 247,
+   "상태": "완료",
+   "수집일": "2026-12-25",
+   "이용조건": "CC BY-SA 4.0(표 화면 표시). 출처(Statistics Estonia) 표시, 고쳐 내놓을 때 같은 조건",
+   "원천주소": "https://andmed.stat.ee/en/stat/sotsiaalelu__kultuur__raamatukogud"
+  },
+  {
+   "원천id": "lv",
+   "나라코드": "LVA",
+   "폴더": "data/intl/lv",
+   "줄": 0,
+   "상태": "못 씀"
+  },
+  {
+   "원천id": "nl",
+   "나라코드": "NLD",
+   "폴더": "data/intl/nl",
+   "줄": 220,
+   "상태": "완료",
+   "수집일": "2026-12-25",
+   "이용조건": "CC BY 4.0(CBS 누리집 저작권 안내). 출처(CBS)와 가공 표시",
+   "원천주소": "https://opendata.cbs.nl"
+  },
+  {
+   "원천id": "pl",
+   "나라코드": "POL",
+   "폴더": "data/intl/pl",
+   "줄": 0,
+   "상태": "못 씀"
+  },
+  {
+   "원천id": "au25",
+   "나라코드": "AUS",
+   "폴더": "data/intl/au-public-libraries-2024-25",
+   "줄": 60,
+   "상태": "완료",
+   "수집일": "2026-12-23",
+   "이용조건": "CC BY 4.0(원본 PDF 2쪽에 적힘. 사진 제외, 사진은 싣지 않음). 출처 표시와 가공 표시",
+   "원천주소": "https://www.nsla.org.au/Resources/Australian-Public-Libraries-Statistical-Report-24-25_FINAL_Published.pdf"
+  },
+  {
+   "원천id": "au24",
+   "나라코드": "AUS",
+   "폴더": "data/intl/au-public-libraries-2023-24",
+   "줄": 12,
+   "상태": "완료",
+   "수집일": "2026-12-23",
+   "이용조건": "CC BY 4.0(원본 PDF 2쪽에 적힘. 사진 제외, 사진은 싣지 않음). 출처 표시와 가공 표시",
+   "원천주소": "https://read.alia.org.au/sites/default/files/documents/Australian%20Public%20Library%20Statistical%20Report%202023-2024.pdf"
+  },
+  {
+   "원천id": "uk",
+   "나라코드": "GB-ENG",
+   "폴더": "data/intl/uk-libraries-activity-2023-24",
+   "줄": 6,
+   "상태": "완료",
+   "수집일": "2026-12-23",
+   "이용조건": "Open Government Licence v3.0. 출처 표시 후 이용. Contains public sector information licensed under the Open Government Licence v3.0.",
+   "원천주소": "https://www.gov.uk/government/publications/secondary-data-analysis-of-arts-council-englands-english-public-libraries-activity-dataset-2324"
+  },
+  {
+   "원천id": "sg",
+   "나라코드": "SGP",
+   "폴더": "data/intl/sg",
+   "줄": 123,
+   "상태": "완료",
+   "수집일": "2026-12-16",
+   "이용조건": "Singapore Open Data Licence v1.0 (https://data.gov.sg/open-data-licence) — 출처 표시",
+   "원천주소": "https://data.gov.sg"
+  },
+  {
+   "원천id": "ca-qc",
+   "나라코드": "CA-QC",
+   "폴더": "data/intl/ca-quebec-libraries-2007-2025",
+   "줄": 186,
+   "상태": "완료",
+   "수집일": "2026-12-23",
+   "이용조건": "CC BY 4.0. 자료 쪽 Licence 칸에 'Attribution (CC-BY 4.0)'. 출처 표시와 가공 표시",
+   "원천주소": "https://www.donneesquebec.ca/recherche/dataset/statistiques_des_bibliotheques_publiques_du_quebec"
+  },
+  {
+   "원천id": "ca-on",
+   "나라코드": "CA-ON",
+   "폴더": "data/intl/ca-ontario-2025",
+   "줄": 9,
+   "상태": "완료",
+   "수집일": "2026-12-23",
+   "이용조건": "Open Government Licence – Ontario. 출처 표시 후 이용. Contains information licensed under the Open Government Licence – Ontario.",
+   "원천주소": "https://data.ontario.ca/dataset/363fff31-6a07-41eb-9922-e9b64192b08b"
+  },
+  {
+   "원천id": "oecd",
+   "나라코드": "",
+   "폴더": "data/intl/oecd",
+   "줄": 1711,
+   "상태": "완료",
+   "수집일": "2026-12-25",
+   "이용조건": "OECD 이용 약관: 출처 표시 후 자유 이용(상업 이용 포함). 출처 표시와 가공 표시",
+   "원천주소": "https://sdmx.oecd.org/public/rest/dataflow/OECD.SDD.NAD/DSD_NASEC10@DF_TABLE11"
+  },
+  {
+   "원천id": "uis",
+   "나라코드": "",
+   "폴더": "data/intl/uis",
+   "줄": 217,
+   "상태": "완료",
+   "수집일": "2026-12-16",
+   "이용조건": "UNESCO Institute for Statistics(UIS) — CC BY-SA 3.0 IGO, 출처 표시",
+   "원천주소": "https://api.uis.unesco.org"
+  },
+  {
+   "원천id": "eurostat",
+   "나라코드": "",
+   "폴더": "data/intl/eurostat",
+   "줄": 32,
+   "상태": "완료",
+   "수집일": "2026-12-16",
+   "이용조건": "Eurostat 자료(출처: Eurostat). Eurostat 저작권 고지에 따라 출처 표시 후 재사용 가능",
+   "원천주소": "https://ec.europa.eu/eurostat/web/culture"
+  }
+ ],
+ "건너뜀": [
+  "lv: 아직 받지 않음(다음 수집 뒤 자동으로 들어감)",
+  "pl: 아직 받지 않음(다음 수집 뒤 자동으로 들어감)"
+ ],
+ "두 판이 다른 값(새 판을 씀)": [],
+ "뺀 원천": [
+  {
+   "폴더": "data/intl/de",
+   "까닭": "뫼르스·슈투트가르트 같은 시 하나의 표뿐이고 전국 합계가 없음"
+  },
+  {
+   "폴더": "data/intl/fr",
+   "까닭": "아직 받은 자료 없음(접속 안 됨)"
+  },
+  {
+   "폴더": "data/intl/fi",
+   "까닭": "아직 받은 자료 없음(원천이 막음)"
+  },
+  {
+   "폴더": "data/intl/us",
+   "까닭": "목록만 있고 전국 도서관 숫자는 imls 가 가짐"
+  },
+  {
+   "폴더": "data/intl/us_bea",
+   "까닭": "문화산업 부가가치·고용이라 다른 나라와 같은 항목이 저장소에 없음"
+  },
+  {
+   "폴더": "data/intl/uk, data/intl/uk-libraries-2016",
+   "까닭": "도서관 명부(2016년, 문 닫은 곳이 섞임)라 지금의 도서관 수로 쓰지 않음"
+  },
+  {
+   "폴더": "data/intl/au-queensland-libraries-2010-2025, data/intl/au",
+   "까닭": "퀸즐랜드주·시별 자료. 호주 전국 보고서에 같은 자료가 들어 있어 겹침"
+  },
+  {
+   "폴더": "data/intl/ca",
+   "까닭": "전국 공공도서관 합계가 없음(온타리오·퀘벡은 주 자료로 넣음)"
+  },
+  {
+   "폴더": "data/intl/nl-library-members-2025",
+   "까닭": "127곳 가운데 115곳만 센 수라 nl 의 전국 회원 수와 겹치고 더 작음"
+  },
+  {
+   "폴더": "data/intl/eurostat 의 나머지 표",
+   "까닭": "문화 고용(cult_emp)·정부 지출(gov_10a_exp)은 UIS·OECD 와 같은 뜻이고 한국이 없음. 관광·체육·무역은 이 표의 범위 밖"
+  },
+  {
+   "폴더": "data/intl/eval",
+   "까닭": "보고서 목록이라 숫자가 없음"
+  },
+  {
+   "폴더": "data/intl/ca-ontario-2025 의 방문·대출(.W 칸)",
+   "까닭": "대표 한 주의 값이라 한 해 값으로 늘리지 않음(추정 안 함)"
+  }
+ ],
+ "쓴 파일": {
+  "data/indicators/by_sigungu_2024.csv": "sha256:7a9da3678b1c2b95fb0e3f37b8400ad0650d3b78d7b5342f8936de79b3ff0b4c",
+  "data/indicators/by_sigungu_2025.csv": "sha256:a59fba1441e4caea24aca504531c8fea766e15b6452f5aace21d8c20e01ea26f",
+  "data/intl/au-public-libraries-2023-24/au2324_national_5yr.csv.gz": "sha256:f319b8a4625bcdbe55696018edac2f7aad3fd0535cc6c6b51df3cc7ffa486f89",
+  "data/intl/au-public-libraries-2024-25/au2425_national_5yr.csv.gz": "sha256:6114c1c98f4125482a8272834cd96dc5d4c0055fed581dd6b975855f46f55312",
+  "data/intl/ca-ontario-2025/ontario2025_OpenData.csv.gz": "sha256:a28f7c745a11097b956d3f847ba27ceb5253dcfc396aedcdc6c41d1901fcc0be",
+  "data/intl/ca-quebec-libraries-2007-2025/quebec_key_2007-2025.csv.gz": "sha256:b584879cdba8bed95eb7e20ec0fdac2127b75c55fe9b64800b8829c1079dc7f4",
+  "data/intl/dk/BIB2B.csv.gz": "sha256:bb4f11ba013ee79775ee49dffa453b277e4095627a3af0b8d1032c136613d76e",
+  "data/intl/dk/BIB3A.csv.gz": "sha256:cc52f1765b0f8041b5797de20df45b953e03ae12599758b72259b2d5ca481877",
+  "data/intl/dk/BIB4E.csv.gz": "sha256:9dd208891138dd2ca1922e57b365d1c84c6248dbd6a9b2b1b6d221cff97d1fff",
+  "data/intl/dk/BIB6.csv.gz": "sha256:2ab15ae492def8add565204a2d05035708a37c01fe2c6ba92d9f2141e5232b5f",
+  "data/intl/dk/BIB8.csv.gz": "sha256:f6c4c9658a24bc86cab94bd12a050e5dd501d3c4593cb8e953f811fc883fb3b7",
+  "data/intl/ee/KU01.csv.gz": "sha256:63f7e5dcf9c2da55a77b7f2bb6f02fb500e4342add062bc113bcdf902aa7b257",
+  "data/intl/ee/KU014.csv.gz": "sha256:4a0ab0529288b71c665a3316068ab2e6edfede596c5eec986fa7b700dcee3c64",
+  "data/intl/ee/KU0157.csv.gz": "sha256:6882761aa4c030dbd4baff13f8bec59a71577258c27e366026abe72aa94919ec",
+  "data/intl/ee/KU017.csv.gz": "sha256:fbc09b4bc11542a4792bca9f77d99df8ad234de3ac9523a89d4d833d2ea5047c",
+  "data/intl/estat/0003021412.csv.gz": "sha256:d6ce6dde9eb90e6eff7761a9a635edb82d9fd97706e3e2f61848036feef74ebd",
+  "data/intl/estat/0003021415.csv.gz": "sha256:bbab3e1c3d0a64867e96abceddfacfd037a3ebe521d58bbde6140d7180193a9c",
+  "data/intl/estat/0003021439.csv.gz": "sha256:eaaee66c3b08cc002f90fab887bfd62541d7e340130ed2507a49b5ec66a1df10",
+  "data/intl/estat/0003021441.csv.gz": "sha256:da100f30a33a56ec9f2142127815116a3a3dd07ac9de8007fca9a83775b59c94",
+  "data/intl/estat/0003079842.csv.gz": "sha256:08bbd3b3aa3463cf2025fe13f2ef9b7b350ed4919f5759b364482f473a89d01b",
+  "data/intl/estat/0003079847.csv.gz": "sha256:680a8975c231f132fba9284bea821907d4013c55547ea7432a93de2e699e450d",
+  "data/intl/estat/0003079867.csv.gz": "sha256:d227d73df74a105d591e8d5ed286aa411e6be61fa2df99c4c587a92817ec0fb4",
+  "data/intl/estat/0003079880.csv.gz": "sha256:221ea596ecdf43fad49cae06baf2b4867afb7d2b023bc6e9c5a95d79806b4de0",
+  "data/intl/estat/0003348596.csv.gz": "sha256:a1918397e6ec265ff34046d26203d268f7e91d200c2a74f61b11a8dc6cc6030b",
+  "data/intl/estat/0003348598.csv.gz": "sha256:ee02023dab8fa97799e1ea7c6974edb3ecac385a1d0b591c0e55a30e9e125a3e",
+  "data/intl/estat/0003348608.csv.gz": "sha256:6de5b049843ddd2fded235075e50e729e6c7c7ea0a20f6cdaf7376faae1afc6d",
+  "data/intl/estat/0003348633.csv.gz": "sha256:f3971fde0e220a8c07c323409d9c400396a467606db52ed5be501b822446d76c",
+  "data/intl/eurostat/ilc_scp27.csv.gz": "sha256:ab89623ac38907e70647953ddb611d86fd314b19bf7f84af84db829cba0479cc",
+  "data/intl/imls/national.csv": "sha256:a01ccf4fb18d5be99d5a2bfd32ae8f978336a8d25ebf9117c2f223e8de261ab4",
+  "data/intl/jp-shakai-kyoiku-lib/2005_65_000001210264.csv.gz": "sha256:38d57b3a3c513bb81a0cb5c023fcac5cda3e6eef2a301253634086b3d325592f",
+  "data/intl/jp-shakai-kyoiku-lib/2005_67_000001210266.csv.gz": "sha256:cff2db18b9ce0a42b86f452e9486010948123c17b6e7fa022d0d9c6f367aa9c1",
+  "data/intl/jp-shakai-kyoiku-lib/2005_80_000001210279.csv.gz": "sha256:1a3a6a046dccc79938523b901b2a5954bb6036890f9496f0e3d79e84223e9304",
+  "data/intl/jp-shakai-kyoiku-lib/2005_82_000001210281.csv.gz": "sha256:9cec29566506493379d40453e48963d7edef833b0816052ca979883cd2cc2a1b",
+  "data/intl/jp-shakai-kyoiku-lib/2018_67_000031924397.csv.gz": "sha256:3d5e7e1a84c9b1c533626519dc097d90edd1ec694d7ac5e91e813bc6b9a8c892",
+  "data/intl/jp-shakai-kyoiku-lib/2018_69-1_000031924399.csv.gz": "sha256:d09671f0ff36a12ce9758e971e9b1759b2639dfb15ae2154e1a06b7dd4481fe7",
+  "data/intl/jp-shakai-kyoiku-lib/2018_82_000031924412.csv.gz": "sha256:823798122888f4474c8b3ab701699f8a2d61b49fef4966835a139a465e0ba94e",
+  "data/intl/jp-shakai-kyoiku-lib/2018_86_000031924416.csv.gz": "sha256:316bed7502a5b0449cf79dc4ca8658a0f133f1d38c64dc0de3acdcf4affc9047",
+  "data/intl/jp-shakai-kyoiku-lib/2021_67_000040038470.csv.gz": "sha256:a2df1314a41cf6e06a6ecdf4d17150bf506f066170844e1ca960ff659d557361",
+  "data/intl/jp-shakai-kyoiku-lib/2021_69-1_000040038472.csv.gz": "sha256:031094269ee703b103a8b5c878456cbe07bcf96b1d10c369e6dacf9018002c96",
+  "data/intl/jp-shakai-kyoiku-lib/2021_82_000040038485.csv.gz": "sha256:b56928d3c41524c7d01356f6eef7cbc770723cefcf64017068df893c2ae89501",
+  "data/intl/jp-shakai-kyoiku-lib/2021_86_000040038489.csv.gz": "sha256:340fb149270592ff840bfbd08e72d68f3d61e7eb6c340ebd8e43c1c75849aa5c",
+  "data/intl/jp-shakai-kyoiku-lib/2024_67_000040439476.csv.gz": "sha256:578a2957dff7a79ea1ed3b9cb41696be3b297d3de35e805bb6c4f4cbbd47f759",
+  "data/intl/jp-shakai-kyoiku-lib/2024_69-1_000040439478.csv.gz": "sha256:8d67b90790c796c08a39ee42f3674a8da3a20ab2215bdd496d193f3e4623c55e",
+  "data/intl/jp-shakai-kyoiku-lib/2024_82_000040439491.csv.gz": "sha256:1136ae363ddae3062386f60f5c0b7670f21398bf59e4dba1581b7bb4eacf6f69",
+  "data/intl/jp-shakai-kyoiku-lib/2024_86_000040439495.csv.gz": "sha256:5a8dfd109d8aeded4dc0d764f525fb4929e82ec53a8a54c0811eec5f7b6170b6",
+  "data/intl/nl/70763ned.csv.gz": "sha256:caad4b73afe78254fdb39d2fa9581abe5d56c0eba6b7290891311f529f449033",
+  "data/intl/nl/82469NED.csv.gz": "sha256:e4b81b6e3d28d8e24efb3143913e0c967bf9fcd560ee2ef02d014746e9a72701",
+  "data/intl/no/11758.csv.gz": "sha256:0dc05a69a9eda40ef43832c5da6e41c87e7941f9ea9d6345d715675e11db66e2",
+  "data/intl/no/12059.csv.gz": "sha256:6dd56215ef450b4b1b90be27a67d64251230dd70273e67f40d4539e94a024f05",
+  "data/intl/no/13135.csv.gz": "sha256:c25d851295d8bbefb4d7f62081d5a660f64d76d201145031155136f1605a6f42",
+  "data/intl/oecd/share.csv": "sha256:7a135fd89c6c0fc9c4492bbfe1487b31b773ed72d6aaff594a9413012b88d62a",
+  "data/intl/sg/d_bf36da418f88e5485aff69079694ecef.csv": "sha256:e87c6686b8b0e36f8a319b06cea3284ac48c0da32bed32b1ffd1c6ffc10c2f54",
+  "data/intl/uis/culture.csv.gz": "sha256:7eb3d530786241ecaef471faca9b35e328110b2b9f31dbcbdbf0625fde901e96",
+  "data/intl/uk-libraries-activity-2023-24/uk2324_4_DCMS_Analysis_National_Estima.csv.gz": "sha256:1cf896c0f5186cb8d843ea2ee14f6a8647d931f5431ff4e2d6470d6323961f67",
+  "data/population/by_sigungu_202412.csv": "sha256:01c53cca94581f33a6d79eaedfdbd03025a82e2b684c601856133596769c4363",
+  "data/population/by_sigungu_202512.csv": "sha256:f7d502ce40218d09572777619eb830c2089192eecfa0c1f29eddc4e2e97a97be"
+ },
+ "지문": {
+  "by_country.csv": "sha256:c81a0ec5dc5ec4352363b5deef5e347ad8c0d85f2dee2b9aec90b2a439099cc6",
+  "per_capita.csv": "sha256:07f207a909bacd368ebb260670cfa00694f26572b4de7fd91fb6583dd15f1650",
+  "latest.csv": "sha256:be59f7a19b0a220efb86d1b4e0c08f4fadada989402dcbb90cf553d8943d7e50"
+ },
+ "세분화": "해외 지도 INT",
+ "상태": "일부"
+}
