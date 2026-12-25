@@ -1,0 +1,25 @@
+{
+ "자료": "네덜란드 도서관까지 거리(시군·동네별)와 공공도서관 통계(1900~2025)",
+ "원천": "네덜란드 통계청(CBS) StatLine 열린 자료 API",
+ "원천주소": "https://opendata.cbs.nl",
+ "수집일": "2026-12-25",
+ "기준일": "표마다 다름(가장 늦은 값 2025년, 2025년 값은 잠정)",
+ "이용조건": "CC BY 4.0(CBS 누리집 저작권 안내). 출처(CBS)와 가공 표시",
+ "이용조건 주소": "https://www.cbs.nl/nl-nl/over-ons/website/copyright",
+ "표": 3,
+ "건수": 6225,
+ "이번에": [
+  "70763ned",
+  "82469NED",
+  "86270NED"
+ ],
+ "건너뜀": [
+  "86270NED 전국: 줄 1 / 지역 목록 6"
+ ],
+ "공간 단위": "동네·시군·전국",
+ "가공함": "거리 표는 도서관·박물관 등 몇 칸만 골라 칸 이름을 한국어로 바꿈. 해마다 표는 한 줄에 값 하나로 폄. 숫자는 고치지 않음",
+ "도서관 거리 뜻(원문)": "De gemiddelde afstand van alle inwoners in een gebied tot de dichtstbijzijnde bibliotheek, berekend over de weg. Bibliotheken, hun vestigingen en servicepunten. De miniservicepunten, zelfbedieningsbibliotheken en de bibliobussen zijn niet opgenomen. Een vestiging voldoet aan de volgende criteria: minimaal 15 uur per week open, digitale toegang tot de gehele collectie en activiteitenaanbod, vraagbemiddeling, culturele/literaire activiteiten, aanbod voor scholieren/instellingen passend bij de keuzes die gemaakt zijn in het spreidings- en- marketingbeleid en studiemogelijkheden. Een servicepunt biedt minimaal het volgende dienstverleningsniveau: is minimaal 4 uur per week open, biedt digitale toegang tot het totale activiteitenaanbod en voorziet in vraagbemiddeling (zowel persoonlijk als via internet).",
+ "주의": "거리는 모든 주민의 평균 도로 거리(km). 무인 도서관·이동도서관 등은 빠짐(원문 뜻 참고). 동네(wijk)는 우리 행정동과 크기가 다름. 공공도서관 표의 장서·대출은 천 점, 돈은 백만 유로",
+ "세분화": "해외 지도 NL",
+ "상태": "일부"
+}

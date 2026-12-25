@@ -135,6 +135,7 @@ def table_rows(b):
 
 
 RETRY_DAYS = 7
+DECODED = "2026-12-26"   # 글자 읽는 법을 고친 날(research.decode). 이날보다 먼저 받아 칸 이름이 깨진 자료는 한 번 다시 받는다
 CUT = re.compile(r"closed connection|timed out|UNEXPECTED_EOF|reset by peer|IncompleteRead", re.I)   # 원천이 잠깐 끊은 것은 하루 뒤 다시(2026-12-23: 새 자료 18종 중 6종이 이래서 한 주를 기다렸다)
 BIG = int(os.environ.get("FILE_BULK_BIG_MB", "20")) * 1024 * 1024   # 이보다 큰 정리본은 본문에 두지 않고 Release 로만(2026-11-30 사용자 결정)
 
@@ -535,7 +536,10 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
         mp = os.path.join(out, pk, "meta.json")
         if not os.path.exists(mp):
             return False
-        keep = json.load(open(mp, encoding="utf-8")).get("남긴 칸") or []
+        meta = json.load(open(mp, encoding="utf-8"))
+        keep = meta.get("남긴 칸") or []
+        if str(meta.get("수집일") or "") < DECODED and any("\ufffd" in k for k in keep):   # 글자가 깨진 채 저장된 표(원천이 정말 깨진 것은 한 번만 다시)
+            return True
         coord = bool(ca.coord_rule("file_bulk", pk))   # 공공시설로 적은 자료는 좌표 칸이 남아도 다시 받지 않는다
         return any(not ca.keep_col(k, coord) for k in keep)
     def retry_due(st):   # 실패는 7일 지나야 다시(2026-11-30: 같은 실패 200건만 계속 다시 해서 수집이 멈췄음)

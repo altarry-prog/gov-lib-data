@@ -77,3 +77,34 @@ class TKeepFull(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             self.go(d, 5, "성공")
             self.assertEqual(self.go(d, 4, "성공")[1], 4)      # 원천이 정말 줄었으면 따른다
+
+
+class TTime(unittest.TestCase):
+    """포털이 느려도 받은 것까지 저장하고 끝낸다(2026-12-25: 3시간 한도에 취소되어 받은 것을 모두 잃음)."""
+    def test_slow_set_is_skipped_and_rest_saved(self):
+        import time
+        sets = [s["slug"] for s in json.load(open(st.CAT, encoding="utf-8"))["sets"]][:3]
+        pks = {s["pk"]: s["slug"] for s in json.load(open(st.CAT, encoding="utf-8"))["sets"]}
+        asked = []
+
+        def slow(pk, log=print):
+            asked.append(pks[pk])
+            if pks[pk] == sets[1]:
+                time.sleep(5)
+            return {"rows": [{"FCLTY_NM": "가", "CTPRVN_NM": "경기도", "SIGNGU_NM": "부천시"}], "total": 1, "note": "", "status": "성공", "how": st.FILE_BASE}
+        old = st.fetch_file, st.SET_SECONDS
+        st.fetch_file, st.SET_SECONDS = slow, 0.3
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                os.makedirs(os.path.join(d, sets[0]))
+                json.dump({"수집일": "2026-12-01"}, open(os.path.join(d, sets[0], "meta.json"), "w"))
+                got = st.run(d, ",".join(sets), log=lambda *a: None, minutes=1)
+                self.assertEqual(asked[-1], sets[0])                       # 오래된 것(여기서는 받은 적 없는 것) 먼저
+                self.assertEqual([got[s]["상태"] for s in sets], ["성공", "실패", "성공"])
+                self.assertIn("건너뜀", got[sets[1]]["비고"])
+                self.assertEqual(list(json.load(open(os.path.join(d, "_summary.json"), encoding="utf-8"))["결과"]), sets)
+                left = st.run(d, sets[0], log=lambda *a: None, minutes=1e-9)
+                self.assertIn("다음 실행", left[sets[0]]["비고"])
+                self.assertTrue(os.path.exists(os.path.join(d, sets[0], "latest.csv.gz")))
+        finally:
+            st.fetch_file, st.SET_SECONDS = old
