@@ -66,3 +66,14 @@ class TPopYear(unittest.TestCase):
             self.assertEqual((p[("경기", "부천시")]["인구"], ym), (500.0, "202412"))
             p, ym = I.population(d, "2025")
             self.assertEqual(ym, "202610")
+
+    def test_year_end_file_with_old_incheon_names(self):
+        """연말 인구 파일은 개편 앞 이름(중구·동구·서구)이라, 옛 이름도 결과표와 같은 묶음에 들어가야 한다(2026-12-25, 인천 두 묶음의 인구당 지표가 비어 있었음)."""
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "data", "population"))
+            with open(os.path.join(d, "data", "population", "by_sigungu_202512.csv"), "w", encoding="utf-8-sig", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=["시도", "시군구", "총인구", "statsYm"]); w.writeheader()
+                for sg, n in (("중구", 60), ("동구", 40), ("서구", 70), ("부평구", 9)):
+                    w.writerow({"시도": "인천광역시", "시군구": sg, "총인구": n, "statsYm": "202512"})
+            p, _ = I.population(d, "2025")
+            self.assertEqual({k[1]: v["인구"] for k, v in p.items()}, {"중구·동구(제물포구·영종구)": 100, "서구(서해구·검단구)": 70, "부평구": 9})
