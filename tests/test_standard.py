@@ -43,3 +43,37 @@ class TPersonal(unittest.TestCase):
         import culture_api as c
         self.assertEqual(c.region_of({"EDC_RDNMADR": "경상남도 창원시 마산합포구 용마산길 12"}), ("경상남도", "창원시"))
         self.assertEqual(c.region_of({"INSTT_NM": "전남광주통합특별시 화순군"}), ("전남광주통합특별시", "화순군"))
+
+
+class TKeepFull(unittest.TestCase):
+    """받다가 끊긴 짧은 표가 앞서 받은 온전한 표를 덮지 않는다."""
+    def go(self, d, n, status):
+        s = json.load(open(st.CAT, encoding="utf-8"))["sets"][0]
+        rows = [{"FCLTY_NM": f"곳{i}", "CTPRVN_NM": "경기도", "SIGNGU_NM": "부천시"} for i in range(n)]
+        old, key = st.fetch_file, os.environ.pop("DATA_GO_KR_KEY", None)
+        st.fetch_file = lambda pk, log=print: {"rows": rows, "total": 5, "note": "" if status == "성공" else "2쪽에서 끊김", "status": status,
+                                               "how": st.FILE_BASE}
+        try:
+            got = st.run(d, s["slug"], log=lambda *a: None)[s["slug"]]
+        finally:
+            st.fetch_file = old
+            if key is not None:
+                os.environ["DATA_GO_KR_KEY"] = key
+        return got, json.load(open(os.path.join(d, s["slug"], "meta.json"), encoding="utf-8"))["건수"]
+
+    def test_partial_keeps_longer_table(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.go(d, 5, "성공")
+            got, n = self.go(d, 2, "일부")
+            self.assertEqual((got["상태"], n), ("실패", 5))
+            self.assertIn("5줄을 그대로 둠", got["비고"])
+
+    def test_partial_written_when_nothing_better(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(self.go(d, 2, "일부")[1], 2)      # 처음 받는 자료는 일부라도 남긴다
+            self.assertEqual(self.go(d, 3, "일부")[1], 3)      # 앞보다 길면 바꾼다
+
+    def test_full_but_shorter_replaces(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.go(d, 5, "성공")
+            self.assertEqual(self.go(d, 4, "성공")[1], 4)      # 원천이 정말 줄었으면 따른다

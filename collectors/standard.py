@@ -141,6 +141,18 @@ def write(s, res, out, today, raw=None):
     return meta
 
 
+def kept_rows(d, res):
+    """받다가 끊겨 '일부'만 왔는데 앞서 받은 표가 더 길면 그 줄 수를, 아니면 0. 짧은 표가 온전한 표를 덮지 않게 한다(2026-12-25: 포털이 자주 끊긴 날)."""
+    if res["status"] != "일부":
+        return 0
+    try:
+        with open(os.path.join(d, "meta.json"), encoding="utf-8") as f:
+            old = int(json.load(f).get("건수") or 0)
+    except (OSError, ValueError):
+        return 0
+    return old if old > len(res["rows"]) else 0
+
+
 def run(out, only=None, log=print, raw=None):
     key = os.environ.get("DATA_GO_KR_KEY", "")
     sets = json.load(open(CAT, encoding="utf-8"))["sets"]
@@ -154,7 +166,11 @@ def run(out, only=None, log=print, raw=None):
             api = fetch(s["tn"], key, log=log)
             if len(api["rows"]) > len(res["rows"]):
                 res = api
-        m = write(s, res, out, today, raw) if res["rows"] else {"자료": s["name"], "상태": res["status"], "비고": res["note"]}
+        old = kept_rows(os.path.join(out, s["slug"]), res)
+        if old:
+            m = {"자료": s["name"], "상태": "실패", "비고": f"{len(res['rows'])}줄만 받아 앞서 받은 {old}줄을 그대로 둠. {res['note']}".strip()}
+        else:
+            m = write(s, res, out, today, raw) if res["rows"] else {"자료": s["name"], "상태": res["status"], "비고": res["note"]}
         summary[s["slug"]] = {k: m.get(k) for k in ("자료", "상태", "건수", "시군구수", "비고")}
         log(f"{s['slug']}: {m.get('상태')} {m.get('건수', '')} {m.get('비고', '')}")
     os.makedirs(out, exist_ok=True)
