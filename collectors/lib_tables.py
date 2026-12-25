@@ -8,6 +8,8 @@
 - data/lib_tables/book_lists.csv          : 도서관이 낸 인기대출·추천·교과연계 도서 목록 한 권에 한 줄
 - data/lib_tables/book_picks.csv          : 책마다 몇 지자체가 추천했고 몇 지자체에서 인기 목록에 올랐나(두 지자체 이상)
 - data/lib_tables/usage.csv               : 관 × 달·해 이용·장서 수(항목, 단위, 기간, 값). 합계 줄과 내역 줄을 '줄구실'로 가름
+- data/lib_tables/rooms.csv               : 도서관 안의 방 하나에 한 줄(열람실, 강당·강의실·동아리방·미디어실: 넓이, 좌석, 가장 많은 인원, 요금). 관마다의 표준데이터에 없는 것
+- usage_private.csv.gz(공개 쪽에 두지 않음) : --loans 를 줄 때만. 대출 기록을 관 × 달 × 주제로 센 수(5 미만은 가림). 비공개로 정해진 자료라 센 수도 --private 폴더에만 쓴다
 - data/lib_tables/sources.csv             : 훑은 자료 전부의 대응표(어느 표에 몇 줄, 짝지은 칸, 버린 줄과 까닭, 안 쓴 까닭)
 - data/lib_tables/meta.json
 지키는 것:
@@ -15,7 +17,8 @@
 - 사람마다의 줄, 강사 칸, 설명 글은 넣지 않는다. 제목 속 사람 이름은 [이름 지움] 으로 바꾼다. 대출 한 건마다의 줄은 달마다 세기만 한다.
 - 기간을 원천이 적지 않았으면 비우고 '기간 모름'으로 적는다.
 국가도서관통계·정보나루는 다시 만들지 않는다(관 이름을 맞추고 자릿수를 견주는 데에만 culture-files 안의 국가도서관통계 파일을 읽는다).
-사용: python3 collectors/lib_tables.py --files ../culture-files [--out data/lib_tables] [--private <폴더>]   (망 요청 없음)
+전국 표준데이터(culture-standard)에서는 도서관이 여는 강좌(전국평생학습강좌)와 도서관의 빌리는 방(전국공공시설개방정보)만 받는다. 파일데이터와 겹치는 줄은 '되풀이'.
+사용: python3 collectors/lib_tables.py --files ../culture-files --standard ../culture-standard [--out data/lib_tables] [--private <폴더>] [--loans <폴더>]   (망 요청 없음)
 """
 import argparse
 import collections
@@ -52,6 +55,7 @@ BOOK_COLS = ["원천번호", "줄", "기준일", "시도", "시군구", "시군�
              "책이름", "저자", "출판사", "출판연도", "ISBN", "분류기호", "책묶음", "되풀이", "표시"]
 PICK_COLS = ["책묶음", "책이름", "저자", "출판사", "출판연도", "ISBN", "분류기호", "추천 지자체 수", "추천 줄 수", "인기 지자체 수", "인기 관 수", "인기 최고 순위",
              "교과연계 줄 수", "독자", "최근 추천 기간", "추천 지자체", "인기 지자체"]
+ROOM_COLS = ["원천번호", "줄", "기준일", "시도", "시군구", "시군구코드", "관", "도서관코드", "구분", "쓰임", "공간", "층", "빌림", "넓이(㎡)", "좌석", "최소인원", "최대인원", "유료", "요금", "쉬는날", "되풀이", "표시"]
 USE_COLS = ["원천번호", "줄", "기준일", "시도", "시군구", "시군구코드", "관", "도서관코드", "항목", "단위", "기간", "값", "값성격", "나눔기준", "나눔", "줄구실",
             "되풀이", "국가통계 값", "국가통계 대비", "표시"]
 SRC_COLS = ["원천번호", "자료", "제공기관", "원천", "이용조건", "기준일", "수집일", "원천 줄 수", "묶음", "쓰인 표", "결과 줄 수", "버린 줄", "짝지은 칸", "까닭·주의"]
@@ -189,6 +193,7 @@ _COMMON = set("""
 엄마표 엄마와 채식 채소 채움 원예 원어민 원데이 원두 원예사 천체 천문 천연 천자문 천 방학 방문 방구석 방과후 공예 공방 공감 공간 공룡 공부 공유 공모 공원 공공 공무원 현장 현악 현실 함께 함께하 변화 변신 염색 여름 여성들 여행지 여행 여우 여자 여유 여가 추억 추천 추석 추리 도전 도시 도예 도서관 도란 도자기 도구 소설 소리 소통 소원 소품 소중한 소녀 소년 석고 선물 선배 선거 선생 선정 설날 설화 설명 마음 마술 마을 마케 마법 마크라 마당 마스크 마라톤 길 길위의 연극 연주 연말 연구 연령 연애 연습 연휴 위인 위대한 위로 표현 표지 명작 명상 명화 명절 명사 명언 명예 기초 기획 기후 기억 기록 기술 기본 기적 기타 기쁨 반려 반짝 반고흐 왕초보 왕실 왕 금융 금요 금속 옥상 옥 육아 육아맘 인문 인공 인형 인생 인권 인문학 인터 인디 인물 맹 제로 제과 제주 제2 모두 모래 모여 모임 모빌 모둠 모닝 탁상 탁구 국악 국어 국민 국가 국제
 그림 봄맞이 책방 자연 자녀 자기 자서전 생활 생각 생태 초등 초보 초청 클래식 웹툰 환경 과학 역사 미술 미래 건강 경제 부동산 재테크 북 캘리 사진 사람 사서 상담 세계 시니어 시 수학 수업 수채화 스토리 디지털 드론 동네 동양 동요 동시 독립 독서 독자 두 데뷔 대학 대화 대한 다문화 다 나의 나만의 너 내가 내 네 누구나 느린 
 전래 전설 전설의 전쟁 전기 전선 전주 전라 전북 전남 황금 황혼 황제 황 권리 권장 안무 안데르센 유럽 유명한 유튜브 유쾌한 유아기 유산 유네스코 유화 유기 유익한 윤리 윤독 고 고3 고1 고전문 지구를 우주로 권리를 방울이 소리야 주부의 반하다 이모토 성적을 오늘의 공작소 마사지 하루키 하라리 마티스 주머니 반딧불 구하는 인디고 강연자 제임스 한겨울 모파상 고무신 마들렌 오스틴 오로라 선생님 오빠들 손글 지사업 인형극 양주고 도슨트 유령 이웃들 기념 위한 고양 변경 오조봇 위인들 백투더 하는 모집 신라의 권력의 인천의 하지 손오공 원더풀 공정 신문지 지렁이 이토록 배우들 연구소 왕과 왕자 이용한 고학년 저학년 유아반 한석봉 정규반 정년이 천재 기법을 강연내 추가 성장기 방송국 도보 공학자 하여 심곡 선녀 백자 남명 성포 한양대 석남 도리 금손 문명 조정 소방관 전각가 도전기 주하 현단 신석 도토리
+엄마들 반려견 손유희 고급반 서대문 이다 한방 제대로 전자책 오전반 오후반 전하는
 양육 양말 양모 양성 양주 양식 양자 양초 손 백 심 하 허 남 노 정 성 차 주
 """.split())
 
@@ -227,7 +232,7 @@ def hide_people(v, known=None, found=None, writers=None):
 TARGETS = [
     ("영유아", r"영\s*유?아|유아|개월|어린이집|유치원|미취학|북스타트|(?<![0-9])[3-7]\s*세|[4-7]\s*[~-]\s*[5-9]\s*세|태교|임산부|예비\s*부모"),
     ("초등", r"초등|초\s*[1-6]|어린이(?!집|\s*자료실)|아동|초[·,]?중|(?<![0-9])(?:8|9|10|11|12)\s*세"),
-    ("청소년", r"청소년|중학|고등|중등|중\s*[1-3]|고\s*[1-3](?![0-9])|중고생|중·고"),
+    ("청소년", r"청소년|중학|고등|고교|중등|중\s*[1-3]|고\s*[1-3](?![0-9])|중고생|중·고"),
     ("성인", r"성인|일반|청년|신중년|50\s*(?:세|대|플러스|\+)|학부모|부모(?!님?\s*(?:동반|동행|함께))|주부|직장인|대학생|양육자|중장년|신중년|어른(?!이)|교사|지도자"),
     ("어르신", r"어르신|노인|시니어|실버|노년|[67][05]\s*세\s*이상"),
     ("가족", r"가족|보호자|부모님?\s*(?:동반|동행|함께)|엄마(?:랑|와)|아빠(?:랑|와)|부모\s*(?:와|\+|&)|자녀(?:와|랑|\s*동반)|\+\s*(?:보호자|부모|아이)|양육자\s*(?:와|\+)"),
@@ -247,7 +252,7 @@ TOPICS = [   # 위에서부터 처음 맞는 하나
     ("책놀이·독서", r"책|독서|동화|이야기|구연|북스타트|읽기|읽어|도서관|북|서평|필사|낭독|문학|시(?=\s)|소설"),
     ("놀이·체험", r"놀이|체험|게임|레고|블록|퀴즈|축제|행사"),
 ]
-NOT_PROGRAM = re.compile(r"전집\s*대출|꾸러미\s*(?:신청|배부|수령)|사물함|휴관|(?:대출|이용)\s*(?:정지|중단|안내)|회원\s*증|자료실\s*(?:이용|운영)\s*(?:안내|시간)|점검|^테스트|^test\b|열람실\s*(?:운영|이용)|"
+NOT_PROGRAM = re.compile(r"전집\s*대출|몽땅\s*대출|꾸러미\s*(?:\(전집\)\s*)?(?:신청|배부|수령|대출)|사물함|휴관|(?:대출|이용)\s*(?:정지|중단|안내)|회원\s*증|자료실\s*(?:이용|운영)\s*(?:안내|시간)|점검|^테스트|^test\b|열람실\s*(?:운영|이용)|"
                          r"안심\s*도서|방문\s*(?:사전\s*)?예약|방문예약|단체\s*견학|무료\s*배포|반납|공사(?!례|명)|구매\s*희망|희망\s*도서|책\s*읽는\s*가족\s*신청|자원\s*봉사자?\s*(?:모집|신청)|견학\s*(?:신청|접수)|대관|대피\s*훈련|홈페이지|도서\s*기증|이용자\s*모집|^데이터\s*미집계$", re.I)
 KIND = [("영화상영", r"영화\s*(?:상영|관람)|시네마|DVD\s*상영|상영회|영화의\s*날|토요\s*애니"), ("전시", r"전시|원화전|원화\s*전|展"),
         ("공연", r"공연|음악회|콘서트|인형극|연극|버블쇼|마술쇼")]
@@ -374,6 +379,7 @@ class Places:
             self.gu[g].add(s)
         self.lib = collections.defaultdict(list)      # (시도, 시군구) → [(열쇠, 이름, 코드)]
         self.of = {}                                  # 도서관코드 → 국가통계 줄
+        self.standard = {}                            # 전국 표준데이터: 원천번호 → 폴더(줄마다 지역이 다름)
         self.people = set()                           # 제목에서 역할 말과 함께 나온 사람 이름(지우는 데에만 씀)
         self.writers = set()                          # 책 목록의 지은이 이름(위와 같음)
         for rows, pub in ((public, True), (small, False)):
@@ -481,14 +487,14 @@ def license_ok(s):
     return bool(OK_LICENSE.search(s)) and not BAD_LICENSE.search(s)
 
 
-STAMP = re.compile(r"^데이터\s*(?:기준|출력)\s*(?:일자?|일)$|^기준일자?$")
+STAMP = re.compile(r"^데이터\s*(?:기준|출력)\s*(?:일자?|일)$|^기준일자?$|^REFERENCE_DATE$")
 
 
 class Source:
     """자료 하나: 표, 기준일, 지역."""
 
     def __init__(self, base, pk, state, places):
-        self.pk, self.dir = pk, os.path.join(base, "data", pk)
+        self.pk, self.dir = pk, places.standard.get(pk) or os.path.join(base, "data", pk)
         st = state.get(pk, {})
         try:
             self.meta = load_json(os.path.join(self.dir, "meta.json"))
@@ -502,6 +508,19 @@ class Source:
         self.date = date_of(self.meta.get("기준일") or "")[0]
         self.got = str(self.meta.get("수집일") or st.get("수집일") or "")
         self.sido, self.sgg = places.org(self.org, self.name)
+        self.places = places
+
+    def area(self, row, rule):
+        """그 줄의 (시도, 시군구). 전국 자료는 줄마다 적힌 제공기관에서, 거기에 시군구가 없으면(교육청 등) 주소에서 읽는다."""
+        if not rule.get("지역칸"):
+            return self.sido, self.sgg
+        sido, sgg = self.places.org(row.get(rule["지역칸"]))
+        t = clean(row.get(rule.get("주소칸"))).split(" ")
+        if not sgg and len(t) > 1:
+            a, b = self.places.canon(t[0], t[1])
+            if not sido or a == sido:
+                sido, sgg = a or sido, b
+        return sido, sgg
 
     def tables(self):
         out = []
@@ -528,13 +547,23 @@ class Source:
 
 def pick_ok(row, rule):
     return all(re.search(p, clean(row.get(c))) for c, p in rule.get("고를줄", {}).items()) and \
-        not any(re.search(p, clean(row.get(c))) for c, p in rule.get("버릴줄", {}).items())
+        not any(re.search(p, clean(row.get(c))) for c, p in rule.get("버릴줄", {}).items()) and \
+        (not rule.get("하나라도") or any(re.search(p, clean(row.get(c))) for c, p in rule["하나라도"].items()))
+
+
+def own_name(row, rule):
+    """'관꼴'이 있는 자료: 관 칸이 도서관 이름으로 끝날 때만 그 이름을 믿는다(운영기관 칸에는 시청·학습관도 적힌다)."""
+    v = clean(row.get(rule["관"])).replace("ㆍ", "·")
+    return (lib_in(v) or re.sub(r"\s", "", v)) if rule.get("관꼴") and re.search(rule["관꼴"], v) else ""
 
 
 def lib_name(row, rule, names):
     n = rule.get("관값", "")
-    if not n and rule.get("관"):
+    if rule.get("관꼴"):
+        n = own_name(row, rule)
+    elif not n and rule.get("관"):
         n = clean(row.get(rule["관"]))
+        n = rule.get("관바꿈", {}).get(n, n)
         pair = rule.get("관짝")
         if pair:
             n = (names.get(pair, {}) if isinstance(pair, str) else pair).get(re.sub(r"\s", "", n), "")
@@ -548,7 +577,7 @@ def lib_name(row, rule, names):
     return "" if re.fullmatch(r"도서관사업소|기타|전체|공통|main|(?:사립|공립|스마트)?작은도서관|[가-힣]{2,3}시", n) else CA.scrub(n)
 
 
-NEED = ("관", "관글", "제목", "분류", "대상", "정원", "참여", "횟수", "요일", "시각", "수강료", "재료비", "장소", "시작", "종료", "접수", "등록", "기간글",
+NEED = ("관", "관글", "지역칸", "주소칸", "공간", "넓이", "좌석", "층", "최소", "최대", "유료", "요금", "쉬는날", "방수", "종류", "제목", "분류", "대상", "정원", "참여", "횟수", "요일", "시각", "수강료", "재료비", "장소", "시작", "종료", "접수", "등록", "기간글",
         "책", "저자", "출판사", "출판연도", "ISBN", "청구기호", "독자", "기간", "달", "순위", "주제", "합계칸", "날마다", "줄세기", "둘째칸", "항목칸", "값")
 
 
@@ -556,7 +585,7 @@ def columns_of(rule):
     got = [rule[k] for k in NEED if isinstance(rule.get(k), str)]
     if rule.get("목록") is None and "제목" not in rule and isinstance(rule.get("횟수"), str):
         got.remove(rule["횟수"])
-    for k in ("고를줄", "버릴줄", "주제칸", "펼칸", "관칸"):
+    for k in ("고를줄", "버릴줄", "하나라도", "주제칸", "펼칸", "관칸"):
         got += list(rule.get(k, {}))
     got += [v[0] for v in rule.get("값칸", [])] + list(rule.get("나눔칸") or [] if isinstance(rule.get("나눔칸"), list) else [])
     for r in rule.get("긴표", []):
@@ -566,6 +595,9 @@ def columns_of(rule):
 
 def missing_columns(rule, head):
     return sorted(set(columns_of(rule)) - set(head))
+
+
+PLACE_ONLY = "도서관은 장소뿐(여는 곳은 다른 기관)"
 
 
 # ── 표 만들기 ──
@@ -629,12 +661,15 @@ def programs(src, rule, places, names):
         if rule.get("묶은줄"):
             note.append("여러 강좌를 묶은 줄")
         lib = lib_name(r, rule, names)
-        sgg, code, known_lib = places.find(src.sido, src.sgg, lib)
-        if rule.get("관글") and not known_lib:
+        sido, sgg = src.area(r, rule)
+        sgg, code, known_lib = places.find(sido, sgg, lib)
+        if rule.get("관글") and not known_lib and not (rule.get("관꼴") and own_name(r, rule)):
             lib = ""                       # 글 속에서 찾은 이름은 국가통계 이름표에 있을 때만 믿는다
+        if rule.get("관꼴") and not re.search(r"도서관(?!과)", clean(r.get(rule["관"]))):   # '교육도서관과'는 도서관이 아니라 시청의 과
+            note.append(PLACE_ONLY)
         fee, stuff = (won(r.get(rule[k])) if rule.get(k) else None for k in ("수강료", "재료비"))
         out.append({
-            "원천번호": src.pk, "줄": i, "기준일": got, "시도": src.sido, "시군구": sgg, "시군구코드": places.codes.by.get((src.sido, sgg), ""), "관": lib, "도서관코드": code,
+            "원천번호": src.pk, "줄": i, "기준일": got, "시도": sido, "시군구": sgg, "시군구코드": places.codes.by.get((sido, sgg), ""), "관": lib, "도서관코드": code,
             "유형": kind, "제목": title, "분류": hide(r.get(rule["분류"])) if rule.get("분류") else rule.get("분류값", ""), "대상": hide(who), "대상묶음": group,
             "주제": "영화" if kind == "영화상영" else topic_of(title), "기간": p1, "기간근거": why, "시작일": d1, "종료일": d2,
             "요일": weekdays(r.get(rule["요일"])) if rule.get("요일") else "", "시작시각": clock(r.get(rule["시각"])) if rule.get("시각") else "",
@@ -712,6 +747,66 @@ def books(src, rule, places, names):
         seen.add(k)
         out.append(row)
     return out, drop, len(rows)
+
+
+def seats(v):
+    """'365석'·'644석(칸막이포함)'·'120명(스탠딩포함)'의 수. '최대 3석'·'고정식 의자 230개 및 …'은 비운다."""
+    m = re.fullmatch(r"([0-9]{1,3}(?:,[0-9]{3})+|[0-9]+)(?:\.0+)?\s*(?:석|명)?\s*(?:\([^)]*\))?", clean(v))
+    return int(m[1].replace(",", "")) or None if m else None
+
+
+READING = re.compile(r"열람|노트북|학습실|자료실|러닝실")
+ROOM_USE = [   # 위에서부터 처음 맞는 하나
+    ("미디어·창작", r"미디어|스튜디오|창작|메이커|녹음|영상|촬영|(?<![A-Za-z])[AV]R(?![A-Za-z])|인터뷰룸|게임|편집|모션|크리에이터|다면체험"),
+    ("강당·공연·다목적", r"강당|공연장|시청각|다목적|다용도|홀|극장|아트|어울마루|소극장|무대"),
+    ("강의·교실", r"강좌|강의|강연|교실|교육|배움|체험|학습장|전산"),
+    ("회의·동아리", r"세미나|회의|동아리|모임|스터디|그룹|토론|독서회|사랑방|컨퍼런스|커뮤니티|촌락|소통"),
+    ("전시", r"전시|갤러리"),
+]
+
+
+def rooms(src, rule, places, names):
+    """방 하나에 한 줄. 방 이름이 없거나 도서관 건물 전체·주차장을 적은 줄은 뺀다."""
+    head, rows = src.read()
+    drop, out = collections.Counter(), []
+    for i, r in enumerate(rows, 1):
+        if not pick_ok(r, rule):
+            drop["고른 줄이 아님"] += 1
+            continue
+        g = lambda k: clean(r.get(rule[k])) if rule.get(k) else ""   # noqa: E731
+        lib = lib_name(r, rule, names)
+        sido, sgg = src.area(r, rule)
+        sgg, code, known_lib = places.find(sido, sgg, lib)
+        if rule.get("관글") and not known_lib and not (rule.get("관꼴") and own_name(r, rule)):
+            lib = ""
+        room = CA.scrub(g("공간"))
+        if rule.get("관꼴"):                                   # '복정도서관 커뮤니티실' → 커뮤니티실
+            for w in sorted({g("관"), lib, lib.replace("작은도서관", " 작은도서관")} - {""}, key=len, reverse=True):
+                room = room.replace(w, " ")
+            room = re.sub(r"\s+", " ", room).strip(" _-")
+        if len(re.sub(r"[^0-9A-Za-z가-힣]", "", room)) < 2 or re.search(r"주차장|^(?:본관|별관|앞|야외)?\s*마당$", room) or re.search(r"도서관\s*(?:\([^)]*\))?$", g("공간")):
+            drop["방 이름이 없음(건물 전체·주차장·마당)"] += 1
+            continue
+        note = [rule["표시"]] if rule.get("표시") else []
+        low, high = seats(r.get(rule.get("최소"))), seats(r.get(rule.get("최대")))
+        if high and high == rule.get("최대없음"):
+            high = None
+            note.append(f"원천의 최대 {rule['최대없음']}명은 한도를 두지 않은 값으로 보고 비움")
+        n = whole(r.get(rule["방수"])) if rule.get("방수") else 1
+        if n and n > 1:
+            note.append(f"방 {n}개를 더한 넓이")
+        kind = rule.get("구분") or ("열람 공간" if READING.search(room) and not re.search(r"회의|세미나|평생학습", room) else "모임·행사 공간")
+        words = room + " " + g("종류")
+        use = "열람" if kind == "열람 공간" else next((k for t in (room, words) for k, p in ROOM_USE if re.search(p, t)), "")
+        pay = {"Y": "유료", "N": "무료", "무료": "무료", "유료": "유료"}.get(g("유료"), "")
+        out.append({"원천번호": src.pk, "줄": i, "기준일": src.stamp(r, head), "시도": sido, "시군구": sgg, "시군구코드": places.codes.by.get((sido, sgg), ""), "관": lib, "도서관코드": code,
+                    "구분": kind, "쓰임": use, "공간": room, "층": g("층"), "빌림": rule.get("빌림", ""), "넓이(㎡)": number(r.get(rule.get("넓이"))) or "", "좌석": seats(r.get(rule.get("좌석"))) or "",
+                    "최소인원": low or "", "최대인원": high or "", "유료": pay, "요금": CA.scrub(g("요금")) if pay != "무료" else "", "쉬는날": g("쉬는날"), "되풀이": "", "표시": "; ".join(note)})
+    return out, drop, len(rows)
+
+
+def room_key(r):
+    return (r["시도"], r["시군구"], r["도서관코드"] or r["관"], re.sub(r"[^0-9a-z가-힣]", "", r["공간"].lower())) if r["관"] else None
 
 
 def usage(src, rule, places, names):
@@ -831,7 +926,7 @@ def usage_table(src, rule, head, rows, places, names, drop):
     return out
 
 
-SUBJECT = {"순수과학": "자연과학", "어학": "언어", "사회": "사회과학", "순수": "자연과학", "기술": "기술과학"}
+SUBJECT = {"사화과학": "사회과학", "순수과학": "자연과학", "어학": "언어", "사회": "사회과학", "순수": "자연과학", "기술": "기술과학"}
 
 
 def subject(s):
@@ -880,21 +975,26 @@ def program_key(r):
     return (r["시도"], r["시군구"], t, r["시작일"], r["관"] if r["유형"] == "영화상영" else "", r["시작시각"], str(r["정원"]), r["대상"]) if r["시작일"] else None
 
 
-def program_loose(r):
+def program_loose(r, least=6):
     t = re.sub(r"[^0-9a-z가-힣]", "", r["제목"].lower())
-    return (r["시도"], r["시군구"], t, r["시작일"]) if r["시작일"] and len(t) >= 6 else None
+    return (r["시도"], r["시군구"], t, r["시작일"]) if r["시작일"] and len(t) >= least else None
 
 
-def mark_programs(rows):
-    """같은 자료 안은 시각·정원·대상까지 같아야 되풀이, 다른 자료끼리는 지역·제목·시작일이 같으면 되풀이(한쪽에 정원이 없는 일이 많아서)."""
+def mark_programs(rows, later=()):
+    """later: 전국 표준데이터 번호. 지자체가 따로 낸 자료를 먼저 남기고 표준데이터 쪽을 되풀이로 적는다.
+    같은 자료 안은 시각·정원·대상까지 같아야 되풀이, 다른 자료끼리는 지역·제목·시작일이 같으면 되풀이(한쪽에 정원이 없는 일이 많아서)."""
     n = 0
     seen, loose = {}, {}
-    for r in sorted(rows, key=lambda r: (-(bool(r["정원"]) + bool(r["대상"])), r["원천번호"], r["줄"])):
+    local = {program_loose(r, 2): r["원천번호"] for r in rows if r["원천번호"] not in later} if later else {}   # 표준데이터와는 짧은 제목('코딩')도 견준다
+    local.pop(None, None)
+    for r in sorted(rows, key=lambda r: (r["원천번호"] in later, -(bool(r["정원"]) + bool(r["대상"])), r["원천번호"], r["줄"])):
         k, w = program_key(r), program_loose(r)
         if k and k in seen and seen[k] == r["원천번호"]:
             r["되풀이"] = r["원천번호"]
         elif w and w in loose and loose[w] != r["원천번호"]:
             r["되풀이"] = loose[w]
+        elif r["원천번호"] in later and program_loose(r, 2) in local:
+            r["되풀이"] = local[program_loose(r, 2)]
         else:
             if k:
                 seen.setdefault(k, r["원천번호"])
@@ -1058,7 +1158,7 @@ BAND = ["영유아", "초등", "청소년", "성인", "어르신", "가족", "�
 def by_sigungu_year(rows):
     group = collections.defaultdict(list)
     for r in rows:
-        if r["유형"] == "영화상영" or r["되풀이"] or re.search("묶은 줄|폐강|이상함", r["표시"]) or not r["기간"] or not r["시군구"]:
+        if r["유형"] == "영화상영" or r["되풀이"] or re.search("묶은 줄|폐강|이상함|장소뿐", r["표시"]) or not r["기간"] or not r["시군구"]:
             continue
         group[(r["시도"], r["시군구"], r["시군구코드"], r["기간"][:4])].append(r)
     out = []
@@ -1070,8 +1170,41 @@ def by_sigungu_year(rows):
         row.update({"대상 " + b: sum(b in r["대상묶음"].split("+") for r in rs) for b in BAND})
         row.update({"주제 " + t: sum(r["주제"] == t for r in rs) for t, _ in TOPICS})
         row.update({"정원 적힌 수": len(seats), "정원 가운데값": f"{statistics.median(seats):g}" if len(seats) >= 10 else "", "수강료 적힌 수": len(fees),
-                    "무료 비율(%)": round(100 * sum(f == 0 for f in fees) / len(fees), 1) if len(fees) >= max(10, len(rs) / 2) else ""})   # 적힌 것이 적으면 비운다
+                    "무료 비율(%)": round(100 * sum(f == 0 for f in fees) / len(fees), 1) if len(fees) >= max(10, len(rs) / 2) else "",   # 적힌 것이 적으면 비운다
+                    "표준데이터에서 온 수": sum(r["표시"].startswith("표준데이터") for r in rs)})
         out.append(row)
+    return out
+
+
+# ── 비공개로 정해진 대출 기록: 센 수도 비공개 쪽에만 ──
+def loan_counts(base, rules, places):
+    """대출 기록을 이미 센 표(culture-research from-public 의 data_bucheon_libspace, 이용자 번호·책 이름 없음)를 관 × 달 × 주제로 더한다.
+    한 달에 '가림'(5) 미만인 칸은 수를 비운다. 빈칸이 하나뿐이면 합계에서 빼서 알 수 있으므로 그다음 작은 칸도 비운다."""
+    out = []
+    for pk, rule in rules.get("비공개 이용", {}).items():
+        folder, sums = os.path.join(base, rule["폴더"]), collections.Counter()
+        area = tuple(rule["지역"])
+        for f in sorted(os.listdir(folder)):
+            head, rows = read_table(os.path.join(folder, f))
+            if rule["건수"] not in head:
+                continue                                          # 칸 설명 표
+            for r in rows:
+                p = date_of(r.get(rule["기간"]))[1]
+                sums[(clean(r.get(rule["관"])).replace(" ", ""), p, subject(clean(r.get(rule["주제"]))))] += whole(r.get(rule["건수"])) or 0
+        by = collections.defaultdict(dict)
+        for (lib, p, t), v in sums.items():
+            by[(lib, p)][t] = v
+        for (lib, p), parts in sorted(by.items()):
+            sgg, code, _ = places.find(*area, lib)
+            total, least = sum(parts.values()), rule["가림"]
+            hide = {t for t, v in parts.items() if v < least}
+            for t in sorted(parts, key=lambda t: (parts[t], t)):
+                if hide and (len(hide) < 2 or sum(parts[h] for h in hide) < least):
+                    hide.add(t)
+            row = {"원천번호": pk, "줄": "", "기준일": rule["기준일"], "시도": area[0], "시군구": sgg, "시군구코드": places.codes.by.get((area[0], sgg), ""), "관": lib, "도서관코드": code, "항목": "대출권수", "단위": "권",
+                   "기간": p, "값": total if total >= least else "", "값성격": "그달", "나눔기준": "전체", "나눔": "", "줄구실": "관합계", "되풀이": "", "국가통계 값": "", "국가통계 대비": "", "표시": "" if total >= least else f"{least} 미만이라 가림"}
+            out.append(row)
+            out += [dict(row, 값="" if t in hide else parts[t], 나눔기준="주제", 나눔=t, 줄구실="내역", 표시="작은 수를 가림" if t in hide else "") for t in sorted(parts)]
     return out
 
 
@@ -1108,17 +1241,26 @@ def load_places(base, codes_path):
     return Places(codes, *got)
 
 
-def build(base, rules, codes_path, log=print):
+def write_gz(path, rows, cols):
+    write_csv(path, rows, cols)
+    with open(path, "rb") as f, open(path + ".gz", "wb") as g, gzip.GzipFile("", "wb", fileobj=g, mtime=0) as z:
+        z.write(f.read())
+    os.remove(path)
+
+
+def build(base, rules, codes_path, log=print, standard=None):
     with open(os.path.join(base, "data", "_state.csv"), encoding="utf-8-sig") as f:
         state = {r["pk"]: r for r in csv.DictReader(f)}
     places = load_places(base, codes_path)
+    places.standard = {pk: os.path.join(standard, "data", d) for pk, d in rules.get("표준데이터", {}).items()} if standard else {}
     names = rules.get("관 이름 짝", {})
-    jobs = [("프로그램", programs, "programs"), ("책목록", books, "book_lists"), ("이용", usage, "usage")]
+    jobs = [("프로그램", programs, "programs"), ("책목록", books, "book_lists"), ("이용", usage, "usage"), ("공간", rooms, "rooms")]
     result, srcs = {t: [] for _, _, t in jobs}, []
     for pk, rule in rules.get("프로그램", {}).items():              # 먼저 훑어 사람 이름을 모은다: 한 제목에만 '작가'가 붙은 이름도 다 지우려고
         try:
             for r in Source(base, pk, state, places).read()[1]:
-                hide_people(r.get(rule["제목"]), found=places.people)
+                if pick_ok(r, rule):
+                    hide_people(r.get(rule["제목"]), found=places.people)
         except (OSError, KeyError, EOFError):
             continue
     for pk, rule in rules.get("책목록", {}).items():
@@ -1128,6 +1270,7 @@ def build(base, rules, codes_path, log=print):
         except (OSError, KeyError, EOFError):
             continue
     ruled = {pk for k, _, _ in jobs for pk in rules.get(k, {})} | set(rules.get("안 씀", {}))
+    ruled -= set(rules.get("표준데이터", {})) - set(places.standard)
     for pk in sorted(ruled | {k for k, r in state.items() if TOPIC.search(r.get("목록명", ""))}, key=lambda x: int(x) if x.isdigit() else 0):
         src = Source(base, pk, state, places)
         row = {"원천번호": pk, "자료": CA.scrub(src.name), "제공기관": src.org, "원천": src.url, "이용조건": src.license, "기준일": src.date, "수집일": src.got, "원천 줄 수": "", "묶음": group_of(src.name),
@@ -1139,7 +1282,7 @@ def build(base, rules, codes_path, log=print):
         if src.license and not license_ok(src.license):
             row["까닭·주의"] = "이용조건이 변경금지·상업금지이거나 분명하지 않아 뺌"
         elif not have:
-            row["까닭·주의"] = no_table(src)
+            row["까닭·주의"] = rules.get("안 씀", {}).get(pk) or no_table(src)
         elif not src.license:
             row["까닭·주의"] = "이용조건을 알 수 없어 뺌"
         elif not mine:
@@ -1178,16 +1321,20 @@ WHY_NOT = {
     "가": "이번 표에 넣지 않음: 기간·관이 없거나 접속·동아리·대회 기록",
     "나": "이번 표에 넣지 않음: 견학·동아리·신청 줄이거나 제목·날짜가 모자람",
     "다": "이번 표에 넣지 않음: 책 이름이 아닌 검색어이거나 목록이 아님",
-    "라": "시설 표는 아직 합치지 않음(전국도서관표준데이터·국가도서관통계와 겹침)",
+    "라": "이번 표에 넣지 않음: 방마다의 줄이 아니라 관 목록·휴관일·도서 목록(전국도서관표준데이터·국가도서관통계와 겹침)",
     "마": "소장·신간 목록은 정보나루 장서와 겹쳐 합치지 않음",
     "바": "도서관 일에 쓸 값이 없는 표(누리집 설정, 게시글, 장난감, 다른 기관 등)",
 }
 
 
-def save(result, srcs, places, out, private=None):
+def save(result, srcs, places, out, private=None, loans=()):
     os.makedirs(out, exist_ok=True)
-    prog, book, use = result["programs"], result["book_lists"], result["usage"]
-    mark_programs(prog)
+    prog, book, use, room = result["programs"], result["book_lists"], result["usage"], result["rooms"]
+    mark_programs(prog, places.standard)
+    mark_repeats(room, room_key, lambda r: (r["원천번호"] in places.standard, r["원천번호"], r["줄"]))
+    for r in room:                             # 한 자료 안에서 이름이 같은 방(강의실 두 개)은 되풀이가 아니다
+        if r["되풀이"] == r["원천번호"]:
+            r["되풀이"] = ""
     mark_repeats(use, use_key, lambda r: (r["원천번호"], r["줄"] or 0))
     differ = check_parts(use)
     ratio = compare_nation(use, places)
@@ -1196,17 +1343,16 @@ def save(result, srcs, places, out, private=None):
     picks, table = book_picks(groups), by_sigungu_year(prog)
     if private:   # 공개 폴더(out)에는 어떤 경우에도 쓰지 않는다
         os.makedirs(private, exist_ok=True)
-        plain = os.path.join(private, "programs.csv")
-        write_csv(plain, prog, PROGRAM_COLS)
-        with open(plain, "rb") as f, open(plain + ".gz", "wb") as g, gzip.GzipFile("", "wb", fileobj=g, mtime=0) as z:
-            z.write(f.read())
-        os.remove(plain)
+        write_gz(os.path.join(private, "programs.csv"), prog, PROGRAM_COLS)
+        if loans:
+            write_gz(os.path.join(private, "usage_private.csv"), loans, USE_COLS)
     write_csv(os.path.join(out, "programs_by_sigungu.csv"), table, list(table[0]) if table else ["시도"])
     write_csv(os.path.join(out, "book_lists.csv"), book, BOOK_COLS)
     write_csv(os.path.join(out, "book_picks.csv"), picks, PICK_COLS)
     write_csv(os.path.join(out, "usage.csv"), use, USE_COLS)
+    write_csv(os.path.join(out, "rooms.csv"), room, ROOM_COLS)
     write_csv(os.path.join(out, "sources.csv"), srcs, SRC_COLS)
-    meta = make_meta(prog, table, book, picks, use, srcs, ratio, differ)
+    meta = make_meta(prog, table, book, picks, use, room, srcs, ratio, differ)
     with open(os.path.join(out, "meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=1)
         f.write("\n")
@@ -1214,33 +1360,38 @@ def save(result, srcs, places, out, private=None):
 
 
 def summary(rows):
-    p = sorted(r["기간"] for r in rows if r["기간"])
+    p = sorted(r["기간"] for r in rows if r.get("기간"))
+    if rows and "기간" not in rows[0]:         # 기간이 없는 표(방)
+        return {"줄": len(rows), "자료": len({r["원천번호"] for r in rows}), "시군구": len({(r["시도"], r["시군구"]) for r in rows if r["시군구"]}), "관": len({(r["시도"], r["시군구"], r["관"]) for r in rows if r["관"]}),
+                "되풀이 표시한 줄": sum(bool(r["되풀이"]) for r in rows)}
     return {"줄": len(rows), "자료": len({r["원천번호"] for r in rows}), "시군구": len({(r["시도"], r["시군구"]) for r in rows if r["시군구"]}), "관": len({(r["시도"], r["시군구"], r["관"]) for r in rows if r["관"]}),
             "기간": f"{p[0]}~{p[-1]}" if p else "", "기간 모르는 줄": sum(not r["기간"] for r in rows), "되풀이 표시한 줄": sum(bool(r["되풀이"]) for r in rows)}
 
 
-def make_meta(prog, table, book, picks, use, srcs, ratio, differ):
+def make_meta(prog, table, book, picks, use, room, srcs, ratio, differ):
     used = [s for s in srcs if s["쓰인 표"]]
     groups = collections.Counter(s["묶음"] for s in srcs)
     out = [q for _, q in ratio if q > 2 or q < 0.5]
     return {
-        "자료": "도서관·독서 파일데이터 한 틀 표(프로그램·추천과 인기 도서·이용 수)",
+        "자료": "도서관·독서 파일데이터 한 틀 표(프로그램·추천과 인기 도서·이용 수·도서관 안의 방)",
         "세분화 칸": "도서관·독서",
-        "원천": "공공데이터포털 도서관·독서 파일데이터(자료마다 주소는 sources.csv 의 원천)",
+        "원천": "공공데이터포털 도서관·독서 파일데이터와 전국 표준데이터 두 종(평생학습강좌, 공공시설개방정보). 자료마다 주소는 sources.csv 의 원천",
         "원천주소": "https://www.data.go.kr",
-        "만든 방법": "culture-files 의 정리본을 자료마다 적은 짝짓기 규칙(catalog/lib_tables.json)으로 이음. collectors/lib_tables.py",
+        "만든 방법": "culture-files·culture-standard 의 정리본을 자료마다 적은 짝짓기 규칙(catalog/lib_tables.json)으로 이음. collectors/lib_tables.py",
         "수집일": max((s["수집일"] for s in used), default=""),
         "기준일": "줄마다 다름(기준일 칸)",
         "이용조건": "제한 없음 또는 공공누리 0·1유형(출처표시)인 자료만. 제공기관과 원천 주소는 sources.csv",
         "상태": "완료",
-        "건수": len(prog) + len(book) + len(use),
+        "건수": len(prog) + len(book) + len(use) + len(room),
         "훑은 자료": {"모두": len(srcs), "표에 쓰임": len(used), "묶음별": dict(sorted(groups.items())),
                   "묶음별 쓰임": dict(sorted(collections.Counter(s["묶음"] for s in used).items())),
                   "이용조건 때문에 뺀 자료": [s["원천번호"] for s in srcs if s["까닭·주의"].startswith("이용조건")]},
-        "비공개 표": {"programs.csv.gz": "culture-research(비공개) Release lib-tables. 프로그램 제목에 강사 이름이 남을 수 있어 공개 쪽에는 시군구 집계만 둔다"},
+        "비공개 표": {"programs.csv.gz": "culture-research(비공개) Release lib-tables. 프로그램 제목에 강사 이름이 남을 수 있어 공개 쪽에는 시군구 집계만 둔다",
+                  "usage_private.csv.gz": "같은 곳. 부천시 도서관별 대출현황(15111936, 2019-01~2021-05)을 관 × 달 × 주제로 센 수. 이용 기록을 비공개로 둔 결정에 따라 센 수도 공개하지 않고, 5 미만은 가림"},
         "표": {"programs.csv.gz": summary(prog), "programs_by_sigungu.csv": {"줄": len(table), "시군구": len({(r["시도"], r["시군구"]) for r in table})},
               "book_lists.csv": dict(summary(book), 책묶음=len({r["책묶음"] for r in book}), **{"ISBN 있는 줄": sum(bool(r["ISBN"]) for r in book)}), "book_picks.csv": {"줄": len(picks)},
-              "usage.csv": dict(summary(use), 항목=dict(collections.Counter(r["항목"] for r in use).most_common()))},
+              "usage.csv": dict(summary(use), 항목=dict(collections.Counter(r["항목"] for r in use).most_common())),
+              "rooms.csv": dict(summary(room), 구분=dict(collections.Counter(r["구분"] for r in room).most_common()), **{"표준데이터에서 온 줄": sum(r["표시"].startswith("표준데이터") for r in room)})},
         "국가도서관통계와 견줌": {"견준 줄": len(ratio), "두 배 넘게 다름": len(out), "설명": "같은 관의 대출권수·장서수(인쇄). 해가 다를 수 있어 자릿수만 본다"},
         "내역 합이 합계와 다른 곳": differ,
         "읽는 법": [
@@ -1248,6 +1399,8 @@ def make_meta(prog, table, book, picks, use, srcs, ratio, differ):
             "'되풀이'가 찬 줄은 앞선 자료(적힌 원천번호)와 같은 것이다. 셀 때 뺀다",
             "'값성격'이 '그해'·'그달'이 아니면(해 중간까지 합, 누적, 기간 모름) 다른 해와 견주지 않는다",
             "프로그램 수는 자료를 낸 만큼만 잡힌다. 지자체끼리는 건수보다 비율(대상·주제·무료)과 정원으로 견준다",
+            "programs 표의 '도서관은 장소뿐'인 줄(시·군 평생학습관이 도서관에서 연 강좌)은 programs_by_sigungu.csv 에서 세지 않는다. 프로그램 수와 '표준데이터에서 온 수'가 같은 시군구는 전국 표준데이터에 올린 강좌만 잡힌 것이라 다른 시군구와 건수를 견주지 않는다",
+            "rooms.csv 는 자료를 낸 곳의 방만 있다. 방 수가 아니라 방 하나의 크기·인원·요금을 견준다. 좌석(원천이 좌석이라 적은 것)과 최대인원(빌릴 때의 한도)은 다른 칸이다",
         ],
         "한계": [
             "기준일은 줄에 적힌 날, 없으면 포털이 적은 수정일이다. 포털의 날은 실제 파일보다 옛것일 때가 있다(그래서 그 날로 기간을 채우지 않았다)",
@@ -1255,6 +1408,7 @@ def make_meta(prog, table, book, picks, use, srcs, ratio, differ):
             "대상묶음·주제는 낱말로 가른 것이라 틀릴 수 있다. 원문 대상과 제목을 함께 둔다",
             "인기대출 목록은 도서관마다 센 기간이 다르고 많은 자료가 기간을 적지 않아 대출횟수를 서로 견주지 못한다. 순위와 겹침만 본다",
             "책묶음은 제목·지은이·출판사로 맞춘 것이라 판이 다른 같은 책이 묶이거나, 표기가 다른 같은 책이 갈릴 수 있다",
+            "rooms.csv 의 넓이·인원은 원천 값 그대로다. 방 하나에 건물 전체의 넓이를 적은 것으로 보이는 줄이 섞여 있다",
             "제목 속 이름은 '작가·강사·교수' 같은 말이 붙은 것을 지웠다. 책 지은이는 서지 정보로 남긴다",
         ],
         "개인정보": "사람마다의 줄, 강사 칸, 설명 글, 전화·메일 없음",
@@ -1264,6 +1418,8 @@ def make_meta(prog, table, book, picks, use, srcs, ratio, differ):
 def main(argv=None):
     ap = argparse.ArgumentParser(description="도서관·독서 파일데이터를 한 틀의 표로")
     ap.add_argument("--files", default=os.path.join(ROOT, "..", "culture-files"), help="culture-files 폴더(data/ 가 든 곳)")
+    ap.add_argument("--standard", default=os.path.join(ROOT, "..", "culture-standard"), help="culture-standard 폴더(전국 표준데이터)")
+    ap.add_argument("--loans", help="비공개 대출 셈을 푼 폴더(data/bucheon_libspace 가 든 곳, 저장소 밖). --private 와 함께일 때만 쓴다")
     ap.add_argument("--out", default=OUT)
     ap.add_argument("--private", help="프로그램 한 건마다의 표(programs.csv.gz)를 쓸 폴더. 주지 않으면 그 표는 쓰지 않는다")
     ap.add_argument("--rules", default=RULES)
@@ -1272,11 +1428,22 @@ def main(argv=None):
     if not os.path.exists(os.path.join(a.files, "data", "_state.csv")):
         print("culture-files 가 없어 만들지 않음:", a.files)
         return 1
-    result, srcs, places = build(a.files, load_json(a.rules), a.codes)
+    rules = load_json(a.rules)
+    lost = [d for d in rules.get("표준데이터", {}).values() if not os.path.exists(os.path.join(a.standard, "data", d, "latest.csv.gz"))]
+    if lost:                                       # 반쪽 표로 앞선 결과를 덮지 않는다
+        print("culture-standard 에 표준데이터가 없어 만들지 않음:", a.standard, lost)
+        return 1
+    result, srcs, places = build(a.files, rules, a.codes, standard=a.standard)
     if not all(result.values()):
         print("빈 표가 있어 앞선 결과를 덮지 않음:", {k: len(v) for k, v in result.items()})
         return 1
-    meta = save(result, srcs, places, a.out, a.private)
+    loans = []
+    if a.loans and a.private:
+        try:
+            loans = loan_counts(a.loans, rules, places)
+        except (OSError, KeyError, ValueError, EOFError) as e:   # 비공개 묶음이 없거나 깨져도 공개 표는 만든다
+            print("비공개 대출 셈을 건너뜀:", e)
+    meta = save(result, srcs, places, a.out, a.private, loans)
     print(json.dumps({k: meta[k] for k in ("훑은 자료", "표", "국가도서관통계와 견줌")}, ensure_ascii=False, indent=1))
     return 0
 

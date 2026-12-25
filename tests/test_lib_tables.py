@@ -37,13 +37,22 @@ class Fixture:
             json.dump(dict({"자료": name, "제공기관": org, "원천": f"https://www.data.go.kr/data/{pk}/fileData.do", "이용조건": license, "기준일": "2025-12-01", "수집일": "2025-12-10"}, **meta), f, ensure_ascii=False)
         self.state = [s for s in self.state if s[0] != pk] + [[pk, name, org, license, "성공"]]
 
+    def standard(self, pk, folder, name, head, rows):
+        """culture-standard 흉내. 제공기관은 줄마다 다르다."""
+        d = os.path.join(self.d, "standard", "data", folder)
+        gz(os.path.join(d, "latest.csv.gz"), head, rows)
+        with open(os.path.join(d, "meta.json"), "w", encoding="utf-8") as f:
+            json.dump({"자료": name, "원천": f"https://www.data.go.kr/data/{pk}/standard.do", "수집일": "2025-12-10",
+                       "이용조건": "공공데이터포털 표준데이터(공공누리 제1유형·이용허락범위 제한 없음이 원칙, 기관별 확인). 출처: 공공데이터포털"}, f, ensure_ascii=False)
+        self.rules.setdefault("표준데이터", {})[pk] = folder
+
     def run(self, out=None, private=None):
         with open(os.path.join(self.d, "data", "_state.csv"), "w", encoding="utf-8-sig", newline="") as f:
             csv.writer(f).writerows([["pk", "목록명", "기관", "이용허락범위", "상태"]] + self.state)
         codes = os.path.join(self.d, "codes.csv")
         with open(codes, "w", encoding="utf-8-sig", newline="") as f:
             csv.writer(f).writerows([["시도", "시군구", "시군구코드"]] + [list(c) for c in CODES])
-        got = T.build(self.d, self.rules, codes, log=lambda *a: None)
+        got = T.build(self.d, self.rules, codes, log=lambda *a: None, standard=os.path.join(self.d, "standard"))
         meta = T.save(*got, out, private) if out else None
         return got[0], {s["원천번호"]: s for s in got[1]}, meta
 
@@ -244,6 +253,86 @@ class TestTables(unittest.TestCase):
         self.assertEqual([(r["기간"], r["값"]) for r in rows], [("2025-01", 2)])
         self.assertNotIn("비밀", json.dumps(rows, ensure_ascii=False))
 
+    LECTURE = {"지역칸": "INSTT_NM", "주소칸": "EDC_RDNMADR", "하나라도": {"OPER_INSTITUTION_NM": "도서관(?!과)", "EDC_PLACE": "도서관"}, "관": "OPER_INSTITUTION_NM", "관꼴": "도서관$", "관글": "EDC_PLACE",
+               "제목": "LCTRE_NM", "대상": "EDC_TRGET_TYPE", "정원": "PSNCPA", "시작": "EDC_START_DAY", "장소": "EDC_PLACE", "표시": "표준데이터"}
+
+    def test_standard_lectures(self):
+        self.base()
+        f = self.f
+        f.standard("15013110", "lifelong-lecture", "전국평생학습강좌표준데이터", ["INSTT_NM", "OPER_INSTITUTION_NM", "EDC_PLACE", "EDC_RDNMADR", "LCTRE_NM", "EDC_TRGET_TYPE", "PSNCPA", "EDC_START_DAY", "REFERENCE_DATE"], [
+            ["경기도 부천시", "부천시립상동도서관", "세미나실", "경기도 부천시 상이로 12", "그림책 놀이터 모임", "유아 6~7세", "12", "2025-06-01", "2025-09-09"],         # 부천이 따로 낸 자료에도 있는 강좌
+            ["경기도 부천시", "부천시립상동도서관", "세미나실", "경기도 부천시 상이로 12", "어르신 스마트폰", "어르신", "10", "2025-05-04", "2025-09-09"],
+            ["경기도 부천시", "부천시평생학습센터", "상동도서관 지하 1층", "경기도 부천시 상이로 12", "정리 수납", "성인", "10", "2025-05-05", "2025-09-09"],            # 도서관은 장소뿐
+            ["경기도 부천시", "부천시평생학습센터", "시민학습원", "경기도 부천시", "꽃꽂이", "성인", "10", "2025-05-05", "2025-09-09"],
+            ["부산광역시 해운대구", "해운대구청 교육도서관과 평생교육팀", "구청", "", "요가", "성인", "10", "2025-05-05", "2025-09-09"],                               # '교육도서관과'는 도서관이 아님
+            ["대구광역시교육청 대구광역시립서부도서관", "대구광역시립 서부도서관", "문화교실", "대구광역시 서구 평리로 250", "한글 서예", "성인", "20", "2025-05-06", "2025-09-09"]])
+        f.rules["프로그램"]["15013110"] = self.LECTURE
+        f.add("15000030", "경기도 부천시_도서관 행사", "경기도 부천시", ["제목", "날"], [["그림책 놀이터 모임", "2025-06-01"]])
+        f.rules["프로그램"]["15000030"] = {"제목": "제목", "시작": "날"}
+        with tempfile.TemporaryDirectory() as out:
+            got, srcs, _ = f.run(out)
+            rows = {r["제목"]: r for r in got["programs"] if r["원천번호"] == "15013110"}
+            self.assertEqual(set(rows), {"그림책 놀이터 모임", "어르신 스마트폰", "정리 수납", "한글 서예"})
+            self.assertEqual(rows["그림책 놀이터 모임"]["되풀이"], "15000030")            # 지자체가 낸 자료를 남기고 표준데이터 쪽을 되풀이로
+            self.assertEqual((rows["어르신 스마트폰"]["관"], rows["어르신 스마트폰"]["도서관코드"], rows["어르신 스마트폰"]["기준일"]), ("부천시립상동도서관", "2060141012", "2025-09-09"))
+            self.assertEqual((rows["정리 수납"]["관"], rows["정리 수납"]["표시"]), ("상동도서관", "표준데이터; " + T.PLACE_ONLY))
+            self.assertEqual((rows["한글 서예"]["시도"], rows["한글 서예"]["시군구"], rows["한글 서예"]["시군구코드"]), ("대구광역시", "서구", "27170"))   # 교육청 자료는 주소에서
+            with open(os.path.join(out, "programs_by_sigungu.csv"), encoding="utf-8-sig") as fh:
+                t = {(r["시군구"], r["연도"]): r for r in csv.DictReader(fh)}
+            self.assertEqual((t[("부천시", "2025")]["프로그램 수"], t[("부천시", "2025")]["표준데이터에서 온 수"]), ("4", "1"))   # 되풀이와 장소뿐인 강좌는 세지 않는다
+            self.assertEqual(srcs["15013110"]["결과 줄 수"], 4)
+
+    def test_short_library_names(self):
+        f = self.f
+        f.add("15000020", "경기도 부천시_문화강좌", "경기도 부천시", ["강좌명", "운영도서관", "시작"], [["그림 그리기", "행복한", "2026-01-05"], ["글쓰기", "약대 신나는가족", "2026-01-05"], ["영어", "상동도서관", "2026-01-05"], ["책 꾸러미 몽땅 대출 : 2월", "행복한", "2026-02-01"],
+              ["2026년 2월 책꾸러미(전집) 대출 서비스", "행복한", "2026-02-01"]])
+        f.rules["프로그램"]["15000020"] = {"관": "운영도서관", "관꼬리": "작은도서관", "관바꿈": {"약대 신나는가족": "약대신나는가족도서관"}, "제목": "강좌명", "시작": "시작"}
+        self.assertEqual([r["관"] for r in f.run()[0]["programs"]], ["행복한작은도서관", "약대신나는가족도서관", "상동도서관"])
+
+    def test_rooms(self):
+        f = self.f
+        f.add("15000021", "경기도 부천시_도서관 대관실", "경기도 부천시", ["도서관명", "대관실명", "면적", "최소", "최대", "요금"], [
+            ["상동도서관", "세미나실", "44.45", "3", "10", "무료"], ["상동도서관", "미디어 창작실", "44.67", "1", "99", "무료"], ["상동도서관", "주차장", "900", "", "", "무료"]])
+        f.add("15000022", "경기도 파주시_열람실", "경기도 파주시", ["관", "실", "좌석"], [["중앙도서관", "제1열람실", "644석(칸막이포함)"], ["중앙도서관", "노트북실", "최대 3석"]])
+        f.standard("15013117", "facility-open", "전국공공시설개방정보표준데이터", ["INSTT_NM", "OPEN_LC_NM", "OPEN_FCLTY_NM", "OPEN_FCLTY_TYPE", "수", "유료", "요금", "RDNMADR", "REFERENCE_DATE"], [
+            ["경기도 부천시", "상동도서관", "상동도서관 세미나실", "회의실", "10", "N", "0", "", "2025-09-09"], ["경기도 파주시", "파주시중앙도서관", "파주시중앙도서관 어울림터", "다목적실", "40", "Y", "(평일)30000원", "", "2025-09-09"],
+            ["경기도 파주시", "파주시중앙도서관", "파주시중앙도서관", "기타", "400", "N", "", "", "2025-09-09"], ["경기도 파주시", "시민회관", "시민회관 강당", "강당", "40", "N", "", "", "2025-09-09"]])
+        f.rules["공간"] = {
+            "15000021": {"관": "도서관명", "공간": "대관실명", "넓이": "면적", "최소": "최소", "최대": "최대", "최대없음": 99, "유료": "요금", "구분": "모임·행사 공간", "빌림": "빌려줌"},
+            "15000022": {"관": "관", "공간": "실", "좌석": "좌석"},
+            "15013117": {"지역칸": "INSTT_NM", "주소칸": "RDNMADR", "하나라도": {"OPEN_LC_NM": "도서관"}, "관": "OPEN_LC_NM", "관꼴": "도서관$", "공간": "OPEN_FCLTY_NM", "종류": "OPEN_FCLTY_TYPE", "최대": "수", "유료": "유료", "요금": "요금", "빌림": "개방", "표시": "표준데이터"}}
+        with tempfile.TemporaryDirectory() as out:
+            f.run(out)
+            with open(os.path.join(out, "rooms.csv"), encoding="utf-8-sig") as fh:
+                rows = list(csv.DictReader(fh))
+        self.assertEqual([(r["원천번호"], r["공간"], r["쓰임"], r["넓이(㎡)"], r["좌석"], r["최대인원"], r["유료"], r["되풀이"]) for r in rows], [
+            ("15000021", "세미나실", "회의·동아리", "44.45", "", "10", "무료", ""), ("15000021", "미디어 창작실", "미디어·창작", "44.67", "", "", "무료", ""),
+            ("15000022", "제1열람실", "열람", "", "644", "", "", ""), ("15000022", "노트북실", "열람", "", "", "", "", ""),
+            ("15013117", "세미나실", "회의·동아리", "", "", "10", "무료", "15000021"), ("15013117", "어울림터", "강당·공연·다목적", "", "", "40", "유료", "")])
+        self.assertEqual((rows[5]["요금"], rows[4]["요금"], rows[4]["도서관코드"]), ("(평일)30000원", "", "2060141012"))
+
+    def test_private_loan_counts(self):
+        self.base()
+        f = self.f
+        f.rules["비공개 이용"] = {"15111936": {"폴더": "loans", "지역": ["경기도", "부천시"], "관": "관", "기간": "달", "주제": "주제", "건수": "건수", "기준일": "2025-08-11", "가림": 5}}
+        head = ["관", "달", "성별", "주제", "건수"]
+        gz(os.path.join(f.d, "loans", "하나.csv.gz"), head, [["부천시립상동도서관", "2021-05", "0", "문학", "40"], ["부천시립상동도서관", "2021-05", "1", "문학", "2"], ["부천시립상동도서관", "2021-05", "1", "사화과학", "9"],
+                                                       ["부천시립상동도서관", "2021-05", "1", "종교", "3"], ["숲속 작은도서관", "2021-05", "1", "종교", "4"]])
+        gz(os.path.join(f.d, "loans", "칸 설명.csv.gz"), ["연번", "칸"], [["1", "관"]])
+        places = T.Places([dict(zip(("시도", "시군구", "시군구코드"), c)) for c in CODES], [dict(zip(("도서관코드", "도서관명", "행정구역", "시군구"), n)) for n in NATION])
+        loans = T.loan_counts(f.d, f.rules, places)
+        self.assertEqual([(r["관"], r["나눔"], r["값"]) for r in loans], [("부천시립상동도서관", "", 54), ("부천시립상동도서관", "문학", 42), ("부천시립상동도서관", "사회과학", ""), ("부천시립상동도서관", "종교", ""),
+                                                                  ("숲속작은도서관", "", ""), ("숲속작은도서관", "종교", "")])      # 3 만 가리면 54-42-9 로 알 수 있어 9 도 가린다
+        got = T.build(f.d, f.rules, os.path.join(f.d, "codes.csv"), log=lambda *a: None) if f.run() else None
+        with tempfile.TemporaryDirectory() as out:
+            T.save(*got, out, os.path.join(out, "priv"), loans)
+            self.assertEqual(sorted(os.listdir(os.path.join(out, "priv"))), ["programs.csv.gz", "usage_private.csv.gz"])
+            with open(os.path.join(out, "usage.csv"), encoding="utf-8-sig") as fh:
+                self.assertNotIn("15111936", fh.read())                       # 공개 표에는 한 줄도 없다
+        with tempfile.TemporaryDirectory() as out:
+            T.save(*got, out, None, loans)
+            self.assertFalse([n for n in os.listdir(out) if "private" in n])       # --private 없이는 어디에도 쓰지 않는다
+
     def test_bad_license_changed_columns_and_broken_file(self):
         self.base()
         f = self.f
@@ -263,10 +352,15 @@ class TestTables(unittest.TestCase):
         self.assertTrue(got["programs"])                                   # 나머지는 끝까지 만든다
 
 
+def rules_ok(kind, rule):
+    """책 지은이는 서지 정보라 사람 칸으로 보지 않는다."""
+    return [rule.get("저자")] if kind == "책목록" else []
+
+
 class TestRules(unittest.TestCase):
     def test_real_rules_are_well_formed(self):
         rules = T.load_json(T.RULES)
-        seen = [pk for k in ("프로그램", "책목록", "이용", "안 씀") for pk in rules[k]]
+        seen = [pk for k in ("프로그램", "책목록", "이용", "공간", "안 씀") for pk in rules[k]]
         self.assertEqual(len(seen), len(set(seen)))                        # 한 자료는 한 곳에만
         for pk, r in rules["프로그램"].items():
             self.assertIn("제목", r, pk)
@@ -275,6 +369,12 @@ class TestRules(unittest.TestCase):
         for pk, r in rules["책목록"].items():
             self.assertIn(r["목록"], ("추천", "인기대출", "교과연계"), pk)
             self.assertIn("책", r, pk)
+        for pk, r in rules["공간"].items():
+            self.assertIn("공간", r, pk)
+        for k in ("프로그램", "책목록", "이용", "공간"):
+            for pk, r in rules[k].items():
+                self.assertFalse([c for c in T.columns_of(r) if T.personal.is_person_col(c) and c not in rules_ok(k, r)], pk)   # 사람 칸을 쓰지 않는다
+        self.assertFalse(set(rules["비공개 이용"]) & {pk for k in ("프로그램", "책목록", "이용", "공간") for pk in rules[k]})      # 비공개로 정한 자료는 공개 표에 넣지 않는다
         units = {}
         for pk, r in rules["이용"].items():
             for one in (r.get("표") or {"": r}).values():
@@ -285,6 +385,14 @@ class TestRules(unittest.TestCase):
     def test_no_files_folder(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(T.main(["--files", d, "--out", os.path.join(d, "o")]), 1)
+            self.assertFalse(os.path.exists(os.path.join(d, "o")))
+
+    def test_no_standard_folder(self):
+        """culture-standard 를 못 받으면 반쪽 표로 앞선 결과를 덮지 않는다."""
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "data"))
+            open(os.path.join(d, "data", "_state.csv"), "w").close()
+            self.assertEqual(T.main(["--files", d, "--standard", os.path.join(d, "없음"), "--out", os.path.join(d, "o")]), 1)
             self.assertFalse(os.path.exists(os.path.join(d, "o")))
 
 
