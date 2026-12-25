@@ -37,7 +37,7 @@ SIDO_ALIAS = {
     "서울": "서울특별시", "부산": "부산광역시", "대구": "대구광역시", "인천": "인천광역시", "광주": "광주광역시", "대전": "대전광역시",
     "울산": "울산광역시", "세종": "세종특별자치시", "세종시": "세종특별자치시", "경기": "경기도", "강원": "강원특별자치도", "강원도": "강원특별자치도",
     "충북": "충청북도", "충남": "충청남도", "전북": "전북특별자치도", "전라북도": "전북특별자치도", "전남": "전라남도", "경북": "경상북도",
-    "경남": "경상남도", "제주": "제주특별자치도", "제주도": "제주특별자치도",
+    "경남": "경상남도", "제주": "제주특별자치도", "제주도": "제주특별자치도", "전남광주": "전남광주통합특별시",
 }
 FIELDS = [  # 설계 문서 6절 분야 지도(이름 낱말로 대략 나눔)
     ("도서관·독서", r"도서관|독서|책|문고|작은도서관|nl-lib|libsta|reading"),
@@ -93,6 +93,11 @@ def build_codes(root=ROOT):
     return out
 
 
+# 하나로 합친 시도(옛 이름 → 코드표의 이름). 시도 칸은 원천이 적은 그대로 두고 코드만 붙인다.
+# 2026-12-25: 광주광역시 동구·서구·남구·북구 505줄이 이름이 같은 다른 시의 구 때문에 코드 없이 남아 있었다
+MERGED = {"광주광역시": "전남광주통합특별시", "전라남도": "전남광주통합특별시"}
+
+
 class Codes:
     def __init__(self, rows):
         self.by = {(r["시도"], r["시군구"]): r["시군구코드"] for r in rows}
@@ -102,7 +107,7 @@ class Codes:
         self.unique = {n: next(iter(c)) for n, c in names.items() if len(c) == 1}
 
     def code(self, sido, sgg):
-        return self.by.get((sido, sgg)) or self.unique.get(sgg, "")
+        return self.by.get((sido, sgg)) or self.by.get((MERGED.get(sido), sgg)) or self.unique.get(sgg, "")
 
 
 RULES_PATH = os.path.join(ROOT, "catalog", "field_rules.json")

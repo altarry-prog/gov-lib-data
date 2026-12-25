@@ -105,12 +105,13 @@ def near(tid, get, wait):
             names = {x["Key"].strip(): str(x.get("Title") or "").strip() for x in
                      values(get, f"{FEED}/{tid}/WijkenEnBuurten?$format=json&$filter={nf}&$select=Key,Title", wait)}
             data = [r for r in data if r["WijkenEnBuurten"].startswith(pre)]
+            names = {k: v for k, v in names.items() if k.startswith(pre)}
             if not data:
                 raise RuntimeError("줄 없음")
             for r in data:
                 k = r["WijkenEnBuurten"].strip()
                 rows.append([k, names.get(k, ""), r.get("Gemeentenaam_1", "").strip(), ko] + ["" if r.get(c[0]) is None else r[c[0]] for c in cols])
-            if len(data) != len(names):
+            if len(data) != len(names) and pre != "NL":   # 전국은 한 줄이면 된다(지역 목록에는 전국 밑의 큰 지방 이름까지 6개가 있는데 이 표에는 값이 없음)
                 bad.append(f"{ko}: 줄 {len(data)} / 지역 목록 {len(names)}")
         except Exception as e:  # noqa: BLE001
             bad.append(f"{ko}: {str(e)[:100]}")
