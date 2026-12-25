@@ -1,11 +1,11 @@
 # 이용조건(공공누리 유형) 점검표
 
-만든 날: 2026-12-23 · 자료 6875개 · 이번에 포털에서 읽은 것 0개 · 자세히 license_check.csv
+만든 날: 2026-12-25 · 자료 7063개 · 이번에 포털에서 읽은 것 2개 · 자세히 license_check.csv
 
 | 저장소 | 유형 | 자료 수 | 그중 공개 정리본·집계 있음 |
 |---|---|---|---|
-| gov-lib-data | 제한 없음 | 266 | 261 |
-| gov-lib-data | 공공누리 1유형 | 59 | 58 |
+| gov-lib-data | 제한 없음 | 253 | 243 |
+| gov-lib-data | 공공누리 1유형 | 58 | 57 |
 | gov-lib-data | 출처 표시 | 34 | 2 |
 | gov-lib-data | 보호 안 됨 | 2 | 0 |
 | gov-lib-data | 목록만 | 28 | 7 |
@@ -15,12 +15,12 @@
 | gov-lib-data | 협의 필요 | 69 | 0 |
 | gov-lib-data | 확인 필요 | 19 | 3 |
 | culture-standard | 공공누리 1유형 | 24 | 24 |
-| culture-files | 제한 없음 | 5676 | 5152 |
-| culture-files | 공공누리 0유형 | 13 | 9 |
-| culture-files | 공공누리 1유형 | 448 | 224 |
-| culture-files | 공공누리 2유형 | 15 | 6 |
-| culture-files | 공공누리 3유형 | 30 | 0 |
-| culture-files | 공공누리 4유형 | 166 | 0 |
+| culture-files | 제한 없음 | 5857 | 5330 |
+| culture-files | 공공누리 0유형 | 16 | 12 |
+| culture-files | 공공누리 1유형 | 458 | 236 |
+| culture-files | 공공누리 2유형 | 16 | 7 |
+| culture-files | 공공누리 3유형 | 31 | 0 |
+| culture-files | 공공누리 4유형 | 172 | 0 |
 
 - 3·4유형(변경금지): 정리본·시군구 집계를 공개하지 않는다. 원본은 받은 그대로 Release 에만.
 - 확인 필요: 원천 누리집 약관을 읽어 meta.json 이용조건에 유형을 적을 때까지 새 정리본을 늘리지 않는다.

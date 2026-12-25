@@ -26,7 +26,7 @@
 데이터셋,gov-lib-data/data/ext-notes,도서관 정책 바깥 자료 주소·요약(국내외 보고서·논문·조사·안내),B1,3
 데이터셋,gov-lib-data/data/facility_link,공공도서관 시설 ID 잇기(국가도서관통계 결과표 기준),B1,1 8
 데이터셋,gov-lib-data/data/facility_space,문화기반시설 건립·공간 지표(연면적·부지·직원·이용자),B7,1 2 4 5 8
-데이터셋,gov-lib-data/data/g2b_culture,"나라장터 문화 분야 용역(입찰공고·사전규격·개찰결과·계약) — 계획·연구·조사·타당성·설계 용역만 + 공사 계약(works: 낱말 '도서관'만, 이름에 리모델링·증축·건립·공사 등). 계약(contract)과 공사 ",B1,1 3 4
+데이터셋,gov-lib-data/data/g2b_culture,나라장터 문화 분야 용역(계획·연구·조사·타당성·설계)과 도서관 공사 계약(건립·증축·리모델링),B1,3 4
 데이터셋,gov-lib-data/data/gg/CSST,경기도 문화시설지 현황,B7,1
 데이터셋,gov-lib-data/data/gg/CulturalAssetsRepair,문화재 수리업체 현황,D1,1
 데이터셋,gov-lib-data/data/gg/CultureArtCorporation,문화예술법인 현황,,1 3
@@ -158,7 +158,7 @@
 데이터셋,gov-lib-data/data/kobis,"KOBIS 지역별 주간 박스오피스(상위 10편, 2020~)",C2,1
 데이터셋,gov-lib-data/data/kopis,"KOPIS 공연 통계(지역별·장르별, 월별)",A7,8
 데이터셋,gov-lib-data/data/kopis-venues,공연시설(KOPIS),A7,1
-데이터셋,gov-lib-data/data/kosis,"KOSIS 문화 분야 통계표(찾은 낱말: 문화기반시설, 공공도서관, 작은도서관, 도서관, 박물관, 미술관, 공연, 문화예술, 예술인, 문화향수, 여가, 독서, 관광, 체육, 생활체육, 문화재, 국가유산, 콘텐츠, 출",A1 A2 A3 A4 A5 A6 A7 A8 B1 B2 B3 B4 B5 B6 B7 C1 C2 C3 C4 D1 D2 E1 F1 G1 H1 H2 H3 H4,1 2 5 6 7 8 9
+데이터셋,gov-lib-data/data/kosis,KOSIS 문화 분야 통계표(찾은 낱말 80여 개는 data/kosis/tables.csv),,8
 데이터셋,gov-lib-data/data/law,도서관·독서·문화 법령 원문과 연혁(법제처 국가법령정보센터),B1 H4,1 3
 데이터셋,gov-lib-data/data/library_facility,공공도서관 건립·공간 지표(연면적·부지·서비스 면적·좌석·개관년도),B1,4 8
 데이터셋,gov-lib-data/data/libsta,"국가도서관통계 공공도서관 통계(도서관별, 전국 시군구, 여러 해)",B1,8
@@ -270,6 +270,7 @@
 데이터셋,gov-lib-data/data/seoul-libraries,서울시 공공도서관,B1,1
 데이터셋,gov-lib-data/data/sgis,SGIS 인구주택총조사 읍면동 인구(2020~2025),H4,2
 데이터셋,gov-lib-data/data/sports-facilities,공공체육시설(국민체육진흥공단),F1,1
+데이터셋,gov-lib-data/data/store_reading,"상가(상권)정보 중 서점·독서실·스터디카페·만화방·학원 수(읍면동, 센 수만)",B1 C1 C3,1
 데이터셋,gov-lib-data/data/street_photos,부천 공공도서관 둘레 열린 거리 사진 수(Mapillary),A2 B1,1
 데이터셋,gov-lib-data/data/subway_timetable,부천을 지나는 1호선·7호선 역별 열차 시간표(서울 열린데이터광장),,1
 데이터셋,gov-lib-data/data/tour-culture-venues,관광정보 문화시설(TourAPI),B7 E1,1
@@ -336,7 +337,6 @@
 데이터셋,gov-lib-data/dg/15088653-1-getLibraryInfo,부산광역시_도서관 정보 · getLibraryInfo,B1,1
 데이터셋,gov-lib-data/dg/15089147-1-getDaecheonBeachInfo01,충청남도 보령시_대천해수욕장사진 · getDaecheonBeachInfo01,A2,1
 데이터셋,gov-lib-data/dg/15089148-1-getMudFestivalInfo01,충청남도 보령시_보령머드축제사진 · getMudFestivalInfo01,A2 H1,7
-데이터셋,gov-lib-data/dg/15092317-1-getFacInfoOpenApiJpEvalInfoList,한국사회보장정보원_장애인편의시설 현황 · getFacInfoOpenApiJpEvalInfoList,,1
 데이터셋,gov-lib-data/dg/15094080-1-archAssetsSection,(재)충청북도문화재연구원_충청북도 문화재 · archAssetsSection,D1,3
 데이터셋,gov-lib-data/dg/15094303-1-recodeTextList,국가유산청 국립무형유산원_무형유산 디지털 보고서 목록 조회 서비스 · recodeTextList,D1,1 3
 데이터셋,gov-lib-data/dg/15094313-1-soundTextList,국가유산청 국립무형유산원_무형유산 음원자료 디지털 해설서 목록 조회 서비스 · soundTextList,D1,1
@@ -357,6 +357,8 @@
 데이터셋,gov-lib-data/dg/15094819-1-getVariousContestInfo,충청남도 보령시_각종대회사진 · getVariousContestInfo,A2,1
 데이터셋,gov-lib-data/dg/15095470-1-getCulturalInfo,충청남도 보령시_문화재사진 · getCulturalInfo,A2 D1,1
 데이터셋,gov-lib-data/dg/15095590-1-getUljuCulturalHeritageInfo,울산광역시 울주군_방사능 방재정보 문화재 조회 서비스 · getUljuCulturalHeritageInfo,D1 H4,1 6
+데이터셋,gov-lib-data/dg/15095974-2-getLbryPrdclLst-v2,대구광역시 북구_도서관 정기간행물 목록 · 대구광역시_북구청_도서관 정기간행물 목록 데이터 조회,B1,1
+데이터셋,gov-lib-data/dg/15095994-2-getPublicWorksSts-v2,대구광역시 북구_공공저작물 현황 · 대구광역시_북구청_공공저작물 현황 데이터 조회,,1
 데이터셋,gov-lib-data/dg/15096033-1-getfarmngTchnlgyCnterEventEdc,충청남도 계룡시_농업기술센터 행사 교육일정 API · getfarmngTchnlgyCnterEventEdc,,7
 데이터셋,gov-lib-data/dg/15096037-1-getctlsttBizplcEventInfo,충청남도 계룡시_문화시설사업소 행사정보 API · getctlsttBizplcEventInfo,B7,1 7
 데이터셋,gov-lib-data/dg/15096050-1-getcrlts,충청남도 계룡시_문화재 API · getcrlts,D1,1
@@ -385,13 +387,10 @@
 데이터셋,gov-lib-data/dg/15107189-2-getLocalFestivaSafeAccidentRegion,행정안전부_통계연보_지역별 지역축제 안전사고 · 지역별 지역축제 안전사고 통계 정보,H1,1 7 8
 데이터셋,gov-lib-data/dg/15107192-2-getYearlyLocalFestivaSafeAccident,행정안전부_통계연보_연도별 지역축제 안전사고 · 연도별 지역축제 안전사고 통계 정보,H1,1 7 8
 데이터셋,gov-lib-data/dg/15107304-2-getOprtimeInfo,한국동서발전(주)_연간운전시간 조회 서비스 · 연간운전시간 조회 서비스,,1
-데이터셋,gov-lib-data/dg/15107785-1-TODZ-SOMA-SCLPTR,서울올림픽기념국민체육진흥공단_소마미술관 조각작품 정보_GW · 조각작품 목록 조회,B4 F1,1
 데이터셋,gov-lib-data/dg/15107785-2-TODZ-SOMA-SCLPTR,서울올림픽기념국민체육진흥공단_소마미술관 조각작품 정보_GW · 조각작품 목록 조회,B4 F1,1
 데이터셋,gov-lib-data/dg/15107805-2-getCjFPComPanyInfo,충청북도 충주시_충주의발자취 · 충청북도 충주시 기업 데이터 조회,,1
 데이터셋,gov-lib-data/dg/15107805-3-getCjFPGovInfo,충청북도 충주시_충주의발자취 · 충청북도 충주시 행정 데이터 조회,,1
-데이터셋,gov-lib-data/dg/15107866-1-todz-api-soma-entr-person-i,서울올림픽기념국민체육진흥공단_소마미술관 투어 정보_GW · 미술관 입장인원 정보 조회,B4 F1,1
 데이터셋,gov-lib-data/dg/15107866-6-todz-api-soma-entr-person-i,서울올림픽기념국민체육진흥공단_소마미술관 투어 정보_GW · 미술관 입장인원 정보 조회,B4 F1,1
-데이터셋,gov-lib-data/dg/15107875-1-TODZ-API-EDCN-CLASS-NEW-I,서울올림픽기념국민체육진흥공단_소마미술관 교육프로그램 정보_GW · 소마미술관 교육프로그램 조회,B4 F1,1 7
 데이터셋,gov-lib-data/dg/15107875-2-TODZ-API-EDCN-CLASS-NEW-I,서울올림픽기념국민체육진흥공단_소마미술관 교육프로그램 정보_GW · 소마미술관 교육프로그램 조회,B4 F1,1 7
 데이터셋,gov-lib-data/dg/15107898-2-getCjHistUnescoInfo,충청북도 충주시_충주의역사 · 충청북도 충주시 문화유산 데이터,D1,1
 데이터셋,gov-lib-data/dg/15107898-3-getCjHistTimeLineInfo,충청북도 충주시_충주의역사 · 충청북도 충주시 연표 데이터,,1
@@ -402,9 +401,6 @@
 데이터셋,gov-lib-data/dg/15107924-2-getWomanMenuList,여성가족부_여성사전시관 메뉴 정보 서비스 · 여성사전시관 메뉴 정보 조회,,1
 데이터셋,gov-lib-data/dg/15107925-2-getWomanScheduleList,여성가족부_여성사전시관 일정 정보 서비스 · 여성사전시관 일정 정보 조회,,1
 데이터셋,gov-lib-data/dg/15108115-2-SC-Festival,충청남도 서천군_서천군 축제정보 조회 서비스 · 서천군 축제정보,H1,1 7
-데이터셋,gov-lib-data/dg/15108489-2-getHadongTeaMuseum360,경상남도 하동군_야생차박물관_360 VR 이미지 메타데이터 · 야생차박물관 360 VR 이미지 메타데이터,B3,1
-데이터셋,gov-lib-data/dg/15108491-2-getHadongTeaMuseumAir,경상남도 하동군_야생차박물관_항공촬영 이미지 메타데이터 · 야생차박물관 항공촬영 이미지 메타데이터,B3,1
-데이터셋,gov-lib-data/dg/15108502-2-getHadongTeaMuseumArtifact,경상남도 하동군_야생차박물관_소장유물 2D 이미지 메타데이터 · 야생차박물관 소장유물 2D 이미지 메타데이터,B3,1
 데이터셋,gov-lib-data/dg/15108518-2-getExgrInfoList,한국수목원정원관리원_전시원정보 서비스 · 전시원정보 조회,,1
 데이터셋,gov-lib-data/dg/15108518-3-getExgrVrImgInfoList,한국수목원정원관리원_전시원정보 서비스 · 전시원이미지정보 조회,,1
 데이터셋,gov-lib-data/dg/15108783-2-stationmarketList,충청남도 천안시_천안역전시장 · 천안역전시장 상세 조회,,1
@@ -422,18 +418,11 @@
 데이터셋,gov-lib-data/dg/15109575-2-getTheNightView,경상북도 경주시_야경 정보 · 경상북도 경주시 야경 정보 데이터 조회,,1
 데이터셋,gov-lib-data/dg/15109586-2-getWalkingPath,경상북도 경주시_걷기길 정보 · 경상북도 경주시 걷기길 정보 데이터 조회,,1
 데이터셋,gov-lib-data/dg/15109596-2-getElectronicBooklet,경상북도 경주시_전자책자(ebook) 정보 · 경상북도 경주시 전자책자(ebook) 데이터 조회,,1
-데이터셋,gov-lib-data/dg/15109600-2-getDgFacilityList,대구광역시_공원시설물정보API · 공원시설 리스트 조회[위치기반],,1
-데이터셋,gov-lib-data/dg/15109600-3-getDgFacilityItem,대구광역시_공원시설물정보API · 공원시설 항목 조회[상세정보],,1
-데이터셋,gov-lib-data/dg/15109600-4-getDgFacilityParkList,대구광역시_공원시설물정보API · 공원 리스트 조회[위치기반],,1
-데이터셋,gov-lib-data/dg/15109625-2-getDgExeEquipList,대구광역시_야외운동기구정보API · 야외운동기구 리스트 조회[위치기반],F1,1
-데이터셋,gov-lib-data/dg/15109625-3-getDgExeEquipItem,대구광역시_야외운동기구정보API · 야외운동기구 항목 조회[상세정보],F1,1
-데이터셋,gov-lib-data/dg/15109625-4-getDgExeequipParkList,대구광역시_야외운동기구정보API · 공원 리스트 조회[위치기반],F1,1
 데이터셋,gov-lib-data/dg/15110271-2-getBoseongFestInfo,전라남도 보성군_문화 축제 정보 데이터 조회 서비스 · 전라남도 보성군 문화 축제 정보 데이터 조회,H1,1 7
 데이터셋,gov-lib-data/dg/15110295-2-getTeaLibraryInfoList,전라남도 보성군_한국차박물관 소장자료 정보 데이터 조회 서비스 · 전라남도 보성군 한국차박물관 소장자료 정보 데이터 조회,B3,1
 데이터셋,gov-lib-data/dg/15110416-2-getSmallLibraryBook,대구광역시 서구_작은도서관 도서목록 · 대구광역시 서구 작은도서관 도서목록 데이터 조회,B1 B2 C1,1
 데이터셋,gov-lib-data/dg/15110460-2-getElectricVehicleCharging,대구광역시 동구_아파트 전기차 충전시설현황 · 대구광역시 동구 아파트 전기차 충전시설현황 데이터 조회,,1
 데이터셋,gov-lib-data/dg/15110530-2-getVideoView,문화재청 국립해양문화재연구소_수중 발굴 및 조사 연구 영상 정보 · 해양문화유산 수중 발굴 및 조사연〮구 영상 정보,C2 D1,1 3
-데이터셋,gov-lib-data/dg/15110543-1-getPublicationList-do,문화재청 국립해양문화재연구소_학술조사연구 출판물 정보 · 해양문화유산 학술조사연구 출판물 정보,C1 D1,1 3
 데이터셋,gov-lib-data/dg/15110543-2-getPublicationList,문화재청 국립해양문화재연구소_학술조사연구 출판물 정보 · 해양문화유산 학술조사연구 출판물 정보,C1 D1,1 3
 데이터셋,gov-lib-data/dg/15110874-2-getCulturalOrganization,경상북도 영주시_연도별 문화예술단체 · 경상북도_영주시_연도별 문화예술단체 데이터 조회,A7,1
 데이터셋,gov-lib-data/dg/15110924-2-getRuralHomestayReportList,경상북도 영주시_농어촌민박 신고대장 · 경상북도_영주시_농어촌민박 신고대장 데이터 조회,,1
@@ -445,13 +434,10 @@
 데이터셋,gov-lib-data/dg/15113941-2-getBrJukjLibInfo,충청남도 보령시_죽정도서관희망도서구입목록조회서비스 · 충청남도 보령시 죽정도서관희망도서구입목록 조회,B1 C1,1
 데이터셋,gov-lib-data/dg/15114180-1-getTblAmusementFac,부산광역시_도시공원 내 놀이시설 현황 · 도시공원 내 놀이시설 현황,,1
 데이터셋,gov-lib-data/dg/15114180-2-getTblAmusementFac,부산광역시_도시공원 내 놀이시설 현황 · 도시공원 내 놀이시설 현황,,1
-데이터셋,gov-lib-data/dg/15114413-2-ntnlgCompUnitList,한국산업인력공단_일학습병행 신기술 능력단위 정보 · 신기술 능력단위 목록,,1 5
 데이터셋,gov-lib-data/dg/15114500-2-getImprtncIglst,경상북도 경주시_관광자원영상이미지_중요무형문화재 · 중요무형문화재,C2 D1 E1,1
 데이터셋,gov-lib-data/dg/15119674-2-oamsFile17,한국동서발전(주)_본사 시설물 사용 신청 현황 정보 · 본사 시설물 사용 신청 현황 정보,,1
 데이터셋,gov-lib-data/dg/15124610-2-openAPIView,경상북도 상주시_담배 소매인 · 담배 소매인 조회,,1
 데이터셋,gov-lib-data/dg/15125248-2-openAPIView,경상북도 상주시_상주 박물관 소장유물 · 상주박물관 소장유물 정보 조회,B3,1
-데이터셋,gov-lib-data/dg/15125628-4-smartLibPlace,대구광역시_스마트도서관 도서검색서비스 · 대구 공공 스마트도서관 위치 안내,B1 C1,1
-데이터셋,gov-lib-data/dg/15126482-1-getLectureList-do,서울특별시교육청_평생학습포털 에버러닝 강좌정보 서비스 · 서울특별시교육청 평생학습강좌정보,H3,1 7
 데이터셋,gov-lib-data/dg/15126482-2-getLectureList,서울특별시교육청_평생학습포털 에버러닝 강좌정보 서비스 · 서울특별시교육청 평생학습강좌정보,H3,1 7
 데이터셋,gov-lib-data/dg/15127675-2-video-search-v2,영상물등급위원회_비디오물 등급분류정보 조회 서비스 · 비디오물 등급분류 정보 조회,C2,1
 데이터셋,gov-lib-data/dg/15127680-2-pfm-search,영상물등급위원회_외국인 국내 공연추천 정보 조회 서비스 · 외국인 국내 공연추천 조회 서비스,A7 C2,1 9
@@ -911,8 +897,8 @@
 데이터셋,culture-files/data/15036709,경상북도_울진군_성류굴 입장객 현황,,1
 데이터셋,culture-files/data/15036886,경기도_광주시_도서관무료영화상영정보,B1 C2,1
 데이터셋,culture-files/data/15036887,경기도_광주시_도서관추천도서정보,B1 C1,1
-데이터셋,culture-files/data/15036905,경기도_광주시_문화재,D1,1
-데이터셋,culture-files/data/15036910,경기도_광주시_차량방호안전시설,,1
+데이터셋,culture-files/data/15036905,경기도 광주시_문화재,D1,1
+데이터셋,culture-files/data/15036910,경기도 광주시_차량방호안전시설(공간정보),,1
 데이터셋,culture-files/data/15036917,한국국제교류재단_해외전시지원 사업실적,,7 9
 데이터셋,culture-files/data/15036949,전북특별자치도 임실군_종교단체현황,G1,1
 데이터셋,culture-files/data/15037112,인천광역시계양구시설관리공단_운영시설 공연장 좌석배치도,B5,1 5
@@ -923,7 +909,7 @@
 데이터셋,culture-files/data/15037186,서울특별시 송파구_여행업체정보,E1,1
 데이터셋,culture-files/data/15037273,코레일관광개발(주)_봉사활동 현황,E1,1
 데이터셋,culture-files/data/15037274,코레일관광개발(주)_소비자중심경영(CCM)운영 현황,E1,1 2 5
-데이터셋,culture-files/data/15037306,전라남도_육상경기장 현황,F1,1
+데이터셋,culture-files/data/15037306,전남광주통합특별시_육상경기장 현황,F1,1
 데이터셋,culture-files/data/15037308,전라남도 축구장 현황,,1
 데이터셋,culture-files/data/15037309,전라남도 야구장 현황,,1
 데이터셋,culture-files/data/15037310,전라남도_테니스장 현황,,1
@@ -1146,7 +1132,7 @@
 데이터셋,culture-files/data/15041800,전라남도_농업박물관 교육체험,B3,7
 데이터셋,culture-files/data/15041802,전라남도_농업박물관_프로그램참가신청,B3,7
 데이터셋,culture-files/data/15041836,전라남도 강진군_다산청렴연수원교육정보,,1 7
-데이터셋,culture-files/data/15041838,환경부_생태관광홈페이지 생태관광지역정보,E1,1
+데이터셋,culture-files/data/15041838,기후에너지환경부_생태관광홈페이지 생태관광지역정보,E1,1
 데이터셋,culture-files/data/15041839,환경부_생태관광홈페이지_국가생태탐방로정보,E1,1
 데이터셋,culture-files/data/15041945,여주도시관리공단 캠핑장 예약가능여부 및 오픈시간 정보,E1,1
 데이터셋,culture-files/data/15041946,안산도시공사_전자도서관 도서 목록_현황,B1 C1,1
@@ -1167,7 +1153,7 @@
 데이터셋,culture-files/data/15042123,중소벤처기업부_중소기업해외전시회정보,,1 9
 데이터셋,culture-files/data/15042136,문화체육관광부_국립중앙극장_공연장정보,B5 E1 F1,1
 데이터셋,culture-files/data/15042145,외교부_외교사전시실 목록,,1
-데이터셋,culture-files/data/15042226,경기도_광주시_호수,,1
+데이터셋,culture-files/data/15042226,경기도 광주시_호수,,1
 데이터셋,culture-files/data/15042254,법무부_북한인권_기록물관리체계기본규칙정보,D2,1 3
 데이터셋,culture-files/data/15042255,법무부_북한인권_기록물건의 기본정보,D2,1 3
 데이터셋,culture-files/data/15042256,법무부_북한인권_기록물시스템관리인프라정보,D2,1 3
@@ -1564,13 +1550,13 @@
 데이터셋,culture-files/data/15052614,한국환경산업기술원_환경실무교육 학습콘텐츠 목록 정보,C4,1 7
 데이터셋,culture-files/data/15052667,울산광역시_여행업 현황,E1,1
 데이터셋,culture-files/data/15052668,울산광역시_관광 방문객 현황,E1,1 2
-데이터셋,culture-files/data/15052686,대한체육회_종목별_경기운영정보(경기참가자정보),F1,1 5
-데이터셋,culture-files/data/15052687,대한체육회_종목별 경기운영정보(경기결과및기록 2019-12-17),F1,1 5
-데이터셋,culture-files/data/15052688,대한체육회_국내종합경기대회 역대전국체전 신기록명세(2019-12-17),F1,1
-데이터셋,culture-files/data/15052689,대한체육회_국내종합경기대회 역대전국체전 메달명세(2019-12-17),F1,1
-데이터셋,culture-files/data/15052690,대한체육회_국내종합경기대회_역대전국체전_토너먼트경기결과,F1,1
-데이터셋,culture-files/data/15052691,대한체육회_국내종합경기대회 역대전국체전 기록경기결과(2019-12-11),F1,1
-데이터셋,culture-files/data/15052692,대한체육회_국내종합경기대회_역대전국체전_경기일정,F1,1
+데이터셋,culture-files/data/15052686,대한체육회_종목별 경기운영정보(경기참가자정보),F1,1 5
+데이터셋,culture-files/data/15052687,대한체육회_종목별_경기운영정보(경기결과및기록),F1,1 5
+데이터셋,culture-files/data/15052688,대한체육회_국내종합경기대회 역대전국체전 신기록명세,F1,1
+데이터셋,culture-files/data/15052689,대한체육회_국내종합경기대회 역대전국체전 메달명세,F1,1
+데이터셋,culture-files/data/15052690,대한체육회_국내종합경기대회 역대전국체전 토너먼트경기결과,F1,1
+데이터셋,culture-files/data/15052691,대한체육회_국내종합경기대회 역대전국체전 기록경기결과,F1,1
+데이터셋,culture-files/data/15052692,대한체육회_국내종합경기대회 역대전국체전 경기일정,F1,1
 데이터셋,culture-files/data/15052693,국방기술품질원_전자도서관 보유 연구도서 현황,B1 C1,1 3
 데이터셋,culture-files/data/15052694,국방기술품질원_전자도서관 기술정보자료 학술지 구독 현황,B1,1
 데이터셋,culture-files/data/15052695,대한체육회_스포츠지원포털 선수등록정보(2019-12-09),F1,1
@@ -1897,7 +1883,7 @@
 데이터셋,culture-files/data/15060423,경상북도문화관광공사_안동문화관광단지 내외국인 관광객 통계,E1,8 9
 데이터셋,culture-files/data/15060473,부산광역시 기장군_정관도서관 신착자료 현황,B1,1
 데이터셋,culture-files/data/15060475,부산광역시 기장군_기장도서관 신착자료 현황,B1,1
-데이터셋,culture-files/data/15060476,부산광역시 기장군_정관어린이도서관 신착자료 현황,B1,1
+데이터셋,culture-files/data/15060476,부산광역시 기장군_정관에듀파크어린이도서관 신착자료 현황,B1,1
 데이터셋,culture-files/data/15060477,부산광역시 기장군_대라다목적도서관 신착자료 현황,B1,1
 데이터셋,culture-files/data/15060508,대구광역시_대구 우수 숙박시설,E1,1
 데이터셋,culture-files/data/15060555,경상북도 문경시_석탄박물관 전시물현황,B3,1
@@ -2038,7 +2024,7 @@
 데이터셋,culture-files/data/15063959,부산광역시 기장군_고촌어울림도서관 신착자료 현황,B1,1
 데이터셋,culture-files/data/15064140,문화체육관광부 국립현대미술관_국립현대미술관 저작권만료  소장품,B4 C4 E1 F1,1
 데이터셋,culture-files/data/15064173,전라남도 목포시_자연사박물관 전시품상세정보,B3,1
-데이터셋,culture-files/data/15064193,경기도 의정부시_의정부시도서관사이버학습관_카테고리,B1,1
+데이터셋,culture-files/data/15064193,경기도 의정부시_전자도서관,B1,1
 데이터셋,culture-files/data/15064306,경기도 이천시_이천도자기판매업소현황,,1
 데이터셋,culture-files/data/15064340,경상남도_도내 세계유산 현황,D1,1
 데이터셋,culture-files/data/15064349,충청남도 공주시_온누리 공주 이벤트 현황,,1
@@ -2050,6 +2036,7 @@
 데이터셋,culture-files/data/15064582,국가유산청 궁능유적본부_조선왕릉 관람객 수 현황,D1,1 2
 데이터셋,culture-files/data/15064602,해양경찰청_불법조업 외국어선 직접 인계 현황,G1,1 3 9
 데이터셋,culture-files/data/15064634,경기도 김포시_관광안내지도,E1,1
+데이터셋,culture-files/data/15064641,경기도 김포시_등산안내지도,,1
 데이터셋,culture-files/data/15064665,경기도 김포시_산책로,,1
 데이터셋,culture-files/data/15064696,경기도 김포시_전통사찰,D1,1
 데이터셋,culture-files/data/15064705,전라남도 곡성군_전통가옥,,1
@@ -3378,7 +3365,7 @@
 데이터셋,culture-files/data/15091498,강원도 인제군_정자누각현황,,1
 데이터셋,culture-files/data/15091503,경상북도 울진군_공공도서관 도서목록현황,B1 C1,1
 데이터셋,culture-files/data/15091630,중소벤처기업진흥공단_온라인전시회 사업 지원 현황,,1 7
-데이터셋,culture-files/data/15091660,국가유산청_지역문화재 활용사업,D1 H1,7
+데이터셋,culture-files/data/15091660,국가유산청_지역문화유산 활용사업,D1 H1,7
 데이터셋,culture-files/data/15091665,부산관광공사_다누비 순환열차 승강장,E1,1
 데이터셋,culture-files/data/15091717,대구광역시 서구_문화센터 현황,B7,1
 데이터셋,culture-files/data/15091765,대전광역시_대전시립미술관 새소식 정보,B4,1
@@ -4684,7 +4671,7 @@
 데이터셋,culture-files/data/15112838,서울특별시 양천구_영어특성화도서관 영어프로그램 목록,B1,1 7
 데이터셋,culture-files/data/15112877,한국국제교류재단_해외공연지원 사업실적,A7,7 9
 데이터셋,culture-files/data/15112898,전라남도 여수시_종교시설 현황,G1,1
-데이터셋,culture-files/data/15112922,서울특별시 종로구_전자도서관소장목록,B1,1
+데이터셋,culture-files/data/15112922,서울특별시 종로구_ 전자도서관소장목록,B1,1
 데이터셋,culture-files/data/15112924,서울올림픽기념국민체육진흥공단_서울올림픽파크텔 연간 수입현황,F1,1 6
 데이터셋,culture-files/data/15112926,경상남도 의령군_문화누리카드 가맹점 현황,H2,1
 데이터셋,culture-files/data/15112940,경상남도 의령군_출판인쇄사현황,C1,1
@@ -4725,7 +4712,7 @@
 데이터셋,culture-files/data/15113543,서울특별시 성북구_체육시설업현황,F1,1
 데이터셋,culture-files/data/15113571,서울특별시 금천구_체육시설업 현황,F1,1
 데이터셋,culture-files/data/15113594,경기도 파주시_도서관 소장도서,B1 C1,1
-데이터셋,culture-files/data/15113602,경기도 파주시_문화누리카드 가맹점,H2,1
+데이터셋,culture-files/data/15113602,경기도 파주시_문화누리카드가맹점,H2,1
 데이터셋,culture-files/data/15113605,경기도 김포시_분수대현황,,1
 데이터셋,culture-files/data/15113618,경상북도 문경시_문경자연생태박물관 전시물 현황,B3,1
 데이터셋,culture-files/data/15113672,서울특별시_파크골프장 현황,,1
@@ -5127,7 +5114,7 @@
 데이터셋,culture-files/data/15118006,전라남도 영암군_종교시설현황,G1,1
 데이터셋,culture-files/data/15118040,광주광역시_호수생태원 방문객 현황,,1 2
 데이터셋,culture-files/data/15118084,충청남도 금산군_남이자연휴양림 숙박시설현황,E1,1
-데이터셋,culture-files/data/15118114,전라남도_도립도서관 도서정보,B1 C1,1
+데이터셋,culture-files/data/15118114,전남광주통합특별시_도립도서관 도서정보,B1 C1,1
 데이터셋,culture-files/data/15118116,인천광역시 서구_산책로(서로이음길)위치도,,1
 데이터셋,culture-files/data/15118184,충청북도 음성군_종교시설현황,G1,1
 데이터셋,culture-files/data/15118247,그랜드코리아레저(주)_월별사용차량집계,,1
@@ -5349,9 +5336,9 @@
 데이터셋,culture-files/data/15121533,인천광역시 서구_교회,,1
 데이터셋,culture-files/data/15121534,인천광역시 서구_사찰,D1,1
 데이터셋,culture-files/data/15121535,인천광역시 서구_성당,,1
-데이터셋,culture-files/data/15121578,경기도 광주시_시립도서관 홈페이지 공통코드 그룹,B1,1
-데이터셋,culture-files/data/15121581,경기도 광주시_시립도서관 홈페이지 공통코드,B1,1
-데이터셋,culture-files/data/15121582,경기도 광주시_시립도서관 홈페이지 그룹,B1,1
+데이터셋,culture-files/data/15121578,경기도 광주시_시립도서관홈페이지 공통코드 그룹,B1,1
+데이터셋,culture-files/data/15121581,경기도 광주시_시립도서관홈페이지 공통코드,B1,1
+데이터셋,culture-files/data/15121582,경기도 광주시_시립도서관홈페이지 그룹,B1,1
 데이터셋,culture-files/data/15121729,대전광역시 중구_제13회 대전효문화뿌리축제,H1,7
 데이터셋,culture-files/data/15121755,한국해양수산연수원_부속 도서관 보유 보고서 현황,B1,1 3
 데이터셋,culture-files/data/15121757,한국관광공사_여행기사목록,E1,1
@@ -5893,6 +5880,7 @@
 데이터셋,culture-files/data/15133978,한국문화정보원_실감형 전시플랫폼 에셋첨부파일,,1
 데이터셋,culture-files/data/15133981,한국문화정보원_실감형전시플랫폼 에셋승인이력,,1
 데이터셋,culture-files/data/15134021,대전광역시 중구_효문화마을관리원 시설 휴관내역,,1
+데이터셋,culture-files/data/15134026,경기도교육청 경기도교육청중앙도서관_통합홈페이지_오디오북 및 공급사정보,B1,1 7
 데이터셋,culture-files/data/15134056,(주)강원랜드_하이원 지역특산품점 판매현황,,1
 데이터셋,culture-files/data/15134061,(주)강원랜드_카지노 식음영업장 메뉴 판매현황,,1
 데이터셋,culture-files/data/15134069,(주)강원랜드_하이원 골프장 식음료 판매현황,,1
@@ -5942,7 +5930,7 @@
 데이터셋,culture-files/data/15134803,충청남도_도시계획정보(UPIS) 공공 문화체육시설 현황,F1,1 3
 데이터셋,culture-files/data/15134808,광주광역시 서구_문화시설현황,B7,1
 데이터셋,culture-files/data/15134811,광주광역시 서구_문화재수,D1,1
-데이터셋,culture-files/data/15134815,광주광역시 서구_사설학원및독서실수,B1,1
+데이터셋,culture-files/data/15134815,전남광주통합특별시 서구_사설학원및독서실수,B1,1
 데이터셋,culture-files/data/15134825,경기도 안산시_안심식당,,1
 데이터셋,culture-files/data/15134855,경기도 안산시_생생맛집,,1
 데이터셋,culture-files/data/15134865,경기도 안산시_음식거리,,1
@@ -6021,7 +6009,7 @@
 데이터셋,culture-files/data/15135696,광주광역시 서구_도서관영화상영정보,B1 C2,1
 데이터셋,culture-files/data/15135707,광주광역시 서구_도서관자원봉사자현황,B1,1
 데이터셋,culture-files/data/15135708,광주광역시 서구_도서관휴일현황,B1,1
-데이터셋,culture-files/data/15135710,광주광역시 서구_독서동아리현황,B1,1
+데이터셋,culture-files/data/15135710,전남광주통합특별시 서구_독서동아리현황,B1,1
 데이터셋,culture-files/data/15135713,광주광역시 서구_북피크닉신청자현황,,1
 데이터셋,culture-files/data/15135758,인천시설공단_공단 홈페이지 영화 목록,C2,1
 데이터셋,culture-files/data/15135771,충청남도_도서관 정보,B1,1
@@ -6178,7 +6166,7 @@
 데이터셋,culture-files/data/15138022,경기도 용인시_도서관 홈페이지 추천도서 정보,B1 C1,1
 데이터셋,culture-files/data/15138027,경기도 용인시_도서관 전자책서비스 정보,B1,1
 데이터셋,culture-files/data/15138028,경기도 용인시_도서관 앱서비스 대출베스트 정보,B1,1 2
-데이터셋,culture-files/data/15138029,경기도 용인시_도서관 앱서비스 도서관 정보,B1,1
+데이터셋,culture-files/data/15138029,경기도 용인시_도서관 기본현황 정보,B1,1
 데이터셋,culture-files/data/15138030,대구공공시설관리공단_체육시설통합운영 공지사항,F1,1 5
 데이터셋,culture-files/data/15138031,대구공공시설관리공단_체육시설통합운영_감면사유인증코드,F1,1 5 8
 데이터셋,culture-files/data/15138039,한국서부발전(주)_동영상 지식공유 플랫폼 콘텐츠정보,C2 C4,1
@@ -6346,8 +6334,207 @@
 데이터셋,culture-files/data/15143063,광주광역시 남구_사직연등축제,H1,7
 데이터셋,culture-files/data/15143067,부산광역시_공공체육시설 현황(SHP),F1,1
 데이터셋,culture-files/data/15143079,충청남도 계룡시_전국문화표준데이터,,1
+데이터셋,culture-files/data/15143360,경기도 하남시_스마트도서관 현황,B1,1
+데이터셋,culture-files/data/15143362,경기도 하남시_하남시립도서관 어린이자료실 도서 정보,B1 C1,1
+데이터셋,culture-files/data/15143429,경기도 수원시_체육회 현황,F1,1
+데이터셋,culture-files/data/15143559,경기도 수원시_화성행궁 별주 3D 디지털데이터,,1
+데이터셋,culture-files/data/15143812,경기도 파주시_반려견놀이터,,1
+데이터셋,culture-files/data/15144074,경기도 하남시_미사도서관콘텐츠 파일 정보,B1 C4,1
+데이터셋,culture-files/data/15144306,경기도 안산시_메타안산콘텐츠참여현황,C4,1 2
+데이터셋,culture-files/data/15144328,경기도 안산시_행정자료실 도서공지사항,C1,1
+데이터셋,culture-files/data/15144569,경기도 수원시_수원시립미술관 전시 정보,B4,1
+데이터셋,culture-files/data/15144820,경기도 과천시_도서관 도서대출,B1 C1,2
+데이터셋,culture-files/data/15144821,경기도 과천시_도서관 비치희망자료,B1,1
+데이터셋,culture-files/data/15144845,경기도 과천시_도서관 책정보,B1,1
+데이터셋,culture-files/data/15145021,경기도 가평군_군립도서관 독서마라톤정보,B1,1
+데이터셋,culture-files/data/15145114,경기도 수원시_수원시립미술관 소장품 현황,B4,1
+데이터셋,culture-files/data/15145298,경기도 안산시_공지사항 게시정보(도서관),B1,1
+데이터셋,culture-files/data/15145299,경기도 안산시_문학강좌 운영 정보(도서관),A1 B1 H3,1 5 7
+데이터셋,culture-files/data/15145300,경기도 안산시_추천 도서목록(도서관),B1 C1,1
+데이터셋,culture-files/data/15145325,경기도 안양시_시립도서관 견학정보,B1,1
+데이터셋,culture-files/data/15145326,경기도 안양시_시립도서관 독서마라톤,B1,1
+데이터셋,culture-files/data/15145327,경기도 안양시_시립도서관 북수레 정보,B1,1
+데이터셋,culture-files/data/15145329,경기도 안양시_시립도서관 사서추천도서,B1 C1,5
+데이터셋,culture-files/data/15146620,경기도 수원시_수원시립미술관 교육정보,B4,1 7
+데이터셋,culture-files/data/15146803,경기도 의왕시_도서관신간추천베스트도서,B1 C1,1
+데이터셋,culture-files/data/15146812,경기도 의왕시_도서관자료현황,B1,1
+데이터셋,culture-files/data/15146813,경기도 의왕시_도서관영화상영,B1 C2,1
+데이터셋,culture-files/data/15146943,경기도 안양시_평생학습 강사 정보,H3,1
+데이터셋,culture-files/data/15147019,경기도 하남시_하남시립도서관 홈페이지 링크존 정보,B1,1
+데이터셋,culture-files/data/15147754,전남광주통합특별시 광양시_광양시립도서관 독서마라톤 도서신청 현황,B1 C1,1
+데이터셋,culture-files/data/15147886,경기도 과천시_평생학습 프로그램,H3,7
+데이터셋,culture-files/data/15148418,경기도 부천시_도서관 현장견학 운영시간,B1,5
+데이터셋,culture-files/data/15148423,경기도 부천시_도서관 대관실,B1,1
+데이터셋,culture-files/data/15148470,경기도 동두천시_정보도서관_신간도서 현황,B1 C1,1
+데이터셋,culture-files/data/15148672,경기도 양주시_프로그램 사업현황,,1 7
+데이터셋,culture-files/data/15148747,경기도 수원시_수원시립예술단 공연정보,A7,1 7
+데이터셋,culture-files/data/15148757,경기도 수원시_작은도서관,B1 B2,1
+데이터셋,culture-files/data/15148817,경기도 수원시_추천도서현황,C1,1
+데이터셋,culture-files/data/15148865,경기도 의왕시_도서관 견학신청,B1,1
+데이터셋,culture-files/data/15148906,경기도 하남시_미사도서관콘텐츠 시청 공지사항 정보,B1 C4,1
+데이터셋,culture-files/data/15148909,경기도 하남시_미사도서관콘텐츠 기상상태 정보,B1 C4,1
+데이터셋,culture-files/data/15148989,경기관광공사_무장애관광 홍보영상,C2 E1,1
+데이터셋,culture-files/data/15148992,경기관광공사_경기투어패스 홍보영상,C2 E1,1
+데이터셋,culture-files/data/15149051,경기도 성남시_성남시립예술단 홈페이지 주요 게시물 현황,A7,1
+데이터셋,culture-files/data/15149053,경기도 성남시_문화의집 홈페이지 게시물 현황,B6,1
+데이터셋,culture-files/data/15149625,경상남도 거제시_시립도서관 도서정보,B1 C1,1
+데이터셋,culture-files/data/15151118,문화체육관광부 국립중앙도서관_전국 독서교실(국립어린이청소년도서관),B1 E1 F1,1
+데이터셋,culture-files/data/15151605,경기도 양주시_체험프로그램 사업현황,,1 7
+데이터셋,culture-files/data/15152501,문화체육관광부_작은도서관 운영 실태조사 보고서,B1 B2 E1 F1,2 3 5
+데이터셋,culture-files/data/15152519,문화체육관광부_작은도서관 운영 현황,B1 B2 E1 F1,1 5
+데이터셋,culture-files/data/15152642,경기도 안산시_문화예술 갤러리(포토갤러리),A2,1
+데이터셋,culture-files/data/15152681,경기도 하남시_하남시립도서관 홈페이지 프로그램 링크 정보,B1,1 7
+데이터셋,culture-files/data/15152726,경기도 하남시_미사도서관콘텐츠 날씨 정보,B1 C4,1
+데이터셋,culture-files/data/15152925,전북특별자치도교육청_통합도서관_긴급자료,B1,7
+데이터셋,culture-files/data/15153303,경기도 안산시_복합문화센터 공지사항(평생비전센터),B7,1
+데이터셋,culture-files/data/15153373,경기도 화성시_문화관광홈페이지 축제 및 행사관리,E1 H1,7
+데이터셋,culture-files/data/15153861,경기도 파주시_DMZ평화관광홈페이지게시물정보,E1,1
+데이터셋,culture-files/data/15153865,경기도 파주시_DMZ평화관광이용요금정보,E1,1 2
+데이터셋,culture-files/data/15153932,경기도 하남시_하남시립도서관 메이커스페이스 정보,B1,1
+데이터셋,culture-files/data/15153986,경기도 파주시_DMZ평화관광이용현황,E1,1 2
+데이터셋,culture-files/data/15154163,경기도 하남시_하남시립도서관 홈페이지 강좌 정보,B1 H3,1 7
+데이터셋,culture-files/data/15154212,경기도 용인시_통합 홈페이지 평생교육관련 정보,H3,1 7
+데이터셋,culture-files/data/15154368,경기도 동두천시_도서관 강좌 정보,B1 H3,1 7
+데이터셋,culture-files/data/15154379,경기도 동두천시_도서관 견학 정보,B1,1
+데이터셋,culture-files/data/15154453,경기도 용인시_통합 홈페이지 평생교육기관 관련 정보,H3,1 7
+데이터셋,culture-files/data/15154460,경기도 용인시_통합 홈페이지 평생교육 강좌 관련 정보,H3,1 7
+데이터셋,culture-files/data/15154714,경기도 용인시_통합 홈페이지 관광지관리 정보,E1,1
+데이터셋,culture-files/data/15154827,경기도 용인시_도서관 열람실 정보,B1,1
+데이터셋,culture-files/data/15154878,경기도 용인시_도서관 좌석정보,B1,1
+데이터셋,culture-files/data/15154885,경기도 용인시_도서관 앱서비스 기기 및 기능 정보,B1,1
+데이터셋,culture-files/data/15154906,경기도 군포시_도서관 공지사항,B1,1
+데이터셋,culture-files/data/15155035,경기도 용인시_평생학습관 홈페이지 기관 교육 정보,H3,1 7
+데이터셋,culture-files/data/15155048,경기도 용인시_평생학습관 홈페이지 메뉴열람 정보,H3,1
+데이터셋,culture-files/data/15155063,경기도 용인시_평생학습관 홈페이지 설문 정보,H3,1
+데이터셋,culture-files/data/15155274,경기도 파주시_대표홈페이지공공체육시설현황,F1,1
+데이터셋,culture-files/data/15155471,경기도 용인시_통합 홈페이지 용인문화유적전시관교육강좌,H3,7
+데이터셋,culture-files/data/15155559,경기도 하남시_하남시립도서관 홈페이지 사물함 정보,B1,1
+데이터셋,culture-files/data/15155990,경상남도 김해시_누리집_축구 경기일정 및 결과,,1
+데이터셋,culture-files/data/15156170,경기도 양평군_맨발걷기 길 현황,,1
+데이터셋,culture-files/data/15156213,경기도 양평군_공공도서관 이용현황,B1,1 2
+데이터셋,culture-files/data/15156280,인천광역시 강화군_도서관홈페이지_자료검색어,B1,1
+데이터셋,culture-files/data/15156526,경기도 양평군_양평도서관 최대대출도서,B1 C1,2
+데이터셋,culture-files/data/15156570,경기도 양평군_용문도서관 최대대출도서,B1 C1,2
+데이터셋,culture-files/data/15156653,경기도 양평군_평생학습센터 프로그램 및 학습자 현황,H3,1 7
+데이터셋,culture-files/data/15156755,경기도 양평군_개군면 안내지도,,1
+데이터셋,culture-files/data/15156818,경기도 양평군_지역축제,H1,7
 데이터셋,culture-files/data/15156828,한국문화예술교육진흥원_문화예술교육 단체 목록,H3,1 7
 데이터셋,culture-files/data/15156832,한국문화예술교육진흥원_문화예술교육 프로그램 목록,H3,1 7
+데이터셋,culture-files/data/15156962,경기도 양평군_양평사랑상품권 가맹점 목록,,1
+데이터셋,culture-files/data/15157439,경기도 수원시_수원화성문화제 리플릿,,1
+데이터셋,culture-files/data/15157602,경기도 수원시_화성행궁 우화관 3D 디지털데이터,,1
+데이터셋,culture-files/data/15158408,경기도 구리시_문화관광해설사,E1,1
+데이터셋,culture-files/data/15159470,경기도 수원시_다국어생활쓰레기처리안내서,G1,1
+데이터셋,culture-files/data/15159678,경기도 고양시_홈페이지 축제행사,H1,7
+데이터셋,culture-files/data/15159848,경기도 부천시_생활체육 프로그램 현황,F1,1 7
+데이터셋,culture-files/data/15159944,경기도 부천시_외국인관광도시민박업 현황,E1,1 9
+데이터셋,culture-files/data/15159971,서울시설공단_서울월드컵경기장 보조경기장 일별 예약통계,F1,1 6 8
+데이터셋,culture-files/data/15159998,경기도 수원시_체육시설및미술관이용자수,B4 F1,1 2
+데이터셋,culture-files/data/15160433,부산관광공사_부산 관광업계 경기동향 조사 보고서,E1,3
+데이터셋,culture-files/data/15160580,경기도 구리시_체육시설업현황,F1,1
+데이터셋,culture-files/data/15161248,경기도 구리시_대표축제,H1,7
+데이터셋,culture-files/data/15161560,경기도 양주시_도서관 강좌 현황,B1 H3,1 7
+데이터셋,culture-files/data/15161582,경기도 양주시_도서관 견학 현황,B1,1
+데이터셋,culture-files/data/15161592,경기도 양주시_도서관 공통파일 현황,B1,1
+데이터셋,culture-files/data/15161668,경기도 양주시_독서 마라톤 현황,B1,1
+데이터셋,culture-files/data/15161914,경기도 양주시_도서관 마라톤 직접읽은 책 현황,B1,1
+데이터셋,culture-files/data/15161924,경기도 양주시_도서관 마라톤 코스 현황,B1,1
+데이터셋,culture-files/data/15161988,경기도 양주시_도서관 양주의 책 소개 현황,B1,1
+데이터셋,culture-files/data/15162038,경기도 양주시_도서관 추천도서 현황,B1 C1,1
+데이터셋,culture-files/data/15162050,경기도 부천시_실내체육시설 현황,F1,1
+데이터셋,culture-files/data/15162160,경기도 동두천시_도서관 행사일정,B1,7
+데이터셋,culture-files/data/15162192,경기도 성남시_성남시박물관 아카이브 자료 목록,B3 D2,1
+데이터셋,culture-files/data/15162424,경기도 양주시_홈페이지 내 영상정보,C2,1
+데이터셋,culture-files/data/15162444,경기도 성남시_판교박물관 홈페이지 게시물 현황,B3,1
+데이터셋,culture-files/data/15162582,경기도 양주시_관광지 휴무일 현황,E1,1
+데이터셋,culture-files/data/15162626,경기도 하남시_미사도서관콘텐츠 달력 일정 정보,B1 C4,1
+데이터셋,culture-files/data/15162778,경기도 안산시_하루 10분 독서운동 추천도서 정보,B1 C1 F1,1
+데이터셋,culture-files/data/15162800,경기도 안산시_도서관 독서문화프로그램 게시정보,B1,1 7
+데이터셋,culture-files/data/15162818,경기도 안산시_도서관 자주하는질문 정보,B1,1
+데이터셋,culture-files/data/15162900,경기도 양주시_도서관 콘텐츠 현황,B1 C4,1
+데이터셋,culture-files/data/15162904,경기도 양주시_도서관 현황,B1,1
+데이터셋,culture-files/data/15162906,경기도 양주시_작은도서관 현황,B1 B2,1
+데이터셋,culture-files/data/15162958,경기도 안산시_올해의책 독서감상작 전국공모전 정보,B1,1 7
+데이터셋,culture-files/data/15163296,문화체육관광부 국립장애인도서관_자료유형별 대체자료 신청 이력,B1 E1 F1,1
+데이터셋,culture-files/data/15164724,경기도 시흥시_축제행사 정보,H1,1 7
+데이터셋,culture-files/data/15164748,경기도 하남시_야영장 현황,,1
+데이터셋,culture-files/data/15164754,경기도 하남시_생활문화센터 현황,B7 H1,1
+데이터셋,culture-files/data/15164792,경기도 하남시_평생학습기관 현황,H3,1
+데이터셋,culture-files/data/15164794,경기도 하남시_평생학습마을 현황,H3,1
+데이터셋,culture-files/data/15165788,경상남도 거제시_독서마라톤 도서현황,B1 C1,1
+데이터셋,culture-files/data/15165802,경기도 하남시_공공 체육시설 이용 내역,F1,1 2
+데이터셋,culture-files/data/15165954,경기도 수원시_관광명소사진,A2 E1,1
+데이터셋,culture-files/data/15165978,경기관광공사_평화누리길 노선 데이터,E1,1
+데이터셋,culture-files/data/15166446,경기도 양주시_홈페이지 내 관광지도 서비스 정보,E1,1
+데이터셋,culture-files/data/15166456,경기도 양주시_홈페이지 콘텐츠 현황,C4,1
+데이터셋,culture-files/data/15166986,경기도 남양주시_공공조형물 현황,,1
+데이터셋,culture-files/data/15167236,경기도교육청 경기도교육청중앙도서관_교과연계 도서 목록,B1 C1,1 7
+데이터셋,culture-files/data/15167554,경기도교육청_경기도교육청화성도서관_이용자별 도서대출정보_합성데이터,B1 C1,1 2 7
+데이터셋,culture-files/data/15167568,경기도교육청_경기도교육청성남도서관 이용자별 도서대출정보_합성데이터,B1 C1,1 2 7
+데이터셋,culture-files/data/15167574,경기도교육청_경기도교육청김포도서관 이용자별 도서대출정보_합성데이터,B1 C1,1 2 7
+데이터셋,culture-files/data/15167578,경기도교육청_경기도교육청과천도서관 이용자별 도서대출정보_합성데이터,B1 C1,1 2 7
+데이터셋,culture-files/data/15167786,경기도 안산시_도서관 사물함 모집공고 정보,B1,1
+데이터셋,culture-files/data/15168052,경기도 의정부시_행정동별 연령별 유동인구,H4,2
+데이터셋,culture-files/data/15168056,경기도 의정부시_행정동별 연령별 카드매출액,,6
+데이터셋,culture-files/data/15168290,경기도 성남시_신해철거리 홈페이지 게시물 현황,,1
+데이터셋,culture-files/data/15168304,한국디자인진흥원_경기 전시행사 목록,A8,1 7
+데이터셋,culture-files/data/15168310,한국잡월드_경기도전시행사공연,A7,7
+데이터셋,culture-files/data/15168684,경기도 구리시_공공도서관현황,B1,1
+데이터셋,culture-files/data/15168972,경기도 남양주시_도서관 대관 시설정보 현황,B1,1
+데이터셋,culture-files/data/15169082,경기도 시흥시_풍경있는맛집 현황,,1
+데이터셋,culture-files/data/15169228,경기도 구리시_관광정보,E1,1
+데이터셋,culture-files/data/15169234,경기도 시흥시_문화공간,B7,1
+데이터셋,culture-files/data/15169630,경기도 안양시_시립도서관 도서관별 문화행사신청 정보,B1,1 7
+데이터셋,culture-files/data/15169854,경기도 하남시_하남시립도서관 게시물 첨부파일 정보,B1,1
+데이터셋,culture-files/data/15170122,경기도 안양시_시립도서관 설문조사 정보,B1,1
+데이터셋,culture-files/data/15170124,경기도 안양시_시립도서관 영화상영 정보,B1 C2,1
+데이터셋,culture-files/data/15170126,경기도 안양시_시립도서관 자료현황,B1,1
+데이터셋,culture-files/data/15170132,경기도 안양시_시립도서관 정기간행물(신문) 정보,B1,1
+데이터셋,culture-files/data/15170212,경기도 안양시_평생학습원 인문학 야간강좌 정보,A1 H3,1 7
+데이터셋,culture-files/data/15170222,경기도 안양시_평생학습원 안양시민학당 정보,H3,1
+데이터셋,culture-files/data/15170422,경기도 용인시_평생학습관 홈페이지 우리동네 학습관 정보,H3,1
+데이터셋,culture-files/data/15170428,경기도 용인시_평생학습관 홈페이지 프로그램 정보,H3,1 7
+데이터셋,culture-files/data/15171126,경기도 용인시_도서관 메이커스페이스 장비 페널티 정보,B1,1
+데이터셋,culture-files/data/15171130,경기도 용인시_도서관 북스타트 기간 및 도서 재고 정보,B1 C1,1
+데이터셋,culture-files/data/15171142,경기도 용인시_도서관 정기간행물 구독 현황 정보,B1,1
+데이터셋,culture-files/data/15171148,경기도 용인시_도서관 행사 및 일정 달력 정보,B1,1 7
+데이터셋,culture-files/data/15171160,경기도 용인시_도서관 홈페이지 바로가기 링크 정보,B1,1
+데이터셋,culture-files/data/15171382,경기도 화성시_시립도서관 독서공모전 정보,B1,1 7
+데이터셋,culture-files/data/15171384,경기도 화성시_시립도서관 북큐레이션정보,B1,1
+데이터셋,culture-files/data/15171406,경기도 화성시_시립도서관 정보,B1,1
+데이터셋,culture-files/data/15171450,경기도 용인시_도서관 열람실 그룹 및 좌석 예약 정보,B1,1
+데이터셋,culture-files/data/15171454,경기도 용인시_도서관 좌석관리 공지 정보,B1,1
+데이터셋,culture-files/data/15171784,한국동서발전(주)_독서소모임 활동 현황,B1,1
+데이터셋,culture-files/data/15172884,경기관광공사_홍보게시물 정보,E1,1
+데이터셋,culture-files/data/15172904,경기관광공사_뉴스레터 콘텐츠 정보,C4 E1,1
+데이터셋,culture-files/data/15173386,경기평택항만공사_경기해양관광 행사이벤트 상세 정보,E1,1 7
+데이터셋,culture-files/data/15173588,경기도 화성시_국내 여행업체 현황,E1,1
+데이터셋,culture-files/data/15173848,경기도 화성시_평생학습강좌 정보,H3,1 7
+데이터셋,culture-files/data/15173866,경기도 화성시_일반 유원시설업체 현황,,1
+데이터셋,culture-files/data/15173880,경기도 화성시_종합 체육시설 업체 현황,F1,1
+데이터셋,culture-files/data/15173882,경기도 화성시_체육시설,F1,1
+데이터셋,culture-files/data/15174118,경기평택항만공사_경기해양관광 코스예약 현황,E1,1
+데이터셋,culture-files/data/15174222,경기도 구리시_도서관동아리현황,B1,1
+데이터셋,culture-files/data/15174390,경기도 구리시_도서관예약시설,B1,1
+데이터셋,culture-files/data/15174928,경기도교육청 경기도이천교육지원청_콘텐츠 정보,C4,1 7
+데이터셋,culture-files/data/15174990,경기도 남양주시_작은도서관 현황,B1 B2,1
+데이터셋,culture-files/data/15175220,경기도 안양시_대표홈페이지의 문화관광 정보,E1,1
+데이터셋,culture-files/data/15175270,대한체육회_시도별 경기인 등록 현황 통계,F1,1 8
+데이터셋,culture-files/data/15175292,대한체육회_종별 경기인 등록 현황 통계,F1,1 8
+데이터셋,culture-files/data/15175430,경기도 과천시_행사,,7
+데이터셋,culture-files/data/15175458,경기도 과천시_공원,,1
+데이터셋,culture-files/data/15175816,경기도 파주시_도서관상영영화정보,B1 C2,1
+데이터셋,culture-files/data/15175832,경기도 파주시_도서관연속간행물현황,B1,1
+데이터셋,culture-files/data/15175880,경기도 파주시_대표홈페이지문화관광행사정보,E1,1 7
+데이터셋,culture-files/data/15175890,경기도 파주시_대표홈페이지문화관광파주여행스토리,E1,1
+데이터셋,culture-files/data/15175902,경기도 파주시_대표홈페이지문화관광스토리텔링파주정보,E1,1
+데이터셋,culture-files/data/15175906,경기도 파주시_대표홈페이지문화행사정보관리,,1 7
+데이터셋,culture-files/data/15175930,경기도 파주시_대표홈페이지대관체육시설관리정보,F1,1
+데이터셋,culture-files/data/15176104,경기도 양평군_양평도서관 도서 소장권수,B1 C1,1
+데이터셋,culture-files/data/15177400,경기도 양평군_지평도서관 최대대출도서,B1 C1,2
+데이터셋,culture-files/data/15177428,충청남도_도서관 소장자료 및 대출 현황,B1,1 2
+데이터셋,culture-files/data/15178226,경기도 양평군_고로쇠 축제 리플렛,H1,7
+데이터셋,culture-files/data/15178400,경기도 양평군_평생학습동아리현황,H3,1
 데이터셋,culture-files/data/2151054,동북아역사재단_오쉬긴 톨고이-사슴 돌 1 측면(오쉬긴 톨고이 사슴 돌 유적지),,1
 데이터셋,culture-files/data/2151055,"동북아역사재단_오쉬긴 톨고이-사슴 돌 2, 3(오쉬긴 톨고이 사슴 돌 유적지)",,1
 데이터셋,culture-files/data/2151150,국립공원공단_국립공원 야영장,,1
@@ -6397,7 +6584,7 @@
 데이터셋,culture-files/data/3033335,경상북도_구미시_습지생태현황,,1
 데이터셋,culture-files/data/3033359,전라남도 나주시_작은도서관정보,B1 B2,1
 데이터셋,culture-files/data/3033450,한국콘텐츠진흥원_국내통계정보,C4,1 8
-데이터셋,culture-files/data/3033669,광주광역시 남구_도서관 신착도서 현황,B1 C1,1
+데이터셋,culture-files/data/3033669,전남광주통합특별시 남구_도서관 신착도서 현황,B1 C1,1
 데이터셋,culture-files/data/3033703,대구광역시 수성구_체육시설업 현황,F1,1
 데이터셋,culture-files/data/3033942,강원도 횡성군_문화재지정현황,D1,1
 데이터셋,culture-files/data/3033947,광주광역시관광공사_김대중컨벤션센터 김대중홀 전시물품 현황,E1,1
@@ -6409,7 +6596,7 @@
 데이터셋,culture-files/data/3034664,부산광역시 남구 여행업 현황,E1,1
 데이터셋,culture-files/data/3034667,부산광역시 남구_문화재정보 현황,D1 H4,1 6
 데이터셋,culture-files/data/3034757,문화체육관광부 국립중앙극장_국립극장 공연정보,A7 B5 E1 F1,1 7
-데이터셋,culture-files/data/3035470,경기도 파주시_도서관 주제별 도서현황,B1 C1,1
+데이터셋,culture-files/data/3035470,경기도 파주시_도서관주제별도서현황,B1 C1,1
 데이터셋,culture-files/data/3035498,경기도 과천시_문화재 정보,D1,1
 데이터셋,culture-files/data/3035678,중소벤처기업부_중소기업대상 교육 세미나 전시회 현황,,1 7
 데이터셋,culture-files/data/3035868,경기도 안산시_체력단련장업체 현황,,1
@@ -6467,14 +6654,14 @@
 데이터셋,culture-files/data/3044379,인천광역시 부평구_동네생활체육시설,F1,1
 데이터셋,culture-files/data/3044600,산림청_숲해설 및 교육 프로그램(산림문화_휴양정보),,1 7
 데이터셋,culture-files/data/3044643,경기도 파주시_작은도서관현황,B1 B2,1
-데이터셋,culture-files/data/3044657,경기도 파주시_도서관 동아리 현황,B1,1
+데이터셋,culture-files/data/3044657,경기도 파주시_도서관동아리현황,B1,1
 데이터셋,culture-files/data/3044739,"강원도_영화, 드라마 촬영지 현황",C2,1
 데이터셋,culture-files/data/3044748,강원도_해변 정보,,1
 데이터셋,culture-files/data/3044753,강원도 폭포,,1
 데이터셋,culture-files/data/3044754,강원도_계곡 현황,,1
 데이터셋,culture-files/data/3044757,충청북도_대규모 점포현황,,1
 데이터셋,culture-files/data/3044859,해양경찰청_중국어선 조업현황,G1,1
-데이터셋,culture-files/data/3045041,경기도 남양주시_걷기길 정보,,1
+데이터셋,culture-files/data/3045041,경기도 남양주시_트레킹길 정보,,1
 데이터셋,culture-files/data/3045125,인천광역시 부평구_체육시설업 현황,F1,1
 데이터셋,culture-files/data/3045158,경기도 안양시_문화재 정보,D1,1
 데이터셋,culture-files/data/3045451,"강원도_스키장,골프장 현황",,1
@@ -6829,6 +7016,7 @@
 데이터셋,culture-files/data/3081279,전북특별자치도_여행업 현황,E1,1
 데이터셋,culture-files/data/3081327,전북특별자치도_온천업소 현황,,1
 데이터셋,culture-files/data/3081330,전북특별자치도_문예회관 운영 현황,B5,1 5
+데이터셋,culture-files/data/3081526,전북특별자치도_도서관,B1,1
 데이터셋,culture-files/data/3081538,전북특별자치도_유물 현황,,1
 데이터셋,culture-files/data/3081773,해양수산부_등대문화유산정보,D1,1
 데이터셋,culture-files/data/3082153,경기도 오산시_착한가격업소 현황,,1
