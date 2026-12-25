@@ -6,16 +6,16 @@
  "기준일": "해마다 12월 31일(가장 늦은 값 2025년)",
  "이용조건": "CC BY 4.0(BDL API 안내 쪽). 출처(Statistics Poland, Local Data Bank) 표시",
  "이용조건 주소": "https://api.stat.gov.pl/Home/BdlApi?lang=en",
- "표": 4,
- "건수": 2108,
+ "표": 5,
+ "건수": 2635,
  "이번에": [
   1230,
   1232,
   1233,
+  1234,
   1235
  ],
  "건너뜀": [
-  "1234 한 해 이용자(독자): 번호의 뜻이 다름: P1688 library users  in the library during the year",
   "72305 총인구(12월 31일): HTTP Error 429: Too Many Requests"
  ],
  "공간 단위": "주·전국",

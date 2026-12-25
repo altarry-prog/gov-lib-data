@@ -2,4 +2,5 @@
 1230,P1688,libraries and branches,공공도서관과 분관 수,facilities,1995~2025,527,,https://bdl.stat.gov.pl/api/v1/data/by-variable/1230,2026-12-25
 1232,P1688,employees of principal activity in the library,"직원(사람 수, 2010~2018년은 모든 직원)",person,1995~2025,527,,https://bdl.stat.gov.pl/api/v1/data/by-variable/1232,2026-12-25
 1233,P1688,library collection,장서,vol.,1995~2025,527,,https://bdl.stat.gov.pl/api/v1/data/by-variable/1233,2026-12-25
+1234,P1688,library users in the library during the year,한 해 이용자(독자),person,1995~2025,527,,https://bdl.stat.gov.pl/api/v1/data/by-variable/1234,2026-12-25
 1235,P1688,out-of-library loans of collection,관외 대출,vol.,1995~2025,527,,https://bdl.stat.gov.pl/api/v1/data/by-variable/1235,2026-12-25
