@@ -168,10 +168,6 @@ class TCountFill(unittest.TestCase):
         self.assertEqual(bad, [])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class TRefresh(unittest.TestCase):
     """2026-12-16 목록 세션: 색인 '갱신 주기'·'다음 갱신' 칸."""
     def test_cron_grade_and_next(self):
@@ -265,3 +261,18 @@ class TMadeAndListSource(unittest.TestCase):
             self.assertEqual(idx["data/intl/fi"]["원천"], "https://fi")
         self.assertEqual(U.text_or({"bid": "https://x", "result": "https://y"}), "bid: https://x · result: https://y")
         self.assertEqual(U.text_or({"kpipa": {"건수": 1}}), {"kpipa": {"건수": 1}})   # 값이 표면 그대로(meta_fill 로)
+
+
+class TMergedSido(unittest.TestCase):
+    def test_gwangju_gu_gets_code(self):
+        # 2026-12-25: '동구'는 여러 시에 있어 이름만으로 코드를 못 찾았다
+        c = U.Codes([{"시도": a, "시군구": b, "시군구코드": k} for a, b, k in
+                         (("전남광주통합특별시", "동구", "12210"), ("부산광역시", "동구", "26170"), ("전남광주통합특별시", "목포시", "12110"))])
+        self.assertEqual([c.code(U.norm_sido(s), g) for s, g in (("광주광역시", "동구"), ("전남광주", "동구"), ("부산", "동구"), ("전라남도", "목포시"))],
+                         ["12210", "12210", "26170", "12110"])
+        self.assertEqual(c.code("대구광역시", "동구"), "")        # 다른 시로 잘못 붙이지 않음
+
+
+
+if __name__ == "__main__":
+    unittest.main()
