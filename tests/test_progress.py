@@ -22,6 +22,16 @@ class T(unittest.TestCase):
         fb = next(r for r in p["워크플로"] if r["워크플로"] == "file-bulk")
         self.assertIsNone(fb["진행률"])
 
+    def test_private_repo_read_with_token(self):
+        """2026-12-25: 두 저장소가 비공개라 열쇠가 있으면 GitHub API 로 읽는다. 열쇠는 그 주소에만 보낸다."""
+        u = P.RAW.format(repo="culture-files", path="data/_state.csv")
+        r = P.request(u, "열쇠")
+        self.assertEqual(r.full_url, "https://api.github.com/repos/altarry-prog/culture-files/contents/data/_state.csv?ref=main")
+        self.assertEqual(r.get_header("Authorization"), "Bearer 열쇠")
+        self.assertIsNone(P.request(u).get_header("Authorization"))
+        for other in ("https://example.org/a", "https://raw.githubusercontent.com/someone/x/main/a"):
+            self.assertEqual((P.request(other, "열쇠").full_url, P.request(other, "열쇠").get_header("Authorization")), (other, None))
+
     def test_status_pct(self):
         self.assertEqual((P.status_pct("성공"), P.status_pct("일부"), P.status_pct("실패")), (100, 50, 0))
 

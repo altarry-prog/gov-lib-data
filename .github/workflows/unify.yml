@@ -29,10 +29,9 @@ jobs:
           done
       - name: 시험
         run: python3 -m unittest discover -s tests
-      - name: 공개 저장소 받기
-        run: |
-          git clone -q --depth 1 https://github.com/altarry-prog/culture-standard.git ../culture-standard || true
-          git clone -q --depth 1 https://github.com/altarry-prog/culture-files.git ../culture-files || true
+      - name: 분야 저장소 받기(비공개, 못 받으면 멈춤)
+        env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}" }
+        run: bash collectors/get_repo.sh culture-standard culture-files
       - name: 세분화 지표 다시 만들기(문화시설·도서관 공간, 망 요청 없음)
         continue-on-error: true
         run: |

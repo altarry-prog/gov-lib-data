@@ -19,6 +19,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: 진행률 계산
+        env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}" }   # 비공개 culture-files·culture-standard 의 상태표만 읽음
         run: python3 collectors/progress.py
       - name: 반영
         run: |

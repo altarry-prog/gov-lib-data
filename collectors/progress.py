@@ -2,7 +2,8 @@
 
 워크플로마다 "받은 것 / 받을 것"을 그 수집의 meta 에서 읽어 백분율로 만든다. 받을 것의 총량을 모르는 수집은
 '완료형'(마지막 상태가 성공·완료면 100%, 일부면 50%, 실패면 0%)으로 셈한다. 전체 진행률은 워크플로 평균.
-공개 저장소 culture-files 의 _state.csv 는 raw 주소로 읽는다(키 없음). 비공개 저장소는 읽지 않는다.
+culture-files 의 _state.csv 와 culture-standard 의 _summary.json 은 다른 저장소에서 읽는다. 2026-12-25 부터 비공개라 GH_TOKEN 이 있으면
+GitHub API 로, 없으면 공개 주소로 읽는다. 여기서 내보내는 것은 전과 같은 개수와 주제 이름뿐이다.
 사용: python3 collectors/progress.py  (결과 docs/progress.json)
 """
 import csv
@@ -54,8 +55,18 @@ def localdata_results():
                 ld[d[len("localdata-"):]] = {"업종": str(m.get("자료", "")).replace("인허가 ", ""), "상태": m["상태"], "건수": m.get("건수"), "비고": m.get("비고")}
     return ld
 
+def request(u, token=None):
+    """우리 저장소의 raw 주소는 열쇠(GH_TOKEN)가 있으면 GitHub API 로 바꿔 읽는다. 열쇠는 api.github.com 에만 보낸다."""
+    head = {"User-Agent": "gov-lib-data progress"}
+    m = re.fullmatch(r"https://raw\.githubusercontent\.com/altarry-prog/([^/]+)/main/(.+)", u)
+    if token and m:
+        u = f"https://api.github.com/repos/altarry-prog/{m[1]}/contents/{m[2]}?ref=main"
+        head.update({"Accept": "application/vnd.github.raw+json", "Authorization": "Bearer " + token})
+    return urllib.request.Request(u, headers=head)
+
+
 def http_text(u, timeout=60):
-    with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "gov-lib-data progress"}), timeout=timeout) as r:
+    with urllib.request.urlopen(request(u, os.environ.get("GH_TOKEN")), timeout=timeout) as r:
         return r.read().decode("utf-8-sig", "replace")
 
 
@@ -445,7 +456,7 @@ def build(get_text=http_text, today=None):
     try:
         res = (st or {}).get("결과") or {}
         ok = [v for v in res.values() if str(v.get("상태", "")).startswith(("성공", "일부"))]
-        extra["standard"] = f"전국 표준데이터 {len(ok)}종 {sum(int(v.get('건수') or 0) for v in ok):,}줄(공개 culture-standard) — " + topics([v.get("자료", "") for v in ok])
+        extra["standard"] = f"전국 표준데이터 {len(ok)}종 {sum(int(v.get('건수') or 0) for v in ok):,}줄(culture-standard) — " + topics([v.get("자료", "") for v in ok])
     except AttributeError:
         pass
     if (ca := jload("data/_check/culture_api.json")) and isinstance(ca.get("결과"), dict):
