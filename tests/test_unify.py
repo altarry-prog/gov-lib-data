@@ -34,6 +34,21 @@ class T(unittest.TestCase):
             self.assertIn("도서관·독서", open(os.path.join(root, "catalog/coverage.md"), encoding="utf-8").read())
 
 
+class TNotRegion(unittest.TestCase):
+    """2026-12-25: 시도 칸에 외국어 주소·번지·누리집 주소가 온 줄이 한 표의 70%(141,130줄)였다. 싣지 않고 수만 적는다."""
+
+    def test_only_korean_region_names(self):
+        with tempfile.TemporaryDirectory() as root:
+            w(os.path.join(root, "data/population/by_sigungu.csv"), "시도,시군구,행정기관코드,총인구\n전라남도,목포시,4611000000,200000\n")
+            w(os.path.join(root, "data/eat/by_sigungu.csv"),
+              "시도,시군구,값\n전남,목포시,3\n\"5,\",Hadang-ro,1\n全南道康津郡,(미상),1\nhttp://a.kr/1,(미상),1\n강원도,없는군,1\n?전남,목포시,2\n")
+            w(os.path.join(root, "data/eat/meta.json"), json.dumps({"자료": "식당", "상태": "성공"}))
+            U.run(root, today="2026-12-25", log=lambda *a: None)
+            rows, un = (list(csv.DictReader(open(os.path.join(root, "data/unified", n), encoding="utf-8-sig"))) for n in ("by_sigungu.csv", "unmatched.csv"))
+            self.assertEqual([r["시군구"] for r in rows if r["자료id"] == "eat"], ["목포시", "없는군", "목포시"])   # 시도에 군더더기가 붙어도 코드가 맞으면 둔다
+            self.assertEqual({(u["시도"], u["줄 수"]) for u in un}, {(U.NOT_REGION[0], "3"), ("강원특별자치도", "1")})
+
+
 class TGuRows(unittest.TestCase):
     """2026-12-25: 시 전체 줄과 구 줄이 함께 있는 자료, 항목 이름이 다른 칸에 있는 자료."""
 
