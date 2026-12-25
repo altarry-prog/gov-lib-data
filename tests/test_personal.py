@@ -34,6 +34,13 @@ class TColumns(unittest.TestCase):
                   "사용자아이디", "유저아이디", "회원번호", "수첩번호", "가상고객번호", "수정자 아이디", "BC_USER_ID", "tch_name", "owNm", "FNDR_NM", "개인정보책임자"):
             self.assertTrue(P.is_person_col(c), c)
 
+    def test_board_writer_columns(self):
+        """2026-12-26: 누리집 게시물 표에 글을 올리고 고친 직원 이름이 남아 있었다"""
+        for c in ("게시자이름", "게시자명", "게시자아이디", "수정자이름", "수정자명", "수정자", "내부결재자", "답변자명", "회원 고유 번호", "참여자식별자"):
+            self.assertTrue(P.is_person_col(c), c)
+        for c in ("게시물 고유 번호", "게시일자", "수정일시", "게시판명", "수정자료", "결재일자", "참여자수"):
+            self.assertFalse(P.is_person_col(c), c)
+
     def test_harmless_columns_stay(self):
         for c in ("지도자수", "해설사유무", "해설사 명칭", "회원수", "콘텐츠아이디", "상품아이디", "담당부서", "대표전화여부", "대표작", "사용자수", "교수학습자료", "위원회명",
                   "관리기관", "관리책임자", "도서관명", "주지사항", "연구과제명", "이용자수", "강사수", "신청기간", "참가자 수"):
