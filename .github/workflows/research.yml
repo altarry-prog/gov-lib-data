@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       max: { description: "이번에 받을 보고서 수", required: false, default: "600" }
+      lists: { description: "yes 면 목록을 오늘 이미 받았어도 다시(수집기를 고친 뒤)", required: false, default: "no" }
 permissions:
   contents: write
   actions: write
@@ -23,7 +24,9 @@ jobs:
         run: python3 -m unittest discover -s tests
       - name: 목록을 오늘 이미 받았나(이어 달리기 때는 원문만)
         id: today
+        env: { FORCE: "${{ github.event.inputs.lists }}" }
         run: |
+          if [ "$FORCE" = "yes" ]; then echo "목록을 다시 받음"; exit 0; fi
           # 2026-12-06: 이어 달리기마다 목록 세 단계(연구용역 29분·회의록 28분·프리즘 11분)를 다시 돌아 실행 시간의 60%를 썼다.
           D=$(python3 -c "import json;print(json.load(open('data/research/prism.meta.json')).get('수집일',''))" 2>/dev/null || true)
           if [ "$D" = "$(date -u +%F)" ]; then echo "lists=done" >> "$GITHUB_OUTPUT"; echo "목록은 오늘($D, UTC) 받음 → 원문만"; fi

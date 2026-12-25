@@ -133,6 +133,53 @@ class T(unittest.TestCase):
         out, used = R.normalize([["과제번호", "과제명"], ["R-0001", "도서관 이용 연구"]], "가", "9")
         self.assertEqual((out[0]["과제명"], used["제목칸"]), ("도서관 이용 연구", "과제명"))
 
+    def test_file_without_header_line(self):
+        """2026-12-25: 제목 줄 없는 파일은 첫 줄도 자료로 읽는다. 본문·참여자·파일 이름 칸을 과제명으로 읽지 않는다"""
+        body = "한국어 표준 교육과정 적용 연구 Ⅰ. 연구 과제의 개요Ⅱ. 연구 내용참고문헌"
+        row = lambda t, y: ["보고서", t, "홍길동", "국립국어원", y, body, "http://a.kr/1", "1유형", "출처표시", "2020-01-02"]   # noqa: E731
+        out, used = R.normalize([row("한글코드에 관한 연구", "1996"), row("국립국어원 20년사", "2011. 1.")], "국어원", "15151160")
+        self.assertEqual([(r["과제명"], r["연도"]) for r in out], [("한글코드에 관한 연구", "1996"), ("국립국어원 20년사", "2011")])
+        self.assertEqual(used["제목 줄"], "없음")
+        self.assertNotIn("홍길동", str(out))
+        t = [["7", "초혁신경제 15대 분야 중소기업 현황 및 정책과제 연구", "홍길동", "2026-01-05"], ["6", "민간벤처투자 활성화 방안", "김철수", "2025-12-01"]]
+        out, used = R.normalize(t, "중기연", "1")       # 칸 이름을 모르는 파일
+        self.assertEqual([(r["과제명"], r["연도"]) for r in out], [(t[0][1], "2026"), (t[1][1], "2025")])
+        self.assertNotIn("홍길동", str(out))
+        out, used = R.normalize([["공모 과제 신청서.hwp", "1"], ["공모 과제 서식.pdf", "2"]], "재단", "2")
+        self.assertEqual((out, used["제목칸"]), ([], None))
+        out, _ = R.normalize([["2024년 정책연구과제 현황", ""], ["연번", "과제명"], ["1", "도서관 이용 연구"]], "가", "3")   # 위에 붙은 자료 제목
+        self.assertEqual([r["과제명"] for r in out], ["도서관 이용 연구"])
+
+    def test_year_column_is_not_org_or_number(self):
+        """'발행기관명'·'발행번호'를 연도로 고르지 않고, 이름이 맞아도 비어 있는 칸은 건너뛴다. 번호 칸뿐이면 번호 칸이라도"""
+        for cols, row, want in ((["제목", "발행기관명", "발행년도"], ["가나다 연구", "질병관리청", "2023"], "2023"),
+                                (["제목", "발행번호", "발행일"], ["가나다 연구", "2011-3", "2012-02-01"], "2012"),
+                                (["제목", "발행번호"], ["가나다 연구", "2011-3"], "2011"),
+                                (["제목", "시작일", "종료일"], ["가나다 연구", "", "2020-01-01"], "2020")):
+            self.assertEqual(R.normalize([cols, row], "가", "9")[0][0]["연도"], want, cols)
+
+    def test_not_research_and_bad_rows_leave_even_when_portal_is_down(self):
+        """연구가 아닌 자료 모음은 빼고, 앞 판에 남은 그 줄과 주소·첨부 이름 줄도 접속이 안 되는 날 되살리지 않는다"""
+        pk = next(iter(R.NOT_RESEARCH))
+        lst = LIST + [{"목록명": "가 정책연구정보", "기관명": "가", "목록유형": "FILE", "데이터 확장자": "csv", "목록 URL": f"https://www.data.go.kr/data/{pk}/fileData.do"}]
+        with tempfile.TemporaryDirectory() as d:
+            R.run(d, get=fake, post=fpost, rows=LIST, today="2026-12-24", delay=0, log=lambda *a: None)
+            p, sp = (os.path.join(d, R.OUT, n) for n in ("projects.csv", "sources.csv"))
+            old, srcs = self._read(d, "projects.csv"), self._read(d, "sources.csv")
+            long = "청소년 소통 능력 교육 프로그램 개발  1. 서론 " + "본문 " * 100
+            R.write(p, old + [{"원천pk": pk, "과제명": "어느 뉴스"}, {"원천pk": "111", "과제명": "http://a.kr/x"}, {"원천pk": "111", "과제명": long}])
+            R.write(sp, srcs + [{"원천pk": pk, "상태": "성공"}], R.SRC_COLS)
+
+            def dead(url, timeout=0):
+                raise OSError("timed out")
+            m = R.run(d, get=dead, post=fpost, rows=lst, today="2026-12-25", delay=0, log=lambda *a: None)
+            names = [r["과제명"] for r in self._read(d, "projects.csv")]
+            self.assertEqual(len(names), len(old) + 1)
+            self.assertIn("청소년 소통 능력 교육 프로그램 개발", names)
+            self.assertEqual((m["과제"], m["뺀 자료"]), (len(names), 1))
+            src = {r["원천pk"]: r for r in self._read(d, "sources.csv")}
+            self.assertTrue(src[pk]["상태"].startswith("뺌"))
+
     def test_same_rows_merged_with_count(self):
         """똑같은 줄 10,579 — 하나로 합치고 몇 줄이었는지 적는다. 이튿날 접속이 안 돼 앞 판을 지켜도 수가 그대로다"""
         r = {"원천pk": "1", "과제명": "가 연구", "연도": "2024"}
