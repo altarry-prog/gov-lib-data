@@ -9,7 +9,7 @@
   워크플로가 비공개 culture-research Release(standard-full)로 올린다.
 - 저장소 크기를 늘리지 않게, 매달 원본 묶음은 Release 첨부파일로 올리고(워크플로가 함), 저장소 본문에는 최신 정리본만 둔다.
 """
-import argparse, csv, gzip, io, json, os, re, sys, time, urllib.parse, urllib.request
+import argparse, contextlib, csv, gzip, io, json, os, re, signal, sys, threading, time, urllib.parse, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import culture_api as ca  # noqa: E402
@@ -153,19 +153,66 @@ def kept_rows(d, res):
     return old if old > len(res["rows"]) else 0
 
 
-def run(out, only=None, log=print, raw=None):
+SET_SECONDS = 600   # 한 자료에 쓸 시간. 평소 24종을 모두 받는 데 11분이다
+
+
+class SetTimeout(BaseException):   # 안쪽의 except Exception(다시 시도)이 삼키지 않게
+    pass
+
+
+@contextlib.contextmanager
+def set_limit(seconds):
+    """한 자료가 멈추면 끊는다(주 갈래에서만)."""
+    if seconds <= 0 or threading.current_thread() is not threading.main_thread():
+        yield
+        return
+    def stop(*_):
+        raise SetTimeout()
+    old = signal.signal(signal.SIGALRM, stop)
+    signal.setitimer(signal.ITIMER_REAL, seconds)
+    try:
+        yield
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, old)
+
+
+def last_day(d):
+    try:
+        with open(os.path.join(d, "meta.json"), encoding="utf-8") as f:
+            return str(json.load(f).get("수집일") or "")
+    except (OSError, ValueError):
+        return ""
+
+
+def receive(s, key, log):
+    res = fetch_file(s["pk"], log=log)          # 먼저 키 없는 파일 받기(표준 API 는 2026-11-29 전부 시간 초과)
+    if res["status"] != "성공" and key and s.get("tn"):
+        api = fetch(s["tn"], key, log=log)
+        if len(api["rows"]) > len(res["rows"]):
+            res = api
+    return res
+
+
+def run(out, only=None, log=print, raw=None, minutes=0):
+    """minutes 를 주면 그 시간이 지난 뒤에는 새 자료를 시작하지 않고 받은 것까지 저장한다. 2026-12-25: 포털이 느려 3시간 한도에 취소되면서
+    그 실행에서 받은 것을 모두 잃었다. 못 받은 자료는 앞서 받은 표가 그대로 남고, 다음 실행이 가장 오래된 것부터 받는다."""
     key = os.environ.get("DATA_GO_KR_KEY", "")
     sets = json.load(open(CAT, encoding="utf-8"))["sets"]
     if only:
         sets = [s for s in sets if s["slug"] in only.split(",") or s["pk"] in only.split(",")]
     today = ca.TODAY.isoformat()
-    summary = {}
-    for s in sets:
-        res = fetch_file(s["pk"], log=log)          # 먼저 키 없는 파일 받기(표준 API 는 2026-11-29 전부 시간 초과)
-        if res["status"] != "성공" and key and s.get("tn"):
-            api = fetch(s["tn"], key, log=log)
-            if len(api["rows"]) > len(res["rows"]):
-                res = api
+    summary = {s["slug"]: None for s in sets}   # 요약의 차례는 목록 그대로
+    t0 = time.time()
+    for s in sorted(sets, key=lambda s: last_day(os.path.join(out, s["slug"]))):
+        if minutes and time.time() - t0 > minutes * 60:
+            res = {"rows": [], "status": "실패", "note": "시간이 다 되어 다음 실행에 받음. 앞서 받은 표는 그대로"}
+        else:
+            try:
+                with set_limit(SET_SECONDS if minutes else 0):
+                    res = receive(s, key, log)
+            except SetTimeout:
+                res = {"rows": [], "status": "실패", "note": f"{SET_SECONDS}초 넘게 걸려 건너뜀. 앞서 받은 표는 그대로"}
         old = kept_rows(os.path.join(out, s["slug"]), res)
         if old:
             m = {"자료": s["name"], "상태": "실패", "비고": f"{len(res['rows'])}줄만 받아 앞서 받은 {old}줄을 그대로 둠. {res['note']}".strip()}
@@ -184,5 +231,6 @@ if __name__ == "__main__":
     ap.add_argument("--out", required=True)
     ap.add_argument("--only")
     ap.add_argument("--raw", help="개인정보 때문에 덜 공개하는 자료의 온전한 표를 둘 폴더(비공개 Release 로 올림)")
+    ap.add_argument("--minutes", type=float, default=0, help="이 시간이 지나면 새 자료를 시작하지 않는다(0 은 제한 없음)")
     a = ap.parse_args()
-    run(a.out, a.only, raw=a.raw)
+    run(a.out, a.only, raw=a.raw, minutes=a.minutes)
