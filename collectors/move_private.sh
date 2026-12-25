@@ -5,6 +5,19 @@
 set -u
 REPO=altarry-prog/culture-research
 TAG=from-public
+LIMIT=${LIMIT:-2147483648}   # Release 파일 하나 한도 2GiB. 이보다 크면 올리지 않는다(--clobber 는 앞 묶음을 먼저 지우므로 올리기가 거절되면 둘 다 잃는다)
+fetch() {   # fetch <묶음 이름> <둘 곳> <풀 곳>
+  local i
+  for i in 1 2 3; do gh release download "$TAG" -R "$REPO" -p "$1" -D "$2" --clobber >/dev/null 2>&1 && tar xzf "$2/$1" -C "$3" && { rm -f "$2/$1"; return 0; }; sleep $((i*10)); done
+  rm -f "$2/$1"; return 1
+}
+put() {   # put <묶음 파일>
+  local i s; s=$(stat -c %s "$1")
+  if [ "$s" -ge "$LIMIT" ]; then echo "::warning::$(basename "$1") ${s}바이트 — 파일 하나 한도를 넘어 올리지 않음(catalog/private_move.json '나눠 묶을 자료'에 넣기)"; return 1; fi
+  for i in 1 2 3; do gh release upload "$TAG" "$1" --clobber -R "$REPO" >/dev/null 2>&1 && return 0; sleep $((i*10)); done
+  return 1
+}
+names() { gh release view "$TAG" -R "$REPO" --json assets --jq '.assets[].name' 2>/dev/null; }
 if [ -z "${GH_TOKEN:-}" ]; then echo "::warning::GH_TOKEN 없음 — 옮기지 않음"; exit 0; fi
 if [ "${1:-}" = "restore" ]; then
   shift; mkdir -p /tmp/pr; n=0
@@ -14,6 +27,11 @@ if [ "${1:-}" = "restore" ]; then
     for i in 1 2 3; do gh release download "$TAG" -R "$REPO" -p "$name" -D /tmp/pr --clobber >/dev/null 2>&1 && break; sleep $((i*10)); done
     [ -f "/tmp/pr/$name" ] && tar xzf "/tmp/pr/$name" && n=$((n+1)) || echo "::warning::$d 되돌리기 실패"
     rm -f "/tmp/pr/$name"
+    P=$(python3 collectors/private_move.py parts "$d")
+    if [ -n "$P" ]; then   # 원본 조각(나눠 묶는 자료). 아직 없는 조각은 건너뛴다
+      HAVE=$(names || { sleep 10; names; }) || { HAVE=$P; }
+      for q in $P; do printf '%s\n' "$HAVE" | grep -Fxq "$q" && { fetch "$q" /tmp/pr . || echo "::warning::$q 되돌리기 실패"; }; done
+    fi
   done
   echo "비공개에서 되돌림 $n"; exit 0
 fi
@@ -21,7 +39,7 @@ gh release view "$TAG" -R "$REPO" >/dev/null 2>&1 || gh release create "$TAG" -R
 mkdir -p /tmp/pm
 # 12-08: 앞서 옮긴 묶음이 있는데 공개 쪽에 남은 일부만으로 덮어쓰면 나머지를 잃는다 → 있던 묶음을 받아 그 위에 겹쳐 다시 묶는다. 목록·묶음을 못 받으면 옮기지 않는다.
 ASSETS=""; got=0
-for i in 1 2 3; do ASSETS=$(gh release view "$TAG" -R "$REPO" --json assets --jq '.assets[].name' 2>/dev/null) && { got=1; break; }; sleep $((i*10)); done
+for i in 1 2 3; do ASSETS=$(names) && { got=1; break; }; sleep $((i*10)); done
 [ $got = 1 ] || { echo "::warning::Release 목록을 못 봐 옮기지 않음"; exit 0; }
 n=0; f=0
 ONLY="$*"   # 폴더를 주면 그 폴더만(kcisa-big 갈래마다)
@@ -29,17 +47,28 @@ for d in $(python3 collectors/private_move.py list ${ONLY:+--big}); do   # 폴�
   if [ -n "$ONLY" ] && ! echo " $ONLY " | grep -q " $d "; then continue; fi
   name=$(echo "$d" | tr '/' '_').tar.gz
   W=$(mktemp -d)
-  if printf '%s\n' "$ASSETS" | grep -Fxq "$name"; then
-    ok=0
-    for i in 1 2 3; do gh release download "$TAG" -R "$REPO" -p "$name" -D "$W" --clobber >/dev/null 2>&1 && tar xzf "$W/$name" -C "$W" && { ok=1; break; }; sleep $((i*10)); done
-    if [ $ok = 0 ]; then echo "::warning::$d 앞선 묶음을 못 받아 옮기지 않음(공개 쪽에 남김)"; rm -rf "$W"; f=$((f+1)); continue; fi
-    rm -f "$W/$name"
+  PARTS=$(python3 collectors/private_move.py parts "$d")
+  ok=1
+  for q in $name $PARTS; do   # 앞선 묶음(나눠 묶는 자료는 원본 조각까지) 가운데 하나라도 못 받으면 옮기지 않는다
+    printf '%s\n' "$ASSETS" | grep -Fxq "$q" || continue
+    fetch "$q" "$W" "$W" || { ok=0; break; }
+  done
+  if [ $ok = 0 ]; then echo "::warning::$d 앞선 묶음을 못 받아 옮기지 않음(공개 쪽에 남김)"; rm -rf "$W"; f=$((f+1)); continue; fi
+  mkdir -p "$W/$d" && cp -a "$d/." "$W/$d/" && rm -f "$W/$d/meta.json" || { rm -rf "$W"; f=$((f+1)); continue; }
+  ok=1
+  if [ -n "$PARTS" ]; then   # 원본 조각을 모두 올린 뒤에만 본 묶음을 바꾼다(가운데서 멈춰도 앞선 본 묶음에 원본이 남아 있게)
+    L=$(mktemp -d)
+    python3 collectors/private_move.py split "$d" "$W" "$L" > "$L/plan" || ok=0
+    while [ $ok = 1 ] && read -r q list; do
+      tar czf "/tmp/pm/$q" -C "$W" -T "$list" && put "/tmp/pm/$q" < /dev/null || ok=0
+      rm -f "/tmp/pm/$q"
+    done < "$L/plan"
+    rm -rf "$L"
+  else
+    tar czf "/tmp/pm/$name" -C "$W" "$d" && put "/tmp/pm/$name" || ok=0
+    rm -f "/tmp/pm/$name"
   fi
-  mkdir -p "$W/$d" && cp -a "$d/." "$W/$d/" && rm -f "$W/$d/meta.json" && tar czf "/tmp/pm/$name" -C "$W" "$d" || { rm -rf "$W"; f=$((f+1)); continue; }
   rm -rf "$W"
-  ok=0
-  for i in 1 2 3; do gh release upload "$TAG" "/tmp/pm/$name" --clobber -R "$REPO" >/dev/null 2>&1 && { ok=1; break; }; sleep $((i*10)); done
-  rm -f "/tmp/pm/$name"
   if [ $ok = 1 ]; then python3 collectors/private_move.py prune "$d" >/dev/null && n=$((n+1)); else f=$((f+1)); echo "::warning::$d 올리기 실패(공개 쪽에 남김)"; fi
 done
 echo "비공개로 옮김 $n, 실패 $f"

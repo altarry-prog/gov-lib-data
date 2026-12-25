@@ -59,7 +59,7 @@ a="$*"
 case "$2" in
  view) [ -n "$FAIL_VIEW" ] && [[ "$a" == *assets* ]] && exit 1; [[ "$a" == *assets* ]] && ls "$STORE"; exit 0;;
  download) [ -n "$FAIL_DOWN" ] && exit 1; while [ $# -gt 0 ]; do [ "$1" = -p ] && p=$2; [ "$1" = -D ] && D=$2; shift; done; cp "$STORE/$p" "$D/";;
- upload) cp "$4" "$STORE/";;
+ upload) [ -n "$FAIL_UP" ] && [[ "$4" == *$FAIL_UP* ]] && exit 1; cp "$4" "$STORE/";;
 esac
 """
 
@@ -97,6 +97,77 @@ esac
             r, names = self.go(**env)
             self.assertEqual(names, ["data/mcst/tables.csv"])
             self.assertTrue(os.path.exists(os.path.join(r, "data/mcst/mdss/x.csv")))
+
+    # 2026-12-25: 파일 하나 한도 2GiB 에 가까운 data/clip 은 원본을 조각으로 나눠 묶는다
+    def clip(self):
+        r = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, r)
+        shutil.copytree(os.path.join(ROOT, "collectors"), os.path.join(r, "collectors"))
+        os.makedirs(os.path.join(r, "catalog"))
+        for f in ("license_rules.json", "private_move.json"):
+            shutil.copy(os.path.join(ROOT, "catalog", f), os.path.join(r, "catalog", f))
+        for n, t in (("gh", self.GH), ("sleep", "#!/bin/sh\n")):
+            p = os.path.join(r, "bin", n)
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            with open(p, "w") as f:
+                f.write(t)
+            os.chmod(p, 0o755)
+        os.makedirs(os.path.join(r, "store"))
+        mk(r, "old/data/clip", "x", files=("files.csv", "_state.json"))
+        os.remove(os.path.join(r, "old/data/clip/meta.json"))
+        self.put_files(os.path.join(r, "old/data/clip/files"), ("10.pdf", "10.txt", "11.hwp", "13.zip"))
+        subprocess.run(["tar", "czf", os.path.join(r, "store/data_clip.tar.gz"), "-C", os.path.join(r, "old"), "data/clip"], check=True)
+        mk(r, "data/clip", "미확인", files=("files.csv", "_state.json"))
+        self.put_files(os.path.join(r, "data/clip/files"), ("14.pdf", "14.txt"))
+        return r
+
+    @staticmethod
+    def put_files(d, names):
+        os.makedirs(d, exist_ok=True)
+        for n in names:
+            with open(os.path.join(d, n), "w") as f:
+                f.write(n)
+
+    def sh(self, r, *a, **env):
+        return subprocess.run(["bash", "collectors/move_private.sh", *a], cwd=r, check=True, capture_output=True, text=True,
+                              env={**os.environ, "PATH": os.path.join(r, "bin") + ":" + os.environ["PATH"], "STORE": os.path.join(r, "store"), "GH_TOKEN": "t", **env}).stdout
+
+    def inside(self, r):
+        out = {}
+        for b in sorted(os.listdir(os.path.join(r, "store"))):
+            t = subprocess.run(["tar", "tzf", os.path.join(r, "store", b)], capture_output=True, text=True, check=True).stdout.split()
+            out[b] = sorted(os.path.basename(n) for n in t if not n.endswith("/"))
+        return out
+
+    def test_big_folder_split_into_parts_and_restored(self):
+        r = self.clip()
+        self.assertIn("옮김 1, 실패 0", self.sh(r, "data/clip"))
+        want = {"data_clip.raw0.tar.gz": [], "data_clip.raw1.tar.gz": ["13.zip"], "data_clip.raw2.tar.gz": ["10.pdf", "14.pdf"],
+                "data_clip.raw3.tar.gz": ["11.hwp"], "data_clip.tar.gz": ["10.txt", "14.txt", "_state.json", "files.csv"]}
+        self.assertEqual(self.inside(r), want)
+        with open(os.path.join(r, "data/clip/meta.json"), encoding="utf-8") as f:
+            self.assertEqual(json.load(f)["비공개로 옮김"]["원본 조각"], sorted(want)[:4])
+        self.assertFalse(os.path.exists(os.path.join(r, "data/clip/files")))
+        self.sh(r, "restore", "data/clip")       # 다음 달: 원본·글자가 모두 돌아온다
+        self.assertEqual(sorted(os.listdir(os.path.join(r, "data/clip/files"))), ["10.pdf", "10.txt", "11.hwp", "13.zip", "14.pdf", "14.txt"])
+        mk(r, "data/clip", "미확인", files=())
+        self.put_files(os.path.join(r, "data/clip/files"), ("15.pdf",))
+        self.sh(r, "data/clip")                  # 두 번째 옮기기에서도 앞선 조각이 남는다
+        got = self.inside(r)
+        self.assertEqual((got["data_clip.raw3.tar.gz"], got["data_clip.raw2.tar.gz"]), (["11.hwp", "15.pdf"], ["10.pdf", "14.pdf"]))
+
+    def test_part_upload_failure_keeps_old_bundle_and_folder(self):
+        r = self.clip()
+        self.assertIn("옮김 0, 실패 1", self.sh(r, "data/clip", FAIL_UP="raw2"))
+        self.assertIn("10.pdf", self.inside(r)["data_clip.tar.gz"])      # 앞선 본 묶음 그대로
+        self.assertTrue(os.path.exists(os.path.join(r, "data/clip/files/14.pdf")))
+
+    def test_over_limit_is_not_uploaded(self):
+        r = self.clip()
+        out = self.sh(r, "data/clip", LIMIT="10")
+        self.assertIn("한도를 넘어", out)
+        self.assertEqual(list(self.inside(r)), ["data_clip.tar.gz"])
+        self.assertTrue(os.path.exists(os.path.join(r, "data/clip/files/14.pdf")))
 
 
 if __name__ == "__main__":

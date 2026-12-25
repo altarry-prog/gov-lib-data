@@ -40,6 +40,13 @@
  "용량으로 옮길 자료": [
   "data/kosis"
  ],
+ "나눠 묶을 자료": {
+  "data/clip": {
+   "폴더": "files",
+   "조각": 4,
+   "까닭": "Release 파일 하나 한도 2GiB(2026-12-25, 2.06GB). 원본 첨부는 data_clip.raw0~3.tar.gz, 글자·목록은 data_clip.tar.gz"
+  }
+ },
  "남길 파일": {
   "data/kosis": [
    "tables.csv"
