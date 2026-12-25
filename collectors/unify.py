@@ -320,6 +320,9 @@ def keep_out(repo, folder, meta, private, conf):
     return folder not in set(conf.get("용량으로 옮길 자료") or []) and bool(X.is_private(meta, folder if repo == "gov-lib-data" else "", conf))
 
 
+NOT_REGION = ("(지역 이름 아님)", "(뺀 줄)")
+
+
 def gather(sources, codes, today, refresh=None, now=None, fill=None, root=ROOT):
     long, index, unmatched, work, coded, hidden = [], [], {}, [], {}, {}
     fill = load_fill() if fill is None else fill
@@ -382,6 +385,9 @@ def gather(sources, codes, today, refresh=None, now=None, fill=None, root=ROOT):
                 if not sido or sido in ("(미상)",) or not r.get("값"):
                     continue
                 code = codes.code(sido, sgg)
+                if not code and not re.match("[가-힣]", sido):   # 2026-12-25: 영어·중국어 주소, 번지, 누리집 주소가 시도 칸에 온 것. 지역이 아니라 싣지 않고 수만 적는다
+                    unmatched[NOT_REGION] = unmatched.get(NOT_REGION, 0) + 1
+                    continue
                 if secret:   # 값은 안 싣고, 색인의 공간 단위를 정하는 데만 줄 수를 센다
                     hidden[(repo, name)] = hidden.get((repo, name), 0) + (1 if code else 0)
                     continue
