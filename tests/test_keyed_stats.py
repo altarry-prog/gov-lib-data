@@ -89,11 +89,16 @@ class TKosisLong(unittest.TestCase):
     """2026-12-25: 월 단위 생활인구 표는 45개월까지 묻는다. 그 물음이 안 되면 10개로 내려와 끝까지 간다"""
     TBL = "DT_1YL12001E"
 
-    def go(self, bad=()):
+    def go(self, bad=(), no_span=""):
         asked = []
 
         def get(u, timeout=0):
             x = q(u)
+            if x.get("startPrdDe"):
+                asked.append((x["startPrdDe"], x["endPrdDe"]))
+                if x["startPrdDe"] == no_span:
+                    return json.dumps({"err": "31", "errMsg": "셀 초과"}).encode()
+                return json.dumps([{"PRD_DE": x["startPrdDe"], "C1": "1", "DT": "5"}]).encode()
             if x.get("type") == "PRD":
                 return json.dumps([{"PRD_SE": "월", "STRT_PRD_DE": "2024.01", "END_PRD_DE": "2026.06"}]).encode()
             if x.get("type") == "ITM":
@@ -105,11 +110,16 @@ class TKosisLong(unittest.TestCase):
         return get, asked
 
     def test_asks_long_then_falls_back(self):
-        for bad, want in (((), [45]), ((45, 24), [45, 24, 10])):
-            get, asked = self.go(bad)
-            rows, note = S.fetch_table(get, "K", "101", self.TBL)
-            self.assertEqual((asked, len(rows)), (want, want[-1]))
-            self.assertIn(S.LONG_MARK, note)
+        spans = [("202401", "202410"), ("202411", "202508"), ("202509", "202606")]
+        with mock.patch.object(S.time, "sleep"):
+            for bad, no_span, want, n, whole in (((), "", [45], 45, True), ((45, 24), "", [45, 24, *spans], 3, True),
+                                                 ((45, 24), "202411", [45, 24, *spans[:2], 10], 10, False)):
+                get, asked = self.go(bad, no_span)
+                rows, note = S.fetch_table(get, "K", "101", self.TBL)
+                self.assertEqual((asked, len(rows), S.whole(note)), (want, n, whole))
+        self.assertIn("202411~202508 31:셀 초과", note)      # 거절된 까닭이 비고에 남는다
+        self.assertFalse(S.whole("주기 월(M), 최근 10개, 분류 2단, 2024.01~2026.06, 긴 기간 표"))   # 12-25 에 잘못 적힌 줄
+        self.assertEqual(S.month_spans("2024", "2026"), [])
         get, asked = self.go()
         self.assertNotIn(S.LONG_MARK, S.fetch_table(get, "K", "101", "DT_OTHER")[1])
         self.assertEqual(asked, [10])
@@ -128,6 +138,18 @@ class TKosisLong(unittest.TestCase):
             for day, n in ((25, [45]), (26, [45])):       # 이튿날에는 다시 묻지 않는다
                 S.run(out=d, key="K", get=get, today=dt.date(2026, 12, day), log=lambda *a: None)
                 self.assertEqual(asked, n)
+
+    @mock.patch.multiple(S, FIXED=[], REGION=[])
+    @mock.patch.object(S.time, "sleep")
+    def test_short_answer_is_asked_again_once_a_day(self, _):
+        with tempfile.TemporaryDirectory() as d:
+            S.save(os.path.join(d, "tables.csv"), [{"기관코드": "101", "표ID": self.TBL, "표이름": "x", "찾은 낱말": "/".join(S.WORDS)}], ["기관코드", "표ID", "표이름", "찾은 낱말"])
+            with open(os.path.join(d, "_found.json"), "w") as f:
+                json.dump({"찾은날": "2026-12-20"}, f)
+            get, asked = self.go((45, 24), "202401")
+            for day, n in ((25, 1), (25, 1), (26, 2)):
+                S.run(out=d, key="K", get=get, today=dt.date(2026, 12, day), log=lambda *a: None)
+                self.assertEqual(asked.count(45), n)
 
 
 class TKosisPicked(unittest.TestCase):

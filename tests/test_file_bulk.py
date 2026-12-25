@@ -303,6 +303,43 @@ class TRefetch(unittest.TestCase):
             self.assertEqual(go(get, "2026-12-14")["이번에 본 것"], 1)
             self.assertEqual(FB.load_state(os.path.join(out, "_state.csv"))["1001"]["비고"], "")
 
+    def test_new_version_cut_keeps_old_one(self):
+        """2026-12-26: 새 판을 받다 끊겨도 앞 판이 있으면 '성공'. 기준일은 앞 판 날짜, 하루 뒤 다시 받는다."""
+        def broken(url, timeout=0):
+            if "/1001/" in url:
+                raise OSError("Remote end closed connection without response")
+            return get(url)
+        new = [dict(r, **({"목록 수정일": "2026-12-05"} if "/1001/" in r["목록 URL"] else {})) for r in LIST]
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "data")
+            go = lambda g, rows, day: FB.run(out, os.path.join(d, "raw" + day), "K", get=g, post=post, rows=rows, today=day, log=lambda *a: None, delay=0)
+            state = lambda: FB.load_state(os.path.join(out, "_state.csv"))["1001"]
+            date = lambda s: {x["폴더"]: x["기준일"] for x in s["자료"]}["1001"]
+            before = go(get, LIST, "2026-12-01")
+            s = go(broken, new, "2026-12-10")
+            self.assertEqual((s["받은 자료"], s["실패"], date(s)), (before["받은 자료"], 0, "2026-10-01"))
+            self.assertEqual((state()["건수"], state()["비고"][:len(FB.OLD) + 10]), ("2", FB.OLD + "2026-10-01"))
+            self.assertEqual(go(broken, new, "2026-12-10")["이번에 본 것"], 0)      # 같은 날에는 다시 안 함
+            s = go(get, new, "2026-12-11")
+            self.assertEqual((s["이번에 본 것"], date(s), state()["비고"]), (1, "2026-12-05", ""))
+
+    def test_stops_when_portal_unreachable(self):
+        """2026-12-26: 포털에 안 닿는 실행기면 다섯 건에서 그만두고 저장한다. 드문드문 실패하면 끝까지 간다."""
+        rows = [{"목록명": f"어느시_박물관 유물 {i}", "목록유형": "FILE", "기관명": "어느시", "분류체계": "문화관광", "데이터 확장자": "CSV",
+                 "목록 수정일": "2026-10-01", "목록 URL": f"https://www.data.go.kr/data/{2000 + i}/fileData.do"} for i in range(12)]
+
+        def dead(ok):
+            def g(url, timeout=0):
+                if int(url.split("/data/")[1][:4]) % 4 == 0 and ok:
+                    return b"<html></html>"
+                raise OSError("<urlopen error timed out>")
+            return g
+        for ok, seen in ((False, FB.STALL_STOP), (True, 12)):
+            with tempfile.TemporaryDirectory() as d:
+                s = FB.run(os.path.join(d, "data"), os.path.join(d, "raw"), "K", get=dead(ok), post=post, rows=rows, today="2026-12-01", log=lambda *a: None, delay=0)
+                self.assertEqual((s["이번에 본 것"], s["남은 것"]), (seen, 12 - seen))
+                self.assertTrue(os.path.exists(os.path.join(d, "data", "_state.csv")))
+
 
 class TExtra(unittest.TestCase):
     def test_add_extra(self):

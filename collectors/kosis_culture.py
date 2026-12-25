@@ -104,6 +104,29 @@ PRD_CODE = {"년": "Y", "반기": "H", "분기": "Q", "월": "M", "일": "D", "�
 # 최근 10개로는 모자란 표: 월 단위 인구감소지역 생활인구(2024.01~, 연령별이 한 달 856줄이라 45개월까지 4만 셀 안). 2026-12-25
 LONG = {"DT_1YL12001E": 45, "DT_1YL12002E": 45}
 LONG_MARK = "긴 기간 표"
+SPAN = 10   # 한꺼번에 못 받는 긴 표를 나눠 물을 때 한 번에 묻는 달 수
+
+
+def month_spans(first, last, size=SPAN):
+    """'2024.01', '2026.06' → [('202401', '202410'), …]. 달로 읽을 수 없으면 빈 목록"""
+    m = [re.fullmatch(r"(\d{4})\D?(\d{2})", str(x or "").strip()) for x in (first, last)]
+    if not all(m):
+        return []
+    a, b = (int(x[1]) * 12 + int(x[2]) - 1 for x in m)
+    ym = lambda n: f"{n // 12}{n % 12 + 1:02d}"  # noqa: E731
+    return [(ym(i), ym(min(i + size - 1, b))) for i in range(a, b + 1, size)]
+
+
+def fetch_spans(get, key, base, spans):
+    """기간을 나눠 모두 받는다. (줄들, 안 된 까닭). 하나라도 안 되면 빈 줄 — 가운데 달이 빠진 표를 온전한 것처럼 두지 않게"""
+    rows = []
+    for a, b in spans:
+        d = call(get, "Param/statisticsParameterData.do", key, **base, startPrdDe=a, endPrdDe=b)
+        if not isinstance(d, list):
+            return [], f"{a}~{b} {d.get('err')}:{d.get('errMsg', '')}"[:120]
+        rows += d
+        time.sleep(0.3)
+    return rows, ""
 
 
 def fetch_table(get, key, org, tbl, log=print):
@@ -118,20 +141,35 @@ def fetch_table(get, key, org, tbl, log=print):
     depth = max([int(x.get("OBJ_ID_SN") or 0) for x in itm] or [0])
     last = ""
     more = [LONG[tbl], 24] if tbl in LONG else []
-    mark = f", {LONG_MARK}" if more else ""
+    why = []   # 긴 기간이 거절된 까닭. 2026-12-26: 까닭 없이 '긴 기간 표'로만 적혀, 열 달치만 받은 연령별 표를 30일 동안 다시 안 물었다
+    span = f"{prd[0].get('STRT_PRD_DE', '')}~{prd[0].get('END_PRD_DE', '')}"
     for n in (*more, 10, 3, 1):
-        q = {"orgId": org, "tblId": tbl, "itmId": "ALL", "prdSe": code, "newEstPrdCnt": n}
+        q = {"orgId": org, "tblId": tbl, "itmId": "ALL", "prdSe": code}
         q.update({f"objL{i}": "ALL" for i in range(1, depth + 1)})
-        d = call(get, "Param/statisticsParameterData.do", key, **q)
+        if more and n == SPAN:   # 한꺼번에는 다 거절됨 → 열 달씩 나눠 묻는다
+            spans = month_spans(prd[0].get("STRT_PRD_DE"), prd[0].get("END_PRD_DE"))
+            rows, bad = fetch_spans(get, key, q, spans) if spans else ([], "기간을 못 읽음")
+            if rows:
+                return rows, f"주기 {se}({code}), {len(spans)}번에 나눠 받음, 분류 {depth}단, {span}, {LONG_MARK}"
+            why.append(f"나눠 받기 {bad or '빈 표'}")
+        d = call(get, "Param/statisticsParameterData.do", key, **q, newEstPrdCnt=n)
         if isinstance(d, list):
-            return d, f"주기 {se}({code}), 최근 {n}개, 분류 {depth}단, {prd[0].get('STRT_PRD_DE', '')}~{prd[0].get('END_PRD_DE', '')}{mark}"
+            tail = f", {LONG_MARK}" if n in more else f", 긴 기간 못 받음({' / '.join(why)})" if more else ""
+            return d, f"주기 {se}({code}), 최근 {n}개, 분류 {depth}단, {span}{tail}"
         last = f"{d.get('err')}:{d.get('errMsg', '')}"[:120]
+        if n in more:
+            why.append(f"{n}개 {last[:40]}")
         if str(d.get("err")) != "31" and n not in more:   # 31 = 4만 셀 넘음 → 시점 수 줄여 다시. 긴 기간은 다른 까닭으로 안 돼도 10개로 다시
             break
     return [], f"주기 {se}({code}), 분류 {depth}단 → {last}"
 
 
 KEEP = ["PRD_DE", "PRD_SE", "C1", "C1_NM", "C2", "C2_NM", "C3", "C3_NM", "C4", "C4_NM", "ITM_ID", "ITM_NM", "UNIT_NM", "DT", "LST_CHN_DE"]
+
+
+def whole(note):
+    """긴 기간으로 받은 표인가. 12-25 에 열 달치만 받고도 '긴 기간 표'라고 적은 줄은 아니다."""
+    return LONG_MARK in note and "최근 10개" not in note
 
 
 def load(p):
@@ -192,7 +230,7 @@ def run(out=OUT, key=None, get=http_get, minutes=60, today=None, log=print, refi
         k = (t["기관코드"], t["표ID"])
         s = state.get(k)
         if s and s.get("받은날") and (today - dt.date.fromisoformat(s["받은날"])).days < refind_days \
-                and (k[1] not in LONG or LONG_MARK in (s.get("비고") or "")):  # 다시 받을 때 아님(긴 기간으로 아직 안 물은 표는 바로 다시)
+                and (k[1] not in LONG or s["받은날"] == today.isoformat() or whole(s.get("비고") or "")):  # 다시 받을 때 아님(긴 기간으로 아직 못 받은 표는 하루 한 번 다시)
             continue
         if time.time() - t0 > minutes * 60:
             break
