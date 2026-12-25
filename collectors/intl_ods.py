@@ -178,7 +178,7 @@ def catalog(base, get=http, wait=5):
 
 def clean_csv(raw):
     text = raw.decode("utf-8-sig", "replace")
-    r = csv.reader(io.StringIO(text))
+    r = csv.reader(io.StringIO(text.replace("\r\n", "\n").replace("\r", "\n")))   # 옛 맥 줄바꿈(\r)이 든 캐나다 자료가 "new-line character" 오류로 모두 실패했다(2026-12-25)
     try:
         header = next(r)
     except StopIteration:
