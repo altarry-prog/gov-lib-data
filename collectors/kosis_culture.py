@@ -3,6 +3,7 @@
 원천: KOSIS 공유서비스 오픈API(https://kosis.kr/openapi/). 키 KOSIS_KEY(환경변수, 기록에서 가림).
 1) 통계표 찾기: statisticsSearch(문화 낱말마다) → data/kosis/tables.csv
 2) 값 받기: statisticsParameterData(itmId=ALL, 분류 ALL, 최근 10개 시점) → data/kosis/tables/<기관>_<표>.csv
+3) 골라 넣는 표: 문화 낱말은 없지만 도서관이 찾아갈 사람 수를 보는 시군구 표(FIXED, REGION).
 이미 받은 표는 30일 안에는 다시 받지 않는다(data/kosis/_state.csv). 시간이 다 되면 멈추고 다음 실행이 이어 받는다.
 """
 import argparse, csv, datetime as dt, json, os, re, time, urllib.parse, urllib.request  # noqa: E401
@@ -25,6 +26,40 @@ WORDS = ["문화기반시설", "공공도서관", "작은도서관", "도서관"
          "생활인구", "체류인구", "인구감소지역"]   # 2026-12-01 H24: 디지털 포용·AI 이용 수치 대조용   # 2026-12-01: 지방재정365가 막혀 시군구 재정은 KOSIS 로
 NOT = re.compile(r"관광숙박업 종사자 임금|사업체노동")  # 문화 아닌 것이 섞이면 여기에 더함
 TITLE = re.compile(r"평생학습|문화누리|이용권|지역문화|문화예술교육|디지털|정보격차|인터넷|생성형|인공지능|AI|기능별|분야별 세출|세출결산|재정자립도|재정자주도|문화|예술|도서관|독서|도서|출판|박물관|미술관|공연|관광|체육|스포츠|여가|문화재|국가유산|유산|콘텐츠|영화|음악|게임|축제|평생교육|예술인|생활문화|미술|문학|공예|디자인|만화|웹툰|애니메이션|캐릭터|방송|저작권|무용|연극|국악|전통|학예|사서|종사자|일자리|국어|언어|종교|기록|장래인구|추계인구|1인\s?가구|고령자|외국인주민|다문화|생활인구|체류인구|인구감소")  # 표 이름에 있어야 함
+
+
+# 2026-12-25 도서관이 찾아갈 사람 수(장애인·홀몸 노인·아기·학생·통근자·외국인)의 시군구 표. 문화 낱말이 없어 위 규칙으로는 빠진다.
+# 표 번호를 아는 것은 그대로 더한다: 시군구별 등록장애인(수집-요청 12-12).
+FIXED = [{"기관코드": "117", "기관": "보건복지부", "표ID": "DT_11761_N009", "표이름": "시군구별,장애정도별,성별 등록장애인수", "통계명": "", "주제": "", "찾은 낱말": "골라 넣음"}]
+# 표 번호를 모르는 것은 e-지방지표(기관 101)의 지표 이름으로 찾아, 그 지표의 표만 더한다(지역마다 따로 낸 같은 이름의 표 수백 개가 섞이지 않게).
+# 이름은 KOSIS 의 e-지방지표 목록(https://kosis.kr/visual/eRegionIndex/index.do, 2026-12-25 봄)에 적힌 그대로다.
+REGION = ["등록장애인수", "독거노인가구비율", "출생아수", "유아 천명당 보육시설수", "유치원 원아수", "초등학교 학생수", "인구 천명당 사설학원수",
+          "거주지내 통근 취업자", "타지역 통근 취업자", "인구 천명당 외국인수", "다문화 혼인건수", "국민 기초생활보장 수급자수", "사회적 관계망", "재정자주도"]
+REGION_ORG, REGION_STAT = "101", "e-지방지표"
+
+
+def is_region(name, title, stat):
+    """e-지방지표의 그 지표 표인가. 표 이름은 '지표 이름(시도/시/군/구)' 꼴이라 괄호 앞을 띄어쓰기 없이 맞춰 본다."""
+    return stat == REGION_STAT and re.sub(r"\s", "", re.split(r"[(:]", title or "")[0]) == re.sub(r"\s", "", name)
+
+
+def find_region(get, key, names, log=print):
+    out = {}
+    for w in names:
+        d = call(get, "statisticsSearch.do", key, searchNm=w, orgId=REGION_ORG, resultCount=500, startCount=1)
+        if isinstance(d, dict):
+            log("찾기 실패", w, d.get("errMsg", ""))
+            continue
+        for r in d:
+            if r.get("ORG_ID") == REGION_ORG and r.get("TBL_ID") and is_region(w, r.get("TBL_NM"), r.get("STAT_NM")):
+                out[r["TBL_ID"]] = {"기관코드": REGION_ORG, "기관": r.get("ORG_NM", ""), "표ID": r["TBL_ID"], "표이름": r["TBL_NM"],
+                                    "통계명": r["STAT_NM"], "주제": r.get("MT_ATITLE", ""), "찾은 낱말": w}
+        time.sleep(0.3)
+    return list(out.values())
+
+
+def region_left(tables):
+    return [w for w in REGION if not any(is_region(w, t.get("표이름"), t.get("통계명")) for t in tables)]
 
 
 def http_get(u, timeout=90):
@@ -139,6 +174,16 @@ def run(out=OUT, key=None, get=http_get, minutes=60, today=None, log=print, refi
                 tables += add
                 save(tp, tables, cols)
                 log(f"  새 낱말로 표 {len(add)}개 더함")
+    have = {(t["기관코드"], t["표ID"]) for t in tables}   # 골라 넣는 표: 아직 없는 것만 묻고, 못 찾은 지표는 다음 실행에 다시 찾는다
+    add = [dict(t) for t in FIXED if (t["기관코드"], t["표ID"]) not in have]
+    add += [t for t in find_region(get, key, region_left(tables), log=log) if (t["기관코드"], t["표ID"]) not in have]
+    if add:
+        tables += add
+        save(tp, tables, cols)
+        log(f"  골라 넣은 표 {len(add)}개 더함")
+    missing = region_left(tables)
+    if missing:
+        log("::warning::못 찾은 e-지방지표:", ", ".join(missing))
     sp = os.path.join(out, "_state.csv")
     state = {(r["기관코드"], r["표ID"]): r for r in load(sp)}
     t0 = time.time()
@@ -163,7 +208,8 @@ def run(out=OUT, key=None, get=http_get, minutes=60, today=None, log=print, refi
     meta = {"자료": "KOSIS 문화 분야 통계표(찾은 낱말: " + ", ".join(WORDS) + ")", "원천": "https://kosis.kr/openapi/",
             "호출": [BASE + "statisticsSearch.do", BASE + "Param/statisticsParameterData.do"], "수집일": today.isoformat(),
             "기준일": "표마다 최근 10개 시점(셀이 많으면 3·1개, 인구감소지역 생활인구는 45개월까지)", "이용조건": "KOSIS 공유서비스 이용약관(출처: 통계청 KOSIS, 작성기관 표시)",
-            "상태": "일부" if left else "성공", "통계표": len(tables), "받은 표": ok, "실패 표": len(state) - ok, "남은 표": left, "이번에 받은 표": done_now}
+            "골라 넣은 표": [t["표이름"] for t in tables if t.get("찾은 낱말") in ["골라 넣음", *REGION]], "못 찾은 e-지방지표": missing,
+            "상태": "일부" if left or missing else "성공", "통계표": len(tables), "받은 표": ok, "실패 표": len(state) - ok, "남은 표": left, "이번에 받은 표": done_now}
     json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     log(f"KOSIS 표 {len(tables)} 중 받음 {ok}, 실패 {len(state) - ok}, 남음 {left}")
     return meta
