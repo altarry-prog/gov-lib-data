@@ -67,6 +67,7 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
           git add data/codes data/unified data/facility_space data/library_facility catalog/culture_map.csv catalog/culture_map_matrix.csv catalog/culture_map.md catalog/all_index.json catalog/coverage.md
           git add catalog/candidates_status.csv 2>/dev/null || true   # 후보 ↔ 색인 대조표(2026-12-23 H45)
+          git add catalog/index_columns.csv 2>/dev/null || true   # 자료마다 칸 이름·꼬리표(2026-12-25, 색인 화면의 칸 이름 찾기)
           git add docs/index_data.json docs/changes.json 2>/dev/null || true
           git add catalog/license_check.csv catalog/license_check.md catalog/license_portal.json data/facility_link data/indicators 2>/dev/null || true
           git add -A data 2>/dev/null || true   # 비공개로 옮겨 뺀 파일(지움)과 meta 의 옮긴 곳

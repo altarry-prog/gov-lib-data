@@ -13,6 +13,8 @@
                                     meta 에 자료 이름·원천·이용조건이 없거나 글자가 아니면 catalog/meta_fill.json 으로 채움(2026-12-17)
                                     2026-12-23(H45): 공간 단위·연도 범위·코드 붙은 줄·비공개로 옮김 칸과 기준일 규칙은 collectors/index_cols.py
                                     자기 meta.json 이 있는 폴더라도 하위 폴더에 meta.json 이 있으면(data/research/<기관>) 하위도 한 줄씩
+                                    2026-12-25: 칸 수·꼬리표·자료 연도·시군구 수·부천·같은 자료·살펴볼 것 칸은 collectors/index_more.py
+- catalog/index_columns.csv       : 자료마다 칸 이름 목록과 꼬리표(규칙 catalog/tag_rules.json)
 - catalog/candidates_status.csv   : 후보(catalog/candidates.json) ↔ 색인 대조표(받음·0줄·못 받음·후보만)
 - catalog/coverage.md             : 분야 × 자료 수·성공·시군구 자료 여부(분야 지도 채움 정도)
 """
@@ -27,6 +29,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import private_move as P  # noqa: E402  비공개로 옮길 자료 판정(H27)
 import index_cols as X  # noqa: E402  색인 칸 넓히기·후보 대조표(H45)
+import index_more as M  # noqa: E402  꼬리표·살펴볼 것·든 지역(2026-12-25)
 import research as R  # noqa: E402  분야 낱말
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -323,7 +326,8 @@ def keep_out(repo, folder, meta, private, conf):
 NOT_REGION = ("(지역 이름 아님)", "(뺀 줄)")
 
 
-def gather(sources, codes, today, refresh=None, now=None, fill=None, root=ROOT):
+def gather(sources, codes, today, refresh=None, now=None, fill=None, root=ROOT, spots=None):
+    """spots(목록)를 주면 색인 줄마다 (줄, meta, 폴더 길, 열지 않을 비공개 자료인가)를 담는다(index_more 가 씀)."""
     long, index, unmatched, work, coded, hidden = [], [], {}, [], {}, {}
     fill = load_fill() if fill is None else fill
     refresh = refresh if refresh is not None else {"규칙": [], "cron": {}}
@@ -369,6 +373,8 @@ def gather(sources, codes, today, refresh=None, now=None, fill=None, root=ROOT):
                           "갱신 주기": grade, "다음 갱신": nxt, "공간 단위": "", "연도 범위": fl.get("연도 범위") or X.year_range(m, title, basis_ix, cols, d),
                           "코드 붙은 줄": 0, "비공개로 옮김": X.is_private(m, folder, conf)})
             work.append((index[-1], m, cols, fl.get("공간 단위", ""), name))
+            if spots is not None:
+                spots.append((index[-1], m, d, repo == "gov-lib-data" and keep_out(repo, folder, m, private, conf)))
             if not has_bs or name == "population" or in_bundle:
                 continue
             if re.search(r"제\s*[34]\s*유형|변경\s*금지", str(lic or "")):   # 2026-12-07 H27: 변경금지 자료는 합친 표(2차 저작물)에 넣지 않는다
@@ -456,7 +462,8 @@ def run(root=ROOT, others=(), today=None, log=print, now=None):
     codes = Codes(code_rows)
     sources = [("gov-lib-data", os.path.join(root, "data")), ("gov-lib-data", os.path.join(root, "data", "dg"))] + [(n, os.path.join(p, "data")) for n, p in others]
     refresh = load_refresh(os.path.join(root, "catalog", "refresh_rules.json"), os.path.join(root, ".github", "workflows"))
-    long, index, unmatched = gather(sources, codes, today, refresh, now, load_fill(os.path.join(root, "catalog", "meta_fill.json")), root)
+    spots = []
+    long, index, unmatched = gather(sources, codes, today, refresh, now, load_fill(os.path.join(root, "catalog", "meta_fill.json")), root, spots)
     pop = population_long(root, codes)
     for r in index:   # 인구는 넓은 표라 따로 넣으므로 줄 수도 따로 센다
         if (r["저장소"], r["폴더"]) == ("gov-lib-data", "data/population"):
@@ -467,6 +474,12 @@ def run(root=ROOT, others=(), today=None, log=print, now=None):
     write_csv(os.path.join(root, "data", "unified", "unmatched.csv"),
               [{"시도": a, "시군구": b, "줄 수": n} for (a, b), n in sorted(unmatched.items(), key=lambda x: -x[1])], ["시도", "시군구", "줄 수"])
     os.makedirs(os.path.join(root, "catalog"), exist_ok=True)
+    try:
+        M.enrich(root, spots, codes, norm_sido, norm_sgg, now, log=log)
+    except Exception as e:  # noqa: BLE001  넓히기가 안 돼도 색인은 앞서처럼 나온다
+        log(f"::warning::색인 넓히기 실패: {type(e).__name__} {e}")
+        for r in index:
+            r.update({c: r[c] if isinstance(r.get(c), (str, int)) else "" for c in M.CELLS})
     with open(os.path.join(root, "catalog", "all_index.json"), "w", encoding="utf-8") as f:
         json.dump({"갱신": today, "자료 수": len(index), "자료": index}, f, ensure_ascii=False, indent=1)
     cand = X.write_candidates(root, index)

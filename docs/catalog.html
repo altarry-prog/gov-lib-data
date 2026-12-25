@@ -42,6 +42,11 @@ input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible,su
 details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:8px}
 summary{cursor:pointer;font-size:14px}details ul{margin:8px 0 4px;padding-left:18px;font-size:13px}
 .up{color:var(--ok)}.down{color:var(--bad)}
+.f2{margin-top:10px}@media (min-width:721px){.f2{grid-template-columns:1fr 1fr 2fr}}.chks{display:flex;flex-wrap:wrap;gap:0 18px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.tags button{padding:4px 10px;border-radius:14px}.tags button[aria-pressed=true]{background:var(--run);border-color:var(--run);color:var(--card)}.tags button small{opacity:.7}
+.tg{color:var(--mute)}.see{color:var(--warn)}td .cb{font-size:12px;padding:0;border:0;background:none;color:var(--run);text-decoration:underline}
+.cols{font-size:12px;color:var(--mute);margin-top:4px;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -60,13 +65,24 @@ summary{cursor:pointer;font-size:14px}details ul{margin:8px 0 4px;padding-left:1
   <div><label for="fRepo">저장소</label><select id="fRepo"><option value="">전체</option></select></div>
   <div><label for="fState">상태</label><select id="fState"><option value="">전체</option></select></div>
 </div>
+<div class="filters f2">
+  <div><label for="fYear">자료 연도</label><select id="fYear"><option value="">전체</option></select></div>
+  <div><label for="fArea">든 지역</label><select id="fArea"><option value="">전체</option><option value="bc">부천이 든 자료</option><option value="bct">부천 글자라도 든 자료</option><option value="100">시군구 100곳 이상</option><option value="10">시군구 10곳 이상</option></select></div>
+  <div class="q"><label for="qc">칸 이름 검색</label><input type="search" id="qc" placeholder="예: 대출권수, 열람석, 휴관일" autocomplete="off"></div>
+</div>
+<details id="tagbox"><summary>칸으로 찾기 <span class="tag" id="tagsel">ISBN·대출 권수·달마다처럼 표에 든 칸으로 고릅니다</span></summary>
+<div class="tags" id="tags"></div><p class="tag">여러 개를 누르면 모두 든 자료만 나옵니다. 칸 이름으로 단 것이라 값이 비어 있을 수 있습니다.</p></details>
+<div class="chks">
 <label class="chk" for="fSgg"><input type="checkbox" id="fSgg"> 시군구 단위 자료만</label>
+<label class="chk" for="fUse"><input type="checkbox" id="fUse"> 바로 쓰기 어려운 자료 빼기</label>
+<label class="chk" for="fOne"><input type="checkbox" id="fOne"> 겹친 자료는 하나만</label>
+</div>
 <p class="tag" id="count" role="status" aria-live="polite"></p>
 <div class="wrap"><table>
 <thead><tr><th scope="col">자료</th><th scope="col">분야</th><th scope="col">상태</th><th scope="col">건수</th><th scope="col">수집일 · 갱신</th><th scope="col">이용조건</th></tr></thead>
 <tbody id="rows"></tbody></table></div>
 <div class="row"><button id="more" hidden>100건 더 보기</button></div>
-<p class="note" style="margin-top:24px">분야는 자료 이름으로 자동 분류한 것이라 "(미분류)"가 많습니다. 분야로 안 나오면 이름으로 검색하세요. 비공개로 옮긴 자료는 폴더에 meta.json 만 있습니다.</p>
+<p class="note" style="margin-top:24px">분야는 자료 이름으로 자동 분류한 것이라 "(미분류)"가 많습니다. 분야로 안 나오면 이름으로 검색하세요. 비공개로 옮긴 자료는 폴더에 meta.json 만 있습니다. "바로 쓰기 어려운 자료"는 받지 못함·0줄·빈 파일·표로 못 풂·정리본 비공개·글자 깨짐·칸 하나입니다. 자료 연도는 표의 기준일·연도 칸에서 읽고, 없으면 원천이 파일을 고친 해나 받은 해로 어림합니다. 칸마다의 뜻은 <a href="https://github.com/altarry-prog/gov-lib-data/blob/main/docs/%EC%83%89%EC%9D%B8-%EC%B9%B8-%EC%84%A4%EB%AA%85.md">색인 칸 설명</a>에 있습니다.</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -74,25 +90,64 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const safeUrl=u=>/^https?:\/\//.test(u||"")?u:"";
 const fmt=n=>n===""||n==null?"":Number(n).toLocaleString("ko-KR");
 const HID=new Set(["culture-files","culture-standard"]);   // 비공개 저장소(2026-12-25): 이름 링크는 주인만 열리고, 누구나 볼 것은 원천 링크
-let DATA=[],shown=100;
+const HARD=["받지 못함","0줄","빈 파일","표로 못 풂","정리본 비공개","글자 깨짐","칸 하나"];   // '살펴볼 것' 가운데 바로 쓰기 어려운 것
+const parts=v=>String(v||"").split(" / ").filter(Boolean);
+let DATA=[],shown=100,PICK=new Set(),COLS=null,colsLoading=null;
+const where=r=>String(r["폴더"]).replace(/^dg\//,"data/dg/");   // 색인의 dg/… 는 저장소의 data/dg/…
+const key=r=>r["저장소"]+"/"+r["폴더"];
 async function j(u){const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new Error(r.status+" "+u);return r.json()}
 function fill(sel,vals){for(const v of vals){const o=document.createElement("option");o.value=v;o.textContent=v;sel.appendChild(o)}}
+// 칸 이름 목록(1MB 남짓)은 칸 이름으로 찾거나 '칸 보기'를 누를 때만 읽는다. 누리집은 docs 만 열리므로 저장소에서 바로 읽는다
+const COLS_URL=location.hostname.endsWith("github.io")?"https://raw.githubusercontent.com/altarry-prog/gov-lib-data/main/catalog/index_columns.csv":"../catalog/index_columns.csv";
+function csvRows(t){const out=[];let row=[],v="",q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];
+    if(q){if(c==='"'){if(t[i+1]==='"'){v+='"';i++}else q=false}else v+=c}
+    else if(c==='"')q=true;else if(c===","){row.push(v);v=""}
+    else if(c==="\n"){row.push(v);out.push(row);row=[];v=""}else if(c!=="\r")v+=c}
+  if(v||row.length){row.push(v);out.push(row)}return out}
+function needCols(){
+  if(COLS)return Promise.resolve(COLS);
+  colsLoading=colsLoading||fetch(COLS_URL).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(t=>{
+    const m=new Map();for(const r of csvRows(t.replace(/^\uFEFF/,"")).slice(1))m.set(r[0]+"/"+r[1],r[4]||"");return COLS=m}).catch(e=>{colsLoading=null;throw e});
+  return colsLoading;
+}
 function match(){
   const q=$("q").value.trim().toLowerCase().split(/\s+/).filter(Boolean),f=$("fField").value,rp=$("fRepo").value,st=$("fState").value,sg=$("fSgg").checked;
-  return DATA.filter(r=>(!rp||r["저장소"]===rp)&&(!st||r["상태"]===st)&&(!sg||r["시군구 자료"]==="있음")&&(!f||(r["분야"]||"").split(" / ").includes(f))
+  const yr=Number($("fYear").value),ar=$("fArea").value,use=$("fUse").checked,one=$("fOne").checked,qc=COLS?$("qc").value.trim().toLowerCase().split(/\s+/).filter(Boolean):[];
+  return DATA.filter(r=>(!rp||r["저장소"]===rp)&&(!st||r["상태"]===st)&&(!sg||r["시군구 수"]>0||r["공간 단위"]==="시군구"||(r["비공개로 옮김"]&&r["시군구 자료"]==="있음"))
+    &&(!yr||r["자료 연도"]>=yr)&&(!ar||(ar==="bct"?!!r["부천"]:ar==="bc"?!!r["부천"]&&r["부천"]!=="본문 글자":r["시군구 수"]>=Number(ar)))
+    &&(!use||!parts(r["살펴볼 것"]).some(x=>HARD.some(h=>x.startsWith(h))))&&(!one||!r["같은 자료"]||r["같은 자료"]===key(r))
+    &&[...PICK].every(t=>parts(r["꼬리표"]).includes(t))&&(!qc.length||(c=>qc.every(w=>c.includes(w)))((COLS.get(key(r))||"").replace(/ (?!\|)/g,"").toLowerCase()))&&(!f||(r["분야"]||"").split(" / ").includes(f))
     &&q.every(w=>(r["자료"]+" "+r["폴더"]).toLowerCase().includes(w)));
 }
 function draw(){
-  const m=match();$("count").textContent=`${m.length.toLocaleString("ko-KR")}묶음 찾음 (전체 ${DATA.length.toLocaleString("ko-KR")}묶음)`;
+  const m=match();$("tagsel").textContent=PICK.size?"고름: "+[...PICK].join(", "):"ISBN·대출 권수·달마다처럼 표에 든 칸으로 고릅니다";
+  $("count").textContent=`${m.length.toLocaleString("ko-KR")}묶음 찾음 (전체 ${DATA.length.toLocaleString("ko-KR")}묶음)`;
   $("rows").innerHTML=m.slice(0,shown).map(r=>{
-    const folder=`https://github.com/altarry-prog/${encodeURIComponent(r["저장소"])}/tree/main/${r["폴더"].split("/").map(encodeURIComponent).join("/")}`;
+    const folder=`https://github.com/altarry-prog/${encodeURIComponent(r["저장소"])}/tree/main/${where(r).split("/").map(encodeURIComponent).join("/")}`;
     const src=safeUrl((String(r["원천"]||"").match(/https?:\/\/[^\s)]+/)||[""])[0]);
-    return `<tr><td><a href="${esc(folder)}">${esc(r["자료"])}</a><br><small>${esc(r["저장소"])} · ${esc(r["폴더"])}${r["공간 단위"]&&r["공간 단위"]!=="미확인"?" · "+esc(r["공간 단위"]):""}${r["연도 범위"]?" · "+esc(r["연도 범위"])+"년":""}${r["비공개로 옮김"]||HID.has(r["저장소"])?" · 본문 비공개":""}${src?` · <a href="${esc(src)}" rel="noopener">원천</a>`:""}</small></td>`
+    return `<tr><td><a href="${esc(folder)}">${esc(r["자료"])}</a><br><small>${esc(r["저장소"])} · ${esc(r["폴더"])}${r["공간 단위"]&&r["공간 단위"]!=="미확인"?" · "+esc(r["공간 단위"]):""}${r["연도 범위"]?" · "+esc(r["연도 범위"])+"년":""}${r["비공개로 옮김"]||HID.has(r["저장소"])?" · 본문 비공개":""}${src?` · <a href="${esc(src)}" rel="noopener">원천</a>`:""}${more(r)}</small></td>`
       +`<td>${esc(r["분야"])}</td><td>${esc(r["상태"])}</td><td class="n">${esc(fmt(r["건수"]))}</td><td>${esc(r["수집일"])}<br><small>${r["기준일"]?"기준 "+esc(r["기준일"]):""}${r["갱신 주기"]?`<br>${esc(r["갱신 주기"])}${r["다음 갱신"]?" · 다음 "+esc(r["다음 갱신"]):""}`:""}</small></td><td><small>${esc(r["이용조건"])}</small></td></tr>`}).join("")
     ||`<tr><td colspan="6">맞는 자료가 없습니다. 검색어를 줄이거나 분야를 "전체"로 바꿔 보세요.</td></tr>`;
   $("more").hidden=m.length<=shown;
 }
-function item(x){const u=`https://github.com/altarry-prog/${encodeURIComponent(x["저장소"])}/tree/main/${String(x["폴더"]).split("/").map(encodeURIComponent).join("/")}`;return `<a href="${esc(u)}">${esc(x["자료"])}</a>`}
+function more(r){   // 꼬리표·든 지역·살펴볼 것 한 줄씩
+  const rough=["원천 수정일","수집 시점"].includes(r["연도 근거"]);
+  const a=[r["자료 연도"]?`${r["자료 연도"]}년 자료(${rough?"어림: ":""}${r["연도 근거"]})`:"",r["꼬리표"]?parts(r["꼬리표"]).join(" · "):"",r["시군구 수"]?`시군구 ${fmt(r["시군구 수"])}곳`:"",r["부천"]?(r["부천"]==="시군구 표"?"부천 있음":r["부천"]==="이름"?"부천 자료":"본문에 '부천' 글자"):""].filter(Boolean);
+  const twin=r["같은 자료"]&&r["같은 자료"]!==key(r)?` · 같은 자료 ${esc(r["같은 자료"])}`:"";
+  return (a.length||r["칸 수"]?`<br><span class="tg">${esc(a.join(" · "))}</span>${r["칸 수"]?` <button type="button" class="cb" data-k="${esc(key(r))}" aria-expanded="false">칸 ${esc(fmt(r["칸 수"]))}개 보기</button>`:""}`:"")
+    +(r["살펴볼 것"]?`<br><span class="see">살펴볼 것: ${esc(parts(r["살펴볼 것"]).join(" · "))}${twin}</span>`:"");
+}
+async function showCols(b){
+  const old=b.parentNode.querySelector(".cols");if(old){old.remove();b.setAttribute("aria-expanded","false");return}
+  const d=document.createElement("div");d.className="cols";d.textContent="읽는 중…";b.after(d);b.setAttribute("aria-expanded","true");
+  try{d.textContent=(await needCols()).get(b.dataset.k)||"칸 이름은 이용조건 때문에 싣지 않았거나, 머리글 자리에 값이 있어 뺐습니다."}catch(e){d.textContent="칸 이름을 읽지 못했습니다. 잠시 뒤 다시 눌러 주세요."}
+}
+function drawTags(){
+  const m=new Map();for(const r of DATA)for(const t of parts(r["꼬리표"]))m.set(t,(m.get(t)||0)+1);
+  $("tags").innerHTML=[...m].sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<button type="button" aria-pressed="${PICK.has(t)}" data-t="${esc(t)}">${esc(t)} <small>${fmt(n)}</small></button>`).join("");
+}
+function item(x){const u=`https://github.com/altarry-prog/${encodeURIComponent(x["저장소"])}/tree/main/${where(x).split("/").map(encodeURIComponent).join("/")}`;return `<a href="${esc(u)}">${esc(x["자료"])}</a>`}
 function drawChanges(c){
   const h=(c&&c["기록"]||[]).filter(e=>!e["처음"]).slice(0,8);
   if(!h.length){$("changes").innerHTML='<p class="tag">아직 기록이 없습니다. 다음 정리(unify) 실행부터 바뀐 것이 여기에 쌓입니다.</p>';return}
@@ -110,11 +165,17 @@ async function load(){
     const d=await j("index_data.json");DATA=d["줄"].map(r=>Object.fromEntries(d["칸"].map((c,i)=>[c,r[i]])));
     $("stamp").textContent=`색인 갱신 ${d["갱신"]} · 자료 ${d["자료 수"].toLocaleString("ko-KR")}묶음`;
     const cnt=k=>{const m=new Map();for(const r of DATA)for(const v of (k==="분야"?(r[k]||"").split(" / "):[r[k]]))if(v)m.set(v,(m.get(v)||0)+1);return [...m].sort((a,b)=>b[1]-a[1]).map(x=>x[0])};
-    fill($("fField"),cnt("분야"));fill($("fRepo"),cnt("저장소"));fill($("fState"),cnt("상태"));draw();
+    fill($("fField"),cnt("분야"));fill($("fRepo"),cnt("저장소"));fill($("fState"),cnt("상태"));
+    const top=Math.min(new Date().getFullYear(),Math.max(0,...DATA.map(r=>Number(r["자료 연도"])||0)));
+    for(let y=top;y>top-8&&y>0;y--){const o=document.createElement("option");o.value=y;o.textContent=`${y}년 이후`;$("fYear").appendChild(o)}
+    drawTags();draw();
   }catch(e){$("stamp").textContent="색인을 읽지 못했습니다. 잠시 뒤 새로 고쳐 주세요. ("+e.message+")"}
   try{drawChanges(await j("changes.json"))}catch(e){drawChanges(null)}
 }
-for(const id of ["q","fField","fRepo","fState","fSgg"])$(id).addEventListener("input",()=>{shown=100;draw()});
+for(const id of ["q","fField","fRepo","fState","fSgg","fYear","fArea","fUse","fOne"])$(id).addEventListener("input",()=>{shown=100;draw()});
+$("qc").addEventListener("input",async()=>{shown=100;if(!COLS&&$("qc").value.trim()){$("count").textContent="칸 이름 목록을 읽는 중…";try{await needCols()}catch(e){$("count").textContent="칸 이름 목록을 읽지 못했습니다. 잠시 뒤 다시 해 주세요.";return}}draw()});
+$("tags").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const t=b.dataset.t;PICK.has(t)?PICK.delete(t):PICK.add(t);b.setAttribute("aria-pressed",PICK.has(t));shown=100;draw()});
+$("rows").addEventListener("click",e=>{const b=e.target.closest(".cb");if(b)showCols(b)});
 $("more").addEventListener("click",()=>{shown+=100;draw()});
 load();
 </script>
