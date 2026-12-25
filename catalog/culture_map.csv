@@ -160,6 +160,7 @@
 데이터셋,gov-lib-data/data/kopis-venues,공연시설(KOPIS),A7,1
 데이터셋,gov-lib-data/data/kosis,KOSIS 문화 분야 통계표(찾은 낱말 80여 개는 data/kosis/tables.csv),,8
 데이터셋,gov-lib-data/data/law,도서관·독서·문화 법령 원문과 연혁(법제처 국가법령정보센터),B1 H4,1 3
+데이터셋,gov-lib-data/data/lib_tables,도서관·독서 파일데이터 한 틀 표(프로그램·추천과 인기 도서·이용 수),B1 C1,2 7
 데이터셋,gov-lib-data/data/library_facility,공공도서관 건립·공간 지표(연면적·부지·서비스 면적·좌석·개관년도),B1,4 8
 데이터셋,gov-lib-data/data/libsta,"국가도서관통계 공공도서관 통계(도서관별, 전국 시군구, 여러 해)",B1,8
 데이터셋,gov-lib-data/data/libsta_disabled,"국가도서관통계 장애인도서관 통계(도서관별, 전국 시군구, 여러 해)",B1,8
@@ -717,7 +718,7 @@
 데이터셋,culture-files/data/15025308,안성시시설관리공단_체육시설정보,F1,1
 데이터셋,culture-files/data/15025321,경상남도_창녕군_어린이놀이시설정보,,1
 데이터셋,culture-files/data/15025373,전남광주통합특별시 여수시_관광객현황,E1,1
-데이터셋,culture-files/data/15025508,광주광역시_광주시립미술관 소장품 현황,B4,1
+데이터셋,culture-files/data/15025508,전남광주통합특별시_광주시립미술관 소장품 현황,B4,1
 데이터셋,culture-files/data/15025509,광주광역시_광주시립미술관 문화센터 운영현황,B4 B7,1 5
 데이터셋,culture-files/data/15025550,부산광역시 부산진구 여행업현황,E1,1
 데이터셋,culture-files/data/15025579,부산광역시 부산진구 출판사및인쇄사현황,C1,1
@@ -785,7 +786,7 @@
 데이터셋,culture-files/data/15029391,충청북도_도지정문화재 현황,D1,1
 데이터셋,culture-files/data/15029392,충청북도_한옥체험 현황,,1
 데이터셋,culture-files/data/15029628,광주환경공단_체육시설 이용 현황,F1,1 2
-데이터셋,culture-files/data/15029693,부산광역시 해운대구_문화센터현황,B7,1
+데이터셋,culture-files/data/15029693,부산광역시 해운대구_문화센터 현황,B7,1
 데이터셋,culture-files/data/15029800,대구광역시_체육시설업 현황,F1,1
 데이터셋,culture-files/data/15029860,강원특별자치도 동해시_관광객 수 정보,E1,1
 데이터셋,culture-files/data/15029871,경기도_가평군_공공도서관 대출도서 정보,B1 C1,1 2
@@ -904,7 +905,7 @@
 데이터셋,culture-files/data/15037112,인천광역시계양구시설관리공단_운영시설 공연장 좌석배치도,B5,1 5
 데이터셋,culture-files/data/15037118,전북특별자치도 완주군_종교시설(단체)현황,G1,1
 데이터셋,culture-files/data/15037126,경기도 성남시_도서관_강좌정보,B1 H3,1 7
-데이터셋,culture-files/data/15037128,전라북도 남원시_종교단체 현황,G1,1
+데이터셋,culture-files/data/15037128,전북특별자치도 남원시_종교단체 현황,G1,1
 데이터셋,culture-files/data/15037140,전북특별자치도 장수군_종교단체 현황,G1,1
 데이터셋,culture-files/data/15037186,서울특별시 송파구_여행업체정보,E1,1
 데이터셋,culture-files/data/15037273,코레일관광개발(주)_봉사활동 현황,E1,1
@@ -1051,7 +1052,7 @@
 데이터셋,culture-files/data/15039930,인천광역시 서구_문화재자료,D1,1
 데이터셋,culture-files/data/15039931,인천광역시 서구_무형문화재,D1,1
 데이터셋,culture-files/data/15039934,인천광역시 서구_여행업,E1,1
-데이터셋,culture-files/data/15039949,인천광역시 서구_출판사,C1,1
+데이터셋,culture-files/data/15039949,인천광역시 서해구_출판사,C1,1
 데이터셋,culture-files/data/15039956,경상북도 구미시_도서관자료현황,B1,1
 데이터셋,culture-files/data/15039964,충청남도_청양군_공공체육시설현황,F1,1
 데이터셋,culture-files/data/15039990,아시아문화원_교육프로그램,B6,7
@@ -1739,7 +1740,7 @@
 데이터셋,culture-files/data/15055137,충청남도 예산군_음악산업현황,A3 H4,1 6
 데이터셋,culture-files/data/15055263,전라북도_순창군_문화재현황,D1,1
 데이터셋,culture-files/data/15055265,경상남도 창녕군_국가유산현황,D1,1
-데이터셋,culture-files/data/15055404,전라북도 순창군_문화유통업현황,,1
+데이터셋,culture-files/data/15055404,전북특별자치도 순창군_문화유통업현황,,1
 데이터셋,culture-files/data/15055406,전라북도 순창군_출판업소 및 인쇄업소 현황,C1,1
 데이터셋,culture-files/data/15055435,경상남도 창원시_입영장병 가족할인업소현황,,1
 데이터셋,culture-files/data/15055436,경상남도 창원시_음식특화거리 현황,,1
@@ -1803,7 +1804,7 @@
 데이터셋,culture-files/data/15055871,인천광역시_전통사찰 현황,D1,1
 데이터셋,culture-files/data/15055872,인천광역시_공공체육시설,F1,1
 데이터셋,culture-files/data/15055873,인천광역시_경기장 및 체육시설 현황,F1,1
-데이터셋,culture-files/data/15055875,인천광역시_시정문화유산 현황,D1,1
+데이터셋,culture-files/data/15055875,인천광역시_시지정문화유산 현황,D1,1
 데이터셋,culture-files/data/15055876,인천광역시_국가지정문화유산 현황,D1,1
 데이터셋,culture-files/data/15055877,인천광역시_무형유산,D1,1
 데이터셋,culture-files/data/15055879,인천광역시_등록신고 체육시설 현황,F1,1
@@ -3365,6 +3366,7 @@
 데이터셋,culture-files/data/15091498,강원도 인제군_정자누각현황,,1
 데이터셋,culture-files/data/15091503,경상북도 울진군_공공도서관 도서목록현황,B1 C1,1
 데이터셋,culture-files/data/15091630,중소벤처기업진흥공단_온라인전시회 사업 지원 현황,,1 7
+데이터셋,culture-files/data/15091649,한국콘텐츠진흥원_유관기관 주요소식,C4,1
 데이터셋,culture-files/data/15091660,국가유산청_지역문화유산 활용사업,D1 H1,7
 데이터셋,culture-files/data/15091665,부산관광공사_다누비 순환열차 승강장,E1,1
 데이터셋,culture-files/data/15091717,대구광역시 서구_문화센터 현황,B7,1
@@ -3573,7 +3575,7 @@
 데이터셋,culture-files/data/15096876,광주광역시 동구_식당이미지정보,,1
 데이터셋,culture-files/data/15096877,광주광역시 동구_식당품질정보,,1
 데이터셋,culture-files/data/15096878,광주광역시 동구_음식이미지정보,,1
-데이터셋,culture-files/data/15096879,광주광역시 동구_다국어메뉴정보,G1,1
+데이터셋,culture-files/data/15096879,전남광주통합특별시 동구_다국어메뉴정보,G1,1
 데이터셋,culture-files/data/15096914,제주특별자치도_국민문화예술활동조사-1년 이내 문화예술 교육 경험 통계,A7,7 8
 데이터셋,culture-files/data/15096946,제주특별자치도_관광 사업체별 종사자 수 현황,E1 H4,1 5 7
 데이터셋,culture-files/data/15096949,제주특별자치도_중국인 관광객 방한 시 방문 지역 통계,E1,2 8
@@ -3748,7 +3750,7 @@
 데이터셋,culture-files/data/15099498,경상북도 김천시_공공미술 보유 리스트,A2,1
 데이터셋,culture-files/data/15099618,강원도 원주시_식당운영정보,,1 5
 데이터셋,culture-files/data/15099621,강원도 원주시_식당품질정보,,1
-데이터셋,culture-files/data/15099623,강원도 원주시_다국어메뉴설명정보,G1,1
+데이터셋,culture-files/data/15099623,강원특별자치도 원주시_다국어메뉴설명정보,G1,1
 데이터셋,culture-files/data/15099653,전북특별자치도 전주시_다국어메뉴설명정보,G1,1
 데이터셋,culture-files/data/15099750,경상북도 영천시_경상북도 영천시 임고서원 이용객 현황,,1 2
 데이터셋,culture-files/data/15099761,문화체육관광부 대한민국역사박물관_온라인 박물관_목록정보,B3 E1 F1,1
@@ -4549,7 +4551,7 @@
 데이터셋,culture-files/data/15111444,인천광역시 서구_녹청자박물관_유물32종중_웹용_1-16_OBJ,B3,1
 데이터셋,culture-files/data/15111445,인천광역시 서구_녹청자박물관_유물32종중_웹용_17-32_OBJ,B3,1
 데이터셋,culture-files/data/15111446,인천광역시 서구_녹청자박물관_연구 및 전시활용자료,B3,3
-데이터셋,culture-files/data/15111447,인천광역시 서구_녹청자박물관_컬러분석보고서,B3,3
+데이터셋,culture-files/data/15111447,인천광역시 서해구_녹청자박물관_컬러분석보고서,B3,3
 데이터셋,culture-files/data/15111448,인천광역시 서구_녹청자박물관_유구활용파일_OBJ,B3,1
 데이터셋,culture-files/data/15111449,인천광역시 서구_녹청자박물관_유구원본파일_FBX,B3,1
 데이터셋,culture-files/data/15111450,인천광역시 서구_녹청자박물관_유구이미지파일_PNG,B3,1
@@ -4718,7 +4720,7 @@
 데이터셋,culture-files/data/15113672,서울특별시_파크골프장 현황,,1
 데이터셋,culture-files/data/15113756,제주관광공사_제주도 격자 데이터,E1,1
 데이터셋,culture-files/data/15113792,경상남도 의령군_작은도서관(문고) 현황,B1 B2,1
-데이터셋,culture-files/data/15113889,인천광역시 동구_관광안내지도,E1,1
+데이터셋,culture-files/data/15113889,인천광역시 제물포구_관광안내지도,E1,1
 데이터셋,culture-files/data/15113896,영상물등급위원회_등급분류 및 추천 수수료 정보,C2,1
 데이터셋,culture-files/data/15113937,이천시시설관리공단_이천농업테마공원 숙박시설 운영 실적,E1,1 5
 데이터셋,culture-files/data/15113949,해양수산부_해양관광구역(파일),E1,1
@@ -5392,7 +5394,7 @@
 데이터셋,culture-files/data/15122626,부산광역시 동래구_도서관홈페이지 강좌그룹정보,B1 H3,1 7
 데이터셋,culture-files/data/15122629,부산광역시 동래구_도서관홈페이지 강좌기수(분기)정보,B1 H3,1 7
 데이터셋,culture-files/data/15122630,부산광역시 동래구_도서관홈페이지 강좌정보,B1 H3,1 7
-데이터셋,culture-files/data/15122678,문화체육관광부 국립국어원_한국어 어문규범 시스템 규정 정보 목록,E1 F1 G1,1
+데이터셋,culture-files/data/15122678,문화체육관광부 국립국어원_한국어 어문규범 규정 정보,E1 F1 G1,1
 데이터셋,culture-files/data/15122683,독립기념관_국외독립운동 디렉토리정보,F1,1 9
 데이터셋,culture-files/data/15122687,문화체육관광부 국립국어원_한국수어사전 표제어 및 용례,E1 F1 G1,1
 데이터셋,culture-files/data/15122705,경상남도_인허가 문화기획 관련 기관,,1
@@ -5558,7 +5560,7 @@
 데이터셋,culture-files/data/15127030,강북구도시관리공단_강북웰빙스포츠센터 직영 프로그램,F1,7
 데이터셋,culture-files/data/15127048,대구광역시 남구_이천어울림도서관 사진,A2 B1,1
 데이터셋,culture-files/data/15127102,여주도시공사_국민체육센터 수강프로그램 현황,F1,1 7
-데이터셋,culture-files/data/15127142,광주광역시 남구_고싸움놀이 축제,H1,7
+데이터셋,culture-files/data/15127142,전남광주통합특별시 남구_고싸움놀이 축제,H1,7
 데이터셋,culture-files/data/15127146,대구광역시교육청 대구광역시교육청삼국유사군위도서관_인기도서목록,B1 C1,1 7
 데이터셋,culture-files/data/15127176,경상북도 김천시_생활체육시설,F1,1
 데이터셋,culture-files/data/15127212,대구광역시 달서구_지정문화재 정보,D1,1
@@ -6391,6 +6393,7 @@
 데이터셋,culture-files/data/15152925,전북특별자치도교육청_통합도서관_긴급자료,B1,7
 데이터셋,culture-files/data/15153303,경기도 안산시_복합문화센터 공지사항(평생비전센터),B7,1
 데이터셋,culture-files/data/15153373,경기도 화성시_문화관광홈페이지 축제 및 행사관리,E1 H1,7
+데이터셋,culture-files/data/15153453,전북특별자치도교육청_통합도서관_장서점검목록,B1 C1,1 7
 데이터셋,culture-files/data/15153861,경기도 파주시_DMZ평화관광홈페이지게시물정보,E1,1
 데이터셋,culture-files/data/15153865,경기도 파주시_DMZ평화관광이용요금정보,E1,1 2
 데이터셋,culture-files/data/15153932,경기도 하남시_하남시립도서관 메이커스페이스 정보,B1,1
@@ -6703,6 +6706,7 @@
 데이터셋,culture-files/data/3052016,경상북도 영주시_소수박물관 소장품 정보,B3,1
 데이터셋,culture-files/data/3052319,경상북도 경주시_특산품판매소 현황,,1
 데이터셋,culture-files/data/3054136,서울특별시 종로구_여행사정보,E1,1 7
+데이터셋,culture-files/data/3054443,대구광역시 동구_불로목공예단지사업체현황,A8,1 7
 데이터셋,culture-files/data/3054444,대구광역시 서구_노래연습장 현황,,1
 데이터셋,culture-files/data/3055053,서울특별시 강북구 문화유적 선열묘역 정보,,1
 데이터셋,culture-files/data/3055353,대구광역시 달서구_구립도서관 도서정보 집계현황,B1 C1,1
@@ -6744,7 +6748,7 @@
 데이터셋,culture-files/data/3065845,경상남도_국가유산 수리업체 현황,D1,1
 데이터셋,culture-files/data/3065848,경상남도_사설학원 및 독서실현황,B1,1
 데이터셋,culture-files/data/3066707,경상남도 진주시_숙박정보,E1,1
-데이터셋,culture-files/data/3067357,충청북도_예술단체 현황,A7,1
+데이터셋,culture-files/data/3067357,충청북도_전문예술법인_단체 현황,,1 3
 데이터셋,culture-files/data/3067368,충청북도_관광지 정보,E1,1
 데이터셋,culture-files/data/3067369,충청북도_전통사찰 정보,D1,1
 데이터셋,culture-files/data/3067447,제주특별자치도_민간기록물수집현황,D2,1
@@ -6813,7 +6817,7 @@
 데이터셋,culture-files/data/3072394,대구광역시 남구_생활체육 현황,F1,1
 데이터셋,culture-files/data/3072417,경상북도 예천군_자연관광명소 정보,E1,1
 데이터셋,culture-files/data/3072689,대전광역시 서구_갈마도서관 도서현황,B1 C1,1
-데이터셋,culture-files/data/3072863,전라남도 순천시_문화재 보유 현황,D1,1
+데이터셋,culture-files/data/3072863,전남광주통합특별시 순천시_문화재 보유 현황,D1,1
 데이터셋,culture-files/data/3072865,전라남도 순천시_문화예술단체 현황,A7,1
 데이터셋,culture-files/data/3072871,전라남도 순천시_도로안전시설물 설치 현황,,1
 데이터셋,culture-files/data/3072922,전북특별자치도 익산시_문화재,D1,1
@@ -6839,7 +6843,7 @@
 데이터셋,culture-files/data/3073920,경기도 군포시_관광업소 정보,E1,1
 데이터셋,culture-files/data/3073945,전라남도 함평군_문화유통업현황,,1
 데이터셋,culture-files/data/3074048,한국지역난방공사 디지털도서관 보유도서 정보,B1 C1,1
-데이터셋,culture-files/data/3074097,산업통상자원부_전시사업(국내 전시회),,7
+데이터셋,culture-files/data/3074097,산업통상부_전시사업(국내 전시회),,7
 데이터셋,culture-files/data/3074195,경기도 부천시_게임제공업현황,C3,1
 데이터셋,culture-files/data/3074298,한국고전번역원_한국문집총간,,1
 데이터셋,culture-files/data/3074339,문화체육관광부 국립민속박물관_도서자료DB,B3 C1 E1 F1,1
@@ -7013,7 +7017,7 @@
 데이터셋,culture-files/data/3081248,전북특별자치도_문화재 관련 정보,D1,1
 데이터셋,culture-files/data/3081251,전라북도_전문 예술법인.단체 지정 현황,,1 3
 데이터셋,culture-files/data/3081254,전북특별자치도_종교법인 현황,G1,1 3
-데이터셋,culture-files/data/3081264,관광 숙박시설 현황,E1,1
+데이터셋,culture-files/data/3081264,전북특별자치도_관광 우수숙박시설 현황,E1,1
 데이터셋,culture-files/data/3081268,울산광역시_온천 정보,,1
 데이터셋,culture-files/data/3081273,전북특별자치도_관광 정보,E1,1
 데이터셋,culture-files/data/3081279,전북특별자치도_여행업 현황,E1,1
