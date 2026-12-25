@@ -22,9 +22,9 @@ jobs:
         with: { python-version: "3.12" }
       - name: 시험
         run: python3 -m unittest discover -s tests
-      - name: 공개 저장소 받기(도서관 표준데이터)
-        run: |
-          for i in 1 2 3; do git clone -q --depth 1 https://github.com/altarry-prog/culture-standard.git ../culture-standard && break; sleep $((i*15)); done || true
+      - name: 도서관 표준데이터 받기(비공개 culture-standard, 못 받으면 멈춤)
+        env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}" }
+        run: bash collectors/get_repo.sh culture-standard
       - name: 근거 묶음 만들기
         run: python3 -u tools/rfp_pack.py --culture-standard ../culture-standard
       - name: 반영

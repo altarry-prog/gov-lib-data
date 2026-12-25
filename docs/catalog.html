@@ -73,6 +73,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl=u=>/^https?:\/\//.test(u||"")?u:"";
 const fmt=n=>n===""||n==null?"":Number(n).toLocaleString("ko-KR");
+const HID=new Set(["culture-files","culture-standard"]);   // 비공개 저장소(2026-12-25): 이름 링크는 주인만 열리고, 누구나 볼 것은 원천 링크
 let DATA=[],shown=100;
 async function j(u){const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new Error(r.status+" "+u);return r.json()}
 function fill(sel,vals){for(const v of vals){const o=document.createElement("option");o.value=v;o.textContent=v;sel.appendChild(o)}}
@@ -86,7 +87,7 @@ function draw(){
   $("rows").innerHTML=m.slice(0,shown).map(r=>{
     const folder=`https://github.com/altarry-prog/${encodeURIComponent(r["저장소"])}/tree/main/${r["폴더"].split("/").map(encodeURIComponent).join("/")}`;
     const src=safeUrl((String(r["원천"]||"").match(/https?:\/\/[^\s)]+/)||[""])[0]);
-    return `<tr><td><a href="${esc(folder)}">${esc(r["자료"])}</a><br><small>${esc(r["저장소"])} · ${esc(r["폴더"])}${r["공간 단위"]&&r["공간 단위"]!=="미확인"?" · "+esc(r["공간 단위"]):""}${r["연도 범위"]?" · "+esc(r["연도 범위"])+"년":""}${r["비공개로 옮김"]?" · 본문 비공개":""}${src?` · <a href="${esc(src)}" rel="noopener">원천</a>`:""}</small></td>`
+    return `<tr><td><a href="${esc(folder)}">${esc(r["자료"])}</a><br><small>${esc(r["저장소"])} · ${esc(r["폴더"])}${r["공간 단위"]&&r["공간 단위"]!=="미확인"?" · "+esc(r["공간 단위"]):""}${r["연도 범위"]?" · "+esc(r["연도 범위"])+"년":""}${r["비공개로 옮김"]||HID.has(r["저장소"])?" · 본문 비공개":""}${src?` · <a href="${esc(src)}" rel="noopener">원천</a>`:""}</small></td>`
       +`<td>${esc(r["분야"])}</td><td>${esc(r["상태"])}</td><td class="n">${esc(fmt(r["건수"]))}</td><td>${esc(r["수집일"])}<br><small>${r["기준일"]?"기준 "+esc(r["기준일"]):""}${r["갱신 주기"]?`<br>${esc(r["갱신 주기"])}${r["다음 갱신"]?" · 다음 "+esc(r["다음 갱신"]):""}`:""}</small></td><td><small>${esc(r["이용조건"])}</small></td></tr>`}).join("")
     ||`<tr><td colspan="6">맞는 자료가 없습니다. 검색어를 줄이거나 분야를 "전체"로 바꿔 보세요.</td></tr>`;
   $("more").hidden=m.length<=shown;

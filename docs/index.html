@@ -86,9 +86,7 @@ const WF={
 const fmt=n=>Number(n).toLocaleString("ko-KR");
 const ago=t=>{const h=(Date.now()-new Date(t))/36e5;return h<1?Math.round(h*60)+"분 전":h<48?Math.round(h)+"시간 전":Math.round(h/24)+"일 전"};
 async function j(u){const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new Error(r.status+" "+u);return r.json()}
-async function t(u){const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new Error(r.status+" "+u);return r.text()}
 function card(lab,num,note,pct){return `<div class="card"><div class="lab">${lab}</div><div class="num">${num}</div>${pct!=null?`<div class="bar"><i style="width:${Math.min(100,pct)}%"></i></div>`:""}<div class="note">${note||""}</div></div>`}
-function parseCSV(s){const rows=[];let row=[],f="",q=false;for(let i=0;i<s.length;i++){const c=s[i];if(q){if(c=='"'){if(s[i+1]=='"'){f+='"';i++}else q=false}else f+=c}else if(c=='"')q=true;else if(c==','){row.push(f);f=""}else if(c=='\n'){row.push(f);rows.push(row);row=[];f=""}else if(c!='\r')f+=c}if(f||row.length){row.push(f);rows.push(row)}return rows}
 function pctCell(r){if(!r||typeof r["진행률"]!=="number")return '<span class="tag">-</span>';const p=r["진행률"];return `<span class="mini"><i style="width:${p}%"></i></span>${Math.round(p)}%`+(r["예상"]&&p<100?`<div class="tag" style="font-size:11px;margin-top:2px">${r["예상"]}</div>`:"")}
 async function load(){
  document.getElementById("stamp").textContent="읽는 중…";
@@ -130,8 +128,8 @@ async function load(){
   document.getElementById("wfn1").textContent=going.length+"개";document.getElementById("wfn2").textContent=fin.length+"개";document.getElementById("wfn3").textContent=bad.length+"개";
  }catch(e){document.getElementById("wf").innerHTML=`<tr><td colspan="6">워크플로를 읽지 못했어요(${e.message}). 잠시 뒤 다시 읽어 주세요.</td></tr>`}
  try{const idx=await j(RAW(REPO,"catalog/all_index.json"));cards.push(card("자료 색인",fmt(idx["자료 수"])+"건","갱신 "+(idx["갱신"]||"")))}catch(e){}
- try{const rows=parseCSV(await t(RAW("culture-files","data/_state.csv")));const h=rows[0],si=h.indexOf("상태");const body=rows.slice(1).filter(r=>r.length>1);const ok=body.filter(r=>(r[si]||"").startsWith("성공")).length,bad=body.filter(r=>(r[si]||"").startsWith("실패")).length;
-  cards.push(card("문화 파일데이터",fmt(body.length)+" / 약 9,100","성공 "+fmt(ok)+" · 실패 "+fmt(bad),body.length/91))}catch(e){}
+ {const f=P["file-bulk"]||{};   // 2026-12-25: culture-files 가 비공개라 상태표를 직접 읽지 않고, 한 시간마다 셈해 둔 진행률을 쓴다
+  if(f["받음"]!=null)cards.push(card("문화 파일데이터",fmt(f["받음"])+" / 약 "+fmt(f["전체"]),f["비고"]||"",f["진행률"]))}
  try{const s=await j(RAW(REPO,"data/dg/_summary.json"));const c=s["기능별 상태"]||{};const got=(c["성공"]||0)+(c["일부"]||0);
   cards.push(card("공공데이터포털 API",fmt(s["대상 API"])+"건 대상","자료 받은 기능 "+fmt(got)+" · 실패 "+fmt(c["실패"]||0)+" · 조건 필요 "+fmt(c["조건 필요"]||0)));
   detail.push(`<tr><td>공공데이터포털 API(dg-auto)</td><td>${Object.entries(c).map(([k,v])=>k+" "+v).join(" · ")} · 갱신 ${s["갱신"]}${s["남음"]?" · 남은 것 있음":""}</td></tr>`)}catch(e){}
