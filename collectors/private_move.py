@@ -3,6 +3,8 @@
 - list : 옮길 자료 폴더(data/...)를 한 줄에 하나씩 찍는다. 판정은 license_check 와 같다(meta 이용조건 → catalog/license_rules.json),
          catalog/private_move.json 의 '옮길 판정'(협의 필요)과 '더 옮길 자료'.
 - prune <폴더> : 비공개 Release 에 올린 뒤 부른다. meta.json·'_' 로 시작하는 상태 파일만 남기고 지운 뒤 meta 에 옮긴 곳을 적는다.
+- parts <폴더> : 나눠 묶는 자료(catalog/private_move.json '나눠 묶을 자료')의 원본 조각 이름을 한 줄에 하나씩.
+- split <폴더> <푼 곳> <목록 둘 곳> : 푼 파일을 묶음마다 나눠 tar 에 줄 목록 파일로 적고 묶음 이름을 찍는다(원본 조각 먼저, 본 묶음은 맨 끝).
 올리기는 collectors/move_private.sh (culture-research Release 'from-public', 폴더마다 tar.gz 하나, 같은 이름은 덮어씀 → 저장소 크기가 늘지 않음).
 """
 import datetime as dt
@@ -11,6 +13,7 @@ import json
 import os
 import shutil
 import sys
+import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import license_check as L  # noqa: E402
@@ -69,6 +72,37 @@ def targets(root=ROOT, big=False):
     return out
 
 
+def bundle(rel):
+    return rel.replace("/", "_")
+
+
+def parts(rel, root=ROOT):
+    """나눠 묶는 자료의 원본 조각 묶음 이름. 2026-12-25: data/clip 하나가 2.06GB 라 GitHub Release 파일 하나 한도(2GiB)에 91MB 남음."""
+    c = (conf(root).get("나눠 묶을 자료") or {}).get(rel)
+    return [f"{bundle(rel)}.raw{i}.tar.gz" for i in range(int(c["조각"]))] if c else []
+
+
+def split(rel, base, lists, root=ROOT):
+    """base/<rel> 의 파일을 묶음마다 나눈다. 원본(정한 폴더에서 글자 파일이 아닌 것)은 파일 이름으로 조각을 정해 다음 달에도 같은 조각에 들어간다.
+    나머지(글자·목록)는 본 묶음. [(묶음 이름, 목록 파일)] 을 본 묶음이 맨 끝에 오게 돌려준다."""
+    c, names, main = conf(root)["나눠 묶을 자료"][rel], parts(rel, root), f"{bundle(rel)}.tar.gz"
+    groups = {n: [] for n in names + [main]}
+    raw = f"{rel}/{c['폴더']}/"
+    for dp, _, fs in os.walk(os.path.join(base, rel)):
+        for f in fs:
+            p = os.path.relpath(os.path.join(dp, f), base).replace(os.sep, "/")
+            stem = f.split(".")[0]
+            k = int(stem) if stem.isascii() and stem.isdigit() else zlib.crc32(f.encode())
+            groups[names[k % len(names)] if p.startswith(raw) and not f.endswith(".txt") else main].append(p)
+    out = []
+    for i, (n, ps) in enumerate(groups.items()):
+        path = os.path.join(lists, f"{i}.lst")
+        with open(path, "w", encoding="utf-8") as f:
+            f.writelines(p + "\n" for p in sorted(ps))
+        out.append((n, path))
+    return out
+
+
 def prune(rel, root=ROOT, today=None, where="culture-research(비공개) Release from-public"):
     d = os.path.join(root, rel)
     keep = keep_files(rel, root)
@@ -88,7 +122,7 @@ def prune(rel, root=ROOT, today=None, where="culture-research(비공개) Release
     m = json.load(open(mp, encoding="utf-8-sig"))
     big = rel in (conf(root).get("용량으로 옮길 자료") or [])
     who = (conf(root).get("개인정보로 옮길 자료") or {}).get(rel)   # 2026-12-23 사용자 결정: 개인정보는 비공개 자료에만
-    m["비공개로 옮김"] = {"곳": where, "파일": rel.replace("/", "_") + ".tar.gz", "날짜": (today or dt.date.today()).isoformat(), "뺀 파일": gone,
+    m["비공개로 옮김"] = {"곳": where, "파일": bundle(rel) + ".tar.gz", **({"원본 조각": parts(rel, root)} if parts(rel, root) else {}), "날짜": (today or dt.date.today()).isoformat(), "뺀 파일": gone,
                         "남긴 파일": sorted(keep),
                         "까닭": ("용량 아끼기 — 공개 데이터 저장소는 작은 색인·집계만 두고 원본·큰 표는 비공개 Release 로(2026-12-07 사용자 결정)" if big
                                else f"개인정보는 공개 저장소에 두지 않음(2026-12-23 사용자 결정): {who}" if who
@@ -101,6 +135,11 @@ if __name__ == "__main__":
     cmd = sys.argv[1] if len(sys.argv) > 1 else "list"
     if cmd == "list":
         print("\n".join(targets(big="--big" in sys.argv)))
+    elif cmd == "parts":
+        print("\n".join(parts(sys.argv[2])))
+    elif cmd == "split":
+        for n, path in split(*sys.argv[2:5]):
+            print(n, path)
     elif cmd == "prune":
         for r in sys.argv[2:]:
             print(r, "뺌:", ", ".join(prune(r)))
