@@ -26,6 +26,22 @@ class T(unittest.TestCase):
                 for f in fs:
                     self.assertNotIn("어딘가", open(os.path.join(root, f), encoding="utf-8-sig").read())
 
+    def test_zero_area_is_blank(self):
+        """2026-12-26: 연면적 0 은 안 적은 것. 한 곳도 안 적은 시군구의 합은 0 이 아니라 빈칸, 일부만 적었으면 적은 곳만 더함"""
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "data", "codes"))
+            with open(os.path.join(d, "data", "codes", "sigungu.csv"), "w", encoding="utf-8-sig") as f:
+                f.write("시도,시군구,시군구코드,행정기관코드\n충청남도,아산시,44200,4420000000\n경기도,부천시,41190,4119000000\n")
+            os.makedirs(os.path.join(d, "data", "chongram-lvcl"))
+            with open(os.path.join(d, "data", "chongram-lvcl", "list.csv"), "w", encoding="utf-8-sig") as f:
+                f.write("lvclCntrNm,fcar,sggCd,crtrYr\n가,0,44200,2024\n나,0,41190,2024\n다,120.5,41190,2024\n")
+            m = S.run(root=d, today="2026-12-26", log=lambda *a: None)
+            with open(os.path.join(d, "data", "facility_space", "by_sigungu.csv"), encoding="utf-8-sig") as f:
+                got = {(r["시군구"], r["항목"]): r["값"] for r in csv.DictReader(f)}
+        self.assertEqual(m["연면적을 안 적은 시설 수"], {"생활문화센터": 2})
+        self.assertEqual([got["아산시", "생활문화센터 수"], got["아산시", "생활문화센터 연면적 합(㎡)"]], ["1", ""])
+        self.assertEqual(got["부천시", "생활문화센터 연면적 합(㎡)"], "120.5")
+
     def test_metro_foundation_is_sido_row(self):
         """2026-12-25: 시도 코드(…000)로 온 광역 문화재단이 있는 곳의 시군구(춘천시·수원시) 줄로 섞이지 않는다"""
         with tempfile.TemporaryDirectory() as d:

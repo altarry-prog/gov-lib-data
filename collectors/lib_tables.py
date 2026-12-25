@@ -1172,6 +1172,11 @@ def by_sigungu_year(rows):
         row.update({"정원 적힌 수": len(seats), "정원 가운데값": f"{statistics.median(seats):g}" if len(seats) >= 10 else "", "수강료 적힌 수": len(fees),
                     "무료 비율(%)": round(100 * sum(f == 0 for f in fees) / len(fees), 1) if len(fees) >= max(10, len(rs) / 2) else "",   # 적힌 것이 적으면 비운다
                     "표준데이터에서 온 수": sum(r["표시"].startswith("표준데이터") for r in rs)})
+        if not row["대상 적힌 수"]:               # 0 이 아니라 모름: 원천이 관·대상을 안 적었거나 제목으로 주제를 못 가름(2026-12-26)
+            row.update({"대상 " + b: "" for b in BAND})
+        if not any(r["주제"] for r in rs):
+            row.update({"주제 " + t: "" for t, _ in TOPICS})
+        row["관 수"] = row["관 수"] or ""
         out.append(row)
     return out
 
@@ -1399,6 +1404,7 @@ def make_meta(prog, table, book, picks, use, room, srcs, ratio, differ):
             "'되풀이'가 찬 줄은 앞선 자료(적힌 원천번호)와 같은 것이다. 셀 때 뺀다",
             "'값성격'이 '그해'·'그달'이 아니면(해 중간까지 합, 누적, 기간 모름) 다른 해와 견주지 않는다",
             "프로그램 수는 자료를 낸 만큼만 잡힌다. 지자체끼리는 건수보다 비율(대상·주제·무료)과 정원으로 견준다",
+            "programs_by_sigungu.csv 의 빈칸은 0 이 아니라 모름이다(원천이 관이나 대상을 적지 않음, 제목으로 주제를 가르지 못함). 대상별 수는 '대상 적힌 수' 안에서 센 것이라 비율의 분모도 그것이다",
             "programs 표의 '도서관은 장소뿐'인 줄(시·군 평생학습관이 도서관에서 연 강좌)은 programs_by_sigungu.csv 에서 세지 않는다. 프로그램 수와 '표준데이터에서 온 수'가 같은 시군구는 전국 표준데이터에 올린 강좌만 잡힌 것이라 다른 시군구와 건수를 견주지 않는다",
             "rooms.csv 는 자료를 낸 곳의 방만 있다. 방 수가 아니라 방 하나의 크기·인원·요금을 견준다. 좌석(원천이 좌석이라 적은 것)과 최대인원(빌릴 때의 한도)은 다른 칸이다",
         ],

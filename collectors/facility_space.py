@@ -50,7 +50,7 @@ def run(root=ROOT, today=None, log=print):
     cp = os.path.join(root, "data", "codes", "sigungu.csv")
     if os.path.exists(cp):
         codes = {r["시군구코드"]: (r["시도"], r["시군구"]) for r in csv.DictReader(open(cp, encoding="utf-8-sig"))}
-    rows, used, missing = [], {}, []
+    rows, used, missing, noarea = [], {}, [], {}
     for folder, (kind, cell, name_col) in KINDS.items():
         p = os.path.join(root, "data", folder, "list.csv")
         if not os.path.exists(p):
@@ -66,9 +66,11 @@ def run(root=ROOT, today=None, log=print):
                 sido, gu = (parts + ["", ""])[:2]
             if metro:
                 gu = ""
+            area = num(r.get("fcar")) or ""   # 2026-12-26: 원천의 0㎡ 는 없는 건물이 아니라 안 적은 것 → 빈칸
+            noarea[kind] = noarea.get(kind, 0) + (area == "")
             users = next((num(r[k]) for k in USERS if num(r.get(k)) != ""), "")
             rows.append({"시설종류": METRO.get(kind, kind) if metro else kind, "세분화 칸": cell, "시설명": (r.get(name_col) or "").strip(), "시도": sido, "시군구": gu,
-                         "시군구코드": sgg, "연면적(㎡)": num(r.get("fcar")), "부지면적(㎡)": num(r.get("siar")), "직원 수": num(r.get("empCnt")),
+                         "시군구코드": sgg, "연면적(㎡)": area, "부지면적(㎡)": num(r.get("siar")), "직원 수": num(r.get("empCnt")),
                          "연간 이용(관람)자": users, "기준연도": r.get("crtrYr", "")})
             n += 1
         used[kind] = n - sum(r["시설종류"] == METRO.get(kind) for r in rows)
@@ -83,22 +85,22 @@ def run(root=ROOT, today=None, log=print):
     agg = {}
     for r in rows:
         k = (r["시도"], r["시군구"], r["시군구코드"], r["시설종류"])
-        a = agg.setdefault(k, [0, 0.0, r["기준연도"]])
+        a = agg.setdefault(k, [0, "", r["기준연도"]])
         a[0] += 1
         if r["연면적(㎡)"] != "":
-            a[1] += r["연면적(㎡)"]
+            a[1] = (a[1] or 0) + r["연면적(㎡)"]
     with open(os.path.join(out, "by_sigungu.csv"), "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
         w.writerow(["시도", "시군구", "시군구코드", "항목", "값", "기준일"])
         for (s, g, c, kind), (n, area, y) in sorted(agg.items()):
             w.writerow([s, g, c, f"{kind} 수", n, f"{y}년"])
-            w.writerow([s, g, c, f"{kind} 연면적 합(㎡)", round(area, 2), f"{y}년"])
+            w.writerow([s, g, c, f"{kind} 연면적 합(㎡)", "" if area == "" else round(float(area), 2), f"{y}년"])
     meta = {"자료": "문화기반시설 건립·공간 지표(연면적·부지·직원·이용자)", "세분화 칸": sorted({v[1] + "-4" for v in KINDS.values()}),
             "원천": "문화체육관광부 전국 문화기반시설 총람(공공데이터포털 API, data/chongram-* 로 받은 것)",
             "원천주소": "https://www.mcst.go.kr/kor/s_policy/dept/deptView.jsp?pDataCD=0406000000", "수집일": today,
-            "시설종류별 수": used, "없는 폴더": missing, "기준일": "총람 기준연도(crtrYr, 시설마다)",
+            "시설종류별 수": used, "연면적을 안 적은 시설 수": {k: v for k, v in noarea.items() if v}, "없는 폴더": missing, "기준일": "총람 기준연도(crtrYr, 시설마다)",
             "이용조건": "공공데이터포털 문화기반시설 총람(각 원천 화면의 이용허락범위)", "뺀 칸": "도로명 주소·홈페이지(위치는 시군구까지)",
-            "주의": "총람 칸 뜻은 API 칸 이름으로 판단(fcar 연면적, siar 부지 면적). 기관마다 입력 단위 차이가 있을 수 있어 이상치 확인 필요",
+            "주의": "총람 칸 뜻은 API 칸 이름으로 판단(fcar 연면적, siar 부지 면적). 기관마다 입력 단위 차이가 있을 수 있어 이상치 확인 필요. 연면적 0 은 안 적은 것으로 보고 비웠고, 연면적 합은 적은 시설만 더한 것(한 곳도 안 적었으면 빈칸)",
             "상태": "일부" if missing else "완료"}
     json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     log(f"문화기반시설 공간: {len(rows)}곳 {used} 없음 {missing}")

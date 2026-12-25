@@ -76,6 +76,27 @@ class T(unittest.TestCase):
             libs, _ = A.load_prev(d, dt.date(2026, 12, 8))
             self.assertEqual(libs["A1"]["기구표"], "승강기, 안내설비")
 
+    def test_not_fetched_is_blank_not_zero(self):
+        """2026-12-26: 기구표를 못 받은 시군구(인천 부평구·계양구 등)와 원천이 낸 적 없는 기구는 0 이 아니라 빈칸. 몇 곳에서 셌는지 함께."""
+        rows = [dict(zip(("시설ID", "시설명", "시도", "시군구", "기구표", "기구표확인"), x)) for x in [
+            ("1", "가도서관", "인천광역시", "부평구", "", ""),
+            ("2", "나도서관", "경기도", "부천시", "주출입구(문), 유도 및 안내 설비", "2026-12-07"),
+            ("3", "다도서관", "경기도", "부천시", "승강기, 주출입문, 주출입구높이차이제거(경사로), 새 기구", "2026-12-07"),
+            ("4", "라도서관", "경기도", "부천시", "", ""),
+            ("5", "마도서관", "경기도", "김포시", "주출입구(문)", "")]]     # 25일이 지나 다시 받는 중: 앞서 받은 값으로 셈
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "library.csv"), "w", encoding="utf-8-sig", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=list(rows[0])); w.writeheader(); w.writerows(rows)
+            with open(os.path.join(d, "meta.json"), "w", encoding="utf-8") as f:
+                json.dump({"수집일": "2026-12-23", "상태": "일부"}, f)
+            m = A.recount(out=d, log=lambda *a: None)
+            with open(os.path.join(d, "by_sigungu.csv"), encoding="utf-8-sig", newline="") as f:
+                got = {(r["시군구"], r["항목"].replace(" 갖춘 도서관 수", "")): r["값"] for r in csv.DictReader(f)}
+        self.assertEqual([got["부평구", k] for k in ("도서관 수", "기구표 받은 도서관 수", "승강기", "점자블록")], ["1", "0", "", ""])
+        self.assertEqual([got["부천시", k] for k in ("도서관 수", "기구표 받은 도서관 수", "승강기", "주출입구(문)", "주출입구 높이차이 제거", "유도 및 안내설비", "점자블록")], ["3", "2", "1", "2", "1", "1", ""])
+        self.assertEqual([got["김포시", k] for k in ("기구표 받은 도서관 수", "승강기", "주출입구(문)")], ["1", "0", "1"])     # 받은 곳의 0 은 진짜 0
+        self.assertEqual((m["기구표를 하나도 못 받은 시군구"], m["기구표를 일부만 받은 시군구"], m["세지 않은 기구 이름"], m["상태"]), (1, 1, ["새 기구"], "일부"))
+
     def test_probe_when_list_fails(self):
         with tempfile.TemporaryDirectory() as d:
             m = A.run(out=d, key="K7", get=lambda u, timeout=60: "<OpenAPI_ServiceResponse><returnAuthMsg>NO_OPENAPI_SERVICE_ERROR</returnAuthMsg></OpenAPI_ServiceResponse>",

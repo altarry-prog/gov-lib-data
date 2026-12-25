@@ -205,6 +205,13 @@ class TestTables(unittest.TestCase):
             for name in ("book_lists", "book_picks", "usage", "sources"):
                 self.assertTrue(os.path.exists(os.path.join(out, name + ".csv")), name)
 
+    def test_unknown_is_blank_in_sigungu_counts(self):
+        """2026-12-26: 대상·관을 적은 줄이 하나도 없으면 0 이 아니라 빈칸. 적힌 줄이 있으면 나머지는 진짜 0."""
+        row = {"시도": "경기도", "시군구": "부천시", "시군구코드": "41190", "유형": "강좌", "되풀이": "", "표시": "", "기간": "2025-06", "원천번호": "1", "관": "", "대상묶음": "", "주제": "", "정원": "", "수강료": ""}
+        a, b = T.by_sigungu_year([row, dict(row, 기간="2026-01", 관="상동도서관", 대상묶음="초등", 주제="외국어")])
+        self.assertEqual((a["프로그램 수"], a["관 수"], a["대상 적힌 수"], a["대상 초등"], a["대상 어르신"], a["주제 외국어"]), (1, "", 0, "", "", ""))
+        self.assertEqual((b["관 수"], b["대상 초등"], b["대상 어르신"], b["주제 외국어"], b["주제 놀이·체험"]), (1, 1, 0, 1, 0))
+
     def test_books(self):
         self.base()
         with tempfile.TemporaryDirectory() as out:
