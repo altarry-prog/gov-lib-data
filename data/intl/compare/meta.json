@@ -9,7 +9,7 @@
  "정의": "catalog/intl_compare.json",
  "건수": 3827,
  "1인당·비율 줄": 2180,
- "그중 값 있는 줄": 1170,
+ "그중 값 있는 줄": 2161,
  "나라 수": 49,
  "항목 수": 23,
  "공간 단위": "나라(캐나다 퀘벡주·온타리오주, 잉글랜드는 그 지역만)",
@@ -306,6 +306,7 @@
   "data/intl/no/13135.csv.gz": "sha256:c25d851295d8bbefb4d7f62081d5a660f64d76d201145031155136f1605a6f42",
   "data/intl/oecd/share.csv": "sha256:7a135fd89c6c0fc9c4492bbfe1487b31b773ed72d6aaff594a9413012b88d62a",
   "data/intl/pl/libraries.csv.gz": "sha256:cbf6b7fcc967f6f7ea92cfba451c12665d09bad71b2cd4cc4685c19d24c08d31",
+  "data/intl/population/population.csv": "sha256:17294fe553c1c231c629cbbe7dacc0da718694f665f758daa379d8ac3a4b02ec",
   "data/intl/sg/d_bf36da418f88e5485aff69079694ecef.csv": "sha256:e87c6686b8b0e36f8a319b06cea3284ac48c0da32bed32b1ffd1c6ffc10c2f54",
   "data/intl/uis/culture.csv.gz": "sha256:7eb3d530786241ecaef471faca9b35e328110b2b9f31dbcbdbf0625fde901e96",
   "data/intl/uk-libraries-activity-2023-24/uk2324_4_DCMS_Analysis_National_Estima.csv.gz": "sha256:1cf896c0f5186cb8d843ea2ee14f6a8647d931f5431ff4e2d6470d6323961f67",
@@ -314,8 +315,8 @@
  },
  "지문": {
   "by_country.csv": "sha256:52bb0aa4314008595ff964b964b7ee349885c6669ffdb6cd8ff99f36c6513ca0",
-  "per_capita.csv": "sha256:5bd445d1187ef867d442bdb810d79055aef5c641a0bda4b5cad1512a02c48f08",
-  "latest.csv": "sha256:b0be716c8f3dcc772ce576aa857ba7e8b4037af2d1d8eadc1a5d7fddc2046bf0"
+  "per_capita.csv": "sha256:079ebeaad5106a442cb57930df11a557a07293abaa0a4dc78b8d7970a218d826",
+  "latest.csv": "sha256:b1914cad528d66a88b6a19f16b7df3c662aac042232dcea0f1ba830723d84648"
  },
  "세분화": "해외 지도 INT",
  "상태": "완료"
