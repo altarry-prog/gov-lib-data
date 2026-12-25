@@ -42,7 +42,7 @@ def one(vid, get, wait):
     """변수 하나 → (줄, 단위, 값 없는 칸 수). 덜 온 응답과 뜻이 바뀐 번호는 오류."""
     sub, name, _ = VARS[vid]
     v = C.load(get(f"{API}/variables/{vid}?format=json&lang=en", wait=wait), str(vid))
-    if v.get("subjectId") != sub or str(v.get("n1", "")).strip() != name:
+    if v.get("subjectId") != sub or " ".join(str(v.get("n1", "")).split()) != name:   # 원천 이름에 빈칸이 둘 든 것이 있다(1234)
         raise RuntimeError(f"번호의 뜻이 다름: {v.get('subjectId')} {str(v.get('n1'))[:60]}")
     unit, rows, empty = str(v.get("measureUnitName") or ""), [], 0
     for lev, ko in LEVELS.items():
@@ -63,7 +63,12 @@ def one(vid, get, wait):
     return rows, unit, empty
 
 
-def run(get=C.http, log=print, today=None, wait=5, root=C.ROOT):
+def http(url, wait=5):
+    return C.http(url, tries=2, wait=wait, timeout=60)   # 한도에 걸리면 한 번에 90초까지만 쉰다(네 번이면 5분)
+
+
+def run(get=http, log=print, today=None, wait=5, root=C.ROOT, budget=300):
+    """budget 초가 지나면 남은 변수는 다음에 받고, 받은 것까지 저장한다(단계 제한 10분에 걸려 다 잃지 않게)."""
     today = today or dt.date.today().isoformat()
     out = os.path.join(root, "data", "intl", "pl")
     f, cp = os.path.join(out, "libraries.csv.gz"), os.path.join(out, "catalog.csv")
@@ -74,8 +79,15 @@ def run(get=C.http, log=print, today=None, wait=5, root=C.ROOT):
                 was.setdefault(r[0], []).append(r)
     os.makedirs(out, exist_ok=True)
     rows, cat, skipped, done = [], [], [], []
-    for vid, (sub, name, use) in VARS.items():
+    t0 = time.monotonic()
+    late, turn = [], 0   # 한도(429)에 걸린 변수는 쉬었다가 맨 끝에 한 번만 더 받는다
+    todo = list(VARS)
+    while todo:
+        vid = todo.pop(0)
+        sub, name, use = VARS[vid]
         try:
+            if time.monotonic() - t0 > budget:
+                raise RuntimeError("시간 예산이 다 됨, 다음에 받음")
             got, unit, empty = one(vid, get, wait)
             ys = sorted({r[6] for r in got})
             cat.append({"변수": vid, "묶음": sub, "항목": name, "쓰임": use, "단위": unit, "기간": f"{ys[0]}~{ys[-1]}", "줄 수": len(got),
@@ -83,11 +95,20 @@ def run(get=C.http, log=print, today=None, wait=5, root=C.ROOT):
             rows += got
             done.append(vid)
         except Exception as e:  # noqa: BLE001
-            skipped.append(f"{vid} {use}: {str(e)[:120]}")
-            if old.get(str(vid)) and was.get(str(vid)):   # 앞서 받은 변수는 그대로 둔다
-                cat.append(old[str(vid)])
-                rows += was[str(vid)]
+            if "429" in str(e) and not turn:
+                late.append(vid)
+            else:
+                skipped.append(f"{vid} {use}: {str(e)[:120]}")
+                if old.get(str(vid)) and was.get(str(vid)):   # 앞서 받은 변수는 그대로 둔다
+                    cat.append(old[str(vid)])
+                    rows += was[str(vid)]
+        if not todo and late and not turn:
+            time.sleep(wait * 12)
+            todo, turn = late, 1
         time.sleep(min(wait, 0.5))
+    seq = {str(v): n for n, v in enumerate(VARS)}
+    cat.sort(key=lambda r: seq[str(r["변수"])])
+    rows.sort(key=lambda r: seq[str(r[0])])
     if done:
         C.write_gz(f, HEAD, rows)
         C.write_csv(cp, FIELDS, cat)
