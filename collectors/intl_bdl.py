@@ -42,7 +42,7 @@ def one(vid, get, wait):
     """변수 하나 → (줄, 단위, 값 없는 칸 수). 덜 온 응답과 뜻이 바뀐 번호는 오류."""
     sub, name, _ = VARS[vid]
     v = C.load(get(f"{API}/variables/{vid}?format=json&lang=en", wait=wait), str(vid))
-    if v.get("subjectId") != sub or str(v.get("n1", "")).strip() != name:
+    if v.get("subjectId") != sub or " ".join(str(v.get("n1", "")).split()) != name:   # 원천 이름에 빈칸이 둘 든 것이 있다(1234)
         raise RuntimeError(f"번호의 뜻이 다름: {v.get('subjectId')} {str(v.get('n1'))[:60]}")
     unit, rows, empty = str(v.get("measureUnitName") or ""), [], 0
     for lev, ko in LEVELS.items():
@@ -74,7 +74,11 @@ def run(get=C.http, log=print, today=None, wait=5, root=C.ROOT):
                 was.setdefault(r[0], []).append(r)
     os.makedirs(out, exist_ok=True)
     rows, cat, skipped, done = [], [], [], []
-    for vid, (sub, name, use) in VARS.items():
+    late, turn = [], 0   # 한도(429)에 걸린 변수는 쉬었다가 맨 끝에 한 번만 더 받는다
+    todo = list(VARS)
+    while todo:
+        vid = todo.pop(0)
+        sub, name, use = VARS[vid]
         try:
             got, unit, empty = one(vid, get, wait)
             ys = sorted({r[6] for r in got})
@@ -83,11 +87,20 @@ def run(get=C.http, log=print, today=None, wait=5, root=C.ROOT):
             rows += got
             done.append(vid)
         except Exception as e:  # noqa: BLE001
-            skipped.append(f"{vid} {use}: {str(e)[:120]}")
-            if old.get(str(vid)) and was.get(str(vid)):   # 앞서 받은 변수는 그대로 둔다
-                cat.append(old[str(vid)])
-                rows += was[str(vid)]
+            if "429" in str(e) and not turn:
+                late.append(vid)
+            else:
+                skipped.append(f"{vid} {use}: {str(e)[:120]}")
+                if old.get(str(vid)) and was.get(str(vid)):   # 앞서 받은 변수는 그대로 둔다
+                    cat.append(old[str(vid)])
+                    rows += was[str(vid)]
+        if not todo and late and not turn:
+            time.sleep(wait * 12)
+            todo, turn = late, 1
         time.sleep(min(wait, 0.5))
+    seq = {str(v): n for n, v in enumerate(VARS)}
+    cat.sort(key=lambda r: seq[str(r["변수"])])
+    rows.sort(key=lambda r: seq[str(r[0])])
     if done:
         C.write_gz(f, HEAD, rows)
         C.write_csv(cp, FIELDS, cat)

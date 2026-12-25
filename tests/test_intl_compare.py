@@ -271,6 +271,26 @@ class TPoland(unittest.TestCase):
             m = B.run(get=bad, wait=0, root=d, **QUIET)
             self.assertEqual((m["표"], len(self.rows(d))), (6, n))
 
+    def test_limit_is_tried_once_more_at_the_end(self):
+        """한도(429)에 걸린 변수는 끝에 한 번 더 받고, 이름 속 빈칸 수는 따지지 않는다."""
+        hit = []
+
+        def busy(url, wait=0):
+            if "/variables/1232" in url and not hit:
+                hit.append(url)
+                raise RuntimeError("HTTP Error 429: Too Many Requests")
+            if "/variables/72305" in url:
+                raise RuntimeError("HTTP Error 429: Too Many Requests")
+            js = json.loads(bdl(url))
+            if "/variables/1234" in url:
+                js["n1"] = js["n1"].replace(" ", "  ", 2)
+            return json.dumps(js).encode()
+        with tempfile.TemporaryDirectory() as d:
+            m = B.run(get=busy, wait=0, root=d, **QUIET)
+            seen = list(dict.fromkeys(x["변수"] for x in self.rows(d)))
+        self.assertEqual((sorted(m["이번에"]), len(m["건너뜀"])), ([1230, 1232, 1233, 1234, 1235], 1))
+        self.assertEqual(seen, ["1230", "1232", "1233", "1234", "1235"])   # 차례는 늘 같다
+
     def test_all_fail(self):
         def dead(url, wait=0):
             raise RuntimeError("끊김")
