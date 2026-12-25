@@ -21,7 +21,7 @@
   {"자료id": "^data/intl/(au|de|fi|fr|sg|dk|estat|eurostat|uis)$", "판정": "출처 표시", "근거": "각국 공개 라이선스(CC BY·dl-de/by·Licence Ouverte·SODL 등, 자료마다 catalog 이용조건 칸). 출처 표시 후 재사용", "근거 주소": ""},
   {"자료id": "^data/nabo$", "판정": "목록만", "근거": "보고서 제목·게시일·주소만 둠. 본문은 저작물마다 붙은 공공누리 유형을 따름", "근거 주소": "https://www.nabo.go.kr/ko/content.do?key=2509260003"},
   {"자료id": "^data/(assembly|kobis|kopis|kosis|sgis|schoollib|isbn|nl_saseo|heritage|heritage-events)$", "판정": "출처 표시", "근거": "공공기관 오픈API 이용약관: 출처 표시 후 이용(통계·목록 사실 정보)", "근거 주소": ""},
-  {"자료id": "^data/(facility_link|facility_space|unified|indicators|library_facility)$", "판정": "파생", "근거": "다른 자료를 합친 결과. 각 줄·각 원천 이용조건을 따른다", "근거 주소": ""},
+  {"자료id": "^data/(facility_link|facility_space|unified|indicators|library_facility|lib_tables)$", "판정": "파생", "근거": "다른 자료를 합친 결과. 각 줄·각 원천 이용조건을 따른다", "근거 주소": ""},
   {"자료id": "^data/kcisa-", "판정": "협의 필요", "근거": "문화공공데이터광장 저작권정책: 공공누리 제1유형을 붙인 자료만 자유이용, 붙지 않은 자료는 담당자와 사전 협의. API 화면에 유형 표시가 없음", "근거 주소": "https://www.culture.go.kr/data/page/guide/terms.do"},
   {"자료id": "^data/schoollib-teachers$", "판정": "출처 표시", "근거": "공공누리 출처표시(제1유형. 학교알리미 공개용 데이터 쪽 표시). 출처와 가공 표시", "근거 주소": "https://www.schoolinfo.go.kr/ng/go/pnnggo_a01_l2.do"},
   {"자료id": "^data/ext-notes$", "판정": "목록만", "근거": "제목·발행일·주소와 수집자가 쓴 요약만 저장(원문 없음). 자료마다의 이용조건은 index.csv", "근거 주소": ""}

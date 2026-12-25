@@ -47,6 +47,15 @@ jobs:
       - name: 근거 숫자 표(시군구 × 지표, data/indicators, 정의 catalog/indicators.json)
         continue-on-error: true
         run: python3 -u collectors/indicators.py
+      - name: 도서관·독서 파일데이터 한 틀 표(프로그램·추천과 인기 도서·이용 수, data/lib_tables)
+        continue-on-error: true
+        timeout-minutes: 10
+        env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}" }
+        run: |   # 프로그램 한 건마다의 표는 저장소 밖(/tmp)에 쓰고 비공개 Release 로만 올린다
+          python3 -u collectors/lib_tables.py --files ../culture-files --private /tmp/lib_tables
+          R=altarry-prog/culture-research; T=lib-tables
+          gh release view "$T" -R "$R" >/dev/null 2>&1 || gh release create "$T" -R "$R" -t "도서관 프로그램 한 틀 표" -n "culture-files 의 도서관 프로그램 자료를 한 틀로 이은 표. 제목에 강사 이름이 남을 수 있어 비공개. 만듦: gov-lib-data unify(collectors/lib_tables.py), 설명은 gov-lib-data data/lib_tables/meta.json" >/dev/null
+          gh release upload "$T" /tmp/lib_tables/programs.csv.gz --clobber -R "$R"
       - name: 합치기
         run: python3 -u collectors/unify.py --other culture-standard=../culture-standard --other culture-files=../culture-files
       - name: 세분화 지도 자동 집계(catalog/culture_map.*)
