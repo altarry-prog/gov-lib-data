@@ -1,0 +1,11 @@
+﻿표,제목,쓰임,기간,갱신일,줄 수,값 없는 칸,주석,원천주소,받은날
+KU01,KU01: PUBLIC LIBRARIES by Year and Indicator,전국 공공도서관 흐름(관 수·장서·이용자·대출·방문·직원),1990~2025,2021-05-24T05:00:00Z,336,..:96,,https://andmed.stat.ee/api/v1/en/stat/KU01,2026-12-25
+KU014,"KU014: PUBLIC LIBRARIES by Year, County and Indicator",주별 공공도서관(1995~),1995~2025,2021-05-24T05:00:00Z,5527,..:1324,,https://andmed.stat.ee/api/v1/en/stat/KU014,2026-12-25
+KU015,KU015: PUBLIC LIBRARIES by Type of library and Year,종류별 공공도서관 수(중앙·시·마을 도서관),2000~2025,2012-05-21T06:00:00Z,183,.:18 ..:59,,https://andmed.stat.ee/api/v1/en/stat/KU015,2026-12-25
+KU0155,"KU0155: COLLECTIONS OF PUBLIC LIBRARIES, 31 DECEMBER by Year, County and Indicator",주별 공공도서관 장서 구성,2000~2025,2012-05-21T06:00:00Z,1326,,,https://andmed.stat.ee/api/v1/en/stat/KU0155,2026-12-25
+KU0157,"KU0157: INCOME AND EXPENDITURE OF PUBLIC LIBRARIES by Year, County and Indicator","주별 공공도서관 수입·지출(인건비·자료비, 2000~)",2000~2025,2012-05-21T06:00:00Z,3094,,,https://andmed.stat.ee/api/v1/en/stat/KU0157,2026-12-25
+KU017,"KU017: PUBLIC LIBRARIES FOR GENERAL SERVICE by Year, Region/Administrative unit and Indicator",지자체별 공공도서관(2018~),2018~2025,2019-05-23T05:00:00Z,6400,,,https://andmed.stat.ee/api/v1/en/stat/KU017,2026-12-25
+KU03,KU03: SCHOOL LIBRARIES by Year and Indicator,전국 학교도서관 흐름,1993~2025,2011-12-23T07:00:00Z,238,..:26,,https://andmed.stat.ee/api/v1/en/stat/KU03,2026-12-25
+KU031,"KU031: SCHOOL LIBRARIES by Year, County and Indicator",주별 학교도서관,2000~2025,2011-12-23T07:00:00Z,3213,..:323,,https://andmed.stat.ee/api/v1/en/stat/KU031,2026-12-25
+KUT022,"KUT022: AT-LEAST-FIFTEEN-YEAR-OLD PERSONS IN THE PREVIOUS 12 MONTHS by Cultural sector, Frequency of visiting cultural institutions, Year and Indicator",문화시설별 이용 횟수(도서관 포함),2015~2023,2016-04-21T05:00:00Z,564,..:108,,https://andmed.stat.ee/api/v1/en/stat/KUT022,2026-12-25
+KUT025,"KUT025: AT-LEAST-FIFTEEN-YEAR-OLD LIBRARY VISITORS by Indicator, Place of residence / Group of persons, Year and Aim of library visit",도서관에 가는 목적(사는 곳·성·나이·학력·일자리별),2015~2023,2016-04-21T05:00:00Z,1693,..:803,,https://andmed.stat.ee/api/v1/en/stat/KUT025,2026-12-25
