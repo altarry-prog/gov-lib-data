@@ -1,6 +1,6 @@
 """해외 통계 수집기가 함께 쓰는 것 — 망 요청 다시 시도, json-stat2 펴기, 결과·meta 저장 (2026-12-25).
 
-쓰는 곳: intl_pxweb.py(노르웨이·에스토니아·라트비아), intl_nl.py(네덜란드), intl_oecd.py(OECD), intl_bdl.py(폴란드), intl_compare.py(나라 비교표).
+쓰는 곳: intl_pxweb.py(노르웨이·에스토니아·라트비아), intl_nl.py(네덜란드), intl_oecd.py(OECD), intl_bdl.py(폴란드), intl_population.py(나라별 인구), intl_compare.py(나라 비교표).
 - 못 받았을 때 앞서 받은 좋은 meta 를 빈 meta 로 덮지 않는다(2026-12-22 lofin 에서 배움).
 - gz 는 시각을 0 으로 적어, 내용이 같으면 파일도 같다(달마다 다시 받아도 저장소가 안 늚).
 """

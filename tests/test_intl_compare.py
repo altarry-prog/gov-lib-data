@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.join(ROOT, "collectors"))
 import intl_bdl as B  # noqa: E402
 import intl_common as C  # noqa: E402
 import intl_compare as M  # noqa: E402
+import intl_population as W  # noqa: E402
 import intl_pxweb as P  # noqa: E402
 
 QUIET = {"log": lambda *a: None, "today": "2026-12-25"}
@@ -113,6 +114,25 @@ class TCompare(unittest.TestCase):
         b = pc["AUS", "visits_pc", "2024"]
         self.assertEqual((b["값"], b["셈"], b["분자"]), ("3.2", "원천이 낸 값(Visits per capita)", "1200"))
         self.assertEqual(pc["AUS", "visits_pc", "2023"]["값"], "3")
+
+    def test_common_population(self):
+        """원천에 인구가 없을 때만 공통 인구로 나눈다. 원천이 낸 1인당 값과 '공통 인구 안 씀' 이 먼저다."""
+        c = copy.deepcopy(CONF)
+        c["공통 인구"] = {"파일": "data/intl/population/population.csv", "meta": "data/intl/population/meta.json", "이용조건 확인": "CC BY 4.0", "뜻": "총인구"}
+        m, _, pc = self.go(c)
+        self.assertTrue(any(x.startswith("공통 인구: 아직") for x in m["건너뜀"]))
+        self.assertEqual(pc["AUS", "opex_pc", "2024"]["값"], "")
+        put(self.root, "data/intl/population/meta.json", {"이용조건": "CC BY 4.0(표시)"})
+        put(self.root, "data/intl/population/population.csv", [["나라코드", "연도", "인구"], ["AUS", "2024", "1000000"], ["USA", "2023", "1"], ["KOR", "2024", "1"]])
+        m, _, pc = self.go(c)
+        a = pc["AUS", "opex_pc", "2024"]
+        self.assertEqual((m["건너뜀"], a["값"], a["분모"], a["셈"], a["분모 뜻"]), ([], "1383.42", "1000000", "분자÷공통 인구", "총인구"))
+        self.assertEqual(pc["AUS", "visits_pc", "2024"]["값"], "3.2")
+        self.assertEqual((pc["USA", "visits_pc", "2023"]["값"], pc["KOR", "visits_pc", "2024"]["값"]), ("2", "1.5"))   # 제 인구가 있는 원천은 그대로
+        c["원천"][2]["공통 인구 안 씀"] = "까닭"
+        self.assertEqual(self.go(c)[2]["AUS", "opex_pc", "2024"]["값"], "")
+        put(self.root, "data/intl/population/meta.json", {"이용조건": "CC BY-NC 4.0"})
+        self.assertTrue(any("막음" in x for x in self.go(c)[0]["건너뜀"]))
 
     def test_institutions(self):
         _, long, pc = self.go()
@@ -339,12 +359,60 @@ class TLatvia(unittest.TestCase):
         self.assertEqual(P.SOURCES["lv"]["max"], 10000)
 
 
+class TPopulation(unittest.TestCase):
+    """세계은행 응답의 꼴과 값은 2026-12-26 에 열어 본 것을 줄인 것."""
+    ROWS = [("AUS", "Australia", "2025", 27611026), ("AUS", "Australia", "2024", 27194286), ("USA", "United States", "2025", 341784857), ("KOR", "Korea, Rep.", "2025", None)]
+
+    def js(self, rows=None, **head):
+        rows = self.ROWS if rows is None else rows
+        body = [{"indicator": {"id": "SP.POP.TOTL", "value": "Population, total"}, "country": {"id": c[:2], "value": n}, "countryiso3code": c, "date": y, "value": v,
+                 "unit": "", "obs_status": "", "decimal": 0} for c, n, y, v in rows]
+        return json.dumps([dict({"page": 1, "pages": 1, "per_page": 20000, "total": len(body), "sourceid": "2", "lastupdated": "2026-12-16"}, **head), body]).encode()
+
+    def go(self, d, get):
+        m = W.run(get=get, root=d, **QUIET)
+        p = os.path.join(d, "data/intl/population/population.csv")
+        if not os.path.exists(p):
+            return m, None
+        with open(p, encoding="utf-8-sig", newline="") as f:
+            return m, {(r["나라코드"], r["연도"]): r["인구"] for r in csv.DictReader(f)}
+
+    def test_run(self):
+        urls = []
+        with tempfile.TemporaryDirectory() as d:
+            put(d, W.CONF, {"나라": {"KOR": "한국", "USA": "미국", "AUS": "호주", "CA-QC": "퀘벡"}})
+            m, v = self.go(d, lambda u: urls.append(u) or self.js())
+            self.assertIn("/country/KOR;USA;AUS/", urls[0])   # 지역 코드는 묻지 않는다
+            self.assertEqual(v, {("USA", "2025"): "341784857", ("AUS", "2024"): "27194286", ("AUS", "2025"): "27611026"})
+            self.assertEqual((m["상태"], m["건너뜀"], m["원천 갱신일"]), ("일부", ["KOR: 응답에 값 없음"], "2026-12-16"))
+
+            def dead(u):
+                raise RuntimeError("HTTP Error 503")
+            for bad in (dead, lambda u: self.js(total=99), lambda u: self.js(pages=2), lambda u: b'[{"message": [{"id": "120"}]}]', lambda u: b"<html>"):
+                m, w = self.go(d, bad)
+                self.assertEqual((m["상태"], w), ("일부", v))   # 못 받거나 덜 받으면 앞 값을 그대로 둔다
+            m, w = self.go(d, lambda u: self.js([("AUS", "Australia", "2025", 5)]))   # 받은 나라만 새 판으로
+            self.assertEqual(w, {("USA", "2025"): "341784857", ("AUS", "2025"): "5"})
+
+    def test_first_fail(self):
+        with tempfile.TemporaryDirectory() as d:
+            put(d, W.CONF, {"나라": {"KOR": "한국"}})
+            m, v = self.go(d, lambda u: b"")
+            self.assertEqual((m["상태"], v), ("접속 안 됨", None))
+
+    def test_codes(self):
+        c = W.codes(ROOT)
+        self.assertTrue({"JPN", "NLD", "POL", "KOR"} <= set(c))
+        self.assertLessEqual(len(c), 60)
+
+
 class TWorkflow(unittest.TestCase):
     def test_order_and_time(self):
         with open(os.path.join(ROOT, ".github/workflows/intl-stats.yml"), encoding="utf-8") as f:
             t = f.read()
         self.assertLess(t.index("intl_oecd.py"), t.index("intl_compare.py"))
         self.assertLess(t.index("intl_bdl.py"), t.index("intl_compare.py"))
+        self.assertLess(t.index("intl_population.py"), t.index("intl_compare.py"))
         self.assertLess(t.index("intl_compare.py"), t.index("git add -A data/intl"))
         steps = [int(x) for x in re.findall(r"^        timeout-minutes: (\d+)", t, re.M)]
         self.assertGreater(int(re.search(r"^    timeout-minutes: (\d+)", t, re.M).group(1)), sum(steps))
