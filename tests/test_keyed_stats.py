@@ -1,4 +1,5 @@
 import datetime as dt, json, os, sys, tempfile, unittest, urllib.parse
+from unittest import mock
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "collectors"))
 import assembly_bills as A, kobis_area as K, kosis_culture as S
 
@@ -113,6 +114,7 @@ class TKosisLong(unittest.TestCase):
         self.assertNotIn(S.LONG_MARK, S.fetch_table(get, "K", "101", "DT_OTHER")[1])
         self.assertEqual(asked, [10])
 
+    @mock.patch.multiple(S, FIXED=[], REGION=[])
     def test_table_got_two_days_ago_is_asked_again_once(self):
         with tempfile.TemporaryDirectory() as d:
             word = "/".join(S.WORDS)
@@ -128,11 +130,63 @@ class TKosisLong(unittest.TestCase):
                 self.assertEqual(asked, n)
 
 
+class TKosisPicked(unittest.TestCase):
+    """2026-12-25: 문화 낱말이 없는 시군구 인구 표를 골라 넣는다. 같은 이름의 지역 표는 안 섞고, 한 낱말이 망에서 막혀도 끝까지 간다"""
+    def go(self, bad=()):
+        asked = []
+
+        def get(u, timeout=0):
+            x = q(u)
+            if "statisticsSearch" in u:
+                w = x["searchNm"]
+                asked.append((w, x.get("orgId")))
+                if w in bad:
+                    raise OSError("timed out")
+                r = {"ORG_ID": "101", "TBL_ID": "R_" + w, "TBL_NM": w + "(시도/시/군/구)", "STAT_NM": "e-지방지표"}
+                return json.dumps([r, {**r, "TBL_ID": "비슷한 이름", "TBL_NM": w + " 증감률(시도)"}, {**r, "TBL_ID": "다른 통계", "STAT_NM": "인구동향조사"},
+                                   {**r, "ORG_ID": "619", "TBL_ID": "지역 표"}] if x.get("orgId") else []).encode()
+            if x.get("type") == "PRD":
+                return json.dumps([{"PRD_SE": "년", "STRT_PRD_DE": "2015", "END_PRD_DE": "2025"}]).encode()
+            if x.get("type") == "ITM":
+                return json.dumps([{"OBJ_ID_SN": "1"}]).encode()
+            return json.dumps([{"PRD_DE": "2025", "C1_NM": "부천시", "ITM_NM": "수", "DT": "1"}]).encode()
+        return get, asked
+
+    def test_picks_only_the_indicator_and_resumes(self):
+        s, S.time.sleep = S.time.sleep, lambda *_: None
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                run = lambda get, day: S.run(out=d, key="K", get=get, today=dt.date(2026, 12, day), log=lambda *a: None)  # noqa: E731
+                with open(os.path.join(d, "_found.json"), "w") as f:
+                    json.dump({"찾은날": "2026-12-20"}, f)
+                S.save(os.path.join(d, "tables.csv"), [{"기관코드": "101", "표ID": "T1", "표이름": "문화기반시설수", "찾은 낱말": "/".join(S.WORDS)}],
+                       ["기관코드", "표ID", "표이름", "통계명", "찾은 낱말"])
+                get, asked = self.go(bad=("재정자주도",))
+                m = run(get, 25)
+                self.assertEqual((m["상태"], m["못 찾은 e-지방지표"]), ("일부", ["재정자주도"]))
+                self.assertEqual((m["통계표"], m["받은 표"]), (1 + 1 + len(S.REGION) - 1, 1 + 1 + len(S.REGION) - 1))
+                self.assertTrue(os.path.exists(os.path.join(d, "tables", "117_DT_11761_N009.csv")))
+                self.assertEqual({o for _, o in asked}, {"101"})
+                get, asked = self.go()
+                m = run(get, 26)                                      # 이튿날은 못 찾은 것만 다시
+                self.assertEqual((asked, m["상태"], m["이번에 받은 표"]), ([("재정자주도", "101")], "성공", 1))
+                self.assertEqual(len(m["골라 넣은 표"]), 1 + len(S.REGION))
+        finally:
+            S.time.sleep = s
+
+    def test_table_name(self):
+        self.assertTrue(S.is_region("유아 천명당 보육시설수", "유아 천명당 보육시설수(시도/시/군/구)", "e-지방지표"))
+        self.assertTrue(S.is_region("출생아수", "출생아 수 (시도/시/군/구)", "e-지방지표"))
+        self.assertFalse(S.is_region("출생아수", "출생아수", "인구동향조사"))
+
+
 class TKosis(unittest.TestCase):
     def get(self, u):
         x = q(u)
         if "statisticsSearch" in u:
             return json.dumps([{"ORG_ID": "101", "TBL_ID": "T1", "TBL_NM": "문화기반시설수", "STAT_NM": "e-지방지표"}, {"ORG_ID": "152", "TBL_ID": "T2", "TBL_NM": "범죄 발생", "STAT_NM": "x"}]).encode()
+        if x.get("tblId") == "DT_11761_N009":
+            return json.dumps({"err": "30", "errMsg": "없음"}).encode()      # 골라 넣은 표가 안 받아져도 나머지는 받는다
         if x.get("type") == "PRD":
             return json.dumps([{"PRD_SE": "년", "STRT_PRD_DE": "2015", "END_PRD_DE": "2024"}]).encode()
         if x.get("type") == "ITM":
@@ -143,10 +197,11 @@ class TKosis(unittest.TestCase):
             return json.dumps({"err": "31", "errMsg": "4만건 초과"}).encode()
         return json.dumps({"err": "21", "errMsg": "잘못된 요청 변수"}).encode()
 
+    @mock.patch.object(S, "REGION", [])
     def test_run(self):
         with tempfile.TemporaryDirectory() as d:
             m = S.run(out=d, key="K", get=self.get, today=dt.date(2026, 11, 30), log=lambda *a: None)
-            self.assertEqual((m["통계표"], m["받은 표"], m["남은 표"]), (1, 1, 0))
+            self.assertEqual((m["통계표"], m["받은 표"], m["실패 표"], m["남은 표"]), (2, 1, 1, 0))
             self.assertTrue(os.path.exists(os.path.join(d, "tables", "101_T1.csv")))
             m = S.run(out=d, key="K", get=self.get, today=dt.date(2026, 12, 1), log=lambda *a: None)
             self.assertEqual(m["이번에 받은 표"], 0)      # 30일 안에는 다시 안 받음
