@@ -15,6 +15,7 @@
   {"자료id": "^data/intl/ee$", "판정": "출처 표시", "근거": "CC BY-SA 4.0(에스토니아 통계청 표 화면 표시). 고쳐 내놓을 때 같은 조건", "근거 주소": "https://creativecommons.org/licenses/by-sa/4.0/"},
   {"자료id": "^data/intl/lv$", "판정": "출처 표시", "근거": "CC0(라트비아 통계국 API config 응답의 license). 출처는 표시", "근거 주소": "https://api.stat.gov.lv/api/v2/config"},
   {"자료id": "^data/intl/pl$", "판정": "출처 표시", "근거": "CC BY 4.0(폴란드 통계청 BDL API 안내 쪽)", "근거 주소": "https://api.stat.gov.pl/Home/BdlApi?lang=en"},
+  {"자료id": "^data/intl/population$", "판정": "출처 표시", "근거": "CC BY 4.0(세계은행 지표 설명 쪽의 License Type). 출처 표시", "근거 주소": "https://databank.worldbank.org/metadataglossary/World-Development-Indicators/series/SP.POP.TOTL"},
   {"자료id": "^data/intl/compare$", "판정": "출처 표시", "근거": "줄마다 원천의 이용조건 칸을 따름(모두 출처 표시 뒤 재사용 가능한 원천. 에스토니아 CC BY-SA 4.0·UIS CC BY-SA 3.0 IGO 줄은 고쳐 낼 때 같은 조건)", "근거 주소": "https://creativecommons.org/licenses/by-sa/4.0/"},
   {"자료id": "^data/intl/nl$", "판정": "출처 표시", "근거": "CC BY 4.0(CBS 누리집 저작권 안내). 출처와 가공 표시", "근거 주소": "https://www.cbs.nl/nl-nl/over-ons/website/copyright"},
   {"자료id": "^data/intl/oecd$", "판정": "출처 표시", "근거": "OECD 이용 약관: 출처 표시 후 상업 이용까지 자유", "근거 주소": "https://www.oecd.org/en/about/terms-conditions.html"},

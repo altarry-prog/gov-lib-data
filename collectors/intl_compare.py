@@ -6,7 +6,8 @@ catalog/intl_compare.json 에 적고, 여기에는 읽는 법만 둔다. 추정�
 
 결과(data/intl/compare/):
 - by_country.csv  긴 표: 나라·연도·항목·값·단위·원래 항목 이름·원천·이용조건·견줌·주의
-- per_capita.csv  1인당 값과 비율: 분자·분모를 함께 둔다. 인구가 저장소에 없으면 값을 비우고 '인구 자료 없음'. 원천이 스스로 낸 1인당 값은 따로 표시
+- per_capita.csv  1인당 값과 비율: 분자·분모를 함께 둔다. 원천에 인구가 없으면 원천이 스스로 낸 1인당 값을, 그것도 없으면
+                  세계은행 총인구(data/intl/population)로 나눈 값을 둔다(어느 쪽인지 '셈'·'분모 뜻' 칸에). 인구가 아예 없으면 값을 비운다
 - latest.csv      지표마다 나라별 가장 늦은 값과 한국 값을 나란히. 정의가 다르면('견줄 수 없음') 배수를 셈하지 않는다. 돈은 통화가 달라 셈하지 않는다
 - meta.json       원천마다 수집일·이용조건·줄 수, 쓴 파일의 지문, 뺀 원천과 까닭
 연도: 기간이 두 해에 걸치면 끝나는 해(호주 2024-25 → 2025, 일본 2023년도 이용 → 2024, 잉글랜드 2023-24 → 2024).
@@ -272,11 +273,28 @@ def check_terms(src, meta):
     return t
 
 
+def read_common_pop(fs, conf, skipped):
+    """원천에 인구가 없는 나라가 함께 쓰는 총인구 → {(나라코드, 연도): 인구}. 없거나 이용조건이 바뀌었으면 빈 채로 두고 까닭을 적는다."""
+    q = conf.get("공통 인구")
+    if not q:
+        return {}
+    try:
+        with open(os.path.join(fs.root, q["meta"]), encoding="utf-8") as f:
+            check_terms(q, json.load(f))
+        head, rows = fs.table(q["파일"])
+        ci, yi, pi = col(head, "나라코드"), col(head, "연도"), col(head, "인구")
+        return {(r[ci], int(r[yi])): num(r[pi]) for r in rows}
+    except Exception as e:  # noqa: BLE001
+        skipped.append(f"공통 인구: {'아직 받지 않음(다음 수집 뒤 자동으로 들어감)' if isinstance(e, FileNotFoundError) else str(e)[:160]}")
+        return {}
+
+
 def build(conf, root):
     """→ (긴 표 줄, 1인당 줄, 원천별 상태, 건너뜀, 겹친 줄, 쓴 파일 지문)"""
     fs = Files(root)
     items, kr_items = conf["항목"], set()
     longs, rates, state, skipped, clash, seen = [], [], [], [], [], {}
+    common = read_common_pop(fs, conf, skipped)
     for src in conf["원천"]:
         st = {"원천id": src["id"], "나라코드": src["나라코드"], "폴더": os.path.dirname(src["meta"]), "줄": 0, "상태": "완료"}
         state.append(st)
@@ -359,6 +377,11 @@ def build(conf, root):
                 unit = r["단위"].replace("통화", src.get("통화", ""))
                 rates.append(dict(base, **{"나라": conf["나라"][c], "나라코드": c, "연도": y, "지표id": k, "지표": r["이름"], "값": fmt(v["값"]), "단위": unit,
                                            "분자": old[0]["분자"] if old else "", "분모": "", "분모 뜻": "", "셈": f"원천이 낸 값({ln['원래']})", "견줌": ln["견줌"], "주의": ln.get("주의", "")}))
+    no_common = {s["id"] for s in conf["원천"] if s.get("공통 인구 안 씀")}
+    for x in rates:   # 여기까지 비어 있는 1인당 값만 공통 인구로 나눈다
+        den = common.get((x["나라코드"], x["연도"]))
+        if x["값"] == "" and den and x["원천id"] not in no_common:
+            x.update({"값": fmt(float(x["분자"]) / den * items[x["지표id"][:-3]]["1인당"]["배수"]), "분모": fmt(den), "분모 뜻": conf["공통 인구"]["뜻"], "셈": "분자÷공통 인구"})
     by = {(x["나라코드"], x["연도"], x["항목id"]): x for x in longs}
     for q in conf["비율"]:   # 인구 없이도 견줄 수 있는 것
         for (c, y, i), a in list(by.items()):
