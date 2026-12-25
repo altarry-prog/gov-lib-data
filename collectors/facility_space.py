@@ -30,6 +30,7 @@ KINDS = {
     "chongram-foundation": ("지역문화재단", "H1", "lcclFndtNm"),
     "chongram-lib": ("공공도서관(총람)", "B1", "lbrryNm"),
 }
+METRO = {"지역문화재단": "광역문화재단"}   # 시도 줄에 쓰는 이름(시군구 수와 섞이지 않게)
 USERS = ("fyerVwngNope", "fyerVstNope", "ctmrCnt", "fyerCtmrCnt")
 COLS = ["시설종류", "세분화 칸", "시설명", "시도", "시군구", "시군구코드", "연면적(㎡)", "부지면적(㎡)", "직원 수", "연간 이용(관람)자", "기준연도"]
 
@@ -59,15 +60,20 @@ def run(root=ROOT, today=None, log=print):
         for r in csv.DictReader(open(p, encoding="utf-8-sig")):
             sgg = str(r.get("sggCd", "")).strip()[:5]
             sido, gu = codes.get(sgg, ("", ""))
+            metro = len(sgg) == 5 and sgg.endswith("000")   # 2026-12-25: 원천이 시도 코드로 준 곳(광역 문화재단 17) — 시도 줄로 둔다
             if not sido:   # 코드표에 없으면 주소 앞 두 낱말만(도로명은 버림)
                 parts = (r.get("instAddr") or r.get("addr") or "").split()
                 sido, gu = (parts + ["", ""])[:2]
+            if metro:
+                gu = ""
             users = next((num(r[k]) for k in USERS if num(r.get(k)) != ""), "")
-            rows.append({"시설종류": kind, "세분화 칸": cell, "시설명": (r.get(name_col) or "").strip(), "시도": sido, "시군구": gu,
+            rows.append({"시설종류": METRO.get(kind, kind) if metro else kind, "세분화 칸": cell, "시설명": (r.get(name_col) or "").strip(), "시도": sido, "시군구": gu,
                          "시군구코드": sgg, "연면적(㎡)": num(r.get("fcar")), "부지면적(㎡)": num(r.get("siar")), "직원 수": num(r.get("empCnt")),
                          "연간 이용(관람)자": users, "기준연도": r.get("crtrYr", "")})
             n += 1
-        used[kind] = n
+        used[kind] = n - sum(r["시설종류"] == METRO.get(kind) for r in rows)
+        if used[kind] < n:
+            used[METRO[kind]] = n - used[kind]
     out = os.path.join(root, OUT)
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, "facilities.csv"), "w", encoding="utf-8-sig", newline="") as f:
