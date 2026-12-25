@@ -1,4 +1,4 @@
-"""북유럽·발트 통계청의 공공도서관 표(PxWeb 공개 API, 열쇠 없음) — 노르웨이 SSB, 에스토니아 (2026-12-25).
+"""북유럽·발트 통계청의 공공도서관 표(PxWeb 공개 API, 열쇠 없음) — 노르웨이 SSB, 에스토니아, 라트비아 (2026-12-25).
 
 부천과 견주려고 받는다: 노르웨이는 시군마다 11년 치(방문·행사·참가자·사서 1명당 주민·1인당 예산·대출), 에스토니아는 지자체마다 2018년부터.
 '왜 도서관에 더 자주 못 가나'(노르웨이 13508), '무엇 하러 가나'(에스토니아 KUT025)처럼 우리 조사에 드문 표도 함께 받는다.
@@ -8,10 +8,12 @@
   한 번에 80만 칸, 1분 30번. CC BY 4.0 (https://www.ssb.no/en/api/pxwebapiv2)
 - 에스토니아 PxWeb API 1: GET {base}/{표}(변수), POST {base}/{표} {"query": […], "response": {"format": "json-stat2"}}
   CC BY-SA 4.0(표 화면 표시: 출처 표시, 고쳐 내면 같은 조건) (https://andmed.stat.ee/abi/API-manual.pdf)
-결과: data/intl/<no|ee>/<표>.csv.gz(한 줄 = 값 하나), catalog.csv(표·제목·기간·갱신일·줄 수·값 없는 칸·주석·쓰임), meta.json.
-표 하나가 실패해도 계속하고, 앞서 받은 표는 그대로 둔다. 노르웨이는 갱신일이 같으면 다시 받지 않는다.
+- 라트비아 PxWebApi 2: 노르웨이와 같은 꼴. 한 번에 1만 칸, 10초 30번, CC0 (https://api.stat.gov.lv/api/v2/config 의 응답)
+  예: https://api.stat.gov.lv/api/v2/tables/BIB010/metadata?lang=en (차원 LIBRARIES·INDICATOR·ContentsCode·TIME, 공공도서관은 LIB_PUB)
+결과: data/intl/<no|ee|lv>/<표>.csv.gz(한 줄 = 값 하나), catalog.csv(표·제목·기간·갱신일·줄 수·값 없는 칸·주석·쓰임), meta.json.
+표 하나가 실패해도 계속하고, 앞서 받은 표는 그대로 둔다. 노르웨이·라트비아는 갱신일이 같으면 다시 받지 않는다.
 응답에 든 담당자 이름·전화·메일(extension.contact)은 저장하지 않는다.
-사용: python3 collectors/intl_pxweb.py [--only no,ee]
+사용: python3 collectors/intl_pxweb.py [--only no,ee,lv]
 """
 import argparse
 import datetime as dt
@@ -60,6 +62,17 @@ SOURCES = {
             "KU031": "주별 학교도서관",
             "KUT022": "문화시설별 이용 횟수(도서관 포함)",
             "KUT025": "도서관에 가는 목적(사는 곳·성·나이·학력·일자리별)",
+        }},
+    "lv": {
+        "자료": "라트비아 도서관 통계(종류별 1999~, 공공도서관 지자체별 2023~)", "원천": "라트비아 중앙통계국(Official Statistics Portal) PxWebApi 2, 원자료 라트비아 국립도서관",
+        "원천주소": "https://data.stat.gov.lv/pxweb/en/OSP_PUB/START__IZG__BI__BIB/BIB010", "api": "v2", "base": "https://api.stat.gov.lv/api/v2", "max": 10000,
+        "이용조건": "CC0(API config 응답의 license). 출처(Central Statistical Bureau of Latvia) 표시", "이용조건 주소": "https://api.stat.gov.lv/api/v2/config",
+        "공간 단위": "지자체·전국",
+        "주의": "BIB010 은 모든 종류 도서관이 함께 있으므로 공공도서관은 LIB_PUB 줄만 본다. 이용자는 한 해 실제 이용자(2014년부터 외부 이용자 뺌). "
+                "2025년 방문·온라인 방문은 자료 뽑기 장애로 손으로 모아 부정확할 수 있음(원천 주석)",
+        "표": {
+            "BIB010": "종류별 도서관 수·실제 이용자·대출(실물·전자)·방문·장서·직원·사서(1999~)",
+            "BIB020": "지자체별 공공도서관 수·이용자·대출·방문·장서·직원(2023~)",
         }},
 }
 FIELDS = ["표", "제목", "쓰임", "기간", "갱신일", "줄 수", "값 없는 칸", "주석", "원천주소", "받은날"]

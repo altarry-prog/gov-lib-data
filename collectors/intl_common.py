@@ -1,6 +1,6 @@
 """해외 통계 수집기가 함께 쓰는 것 — 망 요청 다시 시도, json-stat2 펴기, 결과·meta 저장 (2026-12-25).
 
-쓰는 곳: intl_pxweb.py(노르웨이·에스토니아), intl_nl.py(네덜란드), intl_oecd.py(OECD).
+쓰는 곳: intl_pxweb.py(노르웨이·에스토니아·라트비아), intl_nl.py(네덜란드), intl_oecd.py(OECD), intl_bdl.py(폴란드), intl_compare.py(나라 비교표).
 - 못 받았을 때 앞서 받은 좋은 meta 를 빈 meta 로 덮지 않는다(2026-12-22 lofin 에서 배움).
 - gz 는 시각을 0 으로 적어, 내용이 같으면 파일도 같다(달마다 다시 받아도 저장소가 안 늚).
 """
@@ -65,7 +65,10 @@ def jsonstat_rows(js):
     for d in ids:
         o = js["dimension"][d]
         cats = order(o["category"])
-        dims.append({"id": d, "이름": o.get("label") or d, "값": cats, "코드칸": any(c != n for c, n in cats),
+        name = o.get("label") or d
+        if any(name == x["이름"] for x in dims):   # 라트비아 표는 두 차원의 이름이 모두 Indicator 라 칸 이름이 겹친다
+            name = f"{name}({d})"
+        dims.append({"id": d, "이름": name, "값": cats, "코드칸": any(c != n for c, n in cats),
                      "단위": {k: (v or {}).get("base", "") for k, v in (o["category"].get("unit") or {}).items()}})
     n = 1
     for a, b in zip(size, dims):
