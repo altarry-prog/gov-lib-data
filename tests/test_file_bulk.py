@@ -184,6 +184,32 @@ class TBucheonFirst(unittest.TestCase):
         self.assertEqual([x["pk"] for x in FB.pick(rows)], ["2003", "2002", "2001"])
 
 
+class TBrokenLetters(unittest.TestCase):
+    """2026-12-25: 글자 한 개 깨진 cp949 파일을 utf-8 로 읽어 표 전체가 깨져 저장됐다."""
+    def test_decode(self):
+        b = "도서관명,서명\n가도서관,바다의 아이들\n".encode("cp949").replace("의".encode("cp949"), b"\xff")
+        self.assertEqual(FB.table_rows(b)[0], ["도서관명", "서명"])
+        self.assertEqual(FB.table_rows("도서관명\t서명\r\n가도서관\t나\r\n".encode("utf-16"))[1], [{"도서관명": "가도서관", "서명": "나"}])
+
+    def test_broken_table_is_received_again_once(self):
+        with tempfile.TemporaryDirectory() as d:
+            out, raw, seen = os.path.join(d, "data"), os.path.join(d, "raw"), []
+            def spy(url, timeout=0):
+                seen.append(url)
+                return get(url)
+            FB.run(out, raw, "K", get=get, post=post, rows=LIST, today="2026-12-01", log=lambda *a: None, delay=0)
+            mp = os.path.join(out, "1001", "meta.json")
+            m = json.load(open(mp, encoding="utf-8"))
+            m["남긴 칸"] = ["\ufffd\ufffd"]
+            json.dump(m, open(mp, "w", encoding="utf-8"), ensure_ascii=False)
+            FB.run(out, raw, "K", get=spy, post=post, rows=LIST, today="2026-12-26", log=lambda *a: None, delay=0)
+            self.assertIn("도서관명", json.load(open(mp, encoding="utf-8"))["남긴 칸"])
+            n = len(seen)
+            self.assertTrue(n)
+            FB.run(out, raw, "K", get=spy, post=post, rows=LIST, today="2026-12-27", log=lambda *a: None, delay=0)
+            self.assertEqual(len(seen), n)
+
+
 class TUnseenFirst(unittest.TestCase):
     def test_unseen_then_bucheon_then_library(self):
         # 2026-12-25: 수정일만 바뀐 자료가 많을 때 한 번도 안 본 자료를 먼저 받는다
