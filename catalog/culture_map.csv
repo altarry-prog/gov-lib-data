@@ -68,6 +68,7 @@
 데이터셋,gov-lib-data/data/intl/ca,캐나다 정부 공개자료(open.canada.ca) 중 도서관·박물관·문화유산·예술 자료,B1 B3 D1,9
 데이터셋,gov-lib-data/data/intl/ca-ontario-2025,캐나다 온타리오주 공공도서관 통계 2025 조사,B1,8 9
 데이터셋,gov-lib-data/data/intl/ca-quebec-libraries-2007-2025,캐나다 퀘벡주 공공도서관 연간 통계 2007~2025(도서관별),B1,8 9
+데이터셋,gov-lib-data/data/intl/compare,나라 비교표: 도서관·문화 통계를 공통 항목으로 이은 긴 표와 1인당 값(한국 포함),B1,8 9
 데이터셋,gov-lib-data/data/intl/de,독일 정부 공개자료(GovData) 중 도서관·박물관·문화 자료,B1 B3,9
 데이터셋,gov-lib-data/data/intl/dk,덴마크 통계청 StatBank 도서관·박물관·문화 통계표,B1 B3,8 9
 데이터셋,gov-lib-data/data/intl/ee,"에스토니아 공공·학교도서관 통계(통계청, 지자체별·주별)",B1 B2,8 9
@@ -252,6 +253,7 @@
 데이터셋,gov-lib-data/data/ordinance,전국 지자체 도서관·독서 관련 자치법규 목록,B1 H4,1 3
 데이터셋,gov-lib-data/data/population,시군구 주민등록 인구(성·연령별),H4,2
 데이터셋,gov-lib-data/data/reading-rooms,공공도서관 열람실(전국 통합),B1,1
+데이터셋,gov-lib-data/data/region_profile,시군구 프로필(KOSIS 지방지표·닮은 시군구),,8
 데이터셋,gov-lib-data/data/research/bdi,부산연구원 연구보고서 목록(문화 분야 정책연구),,1 3
 데이터셋,gov-lib-data/data/research/cni,충남연구원 연구보고서 목록(문화 분야 정책연구),,1 3
 데이터셋,gov-lib-data/data/research/cri,충북연구원 연구보고서 목록(문화 분야 정책연구),,1 3
@@ -15444,6 +15446,14 @@ KOSIS 통계표,DT_212006_2020_EA015,보은군 인구감소 방지 정책,H4,2 3
 KOSIS 통계표,DT_212006_2017_BK018,단양군 인구감소 해결방안,H4,2 8
 KOSIS 통계표,DT_213009_2019K102,부여군 인구감소 문제해결책,H4,2 8
 KOSIS 통계표,DT_213009_18K05,부여군 인구감소 문제해결책,H4,2 8
+KOSIS 통계표,DT_11761_N009,"시군구별,장애정도별,성별 등록장애인수",,1
+KOSIS 통계표,DT_1YL12701,독거노인가구비율(시도/시/군/구),,8
+KOSIS 통계표,DT_1YL20951,유아 천명당 보육시설수(시도/시/군/구),,1 8
+KOSIS 통계표,DT_1YL21211,유치원 원아수(시도/시/군/구),,7 8
+KOSIS 통계표,DT_1YL21241,초등학교 학생수(시도/시/군/구),,7 8
+KOSIS 통계표,DT_1YL21191,인구 천명당 사설학원수(시도/시/군/구),H4,2 7 8
+KOSIS 통계표,DT_1YL21271,인구 천명당 외국인수(시도/시/군/구),H4,2 8 9
+KOSIS 통계표,DT_1YL20891,재정자주도(시도/시/군/구),H4,6 8
 문체부 통계표,STBL-1028308,전국도서관현황,B1,1 8
 문체부 통계표,STBL-1028309,지역별도서관현황,B1,1 8
 문체부 통계표,STBL-1028313,학교도서관현황,B1 B2,1 8
