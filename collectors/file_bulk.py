@@ -279,11 +279,16 @@ def offload(d, pk, raw_dir, today, log=print):
 
 
 KEPT = "다시 받기 실패: "
+OLD = "새 판 못 받음, 앞 판("      # 뒤에 '<앞 판 기준일>) 유지: <까닭>'
+STALLED = re.compile(r"timed out|timeout|Connection refused|unreachable", re.I)
+STALL_STOP = 5   # 이만큼 잇달아 포털에 닿지도 못하면 그 실행은 그만둔다
 
 
 def keep_success(out, st):
     """다시 받기만 실패했고 앞서 받은 같은 판(수정일)이 폴더에 있으면 '성공'으로 둔다(2026-12-08: 원본 다시 받기 실패가 받은 자료 수를 깎았음).
-    비고에 남겨 RETRY_DAYS 뒤 다시 한다."""
+    비고에 남겨 RETRY_DAYS 뒤 다시 한다.
+    2026-12-26: 원천에 새 판이 올라와 다시 받다 끊긴 것도 앞 판 표가 폴더에 그대로 있으니 '성공'으로 두고, 비고에 앞 판 기준일을 적는다(12-25 에 157종이 '실패'로 적혀 받은 수에서 빠짐).
+    끊긴 것이면 실패와 똑같이 하루 뒤 다시 받는다."""
     if st.get("상태") != "실패":
         return False
     try:
@@ -291,11 +296,18 @@ def keep_success(out, st):
             m = json.load(f)
     except (OSError, ValueError):
         return False
-    if not str(m.get("상태", "")).startswith("성공") or m.get("기준일") != st.get("수정일"):
+    if not str(m.get("상태", "")).startswith("성공"):
         return False
+    same = m.get("기준일") == st.get("수정일")
     st.update({"상태": m["상태"], "건수": m.get("건수", ""), "지문": m.get("지문", ""), "이용허락범위": st.get("이용허락범위") or m.get("이용조건", ""),
-               "비고": KEPT + str(st.get("비고") or "")})
+               "비고": (KEPT if same else f"{OLD}{m.get('기준일') or '미상'}) 유지: ") + str(st.get("비고") or "")})
     return True
+
+
+def version_date(st):
+    """받아 둔 표의 기준일. 앞 판을 지킨 자료는 원천의 새 수정일이 아니라 앞 판 날짜다."""
+    note = str(st.get("비고") or "")
+    return note[len(OLD):].split(")")[0] if note.startswith(OLD) else st["수정일"]
 
 
 def same_file(out, c, st, fp, today):
@@ -548,7 +560,7 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
         except ValueError:
             return True
     fresh = [c for c in cand if state.get(c["pk"], {}).get("수정일") != c["수정일"] or leaked(c["pk"])]
-    again = [c for c in cand if c not in fresh and (state.get(c["pk"], {}).get("상태") == "실패" or str(state.get(c["pk"], {}).get("비고") or "").startswith(KEPT)) and retry_due(state[c["pk"]])]
+    again = [c for c in cand if c not in fresh and (state.get(c["pk"], {}).get("상태") == "실패" or str(state.get(c["pk"], {}).get("비고") or "").startswith((KEPT, OLD))) and retry_due(state[c["pk"]])]
     day, refetch = load_refetch(refetch_path)
     by_pk = {c["pk"]: c for c in cand}
     redo = [by_pk[pk] for pk in refetch if pk in by_pk and by_pk[pk] not in fresh and by_pk[pk] not in again
@@ -558,8 +570,11 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
     fresh.sort(key=lambda c: turn(c, state))
     todo = fresh + redo + again   # 새로 받을 것 먼저, 원본 다시 받기, 실패 다시 하기는 맨 끝
     log(f"문화 파일데이터 {len(cand)} — 이번에 볼 것 {len(todo)} (원본 다시 받기 {len(redo)}, 이미 같은 판 {len(cand) - len(todo)})")
-    t0, done = time.time(), 0
+    t0, done, stalled = time.time(), 0, 0
     for c in todo[:max_n]:
+        if stalled >= STALL_STOP:   # 2026-12-26: 포털에 안 닿는 실행기에 걸리면 90초씩 37건을 모두 실패로 적으며 55분을 썼다(12번 중 5번). 다음 실행은 다른 실행기라 거의 된다
+            log(f"::warning::잇달아 {stalled}건 접속 시간 초과 — 이 실행기에서는 포털에 안 닿음, 나머지는 다음 실행")
+            break
         if time.time() - t0 > minutes * 60:
             log("시간 다 씀, 나머지는 다음 실행")
             break
@@ -578,7 +593,7 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
                     fp = hashlib.sha256(b).hexdigest()[:16]
                     if c["pk"] not in forced and same_file(out, c, st, fp, today):   # 날짜만 바뀌고 속은 같은 파일
                         state[c["pk"]] = st
-                        done += 1
+                        done, stalled = done + 1, 0
                         log(f"그대로     {st['건수']!s:>6}  {c['기관'][:14]} | {c['목록명'][:40]}")
                         time.sleep(delay)
                         continue
@@ -627,13 +642,14 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
                     st.update({"상태": meta["상태"], "지문": fp})
         except (Exception, ItemTimeout) as e:  # noqa: BLE001
             st.update({"상태": "실패", "비고": ca.redact(str(e), key)[:120] if key else str(e)[:120]})
+        stalled = stalled + 1 if st["상태"] == "실패" and STALLED.search(st["비고"]) else 0
         state[c["pk"]] = st
         done += 1
         log(f"{st['상태']:<8} {st['건수']!s:>6}  {c['기관'][:14]} | {c['목록명'][:40]}")
         time.sleep(delay)
     kept = sum(keep_success(out, r) for r in state.values())
     if kept:
-        log(f"다시 받기는 실패했지만 앞서 받은 같은 판이 있어 성공으로 둔 자료 {kept}개")
+        log(f"다시 받기는 실패했지만 앞서 받은 판이 있어 성공으로 둔 자료 {kept}개")
     left = 0
     if originals:
         try:
@@ -646,7 +662,7 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
     summary = {"저장소": "문화 파일데이터", "갱신": today, "후보": len(cand), "받은 자료": len(ok), "실패": sum(r["상태"] == "실패" for r in state.values()), "외부 링크": sum(r["상태"] == "외부 링크" for r in state.values()),
                "남은 것": max(0, len(todo) - done) + left, "이번에 본 것": done,
                "분야별": {a: sum(1 for r in ok if a in r["분야"]) for a, _ in R.CULTURE},
-               "자료": [{"폴더": r["pk"], "자료": r["목록명"], "기관": r["기관"], "분야": r["분야"], "건수": r["건수"], "이용조건": r.get("이용허락범위", ""), "기준일": r["수정일"]} for r in sorted(ok, key=lambda r: r["pk"])]}
+               "자료": [{"폴더": r["pk"], "자료": r["목록명"], "기관": r["기관"], "분야": r["분야"], "건수": r["건수"], "이용조건": r.get("이용허락범위", ""), "기준일": version_date(r)} for r in sorted(ok, key=lambda r: r["pk"])]}
     with open(os.path.join(out, "index.json"), "w", encoding="utf-8") as f:
         json.dump(summary, f, ensure_ascii=False, indent=1)
     log(json.dumps({k: summary[k] for k in ("후보", "받은 자료", "실패", "남은 것")}, ensure_ascii=False))
