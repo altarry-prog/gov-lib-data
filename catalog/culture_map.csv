@@ -59,6 +59,8 @@
 데이터셋,gov-lib-data/data/gg/TBGGIBLLBR,경기도 공공도서관 현황,B1,1
 데이터셋,gov-lib-data/data/gg/TBGGPHSTRNFACLTM,경기도 체육시설 현황,F1,1
 데이터셋,gov-lib-data/data/gg/Traditninvstgtn,전통사찰 현황,D1,1
+데이터셋,gov-lib-data/data/gg_moving,"경기도 유동인구(행정동 × 시간대·요일, 시군구 × 성·나이, 부천 시간별)",H4,2
+데이터셋,gov-lib-data/data/gg_places,경기도 돌봄·노인 기관 목록(어린이집·유치원·다함께돌봄센터·지역아동센터·경로당),,1
 데이터셋,gov-lib-data/data/heritage,국가유산청 국가유산 목록,D1,1
 데이터셋,gov-lib-data/data/heritage-events,국가유산청 국가유산 활용 행사,D1,7
 데이터셋,gov-lib-data/data/indicators,근거 숫자 표(시군구 × 지표),,8
@@ -286,6 +288,7 @@
 데이터셋,gov-lib-data/data/seoul-libraries,서울시 공공도서관,B1,1
 데이터셋,gov-lib-data/data/sgis,SGIS 인구주택총조사 읍면동 인구(2020~2025),H4,2
 데이터셋,gov-lib-data/data/small_library,"작은도서관 해마다 표(시군구 집계와 판 사이 변화, 2022·2024·2025년 조사와 운영 목록)",B1 B2,1 5
+데이터셋,gov-lib-data/data/small_library_report,"작은도서관 운영 실태조사 보고서의 해마다 표(시군구 2014~2025, 시도·전국 2010~2025)",B1 B2,2 3 5
 데이터셋,gov-lib-data/data/sports-facilities,공공체육시설(국민체육진흥공단),F1,1
 데이터셋,gov-lib-data/data/store_reading,"상가(상권)정보 중 서점·독서실·스터디카페·만화방·학원 수(읍면동, 센 수만)",B1 C1 C3,1
 데이터셋,gov-lib-data/data/street_photos,부천 공공도서관 둘레 열린 거리 사진 수(Mapillary),A2 B1,1
