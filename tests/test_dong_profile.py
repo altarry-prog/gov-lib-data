@@ -240,6 +240,60 @@ class TestTable(Base):
         self.assertEqual(self.go()[0]["수집일"], "2026-01-01")
 
 
+class TestAges(Base):
+    """행정안전부 읍면동 나이대 인구(data/population_dong)가 있을 때와 없을 때."""
+
+    def ages(self, state="성공", drop=(), rename=None):
+        rows = []
+        for i, (n, code, _, _) in enumerate(DONGS):
+            gu, name = n.rsplit(" ", 1)
+            if name in drop:
+                continue
+            r = {"시도": gu.split()[0], "시군구": OLD[gu][1], "읍면동": (rename or {}).get(name, name), "행정기관코드": code}
+            band = {a: 10 * (i + 1) + (k % 3) * i for k, a in enumerate(["0~9세", "10~19세", "20~29세", "30~39세", "40~49세", "50~59세", "60~69세", "70~79세", "80~89세", "90~99세", "100세 이상"])}
+            rows.append({**r, "총인구": sum(band.values()), "남": 1, "여": 1, **band})
+        put(os.path.join(self.root, "data/population_dong/by_dong.csv"), rows)
+        with open(os.path.join(self.root, "data/population_dong/meta.json"), "w", encoding="utf-8") as f:
+            json.dump({"상태": state, "기준연월": "202610"}, f)
+
+    def test_absent_is_as_before(self):
+        self.go(today="2026-12-26")
+        old = self.all()
+        head = list(D.read_csv(os.path.join(self.root, D.OUT, "profile.csv"))[0])
+        self.assertFalse([c for c in head if "세" in c or "주민등록" in c])
+        self.assertIn("0~9세", json.loads(old["meta.json"])["기다리는 칸"][0]["칸"])
+        self.ages(state="대기")                                       # 다 맞추지 못한 표는 쓰지 않는다
+        self.go(today="2026-12-26")
+        self.assertEqual(self.all(), old)
+
+    def test_columns_and_peers(self):
+        self.ages(drop=("가정동",), rename={"상제1동": "상1동", "유가읍": "다른읍"})
+        m, r = self.go(today="2026-12-26")
+        a = r["상제1동"]                                               # '상제1동' = '상1동'
+        self.assertEqual([a[k] for k in ("주민등록 인구(명)", "0~9세(명)", "10~19세(명)", "60세 이상(명)", "70세 이상(명)", "0~9세 비율(%)", "60세 이상 비율(%)")], ["110", "10", "10", "50", "40", "9.1", "45.5"])
+        self.assertEqual((r["집현동"]["인구(명)"], r["집현동"]["주민등록 인구(명)"]), ("", "830"))   # 갈라진 뒤의 동도 주민등록 인구는 코드로 온다
+        self.assertEqual((r["가정동"]["주민등록 인구(명)"], r["가정동"]["0~9세 비율(%)"]), ("", ""))
+        self.assertIn("코드가 없음", r["가정동"][D.WHY])
+        self.assertEqual(r["유가읍"]["0~9세(명)"], "")                  # 코드가 같아도 이름이 다르면 잇지 않는다
+        self.assertIn("이름이 다름(다른읍)", r["유가읍"][D.WHY])
+        s = m["주민등록 인구 셈"]
+        self.assertEqual((s["이은 곳"], len(s["코드가 없는 곳"]), len(s["이름이 다른 곳"]), s["주민등록 자료에만 있는 곳"]), (7, 1, 1, []))
+        self.assertIn("0~9세 비율", m["닮은 동"]["칸"])
+        self.assertNotIn("인구 1천 명당 학원", m["닮은 동"]["칸"])
+        self.assertFalse([x for x in m["기다리는 칸"] if "0~9세" in x["칸"]])
+        self.assertFalse([c for c in D.read_csv(os.path.join(self.root, D.OUT, "profile.csv"))[0] if "65세" in c])
+        c = {x["칸"]: x for x in D.read_csv(os.path.join(self.root, D.OUT, "columns.csv"))}
+        self.assertEqual((c["0~9세(명)"]["기준일"], c["0~9세(명)"]["값 있는 곳 수"]), ("2026-10 말일", "7"))
+
+    def test_peers_follow_age(self):
+        conf = D.with_ages(self.conf, True)
+        base = {"인구": 1000, "인구밀도": 100, "평균 가구원수": 2.0, "인구 5년 증감률": 0.0, "10~19세 비율": 10.0, "60세 이상 비율": 20.0, "교과·외국어 학원 수": 0, "음악·미술학원 수": 0}
+        val = [{**base, "0~9세 비율": x} for x in (5.0, 15.0, 5.2, 14.0)]
+        dongs = [{"구분": "동", "시도": "가", "시군구": "나", "읍면동": f"{i}동", "행정기관코드": str(i)} for i in range(4)]
+        first = {p["읍면동"]: p["닮은 읍면동"] for p in D.peers(dongs, val, conf) if p["차례"] == 1}
+        self.assertEqual(first, {"0동": "2동", "1동": "3동", "2동": "0동", "3동": "1동"})
+
+
 class TestPublished(unittest.TestCase):
     """저장소에 든 표가 정의와 맞는가. 원천이 바뀌면 달라질 수(동 수·합계)는 여기서 보지 않는다(날마다의 unify 를 멈추지 않게)."""
 
@@ -264,6 +318,7 @@ class TestPublished(unittest.TestCase):
         names = [x["이름"] for x in c["칸"]]
         self.assertEqual(len(names), len(set(names)))
         self.assertTrue(set(c["닮은 동"]["학원 칸"]) <= set(names))
+        self.assertTrue(set(c["닮은 동"]["나이대 인구가 있을 때"]["칸"]) <= set(names))
         self.assertTrue(all(x.get("글") or "자리" in x for x in c["칸"]))
         for b in c["도서관"]["같은 건물 자료에서 좌표"]["목록"]:
             self.assertEqual(set(b), {"도서관", "시도", "시군구", "자료", "이름 칸", "시설 이름", "근거"})   # 좌표를 손으로 적지 않는다
