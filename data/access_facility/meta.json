@@ -33,5 +33,19 @@
   "기구표 2623010300-1-03890025: 호출 한도(429)"
  ],
  "상태": "일부",
- "목록 응답 앞부분": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><facInfoList><totalCount>0</totalCount><resultCode>0</resultCode><resultMessage>SUCCESS</resultMessage></facInfoList>"
+ "목록 응답 앞부분": "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><facInfoList><totalCount>0</totalCount><resultCode>0</resultCode><resultMessage>SUCCESS</resultMessage></facInfoList>",
+ "기구표 받은 도서관": 399,
+ "기구표를 하나도 못 받은 시군구": 80,
+ "기구표를 일부만 받은 시군구": 1,
+ "원천이 낸 적 없는 기구(빈칸)": [
+  "점자블록",
+  "경사로",
+  "관람석/열람석",
+  "접수대 및 작업대",
+  "매표소/판매기/음료대",
+  "피난설비",
+  "임산부휴게시설"
+ ],
+ "읽는 법": "by_sigungu.csv 의 '갖춘 도서관 수'는 '기구표 받은 도서관 수' 안에서 센 것. 빈칸은 0 이 아니라 모름(기구표를 못 받은 시군구, 원천이 낸 적 없는 기구). 나눌 때 분모는 '도서관 수'가 아니라 '기구표 받은 도서관 수'",
+ "이름 맞춤": "같은 기구를 달리 적은 이름을 합침: 주출입문→주출입구(문), 주출입구높이차이제거(경사로)→주출입구 높이차이 제거, 안내설비→유도 및 안내설비. '주출입문'·'안내설비' 꼴로 온 도서관은 여덟 기구가 모두 똑같이 적혀 있어 실제 갖춤이 아니라 서식일 수 있음(확인 못 함)"
 }

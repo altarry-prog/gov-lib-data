@@ -8,6 +8,8 @@
 결과: data/access_facility/library.csv, by_sigungu.csv(시군구별 도서관 수·편의시설별 갖춘 곳 수), meta.json
 망 오류는 그 건만 건너뛰고 기록한 뒤 계속한다.
 이어받기(2026-12-07): 다 받은 시도는 meta '끝난 시도'에, 기구표를 본 도서관은 library.csv '기구표확인'에 적어 다음 실행이 남은 것만 부른다.
+by_sigungu.csv 의 '갖춘 도서관 수'는 기구표를 받은 도서관에서만 센다(2026-12-26). 한 곳도 못 받은 시군구와, 원천이 어느 도서관에도 낸 적 없는 기구는 0 이 아니라 빈칸.
+몇 곳에서 센 것인지는 '기구표 받은 도서관 수' 줄에 적는다. 망 없이 다시 세기만: python3 collectors/access_facility.py --recount
 앞선 실행의 줄은 지우지 않는다. 호출 한도(429)면 그 자리에서 멈춘다(계속 부르면 한도만 더 쓴다). 다 받은 뒤 25일이 지나면 처음부터 다시.
 """
 import argparse
@@ -30,6 +32,8 @@ SIDOS = ["서울특별시", "부산광역시", "대구광역시", "인천광역�
 LIB = re.compile(r"도서관|도서실|책방|북카페")
 ITEMS = ["주출입구 접근로", "주출입구 높이차이 제거", "주출입구(문)", "승강기", "장애인사용가능화장실", "장애인전용주차구역", "점자블록", "유도 및 안내설비",
          "경사로", "장애인사용가능객실", "관람석/열람석", "접수대 및 작업대", "매표소/판매기/음료대", "피난설비", "임산부휴게시설"]
+# 같은 기구를 원천이 달리 적은 이름(빈칸을 뗀 꼴 → 우리 이름). 빈칸만 다른 것은 적지 않아도 맞춘다
+SAME = {"주출입문": "주출입구(문)", "주출입구높이차이제거(경사로)": "주출입구 높이차이 제거", "안내설비": "유도 및 안내설비"}
 
 
 def http_get(u, timeout=60):
@@ -107,6 +111,59 @@ def uniq_items(names):
             seen.add(n)
             out.append(n)
     return out
+
+
+def item_name(n):
+    """원천이 적은 기구 이름 → ITEMS 의 이름. 모르는 이름은 빈 글."""
+    flat = re.sub(r"\s", "", n or "")
+    return SAME.get(flat) or next((i for i in ITEMS if re.sub(r"\s", "", i) == flat), "")
+
+
+def write_sigungu(rows, out, day):
+    """시군구별 갖춘 곳 수. 기구표를 받은 도서관만 세고, 하나도 못 받은 시군구는 비운다. → meta 에 적을 것"""
+    agg, seen, other = {}, set(), set()
+    for r in rows:
+        a = agg.setdefault((r["시도"], r["시군구"] or "(미상)"), {"도서관 수": 0, "기구표 받은 도서관 수": 0, "갖춤": {}})
+        a["도서관 수"] += 1
+        names = uniq_items((r.get("기구표") or "").split(","))
+        if not names:
+            continue                                  # 아직 안 물었거나 빈 답: 없는 것이 아니라 모르는 것(다시 받는 중인 곳은 앞서 받은 기구표로 셈)
+        a["기구표 받은 도서관 수"] += 1
+        got = {item_name(n) for n in names}
+        other |= {n for n in names if not item_name(n)}
+        seen |= got - {""}
+        for i in got - {""}:
+            a["갖춤"][i] = a["갖춤"].get(i, 0) + 1
+    with open(os.path.join(out, "by_sigungu.csv"), "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["시도", "시군구", "항목", "값", "기준일"])
+        for (sd, sg), a in sorted(agg.items()):
+            n = a["기구표 받은 도서관 수"]
+            w.writerow([sd, sg, "도서관 수", a["도서관 수"], day])
+            w.writerow([sd, sg, "기구표 받은 도서관 수", n, day])
+            for i in ITEMS:
+                w.writerow([sd, sg, f"{i} 갖춘 도서관 수", a["갖춤"].get(i, 0) if n and i in seen else "", day])
+    note = {"기구표 받은 도서관": sum(a["기구표 받은 도서관 수"] for a in agg.values()),
+            "기구표를 하나도 못 받은 시군구": sum(not a["기구표 받은 도서관 수"] for a in agg.values()), "기구표를 일부만 받은 시군구": sum(0 < a["기구표 받은 도서관 수"] < a["도서관 수"] for a in agg.values()),
+            "원천이 낸 적 없는 기구(빈칸)": [i for i in ITEMS if i not in seen],
+            "읽는 법": "by_sigungu.csv 의 '갖춘 도서관 수'는 '기구표 받은 도서관 수' 안에서 센 것. 빈칸은 0 이 아니라 모름(기구표를 못 받은 시군구, 원천이 낸 적 없는 기구). 나눌 때 분모는 '도서관 수'가 아니라 '기구표 받은 도서관 수'",
+            "이름 맞춤": "같은 기구를 달리 적은 이름을 합침: " + ", ".join(f"{k}→{v}" for k, v in SAME.items()) + ". '주출입문'·'안내설비' 꼴로 온 도서관은 여덟 기구가 모두 똑같이 적혀 있어 실제 갖춤이 아니라 서식일 수 있음(확인 못 함)"}
+    if other:
+        note["세지 않은 기구 이름"] = sorted(other)
+    return note
+
+
+def recount(out=OUT, log=print):
+    """받아 둔 library.csv 로 시군구 표만 다시 센다(망 요청 없음). 기준일은 받은 날 그대로."""
+    with open(os.path.join(out, "library.csv"), encoding="utf-8-sig", newline="") as f:
+        rows = list(csv.DictReader(f))
+    with open(os.path.join(out, "meta.json"), encoding="utf-8") as f:
+        meta = json.load(f)
+    meta.update(write_sigungu(rows, out, meta["수집일"]))
+    with open(os.path.join(out, "meta.json"), "w", encoding="utf-8") as f:
+        json.dump(meta, f, ensure_ascii=False, indent=1)
+    log(f"장애인편의시설 다시 셈: 도서관 {len(rows)}곳 가운데 기구표 {meta['기구표 받은 도서관']}곳")
+    return meta
 
 
 def load_prev(out, today):
@@ -219,19 +276,7 @@ def run(out=OUT, key=None, get=http_get, minutes=40, today=None, log=print, wait
         w = csv.DictWriter(f, fieldnames=["시설ID", "시설명", "시설유형", "시도", "시군구", "기구표", "기구표확인"], extrasaction="ignore")
         w.writeheader()
         w.writerows(rows)
-    agg = {}
-    for r in rows:
-        k = (r["시도"], r["시군구"] or "(미상)")
-        a = agg.setdefault(k, {"도서관 수": 0, **{i: 0 for i in ITEMS}})
-        a["도서관 수"] += 1
-        for i in ITEMS:
-            a[i] += i in (r.get("기구표") or "")
-    with open(os.path.join(out, "by_sigungu.csv"), "w", encoding="utf-8-sig", newline="") as f:
-        w = csv.writer(f)
-        w.writerow(["시도", "시군구", "항목", "값", "기준일"])
-        for (sd, sg), a in sorted(agg.items()):
-            for k, v in a.items():
-                w.writerow([sd, sg, k if k == "도서관 수" else f"{k} 갖춘 도서관 수", v, today.isoformat()])
+    meta.update(write_sigungu(rows, out, today.isoformat()))
     wait_sido = [s for s in SIDOS if s not in done]
     wait_item = sum(1 for r in rows if not r.get("기구표확인"))
     meta.update({"끝난 시도": done, "남은 시도": wait_sido, "기구표 남은 도서관": wait_item})
@@ -246,4 +291,6 @@ def run(out=OUT, key=None, get=http_get, minutes=40, today=None, log=print, wait
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--minutes", type=int, default=40)
-    run(minutes=ap.parse_args().minutes)
+    ap.add_argument("--recount", action="store_true", help="받아 둔 library.csv 로 시군구 표만 다시 셈")
+    a = ap.parse_args()
+    recount() if a.recount else run(minutes=a.minutes)
