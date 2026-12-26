@@ -169,6 +169,41 @@ esac
         self.assertEqual(list(self.inside(r)), ["data_clip.tar.gz"])
         self.assertTrue(os.path.exists(os.path.join(r, "data/clip/files/14.pdf")))
 
+    # 2026-12-26: 되돌려 쓴 비공개 원표가 올리기에 실패한 날 'git add -A data' 로 공개 쪽에 올라가지 않게
+    def repo(self, moved):
+        r = self.clip()
+        g = lambda *a: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *a], cwd=r, check=True, capture_output=True, text=True).stdout  # noqa: E731
+        shutil.rmtree(os.path.join(r, "data/clip"))
+        mk(r, "data/clip", "미확인", files=("_state.json",))
+        if moved:
+            p = os.path.join(r, "data/clip/meta.json")
+            json.dump({"자료": "x", "이용조건": "미확인", "비공개로 옮김": {"날짜": "2026-12-23"}}, open(p, "w", encoding="utf-8"), ensure_ascii=False)
+        g("init", "-q"), g("add", "data"), g("commit", "-qm", "a")
+        mk(r, "data/clip", "미확인", files=("files.csv", "_state.json"))   # 수집기가 새로 쓴 meta 에는 옮긴 표시가 없다
+        self.put_files(os.path.join(r, "data/clip/files"), ("14.pdf", "14.txt"))
+        open(os.path.join(r, "data/clip/_state.json"), "w").write("새 상태")
+        return r, g
+
+    def test_already_private_folder_never_left_in_public(self):
+        for env in ({"FAIL_UP": "clip"}, {"FAIL_DOWN": "1"}, {"FAIL_VIEW": "1"}, {"GH_TOKEN": ""}, {"LIMIT": "10"}):
+            r, g = self.repo(moved=True)
+            out = self.sh(r, "data/clip", **env)
+            self.assertIn("되돌림", out, env)
+            g("add", "-A", "data")
+            self.assertEqual(g("diff", "--cached", "--name-only"), "", env)      # 원표도 새 상태도 남지 않아 다음 실행이 다시 받는다
+            self.assertIn("10.pdf", self.inside(r)["data_clip.tar.gz"])
+
+    def test_not_yet_moved_folder_stays(self):
+        r, _ = self.repo(moved=False)
+        self.assertIn("공개 쪽에 남김", self.sh(r, "data/clip", FAIL_UP="clip"))
+        self.assertTrue(os.path.exists(os.path.join(r, "data/clip/files/14.pdf")))
+
+    def test_success_and_restore_unchanged_in_repo(self):
+        r, g = self.repo(moved=True)
+        self.assertIn("옮김 1, 실패 0", self.sh(r, "data/clip"))
+        g("add", "-A", "data")
+        self.assertEqual(g("diff", "--cached", "--name-only").split(), ["data/clip/_state.json", "data/clip/meta.json"])
+
 
 if __name__ == "__main__":
     unittest.main()

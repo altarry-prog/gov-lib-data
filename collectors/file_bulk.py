@@ -80,7 +80,7 @@ def pick(rows):
 def turn(c, state):
     """받는 차례(작을수록 먼저). 같은 값끼리는 pick 이 세운 순서(부천 → 정책 핵심 → 경기 → 전국)를 지킨다."""
     if c["pk"] not in state:
-        return 0
+        return -1 if c.get("손 목록") else 0   # 2026-12-26: 손으로 고른 자료가 한 번도 안 본 수천 종 맨 뒤에 붙어 하루가 지나도 안 받아졌다
     t = c["기관"] + " " + c["목록명"]
     return 1 if "부천" in t or POLICY_FIRST.search(t) else 2 if re.search(r"도서관|독서", t + c["분야"]) else 3
 
@@ -94,12 +94,14 @@ def add_extra(cand, path=EXTRA):
         extra = json.load(open(path, encoding="utf-8")).get("목록", [])
     except (OSError, ValueError):
         return cand
-    have = {c["pk"] for c in cand}
+    have = {c["pk"]: c for c in cand}
     for e in extra:
+        if e.get("pk") in have:
+            have[e["pk"]]["손 목록"] = True
         if e.get("pk") and e["pk"] not in have:
             cand.append({"pk": e["pk"], "목록명": e.get("목록명", ""), "기관": e.get("기관", ""), "분류체계": e.get("분류체계", ""),
                          "분야": "문화예술", "확장자": e.get("확장자", "csv"), "수정일": e.get("수정일", ""), "내려받기수": 0,
-                         "원천": e.get("원천") or f"https://www.data.go.kr/data/{e['pk']}/fileData.do", "순위": 1})
+                         "원천": e.get("원천") or f"https://www.data.go.kr/data/{e['pk']}/fileData.do", "순위": 1, "손 목록": True})
     return cand
 
 
