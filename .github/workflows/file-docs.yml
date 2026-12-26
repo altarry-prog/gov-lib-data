@@ -1,0 +1,47 @@
+name: file-docs
+# 문화 파일데이터 원본(비공개 culture-research Release files-날짜) 가운데 문서(한글·워드·발표·PDF, 묶음 안의 것도)의 글 뽑기 → 비공개 culture-research file_text/.
+# collectors/file_docs.py, collectors/push_file_docs.sh. 원천에서 다시 받지 않는다. 공개 쪽에는 셈과 자료 번호(data/file_docs/meta.json)만 남는다.
+# 이미 본 원본은 바뀌지 않으면 다시 열지 않으므로 한 달에 한 번이면 새 것만 본다. 남은 것이 있으면 스스로 다음 실행을 부른다.
+on:
+  schedule:
+    - cron: "47 19 17 * *"   # 매월 18일 04:47(한국 시간)
+  workflow_dispatch:
+    inputs:
+      only: { description: "이 자료 번호만 다시(쉼표로. 비우면 새 것·바뀐 것 모두)", required: false, default: "" }
+      minutes: { description: "글 뽑기에 쓸 시간(분)", required: false, default: "35" }
+permissions:
+  contents: write
+  actions: write
+concurrency: { group: "${{ github.workflow }}", cancel-in-progress: false }
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: 시험
+        run: python3 -m unittest discover -s tests
+      - name: 글자 추출 도구
+        run: |
+          sudo apt-get update -qq >/dev/null || true
+          sudo apt-get install -y -qq poppler-utils >/dev/null
+      - name: 글 뽑기 → culture-research(비공개)
+        env:
+          GH_TOKEN: ${{ secrets.DATA_REPOS_TOKEN }}
+          ONLY: ${{ github.event.inputs.only }}
+          MINUTES: ${{ github.event.inputs.minutes || '35' }}
+        run: bash collectors/push_file_docs.sh
+      - name: 반영(공개 쪽은 셈만)
+        run: |
+          git config user.name "gov-lib-data bot"
+          git config user.email "actions@users.noreply.github.com"
+          [ -f data/file_docs/meta.json ] && git add data/file_docs/meta.json
+          git diff --cached --quiet || { git commit -qm "file-docs: $(date +%F) 문서 글 뽑은 셈"; for i in 1 2 3 4 5; do git pull --rebase --autostash -q && git push -q && break; sleep $((i*10)); done; }
+      - name: 남았으면 바로 다음 실행(쉬지 않기, 성공했을 때만)
+        env: { GH_TOKEN: "${{ github.token }}", ONLY: "${{ github.event.inputs.only }}" }
+        run: |
+          [ -z "$ONLY" ] || { echo "고른 자료만 본 실행"; exit 0; }
+          LEFT=$(python3 -c "import json;m=json.load(open('data/file_docs/meta.json'));print(m.get('남은 자료',0) if m.get('이번에 본 자료',0) else 0)" 2>/dev/null || echo 0)
+          if [ "${LEFT:-0}" -gt 0 ]; then echo "남은 것 $LEFT → 다음 실행"; gh workflow run file-docs.yml --ref main -R "${{ github.repository }}"; else echo "다 봄"; fi
