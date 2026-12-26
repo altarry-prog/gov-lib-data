@@ -92,6 +92,14 @@ jobs:
             python3 -u collectors/region_profile.py --tar /tmp/kosis/data_kosis.tar.gz   # 못 받았으면 앞선 값을 그대로 두고 다음 날 다시
             rm -rf /tmp/kosis
           else echo "KOSIS 원본이 그대로라 받지 않음"; fi
+      - name: 읍면동 프로필(도서관까지 거리·사는 사람·닮은 동, data/dong_profile, 정의 catalog/dong_profile.json)
+        continue-on-error: true
+        timeout-minutes: 10
+        run: |   # 행정동 경계(35MB)는 /tmp 에만 받는다. 못 받았거나 정의의 sha256 과 다르면 앞선 표를 그대로 둔다
+          U=$(python3 -c "import json; print(json.load(open('catalog/dong_profile.json', encoding='utf-8'))['경계']['주소'])")
+          curl -sSfL --retry 4 --retry-delay 10 --max-time 180 -o /tmp/dong.geojson "$U" || echo "::warning::행정동 경계를 못 받음"
+          python3 -u collectors/dong_profile.py --geo /tmp/dong.geojson --standard ../culture-standard --files ../culture-files
+          rm -f /tmp/dong.geojson
       - name: 합치기
         run: python3 -u collectors/unify.py --other culture-standard=../culture-standard --other culture-files=../culture-files
       - name: 시군구 프로필 2) 한 줄 프로필·닮은 시군구(정의 catalog/region_profile.json, 망 요청 없음)

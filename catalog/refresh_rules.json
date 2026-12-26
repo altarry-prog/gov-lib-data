@@ -33,7 +33,7 @@
   {"폴더": "^(research|council_minutes|limac)$", "워크플로": "research"},
   {"폴더": "^web_boards$", "워크플로": "web-boards"},
   {"폴더": "^agency_reports$", "워크플로": "agency-reports"},
-  {"폴더": "^(facility_link|facility_space|indicators|lib_tables|library_panel|region_profile|small_library)$", "워크플로": "unify"},
+  {"폴더": "^(facility_link|facility_space|indicators|lib_tables|library_panel|region_profile|small_library|dong_profile)$", "워크플로": "unify"},
   {"폴더": "^d4l_yearend$", "손 실행 워크플로": "d4l-yearend", "주기": "연 1회", "다음": false, "주의": "연말 결산용(손 실행). 다음 실행은 정해지지 않음"},
   {"폴더": "^bucheon_libspace$", "손 실행 워크플로": "unpack", "주기": "수시(손 실행)", "다음": false, "주의": "이미 받은 압축 묶음을 푼 것(H41). 풀 목록이 바뀔 때만"},
   {"폴더": "^street_photos$", "손 실행 워크플로": "street-photos", "주기": "수시(손 실행)", "다음": false, "주의": "예약 없음, 필요할 때 손 실행(H40)"},
