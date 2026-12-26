@@ -352,3 +352,6 @@ class TExtra(unittest.TestCase):
             self.assertEqual(cand[0]["목록명"], "원래")
             self.assertTrue(cand[1]["원천"].endswith("/data/99/fileData.do"))
             self.assertEqual(FB.add_extra([], os.path.join(d, "없음.json")), [])
+            seen = {"3": {}}
+            order = sorted([{"pk": "3", "기관": "", "목록명": "부천", "분야": ""}, {"pk": "9", "기관": "", "목록명": "새 자료", "분야": ""}, *cand], key=lambda c: FB.turn(c, seen))
+            self.assertEqual({c["pk"] for c in order[:len(cand)]}, {c["pk"] for c in cand})   # 손으로 고른 것이 처음 보는 것보다 먼저
