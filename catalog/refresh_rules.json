@@ -12,6 +12,7 @@
   {"폴더": "^gg_places$", "워크플로": "gg", "주의": "표는 비공개(from-public), 공개 쪽은 셈만"},
   {"폴더": "^library_points$", "워크플로": "area-stats", "주의": "새 주소만 물음. 표는 비공개(from-public), 공개 쪽은 셈만"},
   {"폴더": "^store_reading$", "워크플로": "area-stats", "주의": "매월 보되 원천(분기)의 수정일이 그대로면 받지 않음"},
+  {"폴더": "^sgis_biz$", "워크플로": "sgis-biz", "주의": "다 받은 해는 다시 묻지 않음. 새 해가 나왔는지만 봄"},
   {"폴더": "^clip$", "워크플로": "clip-boards"},
   {"폴더": "^collection_policy(_docs)?$", "워크플로": "collection-policy"},
   {"폴더": "^d4l_kdc$", "워크플로": "d4l-kdc"},
