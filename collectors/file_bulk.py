@@ -477,6 +477,14 @@ class Remote(io.RawIOBase):
         return len(x)
 
 
+def why(e):
+    """gh 가 낸 까닭. 공개 기록에 남으므로 주소의 물음표 뒤(서명)와 열쇠 꼴은 지운다."""
+    s = getattr(e, "stderr", None) or b""
+    s = s.decode("utf-8", "replace") if isinstance(s, bytes) else str(s)
+    s = re.sub(r"\?\S*", "?…", re.sub(r"(gh[a-z]_|github_pat_|eyJ)\S+", "…", s))
+    return " ".join(s.split())[-200:]
+
+
 class Originals:
     """비공개 Release(files-날짜)에 둔 원본 찾기. 목록은 처음 쓸 때 한 번만 받는다."""
     def __init__(self, repo=O.U.REPO):
@@ -605,7 +613,7 @@ def reopen(out, raw_dir, state, today, originals, minutes=25, max_n=600, log=pri
                 else:                                  # 이름만 xlsx 인 csv: 지금 정리본이 맞다
                     meta[O.MARK] = {"판": O.VER, "지문": meta["지문"], "결과": "묶음 아님"}
         except (subprocess.SubprocessError, OSError) as e:       # 망 오류: 표시하지 않고 다음 실행에. 세 번 이어지면 이번은 그만
-            log(f"::warning::원본 못 받음 {pk}: {type(e).__name__}")
+            log(f"::warning::원본 못 받음 {pk}: {type(e).__name__} {why(e)}")
             miss += 1
             if miss >= 3:
                 break
