@@ -79,7 +79,7 @@ class TMoving(unittest.TestCase):
 
     def test_all_tables(self):
         api = Api(data())
-        r = self.go(api)
+        r = self.go(api, only=list(RES))
         self.assertEqual({x["상태"] for x in r.values()}, {"성공"}, r)
         s = next(x for x in self.rows("dong_time.csv") if x["행정동"] == "상동")
         self.assertEqual((s["시군구"], s["달 수"], s["몫 TZ01(%)"], s["몫 TZ03(%)"], s["가장 많은 시간대"]), ("부천시 원미구", "12", "10", "60", "TZ03"))
@@ -107,7 +107,7 @@ class TMoving(unittest.TestCase):
                 self.assertNotIn(KEY.encode(), self.raw(os.path.join(root, f)))
         # 원천 줄 수가 그대로면 표마다 한 번만 묻는다
         api.calls.clear()
-        r = self.go(api, 27)
+        r = self.go(api, 27, only=list(RES))
         self.assertEqual({x["상태"] for x in r.values()}, {"그대로"})
         self.assertEqual([c[1:] for c in api.calls], [(1, 1)] * 5)
 
@@ -249,6 +249,24 @@ class TMoving(unittest.TestCase):
         r = self.go(Api(d), only=only, force=True)
         self.assertIn("서로 다른 값이 두 벌씩", r["부천 시간별"]["비고"])
         self.assertEqual(self.meta()["표"]["부천 시간별"]["날 수"], 29)   # 앞 표는 그대로
+
+    def test_copied_dong_table_is_refused_and_skipped(self):
+        """시군구 값을 동마다 되풀이한 자료는 표로 쓰지 않는다. 받지 않기로 한 표는 이름을 댈 때만 받고, 앞서 만든 파일은 안내 글로 덮는다."""
+        d, t = data(), "행정동 시간대"
+        for i in range(4):
+            d[t] += [{**x, "ADSTRD_CD": f"41192{i}0000", "ADSTRD_NM": f"가{i}동"} for x in d[t] if x["ADSTRD_NM"] == "상동"]
+        r = self.go(Api(d), only=[t])
+        self.assertIn("모든 동의 값이 똑같음", r[t]["비고"])
+        self.assertFalse(os.path.exists(os.path.join(self.out, "dong_time.csv")))
+        self.assertEqual(self.go(Api(data()), only=[t])[t]["상태"], "성공")      # 동마다 다르면 쓴다
+        api = Api(data())
+        r = self.go(api)                                                      # 이름을 대지 않은 실행
+        self.assertNotIn(t, r)
+        self.assertNotIn(RES[t], {c[0] for c in api.calls})
+        m = self.meta()
+        self.assertNotIn(t, m["표"])
+        self.assertEqual((m["상태"], m["못 받은 표"], list(m["받지 않는 표"])), ("성공", [], [t]))
+        self.assertEqual(list(self.rows("dong_time.csv")[0]), ["쓰지 않는 표"])
 
     def test_tables_stay_private(self):
         """유동인구를 공개 저장소에 둘지는 사용자에게 묻기로 했다(gov-ax-lab H21). 공개 쪽 meta 에는 값이 없고 표는 비공개로 옮긴다."""

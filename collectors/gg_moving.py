@@ -7,10 +7,10 @@
 - 무엇이 왜 안 됐는지는 data/gg_moving/_last_run.json 에 원천이 준 말 그대로 적는다(키는 지움).
 - 단위 주의: 원천은 유동인구수가 하루 평균인지 한 달 합인지, TZ01 이 몇 시인지 적지 않았다. 그래서 시간대는 '하루 가운데 몫(%)'을 앞세운다.
 결과(data/gg_moving/, 표는 비공개 culture-research Release 로 옮기고 공개 쪽에는 meta.json·_last_run.json 만. gov-ax-lab H21: 유동인구를 공개 저장소에 둘지는 사용자에게 묻는다):
-  dong_time.csv               경기 모든 행정동, 최근 12달 평균, 시간대마다 몫(%)
+  dong_time.csv, bucheon_dong_time_month.csv   행정동 시간대. 원천이 시군구 값을 동마다 되풀이해 받지 않는다(정의의 「받지 않음」). --only 로 이름을 대면 다시 확인한다
   dong_weekday.csv            경기 모든 행정동, 최근 12달 평균, 월~일과 토일÷평일
   dong_year.csv               경기 모든 행정동, 해마다 평균(요일 자료)
-  bucheon_dong_time_month.csv, bucheon_dong_weekday_month.csv   부천 행정동 달마다 전부
+  bucheon_dong_weekday_month.csv   부천 행정동 달마다 전부
   sgg_time.csv, sgg_age.csv   시군구, 최근 12달 평균
   cross.json                  표끼리 맞대 본 값(단위와 시간대코드를 가릴 실마리)
   bucheon_hour.csv            부천시 0~69살, 평일/토요일/일요일·공휴일 × 한 시간 × 나이대(원천이 낸 기간만)
@@ -272,8 +272,20 @@ def to_csv(head, rows):
     return "\ufeff" + b.getvalue()
 
 
+def copied(full):
+    """행정동 자료라면서 시군구의 값을 동마다 되풀이한 것인지. 한 (달, 시군구) 안의 동 넷 이상이 모두 같은 값인 곳이 절반을 넘으면 멈춘다(동마다의 표가 아니다)."""
+    by = {}
+    for (ym, a), x in full.items():
+        by.setdefault((ym, a[:5]), []).append(tuple(sorted(x.items())))
+    many = [v for v in by.values() if len(v) >= 4]
+    same = sum(len(set(v)) == 1 for v in many)
+    if same * 2 > len(many):
+        raise Stop(f"행정동마다 다른 값이 아님: (달, 시군구) {len(many)}곳 가운데 {same}곳에서 모든 동의 값이 똑같음")
+
+
 def shape_dong_time(seen, sgg, conf):
     full, names, codes, short = cube(seen)
+    copied(full)
     months = recent(full)
     av = averages(full, codes, months)
     rows = []
@@ -307,6 +319,7 @@ def shape_dong_weekday(seen, sgg, conf):
     if not set(DAYS) <= codes_all <= set(DAYS) | {"TOT"}:
         raise Stop(f"요일 코드가 다름: {sorted(codes_all)}")
     full, _, codes, short = cube(seen)
+    copied(full)
     months = recent(full)
     av = averages(full, DAYS, months)
     names = conf.get("_이름") or {}
@@ -458,16 +471,17 @@ def cross(out):
     q = sorted(st[a] / sa[a] for a in st if sa.get(a))
     if q:
         r["시군구: 시간대 합 ÷ 성·나이 TOT(가운데값)"] = round(q[len(q) // 2], 2)
-    # 시간대코드가 몇 시인지 가릴 실마리: 부천 2023-12 시간대 몫과 같은 때 시간별 몫을 나란히
-    m = [x for x in rows_of(os.path.join(out, "bucheon_dong_time_month.csv")) if x["달"] == "202312"]
+    # 시간대코드가 몇 시인지 가릴 실마리: 부천 세 구의 시간대 몫(최근 12달)과 부천 시간별 몫(2023-12~2024-01)을 나란히
+    m = [x for x in rows_of(os.path.join(out, "sgg_time.csv")) if x["시군구코드"].startswith("4119")]
     h = [x for x in rows_of(os.path.join(out, "bucheon_hour.csv")) if x["내외국인"] == "모두"]
     if m and h:
-        cs = [k for k in m[0] if k.startswith("유동인구수 ")]
-        s = {k[6:]: sum(float(x[k] or 0) for x in m) for k in cs}
+        s = {}
+        for x in m:
+            s[x["시간대코드"]] = s.get(x["시간대코드"], 0) + float(x["유동인구수(최근 12달 평균, 단위 미확인)"] or 0)
         d = {}
         for x in h:
             d[x["시간코드"]] = d.get(x["시간코드"], 0) + float(x["모두(0~69살)"]) * int(x["날 수"])
-        r["부천 2023-12 시간대코드마다 몫(%)"] = {k: round(v / sum(s.values()) * 100, 2) for k, v in s.items()} if sum(s.values()) else {}
+        r["부천 시간대코드마다 몫(%)"] = {k: round(v / sum(s.values()) * 100, 2) for k, v in s.items()} if sum(s.values()) else {}
         r["부천 시간별 자료의 시간코드마다 몫(%)"] = {k: round(v / sum(d.values()) * 100, 2) for k, v in sorted(d.items(), key=lambda z: int(z[0]))}
     return r
 
@@ -485,14 +499,19 @@ def run(work, only=None, force=False, get=http, out=OUT, cat=CAT, root=ROOT, tod
     if not key:
         raise SystemExit("GG_KEY 가 없습니다(Secrets).")
     today = (today or dt.date.today()).isoformat()
-    deadline = clock() + 60 * float(budget_min if budget_min is not None else os.environ.get("GG_MOVING_BUDGET_MIN") or 150)
+    deadline = clock() + 60 * float(budget_min if budget_min is not None else os.environ.get("GG_MOVING_BUDGET_MIN") or 110)
     conf = load(cat)
     sgg = {r["시군구코드"]: r["시군구"] for r in rows_of(os.path.join(root, "data", "codes", "sigungu.csv")) if r["시군구코드"].startswith("41")}
     meta = load(os.path.join(out, "meta.json"))
     done, last, dead = dict(meta.get("표") or {}), {}, ""
+    skip = {t["이름"]: t["받지 않음"] for t in conf["표"] if t.get("받지 않음") and t["이름"] not in (only or [])}   # 이름을 대면 받는다(원천이 고쳐졌는지 볼 때)
+    stale = {f for nm in skip for f in (done.pop(nm, {}).get("파일") or {})}
+    for f in stale:   # 앞서 받아 둔 표는 읽지 않는다. 비공개 묶음에는 옛 파일이 남으므로 끝에 안내 글로 덮는다
+        if os.path.exists(os.path.join(out, f)):
+            os.remove(os.path.join(out, f))
     for t in conf["표"]:
         nm = t["이름"]
-        if only and nm not in only:
+        if nm in skip or only and nm not in only:
             continue
         old = done.get(nm) or {}
         try:
@@ -533,15 +552,17 @@ def run(work, only=None, force=False, get=http, out=OUT, cat=CAT, root=ROOT, tod
     write(os.path.join(out, "_last_run.json"), json.dumps({"실행일": today, "결과": last}, ensure_ascii=False, indent=1))
     if done:
         ends = [d["달"][1] for d in done.values() if d.get("달")]
-        missing = [t["이름"] for t in conf["표"] if t["이름"] not in done]
+        missing = [t["이름"] for t in conf["표"] if t["이름"] not in done and t["이름"] not in skip]
         m = {"자료": "경기도 유동인구(행정동 × 시간대·요일, 시군구 × 성·나이, 부천 시간별)", "원천": "https://data.gg.go.kr/portal/data/service/selectServicePage.do?infId=N9U1IT30H9BAN9DGRE3738304208",
              "원천 모두": "경기도 '데이터분석 유동인구' 네 서비스와 '분석갤러리 유동인구(부천시)'(경기데이터드림 오픈API). 표마다 '표' 칸",
-             "수집일": max(d["수집일"] for d in done.values()), "기준일": f"{max(ends)[:4]}-{max(ends)[4:]}" if ends else "", "상태": "일부" if missing else "성공", "못 받은 표": missing,
+             "수집일": max(d["수집일"] for d in done.values()), "기준일": f"{max(ends)[:4]}-{max(ends)[4:]}" if ends else "", "상태": "일부" if missing else "성공", "못 받은 표": missing, "받지 않는 표": skip,
              "건수": sum(x["줄"] for d in done.values() for x in d["파일"].values()), "원천전체건수": sum(d["원천 줄 수"] for d in done.values()),
              "이용조건": "출처 표시(공공누리 제1유형). 부천 시간별은 이용허락범위 제한 없음. 출처: 경기도, 경기데이터드림 data.gg.go.kr. 가공한 표임을 함께 적는다",
              "저장방식": "집계만(원본 줄은 두지 않음)", "주의": UNIT_NOTE, "시간대 뜻": conf.get("시간대 뜻") or "미확인(catalog/gg_moving.json '시간대 뜻 주의')", "표끼리 맞대 봄": "cross.json(표와 함께 비공개)", "표": done}
         write(os.path.join(out, "cross.json"), json.dumps(cross(out), ensure_ascii=False, indent=1))
         write(os.path.join(out, "meta.json"), json.dumps(m, ensure_ascii=False, indent=1))
+    for f in stale:
+        write(os.path.join(out, f), to_csv(["쓰지 않는 표"], [[x] for x in skip.values()]))
     log("끝: " + " · ".join(f"{k} {v['상태']}" for k, v in last.items()))
     return last
 

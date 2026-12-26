@@ -6,14 +6,14 @@ on:
     - cron: "27 19 12 * *"   # 매월 13일 04:27 KST
   workflow_dispatch:
     inputs:
-      only: { description: "쉼표로 구분한 서비스 이름(비우면 전체). moving 을 적으면 유동인구 단계만", required: false, default: "" }
+      only: { description: "쉼표로 구분한 서비스 이름(비우면 전체). moving 을 적으면 유동인구, places 를 적으면 돌봄·노인 기관 목록만", required: false, default: "" }
 permissions:
   contents: write
 concurrency: { group: "${{ github.workflow }}", cancel-in-progress: false }
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 230   # 2026-12-26: 유동인구 단계(150분 안)를 더해 60 → 230. 문화 단계는 GG_BUDGET_MIN(40분)이 그대로 지킴
+    timeout-minutes: 200   # 2026-12-26: 유동인구 단계(110분 안)와 기관 목록(14분 안)을 더해 60 → 200. 문화 단계는 GG_BUDGET_MIN(40분)이 그대로 지킴
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -42,7 +42,7 @@ jobs:
         with: { path: _work_gg_moving, key: "gg-moving-${{ github.run_id }}", restore-keys: gg-moving- }
       - name: 유동인구
         if: ${{ !github.event.inputs.only || github.event.inputs.only == 'moving' }}
-        timeout-minutes: 175
+        timeout-minutes: 130
         continue-on-error: true   # 시간이 넘어도 다 받은 표는 아래에서 반영
         env:
           GG_KEY: ${{ secrets.GG_KEY }}
