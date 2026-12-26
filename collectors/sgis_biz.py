@@ -127,7 +127,7 @@ def by_dong(rows):
     for r in rows:
         cd, n = str(r.get("adm_cd") or ""), num(r.get("corp_cnt"))
         if len(cd) != 8 or n is None:
-            raise NoAnswer("읍면동 줄이 아니거나 사업체 수가 없음")
+            raise NoAnswer(f"읍면동 줄이 아니거나 사업체 수가 없음({cd} {r.get('adm_nm')} {r.get('corp_cnt')}, 줄 {len(rows)})")
         out[cd] = (str(r.get("adm_nm") or ""), n, num(r.get("tot_worker")))
     want = num(rows[0].get("all_corp_cnt")) if rows else None
     if want is not None and want != sum(v[1] for v in out.values()):
