@@ -313,27 +313,64 @@ def with_ages(conf, on):
     return c
 
 
+def name_forms(x):
+    """같은 코드끼리만 맞대 보는 이름 꼴. 가운뎃점이 있고 없고, '홍제1동' ↔ '홍제제1동' 처럼 '제' 가 하나 더 있고 없고를 같게 본다."""
+    b = re.sub(r"[.,ㆍ·\s]+", "", x or "")
+    return {b, re.sub(r"(?<=[가-힣])제(?=\d)", "", b)}
+
+
+def add_parts(dongs, table, conf):
+    """경계에는 없고 주민등록 인구에만 줄이 있는 곳을 딸린 읍면동에 잇는다: {읍면동 코드: [코드]}.
+    출장소가 맡은 마을의 사람은 읍면 줄에서 빠져 있어(순천 해룡면 3,955명, 신대출장소 32,741명) 더하지 않으면 읍면이 크게 적게 나온다.
+    ① 이름 앞이 그 읍면이면 그 읍면 ② 아니면 앞 7자리가 같은 읍면이 하나일 때 그 읍면 ③ 둘 다 아니면 정의의 목록(근거와 함께)."""
+    known = {d["행정기관코드"]: d for d in dongs}
+    hand = {c: x["읍면동 코드"] for x in conf["주민등록 인구에서 합칠 곳"]["목록"] for c in x["코드"]}
+    towns = [d for d in dongs if d["구분"] != "동"]
+    out = {}
+    for c, r in sorted(table.items()):
+        if c in known:
+            continue
+        up = hand.get(c)
+        if not up and r["읍면동"].endswith("출장소"):
+            near = [d for d in towns if d["행정기관코드"][:5] == c[:5]]
+            hit = [d for d in near if r["읍면동"].startswith(d["읍면동"])] or [d for d in near if d["행정기관코드"][:7] == c[:7]]
+            up = hit[0]["행정기관코드"] if len(hit) == 1 else None
+        if up in known:
+            out.setdefault(up, []).append(c)
+    return out
+
+
 def add_ages(dongs, val, why, table, conf):
     """10자리 코드로 잇고 이름을 맞대 본다. 셈을 돌려준다."""
+    parts, used = add_parts(dongs, table, conf), set()
+    split = {x["읍면동 코드"] for x in conf["주민등록 인구에서 합칠 곳"]["목록"] if x.get("나뉜 동")}   # 스스로의 줄이 없어진 동
     new = {(a, b, dong_name(x)): dong_name(y) for a, b, x, y in conf["이름만 바뀐 동"]["목록"]}
     young, old = ["0~9세", "10~19세"], ["60~69세", "70~79세", "80~89세", "90~99세", "100세 이상"]
     none, other = [], []
     for i, d in enumerate(dongs):
-        r = table.get(d["행정기관코드"])
+        code = d["행정기관코드"]
+        r = table.get(code)
+        if r is None and code in split and parts.get(code):
+            r = {**table[parts[code][0]], "읍면동": d["읍면동"]}
+        elif r is not None:
+            parts.setdefault(code, []).insert(0, code)
         if r is None:
             why[i].append("주민등록 인구: 자료에 코드가 없음(사람이 살지 않는 면이거나 그사이 코드가 바뀜)")
             none.append(f"{d['시군구']} {d['읍면동']}")
             continue
         n = dong_name(r["읍면동"])
-        if new.get(d["시"] + (n,), n) != d["이름"]:
+        if new.get(d["시"] + (n,), n) != d["이름"] and not name_forms(r["읍면동"]) & name_forms(d["읍면동"]):
             why[i].append(f"주민등록 인구: 같은 코드의 이름이 다름({r['읍면동']})")
             other.append(f"{d['시군구']} {d['읍면동']}≠{r['읍면동']}")
             continue
-        t = num(r["총인구"])
+        used.update(parts[code])
+        r = {k: sum(num(table[c][k]) for c in parts[code]) for k in ["총인구", *young, *old]}
+        t = r["총인구"]
         got = {"0~9세": num(r[young[0]]), "10~19세": num(r[young[1]]), "60세 이상": sum(num(r[k]) for k in old), "70세 이상": sum(num(r[k]) for k in old[1:])}
         val[i].update({"주민등록 인구": t, **got, **{f"{k} 비율": v / t * 100 if t else None for k, v in got.items()}})
-    left = sorted(set(table) - {d["행정기관코드"] for d in dongs})
-    return {"표": len(table), "이은 곳": len(dongs) - len(none) - len(other), "코드가 없는 곳": none, "이름이 다른 곳": other, "주민등록 자료에만 있는 곳": [f"{table[c]['시군구']} {table[c]['읍면동']} {c}" for c in left]}
+    left = sorted(set(table) - used)
+    return {"표": len(table), "이은 인구": int(sum(num(table[c]["총인구"]) for c in used)), "표의 인구": int(sum(num(x["총인구"]) for x in table.values())),
+            "읍면동에 더한 줄": len(used) - sum(d["행정기관코드"] in used for d in dongs), "이은 곳": len(dongs) - len(none) - len(other), "코드가 없는 곳": none, "이름이 다른 곳": other, "잇지 못한 줄": [f"{table[c]['시군구']} {table[c]['읍면동']} {c}" for c in left]}
 
 
 # ── 도서관 ──

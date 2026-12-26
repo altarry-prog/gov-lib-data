@@ -277,13 +277,29 @@ class TestAges(Base):
         self.assertEqual(r["유가읍"]["0~9세(명)"], "")                  # 코드가 같아도 이름이 다르면 잇지 않는다
         self.assertIn("이름이 다름(다른읍)", r["유가읍"][D.WHY])
         s = m["주민등록 인구 셈"]
-        self.assertEqual((s["이은 곳"], len(s["코드가 없는 곳"]), len(s["이름이 다른 곳"]), s["주민등록 자료에만 있는 곳"]), (7, 1, 1, []))
+        self.assertEqual((s["이은 곳"], len(s["코드가 없는 곳"]), len(s["이름이 다른 곳"]), s["잇지 못한 줄"]), (7, 1, 1, ["달성군 다른읍 2771025300"]))
         self.assertIn("0~9세 비율", m["닮은 동"]["칸"])
         self.assertNotIn("인구 1천 명당 학원", m["닮은 동"]["칸"])
         self.assertFalse([x for x in m["기다리는 칸"] if "0~9세" in x["칸"]])
         self.assertFalse([c for c in D.read_csv(os.path.join(self.root, D.OUT, "profile.csv"))[0] if "65세" in c])
         c = {x["칸"]: x for x in D.read_csv(os.path.join(self.root, D.OUT, "columns.csv"))}
         self.assertEqual((c["0~9세(명)"]["기준일"], c["0~9세(명)"]["값 있는 곳 수"]), ("2026-10 말일", "7"))
+
+    def test_branch_offices_and_split(self):
+        """출장소의 사람은 딸린 읍면에 더하고, 나뉜 동은 정의의 목록으로 합치고, 못 이은 줄은 적어 둔다."""
+        dongs = [{"행정기관코드": c, "시": ("경기도", "가시"), "시군구": "가시", "읍면동": n, "이름": D.dong_name(n), "구분": k} for c, n, k in
+                 (("4100025000", "해읍", "읍"), ("4100031000", "달면", "면"), ("4100060000", "별동", "동"), ("4100061000", "홍제1동", "동"), ("4100062000", "용담·산성동", "동"))]
+        ages = ("0~9세", "10~19세", "60~69세", "70~79세", "80~89세", "90~99세", "100세 이상")
+        table = {c: {"시군구": "가시", "읍면동": n, "총인구": str(t), **{a: str(t // 10) for a in ages}} for c, n, t in
+                 (("4100025000", "해읍", 100), ("4100025100", "해읍동부출장소", 1000), ("4100031000", "달면", 50), ("4100031900", "섬출장소", 20), ("4100060100", "별1동", 30), ("4100060200", "별2동", 40),
+                  ("4100061000", "홍제제1동", 70), ("4100062000", "용담산성동", 80), ("4100070900", "먼출장소", 10))}
+        conf = {"이름만 바뀐 동": {"목록": []}, "주민등록 인구에서 합칠 곳": {"목록": [{"읍면동 코드": "4100060000", "코드": ["4100060100", "4100060200"], "나뉜 동": True}]}}
+        val, why = [{} for _ in dongs], [[] for _ in dongs]
+        s = D.add_ages(dongs, val, why, table, conf)
+        self.assertEqual([v.get("주민등록 인구") for v in val], [1100, 70, 70, 70, 80])
+        self.assertEqual((val[0]["0~9세"], val[0]["60세 이상"]), (110, 550))
+        self.assertEqual(why, [[] for _ in dongs])
+        self.assertEqual((s["이은 인구"], s["표의 인구"], s["읍면동에 더한 줄"], s["잇지 못한 줄"]), (1390, 1400, 4, ["가시 먼출장소 4100070900"]))
 
     def test_peers_follow_age(self):
         conf = D.with_ages(self.conf, True)
