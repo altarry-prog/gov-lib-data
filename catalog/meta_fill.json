@@ -129,6 +129,9 @@
   "dong_partners": {
    "공간 단위": "읍면동"
   },
+  "school_zones": {
+   "공간 단위": "시설"
+  },
   "region_profile": {
    "공간 단위": "시군구",
    "구 줄 빼기": true
