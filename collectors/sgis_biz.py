@@ -222,7 +222,8 @@ def one_item(src, year, code, sidos, pool):
     for cd, v in dongs.items():
         add[cd[:5]] = add.get(cd[:5], 0) + v[1]
     if {k: v for k, v in add.items() if v} != {k: v[1] for k, v in sgg.items() if v[1]}:
-        raise NoAnswer("읍면동을 더한 것이 원천의 시군구 수와 다름")
+        gap = [k for k in {**add, **sgg} if add.get(k, 0) != (sgg.get(k, ("", 0))[1] or 0)]
+        raise NoAnswer(f"읍면동을 더한 것이 원천의 시군구 수와 다름({len(gap)}곳, 예 {gap[0]}: {add.get(gap[0], 0)} / {sgg.get(gap[0], ('', 0))[1]})")
     return dongs, sgg
 
 
@@ -363,7 +364,9 @@ def run(root=ROOT, key=None, secret=None, get=S.http_get, years=None, minutes=80
 
 
 def finish(root, out, mp, meta, conf, cols, years, all_sgg, problems, new, late, asked, today, log):
-    files, codes, left = {}, {}, 0
+    for x in problems[:10]:
+        log(f"::warning::{x}")
+    files, left = {}, 0
     for f in sorted(os.listdir(out)):
         m = re.fullmatch(r"emd_(\d{4})\.csv", f)
         if m:
@@ -402,8 +405,6 @@ def finish(root, out, mp, meta, conf, cols, years, all_sgg, problems, new, late,
     with open(mp, "w", encoding="utf-8") as f:
         json.dump(m, f, ensure_ascii=False, indent=1)
     log(f"받은 해 {len(files)}, 새로 받은 업종 {new}, 남은 물음 {left}, 받지 못한 것 {len(problems)}")
-    for x in problems[:10]:
-        log(f"::warning::{x}")
     return m
 
 
