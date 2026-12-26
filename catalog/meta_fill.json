@@ -114,6 +114,9 @@
   "library_panel": {
    "공간 단위": "시군구"
   },
+  "small_library": {
+   "공간 단위": "시군구"
+  },
   "region_profile": {
    "공간 단위": "시군구",
    "구 줄 빼기": true
