@@ -1,0 +1,91 @@
+{
+ "설명": "경기도 돌봄·노인 기관 목록 수집 정의(collectors/gg_places.py, 2026-12-26). 서비스 이름(res)과 칸은 https://data.gg.go.kr/portal/data/openapi/selectOpenApiMeta.do?infId=<inf>&infSeq=3 의 apiRes·columns 에서 2026-12-26 확인(이 자료들은 오픈API 가 infSeq 3 이다). '확인한 줄 수'와 '부천'은 인증키 없이 다섯 줄만 주는 예시 응답의 list_total_count.",
+ "이용조건": "출처 표시(공공누리 제1유형). 유치원·다함께돌봄센터·지역아동센터·경로당은 공공데이터포털에 '이용허락범위 제한 없음'. 어린이집은 자료 화면에서 유형을 확인하지 못했고, 경기데이터드림 이용약관 제12조(저작자·출처 표시 조건으로 자유이용 원칙)와 같은 원천의 전국어린이집표준데이터(15013108, 제1유형)를 따름. 출처: 경기데이터드림 data.gg.go.kr",
+ "목록": [
+  {
+   "res": "ChildHouse",
+   "inf": "0L9Q27735HPYCGJWAALS12611803",
+   "이름": "어린이집",
+   "제목": "어린이집 현황(제공표준)",
+   "이름 칸": "KIDGARTN_NM",
+   "주소 칸": ["REFINE_ROADNM_ADDR", "LOCPLC_ROADNM_ADDR"],
+   "좌표 칸": ["WGS84_LAT", "WGS84_LOGT"],
+   "종류 칸": "KIDGARTN_DIV_NM",
+   "정원 칸": "PSN_CAPA_CNT",
+   "상태 칸": "TEMP_CONT06",
+   "폐지일 칸": "TEMP_CONT04",
+   "휴지 칸": ["TEMP_CONT02", "TEMP_CONT03"],
+   "기준일 칸": "DATA_STD_DE",
+   "적어도 줄 수": 14000,
+   "확인한 줄 수": 17873,
+   "부천": 750,
+   "주의": "문을 닫은 곳까지 든 목록이다. 운영현황(TEMP_CONT06) 칸은 본 줄이 모두 비어 있어 폐지일자(TEMP_CONT04)로 가른다. 기준일은 2025-07-25"
+  },
+  {
+   "res": "Kndrgrschoolstus",
+   "inf": "QQ7NJAE3D2X9BDQ47OXN20874399",
+   "pk": "15056682",
+   "이름": "유치원",
+   "제목": "유치원 현황",
+   "이름 칸": "KDGT_NM",
+   "주소 칸": ["REFINE_ROADNM_ADDR", "REFINE_LOTNO_ADDR"],
+   "좌표 칸": ["REFINE_WGS84_LAT", "REFINE_WGS84_LOGT"],
+   "종류 칸": "FNDN_TYPE",
+   "정원 칸": "CONFMTN_TOT_FNOP_CNT",
+   "기준일 칸": "PBLNTF_ODR",
+   "적어도 줄 수": 1500,
+   "확인한 줄 수": 182,
+   "부천": 0,
+   "빼는 칸": "REPRSNTV_NM(대표자명), KDGT_DIRECTOR_NM(유치원장명), TELNO",
+   "주의": "2026-12-26 에는 182줄뿐이고 본 줄은 모두 수원이며 부천교육지원청은 0줄이다. 경기도 유치원은 2,043곳(2026, 한국교육개발원)이라 원천이 다시 채울 때까지 쓰지 않는다. 기준일 칸은 공시차수(20262 = 2026년 2차)"
+  },
+  {
+   "res": "TBTGTHERCAREFACLTM",
+   "inf": "2BIZOHAPYSXO9ZNSM44F39063438",
+   "pk": "15159047",
+   "이름": "다함께돌봄센터",
+   "제목": "경기도 다함께돌봄센터 시설 현황",
+   "이름 칸": "FACLT_NM",
+   "주소 칸": ["REFINE_ROADNM_ADDR", "REFINE_LOTNO_ADDR"],
+   "좌표 칸": ["REFINE_WGS84_LAT", "REFINE_WGS84_LOGT"],
+   "정원 칸": "FACLT_FNOP",
+   "기준일 칸": "AGRGT_DE",
+   "적어도 줄 수": 300,
+   "확인한 줄 수": 420,
+   "주의": "시군으로 거르는 인자가 없어 부천 줄 수는 미리 보지 못했다"
+  },
+  {
+   "res": "ChildWelfareRegionChildCener",
+   "inf": "1W2T9GHG04H99IF4H7E012146035",
+   "pk": "15059064",
+   "이름": "지역아동센터",
+   "제목": "지역 아동센터 현황",
+   "이름 칸": "FACLT_NM",
+   "주소 칸": ["REFINE_ROADNM_ADDR", "REFINE_LOTNO_ADDR"],
+   "좌표 칸": ["REFINE_WGS84_LAT", "REFINE_WGS84_LOGT"],
+   "정원 칸": "FACLT_PSN_CAPA",
+   "기준일 칸": "TMP02",
+   "적어도 줄 수": 500,
+   "부천": 58,
+   "주의": "전체 줄 수는 예시 응답이 오류라 미리 보지 못했다"
+  },
+  {
+   "res": "SenircentFaclt",
+   "inf": "NGS4J4YYWWRDTBH68PWM27749178",
+   "pk": "15057837",
+   "이름": "경로당",
+   "제목": "경기도_노인여가복지시설(경로당) 현황",
+   "이름 칸": "FACLT_NM",
+   "주소 칸": ["REFINE_ROADNM_ADDR", "REFINE_LOTNO_ADDR"],
+   "좌표 칸": ["REFINE_WGS84_LAT", "REFINE_WGS84_LOGT"],
+   "적어도 줄 수": 8000,
+   "확인한 줄 수": 10296,
+   "부천": 373,
+   "주의": "기준일·영업상태 칸이 없다"
+  }
+ ],
+ "쓰지 않는 서비스": [
+  {"res": "Senircent", "제목": "경로당 현황_인허가", "까닭": "부천 466줄로 통계 379곳보다 훨씬 많다. 본 줄은 '운영중'인데 폐업일자가 비어 있어 닫은 곳을 가를 수 없고, 좌표·도로명주소가 빈 줄이 많다"},
+  {"res": "ChildCareServiceOfferInstitute", "제목": "아이돌봄 서비스 제공기관 현황", "까닭": "시군마다 한 곳(가족센터)이라 읍면동으로 셀 뜻이 없다(32줄, 부천 1)"}
+ ]
+}

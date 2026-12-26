@@ -1,32 +1,67 @@
 name: gg
 # 경기데이터드림 문화 오픈API 31종(catalog/gg_apis.json) → data/gg/<서비스>/. 키 GG_KEY.
+# 2026-12-26: 유동인구 단계(catalog/gg_moving.json → data/gg_moving/). only 에 moving 을 적으면 이 단계만. 원천 줄 수가 그대로면 받지 않는다
 on:
   schedule:
     - cron: "27 19 12 * *"   # 매월 13일 04:27 KST
   workflow_dispatch:
     inputs:
-      only: { description: "쉼표로 구분한 서비스 이름(비우면 전체)", required: false, default: "" }
+      only: { description: "쉼표로 구분한 서비스 이름(비우면 전체). moving 을 적으면 유동인구, places 를 적으면 돌봄·노인 기관 목록만", required: false, default: "" }
 permissions:
   contents: write
 concurrency: { group: "${{ github.workflow }}", cancel-in-progress: false }
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 200   # 2026-12-26: 유동인구 단계(110분 안)와 기관 목록(14분 안)을 더해 60 → 200. 문화 단계는 GG_BUDGET_MIN(40분)이 그대로 지킴
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: 시험
         run: python3 -m unittest discover -s tests
+      - name: 돌봄·노인 기관 목록(어린이집·유치원·다함께돌봄센터·지역아동센터·경로당, 정의 catalog/gg_places.json. only 에 places 를 적으면 이 단계만, 2026-12-26)
+        if: ${{ !github.event.inputs.only || github.event.inputs.only == 'places' }}
+        continue-on-error: true
+        timeout-minutes: 14
+        env:
+          GG_KEY: ${{ secrets.GG_KEY }}
+          MOVE_TOKEN: ${{ secrets.DATA_REPOS_TOKEN }}
+        run: |   # 표(민간 기관의 이름·주소)는 비공개(culture-research Release from-public)로만. .gitignore 로도 막는다. 읍면동마다 세는 일은 unify 가 한다
+          GH_TOKEN="$MOVE_TOKEN" bash collectors/move_private.sh restore data/gg_places || true
+          python3 -u collectors/gg_places.py --minutes 8 || echo "::warning::기관 목록 실패(앞 결과 유지)"
+          GH_TOKEN="$MOVE_TOKEN" bash collectors/move_private.sh data/gg_places
       - name: 수집
+        if: ${{ github.event.inputs.only != 'moving' }}
         env:
           GG_KEY: ${{ secrets.GG_KEY }}
         run: python3 -u collectors/gg.py run --only "${{ github.event.inputs.only }}"
+      - name: 유동인구 받던 쪽 되살리기
+        if: ${{ !github.event.inputs.only || github.event.inputs.only == 'moving' }}
+        uses: actions/cache/restore@v4
+        with: { path: _work_gg_moving, key: "gg-moving-${{ github.run_id }}", restore-keys: gg-moving- }
+      - name: 유동인구
+        if: ${{ !github.event.inputs.only || github.event.inputs.only == 'moving' }}
+        timeout-minutes: 130
+        continue-on-error: true   # 시간이 넘어도 다 받은 표는 아래에서 반영
+        env:
+          GG_KEY: ${{ secrets.GG_KEY }}
+          MOVE_TOKEN: ${{ secrets.DATA_REPOS_TOKEN }}
+        run: |   # 표는 비공개(culture-research Release from-public)로만. .gitignore 로도 막는다. 옮기지 못하면 move_private.sh 가 앞선 모습으로 되돌린다
+          GH_TOKEN="$MOVE_TOKEN" bash collectors/move_private.sh restore data/gg_moving || true
+          python3 -u collectors/gg_moving.py run --work _work_gg_moving || echo "::warning::유동인구 실패(앞 결과 유지)"
+          [ ! -f data/gg_moving/meta.json ] || GH_TOKEN="$MOVE_TOKEN" bash collectors/move_private.sh data/gg_moving
+      - name: 유동인구 받던 쪽 맡기기
+        if: ${{ !cancelled() && hashFiles('_work_gg_moving/**') != '' }}
+        continue-on-error: true
+        uses: actions/cache/save@v4
+        with: { path: _work_gg_moving, key: "gg-moving-${{ github.run_id }}" }
       - name: 반영
         run: |
           git config user.name "gov-lib-data bot"
           git config user.email "actions@users.noreply.github.com"
+          [ ! -f data/gg_places/meta.json ] || git add data/gg_places/meta.json   # 셈만
           git add data/gg
+          for f in meta.json _last_run.json; do [ ! -f data/gg_moving/$f ] || git add data/gg_moving/$f; done   # 표는 어떤 때도 더하지 않는다
           git diff --cached --quiet || git commit -qm "gg: $(date +%F) 경기데이터드림 문화"
           for i in 1 2 3 4 5; do git pull --rebase --autostash -q && git push -q && break; sleep $((i*10)); done
