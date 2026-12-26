@@ -930,6 +930,7 @@ culture-files,data/15050965,7,,연번 | 대분류코드 | 대분류 | 소분류 
 culture-files,data/15050966,7,,연번 | 대분류코드 | 대분류 | 소분류 | 한국어_문장 | 외국어_문장 | 외국어_발음
 culture-files,data/15050967,7,,연번 | 대분류코드 | 대분류 | 소분류 | 한국어 문장 | 외국어 문장 | 외국어 발음
 culture-files,data/15050994,6,날짜,콘텐츠 유형 | 콘텐츠분야 | 콘텐츠명 | 차시명 | 제작일 | 출처
+culture-files,data/15051022,5,시설 이름 / 주소,시설유형 | 시설종류 | 시설명 | 시설소재지주소 | 운영주체구분
 culture-files,data/15051146,4,시설 이름 / 주소,구분 | 업소명 | 소재지 | 대표음식
 culture-files,data/15051160,9,주소 / 기준일 / 날짜,지정명 | 종별 | 번호 | 국가유산명 | 수량 | 지번주소 | 도로명주소 | 지정일자 | 기준일자
 culture-files,data/15051394,67,면적 / 시설 이름 / 주소 / 날짜,번호 | 업소명 | 소재지 | 총면적 (㎡) | 타석수_계 | 타석수_일반 타석 | 타석수_스크린 타석 | 지도자배치(명)_1급 | 지도자배치(명)_2급 | 지도자배치(명)_기타 | 신고일 | 시설 유형_일반 | 시설 유형_병행 (일반 + 스크린) | 칸15 | 칸16 | 파일 | 운동전용면적 (㎡) | 지도자배치_1급 | 지도자배치_2급 | 지도자배치_기타 | 지도자배치(명)_3급 | 칸17 | 칸18 | 업종별/구분 | 업종별/구분_2 | 업종별/구분_3 | 업소수 (개소) | 면적 (㎡) | 시설규모_면적 등 | 시설규모_면적 등_2 | 시설규모_단위 | 보험가입업소 (개소) | 지도자배치(명)_소계 | 수영조면적 (㎡) | 레인수(개) *유아풀 제외 | 레인길이(m) *유아풀 제외 | 유아풀 보유 현황 | 잠수풀 보유 현황 | 보험가입여부 | 세부시설_시설명 | 세부시설_면적(㎡) | 세부시설_규모 | 홀수 (홀) | 세부 종류 | 사업계획 승인일 | 등록일 | 칸14 | 칸19 | 인공암벽면적_합계 | 인공암벽면적_실내 (㎡) | 인공암벽면적_실외 (㎡) | 인공암벽 최대높이 (m) | 시·군·구 | 지도자배치_3급 | 슬로프규모_길이 | 슬로프규모_폭 | 슬로프재질 | 빙판면적 (㎡) | 종목 | 칸9 | 마장면적 (㎡) | 공정율 | 비고 | 시·군 | 바닥면적(㎡) | 보험가입업소수 | 당구대수(개)
@@ -938,6 +939,7 @@ culture-files,data/15051470,7,이용자 수 / 기준일 / 연도,연도 | 관광
 culture-files,data/15051577,8,요금 / 시설 이름 / 주소 / 기준일,시설명 | 종목 | 소재지도로명주소 | 소재지지번주소 | 관리기관 | 운영주체 | 사용료 | 데이터기준일자
 culture-files,data/15051583,6,이용자 수 / 달마다,연월(누적) | 검단선사박물관관람객수(명) | 한국이민사박물관 관람객수(명) | 송암미술관 관람객수(명) | 인천도시역사관(명) | 시립박물관(명)
 culture-files,data/15051584,14,,군구별 | 국보 | 명승 | 보물 | 사적 | 천연기념물 | 시도기념물 | 시도무형유산 | 시도민속문화유산 | 시도유형문화유산 | 시도자연유산 | 문화유산자료 | 국가등록문화유산 | 시도등록문화유산
+culture-files,data/15051959,6,시설 이름 / 주소,연번 | 시설구분 | 시설명 | 도로명주소 | 이용자 정원 | 이용자 현원
 culture-files,data/15051998,4,책 제목 / 저자·출판사 / 기준일,자료실명 | 도서명 | 출판사명 | 데이터기준일자
 culture-files,data/15051999,4,책 제목 / 저자·출판사 / 기준일,자료실명 | 도서명 | 출판사명 | 데이터기준일자
 culture-files,data/15052000,4,책 제목 / 저자·출판사 / 기준일,자료실명 | 도서명 | 출판사명 | 데이터기준일
@@ -1808,6 +1810,8 @@ culture-files,data/15075514,298,날짜,카운트날짜 | 캐빈A전체수 | 캐�
 culture-files,data/15075515,4,기준일,순번 | 구분 | 내용 | 데이터기준일
 culture-files,data/15075516,4,기준일,순번 | 구분 | 내용 | 데이터기준일
 culture-files,data/15075520,7,날짜,그룹이름 | 시작날짜 | 종료일자 | 그룹인원수 | 예약대상자4 | 예약대상자13 | 직업
+culture-files,data/15075529,9,시설 이름 / 주소 / 시군구,연번 | 시도 | 시군구 | 시설유형 | 법인현황 | 시설명 | 시설 주소 | 종사자정원 | 종사자 현원
+culture-files,data/15075530,8,시설 이름 / 주소 / 시군구,연번 | 시도 | 시군구 | 시설명 | 시설 주소 | 이용자 정원 | 이용자 현원 | 종사자 정원
 culture-files,data/15075581,6,날짜,건번호 | 생산등록일자 | 생산종료일자 | 제목 | 원어명 | 내용요약
 culture-files,data/15075590,10,예산·사업비 / 기준일,연번 | 체육단체명 | 창단일 | 구성 | 정원 | 현원 | 훈련장소 | 훈련주기 | 예산현황(천원) | 데이터기준일
 culture-files,data/15075597,9,주소 / 기준일 / 운영 시간 / 쉬는 날,연번 | 구분 | 위치 | 운영시작기간 | 운영종료기간 | 휴무일 | 운영시작시간 | 운영종료시간 | 데이터기준일
@@ -6565,6 +6569,7 @@ culture-standard,data/heritage-local,16,주소 / 기준일 / 날짜,APPN_DATE | 
 culture-standard,data/lbrry,27,도서관 이름 / 장서 수 / 좌석 수 / 면적 / 주소 / 시군구 / 좌표 / 기준일 / 쉬는 날,BOOK_CO | BULD_AR | CLOSE_DAY | CTPRVN_NM | HOLIDAY_CLOSE_OPEN_HHMM | HOLIDAY_OPER_OPEN_HHMM | HOMEPAGE_URL | INSTT_CODE | INSTT_NM | LATITUDE | LBRRY_NM | LBRRY_SE | LONGITUDE | LON_CO | LON_DAYCNT | NONE_BOOK_CO | OPER_INSTITUTION_NM | PBLICTN_CO | PLOT_AR | RDNMADR | REFERENCE_DATE | SAT_OPER_CLOSE_HHMM | SAT_OPER_OPER_OPEN_HHMM | SEAT_CO | SIGNGU_NM | WEEKDAY_OPER_COLSE_HHMM | WEEKDAY_OPER_OPEN_HHMM
 culture-standard,data/lifelong-facility,20,주소 / 시군구 / 지역 부호 / 기준일 / 날짜,ACBG_RECOGN_YN | ACBG_RECOGN_YR | CRTR_YMD | CTPV_CD | CTPV_ED_CD | CTPV_ED_NM | CTPV_NM | ED_CD | ED_NM | FLCT_NM | FLCT_SE_NM | HMPG_ADDR | INSTT_CODE | INSTT_NM | LCTN_LOTNO_ADDR | LCTN_ROAD_NM_ADDR | REG_STTS_SE_NM | REG_YMD | SGG_CD | SGG_NM
 culture-standard,data/lifelong-lecture,25,강좌·프로그램 / 주소 / 기준일 / 날짜,EDC_COLSE_TIME | EDC_END_DAY | EDC_MTH_TYPE | EDC_PLACE | EDC_RDNMADR | EDC_START_DAY | EDC_START_TIME | EDC_TRGET_TYPE | HOMEPAGE_URL | INSTT_CODE | INSTT_NM | LCTRE_CO | LCTRE_COST | LCTRE_NM | LRN_ACNUT_ACKEST_YN | OADT_CT_LCTRE_YN | OPER_DAY | OPER_INSTITUTION_NM | PNT_BANK_ACKEST_YN | PSNCPA | RCEPT_END_DATE | RCEPT_MTH_TYPE | RCEPT_START_DATE | REFERENCE_DATE | SLCTN_MTH_TYPE
+culture-standard,data/local-child-center,14,주소 / 시군구 / 지역 부호 / 기준일,AREA | CNTR_NM | CTPV_NM | DATA_CRTR_YMD | INSTT_CODE | INSTT_NM | LCTN_LOTNO_ADDR | LCTN_ROAD_NM | NOW_NOPE | OPER_INST_TYPE | PSCP_CNT | SGG_NM | TNOEMP | 행정기관코드
 culture-standard,data/market,15,주소 / 기준일,ESTBL_YEAR | HOMEPAGE_URL | INSTT_CODE | INSTT_NM | LNMADR | MRKT_ESTBL_CYCLE | MRKT_NM | MRKT_TYPE | PBLIC_TOILET_YN | PRKPLCE_YN | RDNMADR | REFERENCE_DATE | STOR_NUMBER | TRTMNT_PRDLST | USE_GCCT
 culture-standard,data/museum,24,시설 이름 / 주소 / 좌표 / 기준일 / 쉬는 날,ADULT_CHRGE | CHILD_CHRGE | ETC_CHRGE_INFO | FCLTY_INFO | FCLTY_INTRCN | FCLTY_NM | FCLTY_TYPE | HOLIDAY_CLOSE_OPEN_HHMM | HOLIDAY_OPER_OPEN_HHMM | HOMEPAGE_URL | INSTITUTION_NM | INSTT_CODE | INSTT_NM | LATITUDE | LNMADR | LONGITUDE | OPER_INSTITUTION_NM | RDNMADR | REFERENCE_DATE | RSTDE_INFO | TRNSPORT_INFO | WEEKDAY_OPER_COLSE_HHMM | WEEKDAY_OPER_OPEN_HHMM | YNGBGS_CHRGE
 culture-standard,data/performance-event,24,요금 / 행사·공연 / 주소 / 기준일 / 날짜,ADMFEE | ADVANTK_INFO | ATPN | AUSPC_INSTT_NM | CHRGE_INFO | DSCNT_INFO | ENTNC_AGE | EVENT_CO | EVENT_END_DATE | EVENT_END_TIME | EVENT_NM | EVENT_START_DATE | EVENT_START_TIME | HOMEPAGE_URL | INSTT_CODE | INSTT_NM | LNMADR | MNNST_NM | OPAR | PRKPLCE_YN | RDNMADR | REFERENCE_DATE | SEAT_NUMBER | SUPRT_INSTT_NM
@@ -6572,6 +6577,7 @@ culture-standard,data/public-art,11,주소 / 시군구 / 기준일,CTPV_NM | DAT
 culture-standard,data/recreation-forest,16,면적 / 시설 이름 / 주소 / 좌표 / 기준일,ACEPTNC_CO | ADMFEE | CTPRVN_NM | HOMEPAGE_URL | INSTITUTION_NM | INSTT_CODE | INSTT_NM | LATITUDE | LONGITUDE | MAIN_FCLTY_NM | RCRFRST_AR | RCRFRST_NM | RCRFRST_TYPE | RDNMADR | REFERENCE_DATE | STAYNG_POSBL_YN
 culture-standard,data/rural-village,16,면적 / 주소 / 시군구 / 기준일 / 날짜,APPN_DATE | CTPRVN_NM | EXPRN_AR | EXPRN_CN | EXPRN_PIC_URL | EXPRN_SE | EXPRN_VILAGE_NM | HOLD_FCLTY | HOMEPAGE_URL | INSTITUTION_NM | INSTT_CODE | INSTT_NM | LNMADR | RDNMADR | REFERENCE_DATE | SIGNGU_NM
 culture-standard,data/school-location,20,주소 / 좌표 / 기준일 / 날짜,BNHH_SE | CDDC_CODE | CDDC_NM | CHANGE_DATE | CREAT_DATE | EDC_SPORT | EDC_SPORT_NM | FOND_DATE | FOND_TYPE | INSTT_CODE | INSTT_NM | LATITUDE | LNMADR | LONGITUDE | OPER_STTUS | RDNMADR | REFERENCE_DATE | SCHOOL_ID | SCHOOL_NM | SCHOOL_SE
+culture-standard,data/senior-center,12,주소 / 지역 부호 / 기준일 / 날짜,BUIL_AREA | BUIL_YMD | BUSI_COD_NM | CRTR_YMD | FLCT_NM | FLCT_TYP | INSTT_CODE | INSTT_NM | LCTN_LOTNO_ADDR | LCTN_ROAD_NM_ADDR | MNG_INST_NM | 행정기관코드
 culture-standard,data/special-street,11,주소 / 기준일,APPN_YEAR | INSTITUTION_NM | INSTT_CODE | INSTT_NM | LNMADR | RDNMADR | REFERENCE_DATE | STOR_NUMBER | STRET_INTRCN | STRET_LT | STRET_NM
 culture-standard,data/tour-info-center,25,주소 / 시군구 / 좌표 / 기준일 / 쉬는 날,ADI_SVC_INFO | AVRG_WORK_CO | CH_GUIDANCE_YN | CTPRVN_NM | ENG_GUIDANCE_YN | GUIDANCE_FGGG | HOMEPAGE_URL | INSTT_CODE | INSTT_NM | JP_GUIDANCE_YN | LATITUDE | LNMADR | LONGITUDE | OPER_INSTITUTION_NM | RDNMADR | REFERENCE_DATE | RSTDE | SIGNGU_NM | SUMMER_OPER_CLOSE_HHMM | SUMMER_OPER_OPEN_HHMM | TRSMIC_INTRCN | TRSMIC_LC | TRSMIC_NM | WINTER_OPER_CLOSE_HHMM | WINTER_OPER_OPEN_HHMM
 culture-standard,data/tour-pension,34,면적 / 주소 / 기준일 / 날짜,ADMIN_NO | BSSH_ENG_ADR | BSSH_ENG_NM | BSSH_NM | CFR_TURSM_INFO | CLOSED_DATE | DISTRICT_AR | ETC_FCLTY | FGGG_GUIDANCE_SVC | HOMEPAGE_URL | INDUTY_NM | INSTT_CODE | INSTT_NM | LMT_PERM_END_DATE | LMT_PERM_RS | LMT_PERM_ST_DATE | LNMADR | LNMAPOST | METPAY | PER_CANCLE_DATE | PER_DATE | PRKPLCE_YN | RDNMADR | REFERENCE_DATE | REOPENING_DATE | RUM_CO | SVC_TRGET_TYPE | TMP_CLOSED_END_DATE | TMP_CLOSED_ST_DATE | TOTAL_Floor | UNDER_Floor | UPER_Floor | business_ST_CD | business_ST_NM
@@ -6594,7 +6600,7 @@ gov-lib-data,data/chongram-natlib,31,도서관 이름 / 장서 수 / 예산·사
 gov-lib-data,data/collection_policy,17,시설 이름 / 날짜 / 연도,번호 | 기관 | 제목 | 종류 | 연도 | 원천주소 | 형식 | 크기 | sha256 | 글자수 | 상태 | 지자체 | 자치법규명 | 조 | 조제목 | 본문 | 시행일자
 gov-lib-data,data/council_minutes,17,날짜,의회 | 세분화 영역 | 문화 안건 수 | 원천pk | 회의일 | 회의명 | 안건명 | 문화 낱말 수 | 원천 | 목록명 | 유형 | 확장자 | 수정일 | 문화 안건 | 상태 | 비고 | 받은 날
 gov-lib-data,data/depopulation_area,7,인구 / 시군구 / 지역 부호,시도 | 시군구 | 시군구코드 | 구분 | 인구활력플러스 | 앞 지정(2021) | 비고
-gov-lib-data,data/dong_partners,30,시군구 / 읍면동 / 지역 부호 / 기준일,칸 | 분류 | 단위 | 뜻 | 셈 | 기준일 | 원천 | 원천 주소 | 이용조건 | 값 있는 곳 수 | 빈칸 수 | 0인 곳 수 | 가운데값 | 부천 값 있는 곳 수 | 주의 | 시도 | 시군구 | 읍면동 | 구분 | 행정기관코드 | SGIS코드 | 시군구코드 | 청소년수련관·문화의집 수(곳) | 평생학습관 수(곳) | 치매안심센터 수(곳) | 시군구 청소년수련관·문화의집 수(곳) | 시군구 평생학습관 수(곳) | 시군구 치매안심센터 수(곳) | 자리 주의 | 빈칸 까닭
+gov-lib-data,data/dong_partners,38,시군구 / 읍면동 / 지역 부호 / 기준일,칸 | 분류 | 단위 | 뜻 | 셈 | 기준일 | 원천 | 원천 주소 | 이용조건 | 값 있는 곳 수 | 빈칸 수 | 0인 곳 수 | 가운데값 | 부천 값 있는 곳 수 | 주의 | 시도 | 시군구 | 읍면동 | 구분 | 행정기관코드 | SGIS코드 | 시군구코드 | 청소년수련관·문화의집 수(곳) | 평생학습관 수(곳) | 치매안심센터 수(곳) | 지역아동센터 수(곳) | 경로당 수(곳) | 장애인복지관 수(곳) | 장애인 주간이용시설 수(곳) | 시군구 청소년수련관·문화의집 수(곳) | 시군구 평생학습관 수(곳) | 시군구 치매안심센터 수(곳) | 시군구 지역아동센터 수(곳) | 시군구 경로당 수(곳) | 시군구 장애인복지관 수(곳) | 시군구 장애인 주간이용시설 수(곳) | 자리 주의 | 빈칸 까닭
 gov-lib-data,data/dong_profile,65,장서 수 / 인구 / 나이·성별 / 면적 / 시군구 / 읍면동 / 지역 부호 / 좌표 / 기준일,칸 | 분류 | 단위 | 뜻 | 셈 | 기준일 | 원천 | 원천 주소 | 이용조건 | 값 있는 곳 수 | 빈칸 수 | 0인 곳 수 | 가운데값 | 부천 값 있는 곳 수 | 주의 | 행정기관코드 | 시군구 | 읍면동 | 차례 | 닮은 코드 | 닮은 시도 | 닮은 시군구 | 닮은 읍면동 | 거리 | 견준 칸 수 | 시도 | 구분 | SGIS코드 | 시군구코드 | 면적(㎢) | 대표점 위도(도) | 대표점 경도(도) | 인구(명) | 가구(가구) | 평균 가구원수(명) | 인구밀도(명/㎢) | 인구 5년 증감률(%) | 주민등록 인구(명) | 0~9세(명) | 10~19세(명) | 60세 이상(명) | 70세 이상(명) | 0~9세 비율(%) | 10~19세 비율(%) | 60세 이상 비율(%) | 70세 이상 비율(%) | 공공도서관 수(관) | 가까운 공공도서관 | 가까운 공공도서관 거리(km) | 대표점 2km 안 공공도서관 수(관) | 시군구 공공도서관 목록 빠짐(관) | 작은도서관 수(곳) | 공립 작은도서관 수(곳) | 사립 작은도서관 수(곳) | 가까운 공립 작은도서관 거리(km) | 도서관 자리 주의 | 서점 수(곳) | 독서실·스터디카페 수(곳) | 교과·외국어 학원 수(곳) | 음악·미술학원 수(곳) | 국공립 초등학교 수(곳) | 국공립 중·고등학교 수(곳) | 국공립 초등학생 수(명) | 초등 학교도서관 학생 1인당 장서(권) | 빈칸 까닭
 gov-lib-data,data/ext-notes,17,책 제목 / 시군구 / 지역 부호 / 기준일 / 날짜,식별자 | 자료명 | 발행기관 | 발행일 | 원천주소 | 이용조건 | 수집일 | 길 | 원문보관 | 쓸 수 있는 질문 | 요약파일 | 시도 | 시군구 | 시군구코드 | 항목 | 값 | 기준일
 gov-lib-data,data/facility_space,11,면적 / 직원 수 / 시설 이름 / 시군구 / 지역 부호 / 연도,시설종류 | 세분화 칸 | 시설명 | 시도 | 시군구 | 시군구코드 | 연면적(㎡) | 부지면적(㎡) | 직원 수 | 연간 이용(관람)자 | 기준연도
@@ -6857,10 +6863,11 @@ gov-lib-data,dg/15094331-1-tdcFdList,24,,adrname | image | items | ntcrSj | nttC
 gov-lib-data,dg/15094340-1-wshopFdList,10,,adrname | ntcrSj | nttCn | nttCn2 | nttCn3 | nttCn4 | nttCn5 | nttCn6 | nttCn7 | url
 gov-lib-data,dg/15094342-2-recordImageList,6,,org | resultCode | resultMsg | role | site | url
 gov-lib-data,dg/15094344-1-recodeVideoList,22,날짜,cclname | content_location | copyrightname | createdate | createname | description | divisioncodename | divisiontypename | durationtime | items | keyword | nihcCttCdNm | nihcItmNm | numOfRows | pageNo | pageUrl | resultCode | resultMsg | thumbUrl | totalCount | totalPage | videoinfo
-gov-lib-data,dg/15094818-1-getVariousFestivalsInfo,4,,IMG_URL | KYWD | resultCode | resultMsg
-gov-lib-data,dg/15094819-1-getVariousContestInfo,4,,IMG_URL | KYWD | resultCode | resultMsg
+gov-lib-data,dg/15094818-1-getVariousFestivalsInfo,8,날짜,CTGRY | IMG_LIST | INST_NM | KYWD_LIST | OWNR_NM | PUBLIC_TYPE | REG_YMD | TTL
+gov-lib-data,dg/15094819-1-getVariousContestInfo,8,날짜,CTGRY | IMG_LIST | INST_NM | KYWD_LIST | OWNR_NM | PUBLIC_TYPE | REG_YMD | TTL
 gov-lib-data,dg/15095470-1-getCulturalInfo,8,날짜,CTGRY | IMG_LIST | INST_NM | KYWD_LIST | OWNR_NM | PUBLIC_TYPE | REG_YMD | TTL
 gov-lib-data,dg/15095590-1-getUljuCulturalHeritageInfo,8,주소,address | cardDrctCd | geom | heritageNumber | name | pnu | remarks | seq
+gov-lib-data,dg/15095970-2-getPblcSclptrSts-v2,10,날짜,ERC_DE | FRM | LC | MANAGE_DEPT | NM | RESCUE | SE | SN | STNDRD | WRITR
 gov-lib-data,dg/15095974-2-getLbryPrdclLst-v2,5,도서관 이름,FDRM_PBLICTN_NM | ISU_CYCLE | ISU_OFFIC | LBRRY_NM | SN
 gov-lib-data,dg/15095994-2-getPublicWorksSts-v2,5,,KND | OPN_TY | ORIGIN | SJ | SN
 gov-lib-data,dg/15096033-1-getfarmngTchnlgyCnterEventEdc,4,행사·공연,EVENT_BGNDE | EVENT_CN | EVENT_ENDDE | EVENT_NM
@@ -6898,8 +6905,8 @@ gov-lib-data,dg/15107866-6-todz-api-soma-entr-person-i,6,날짜,fac_c_cd | fac_p
 gov-lib-data,dg/15107875-2-TODZ-API-EDCN-CLASS-NEW-I,13,시설 이름 / 날짜,clss_c_cd_nm | clss_c_nm | clss_end_ymd | clss_mbr_cd_nm | clss_nm | clss_st_ymd | item_url | let_txt_cn | place_nm | rcv_c_cd_nm | row_num | sim_txt_cn | ttn_amt
 gov-lib-data,dg/15107898-2-getCjHistUnescoInfo,13,주소 / 읍면동 / 날짜,cltrl_hrtg_nm | cntn_url_addr | desc | emd_nm | imgList | instl_plc | lotno_addr | mng_id | mng_inst_nm | reference | reg_ymd | road_nm | road_nm_addr
 gov-lib-data,dg/15107898-3-getCjHistTimeLineInfo,8,읍면동 / 연도,category | chrnlgc_tb_nm | classification | desc | emd_nm | mng_id | reference | year
-gov-lib-data,dg/15107901-2-getCjOrgFamilyInfo,11,,achieve_mnt | career | desc | imgList | imgUrl | last_nm | mng_id | mng_inst_nm | name | reference | sect_nm
-gov-lib-data,dg/15107901-3-getCjOrgLegendInfo,9,읍면동 / 연도,category | desc | emd_nm | imgList | imgUrl | mng_id | myth_nm | reference | year
+gov-lib-data,dg/15107901-2-getCjOrgFamilyInfo,10,,achieve_mnt | career | desc | imgList | last_nm | mng_id | mng_inst_nm | name | reference | sect_nm
+gov-lib-data,dg/15107901-3-getCjOrgLegendInfo,7,읍면동 / 연도,category | desc | emd_nm | mng_id | myth_nm | reference | year
 gov-lib-data,dg/15107921-2-getWomanPopupList,22,기준일 / 날짜,atchFileNm | bkgdImgId | dataCrtrYmd | filePath | frstRegDt | lastMdfcnDt | popupAddr | popupCn | popupHghtPstn | popupHghtSz | popupMngId | popupPstn | popupTtl | popupTy | popupWdthPstn | popupWdthSz | pstgBgngYmd | pstgEndYmd | pstgYn | rptnStopYn | siteSeId | sortOrd
 gov-lib-data,dg/15107922-2-getWomanBbsList,30,기준일 / 날짜,bbsCtgry | bbsId | cmntAddr | cmntYn | col1 | col2 | col3 | col4 | col5 | col6 | col7 | dataCrtrYmd | frstRegDt | lastMdfcnDt | mnscrnUseYn | ntcPstYn | oprtsPostNo | pstCn | pstId | pstNo | pstTtlNm | pstgBgngHr | pstgBgngYmd | pstgEndHr | pstgEndYmd | sctatlYn | siteSeId | sortOrd | thmbnAtchId | useYn
 gov-lib-data,dg/15107924-2-getWomanMenuList,16,기준일,authrtLvl | dataCrtrYmd | dgstfnUseYn | menuExpl | menuNm | menuNo | menuOrd | menuTtl | menuTy | pgmFileNm | picId | relImgNm | relImgPath | siteSe | siteSeId | upMenuNo
