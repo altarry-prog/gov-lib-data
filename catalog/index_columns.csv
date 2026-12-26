@@ -533,7 +533,7 @@ culture-files,data/15040770,6,주소 / 날짜,문화재순번 | 문화재번호 
 culture-files,data/15040771,6,시설 이름,연번 | 시장명 | 점포명 | 업종 | 주요품목 | 결제옵션
 culture-files,data/15040773,6,날짜,seq | title | date | contents | memId | creatDate
 culture-files,data/15040774,15,날짜,seq | thread | depth | memid | secret | title | readcount | contents | sFILE1 | sFILE2 | sFILE3 | commentCount | isNotice | transdate | creatDate
-culture-files,data/15040797,13,도서관 이름 / 기준일 / 날짜 / 연도 / 운영 시간,연번 | 년도 | 상영도서관 | 제목 | 상영일 | 상영시간 | 상영장소 | 관람대상 | 관람시간 | 장르 | 관람가능인원 | 입장방법 | 데이터기준일자
+culture-files,data/15040797,13,도서관 이름 / 기준일 / 날짜 / 연도 / 운영 시간,연번 | 연도 | 상영도서관 | 제목 | 상영일 | 상영시간 | 상영장소 | 관람대상 | 관람시간 | 장르 | 관람가능인원 | 입장방법 | 데이터기준일자
 culture-files,data/15040799,11,강좌·프로그램 / 날짜,연번 | 행사주관도서관 | 프로그램명 | 접수시작일 | 접수마감일 | 교육시작일 | 교육종료일 | 교육시작시간 | 교육종료시간 | 정원 | 예비정원
 culture-files,data/15040801,6,책 제목 / 저자·출판사,연번 | 도서관구분 | 책제목 | 저자 | 출판사 | 책위치
 culture-files,data/15040807,7,날짜,담당부서 | 대관시설 | 신청일자 | 단체명 | 사용자수 | 사용시작일 | 사용종료일
@@ -1654,6 +1654,7 @@ culture-files,data/15072742,9,면적 / 주소 / 기준일,번호 | 시설물명 
 culture-files,data/15072755,7,날짜,대회구분 | 종목 | 종별 | 세부종목 | 경기일자 | 소속명 | 메달구분
 culture-files,data/15072756,11,날짜,대회구분 | 종목 | 종별 | 세부종목 | 경기구분 | 경기일자 | 소속시도 | 소속명 | 기록 | 기준기록 | 신기록
 culture-files,data/15073050,5,,시도 | 하이킹코스 | 거리(km) | 소요시간(왕복) | 코스정보
+culture-files,data/15073342,10,인구 / 나이·성별 / 시군구 / 연도,연도 | 시도 | 시군구 | 성별 | 연령별 | 노인인구수 | 추정치매환자수 | 추정치매환자유병률 | 추정 중등도 환자 | 추정 중증 환자
 culture-files,data/15073399,10,연도,산업 부문 | 2013년 | 2014년 | 2015년 | 2016년 | 2017년 | 2018년 | 2019년 | 2020년 | 2021년
 culture-files,data/15073400,11,연도,구분 | 2013년 | 2014년 | 2015년 | 2016년 | 2017년 | 2018년 | 2019년 | 2020년 | 2021년 | 2022년
 culture-files,data/15073401,10,연도,산업 부문 | 2013년 | 2014년 | 2015년 | 2016년 | 2017년 | 2018년 | 2019년 | 2020년 | 2021년
@@ -1995,7 +1996,7 @@ culture-files,data/15077187,13,책 제목 / 저자·출판사 / 분류번호,등
 culture-files,data/15077190,3,행사·공연,전시명 | 내용 | 기간
 culture-files,data/15077193,4,이용자 수 / 행사·공연,전시명 | 전시내용 | 전시기간 | 관람인원(명)
 culture-files,data/15077202,4,강좌·프로그램,강좌명 | 모집기간 | 교육기간 | 모집인원
-culture-files,data/15077211,3,,연번 | 기간 | 신문잡지명
+culture-files,data/15077211,3,,간별 | 번호 | 간행물명
 culture-files,data/15077224,13,주제별(KDC),자료실 | 관내관외 | 금월 | 총류 | 철학 | 종교 | 사회과학 | 순수과학 | 기술과학 | 예술 | 언어 | 문학 | 역사
 culture-files,data/15077228,14,면적 / 요금 / 시설 이름 / 주소 / 쉬는 날,연번 | 개방시설명 | 시설유형 | 서비스대상 | 휴관일 | 사용기준시간 | 사용료 | 수용가능인원 | 면적(제곱미터) | 신청방법 | 예약사이트 | 소재지도로주소 | 소재지지번주소 | 담당부서명
 culture-files,data/15077231,4,시설 이름 / 주소,연번 | 상호 | 우편번호 | 시설주소(도로명)
@@ -2555,7 +2556,7 @@ culture-files,data/15091408,6,시설 이름 / 주소 / 시군구,연번 | 구분
 culture-files,data/15091412,5,,장소 | 한국어 | 영어 | 중국어 | 일본어
 culture-files,data/15091420,7,시설 이름 / 주소 / 날짜,유형 | 시설명 | 사업자명 | 소재지 | 홀수 | 사업승인일자 | 등록일자
 culture-files,data/15091498,7,주소 / 시군구 / 읍면동 / 기준일,구분 | 시도 | 시군구 | 읍면동 | 주소 | 만들어진 시기 | 데이터기준일자
-culture-files,data/15091503,4,,���� | �������� | ������ | �����
+culture-files,data/15091503,6,책 제목 / 저자·출판사 / 도서관 이름,연번 | 도서관명 | 서명 | 저작자 | 발행자 | 발행년
 culture-files,data/15091630,6,,연번 | 지역 | 업종1 | 업종2 | 업력 | 품목명
 culture-files,data/15091649,7,시설 이름 / 날짜,게시글아이디 | 게시판구분 | 분야 | 장르 | 제목 | 기관명 | 등록일
 culture-files,data/15091660,17,강좌·프로그램 / 시군구 / 달마다,월 | 문화재 유형 | 대상문화재 | 사업명 | 프로그램유형 | 연계프로그램 구분 | 사회적약자 | 시도 | 구군 | 프로그램명 | 프로그램내용 | 링크(URL) | 상시여부 | 장소 | 참여대상 | 주관단체 | 기타사항
@@ -2783,7 +2784,7 @@ culture-files,data/15098241,8,책 제목 / 저자·출판사,음원코드 | 자�
 culture-files,data/15098245,18,주소 / 시군구 / 날짜,No | 시군명 | 코드 | 대분류 | 대분류코드 | 중분류 | 중분류코드 | 소분류 | 소분류코드 | 촬영일자 | 분류1 | 분류2 | 키워드 | 영상URL | 추천 | 주소 | 주차장 | 홈페이지
 culture-files,data/15098247,18,주소 / 시군구 / 날짜,No | 시군명 | 코드 | 대분류 | 대분류코드 | 중분류 | 중분류코드 | 소분류 | 소분류코드 | 촬영일자 | 분류1 | 분류2 | 키워드 | 사진URL | 추천 | 주소 | 주차장 | 홈페이지
 culture-files,data/15098248,18,주소 / 시군구 / 날짜,No | 시군명 | 코드 | 대분류 | 대분류코드 | 중분류 | 중분류코드 | 소분류 | 소분류코드 | 촬영일자 | 분류1 | 분류2 | 키워드 | 360VR(URL) | 추천 | 주소 | 주차장 | 홈페이지
-culture-files,data/15098395,7,,���嵵������ | ������ | ���� | ���ǻ� | ���ǿ��� | û����ȣ | �����ͱ�������
+culture-files,data/15098395,7,책 제목 / 저자·출판사 / 분류번호 / 도서관 이름 / 기준일,소장도서관명 | 도서명 | 저자 | 출판사 | 출판연도 | 청구기호 | 데이터기준일자
 culture-files,data/15098535,17,주소 / 기준일,곡성군사구분 | 분류1 | 분류2 | 분류3 | 분류4 | 제목 | 시기 | 특징 | 사건 | 대표인물 | 페이지번호 | 페이지수 | 발행연도 | 다운로드주소 | 관리기관명 | 관리기관주소 | 데이터기준일자
 culture-files,data/15098537,16,주소 / 지역 부호 / 기준일 / 날짜,순번 | 향토문화 유적명 | 문화유적 지정번호 | 향토문화유적구분 | 향토문화 유적종류 | 소재지 도로명주소 | 행정동코드 | 소재지 지번주소 | 지정일자 | 소유주체구분 | 규모 | 조성시대 | 이미지정보 | 향토문화 유적소개 | 관리기관명 | 데이터 기준일자
 culture-files,data/15098538,20,주소 / 지역 부호 / 기준일 / 날짜,순번 | 문화재명_조사명 | 조사보고일자 | 용량 | 페이지수 | 다운로드주소 | 향토문화유적명 | 문화유적지정번호 | 향토문화유적구분 | 향토문화유적종류 | 행정동코드 | 소재지도로명주소 | 소재지지번주소 | 지정일자 | 규모 | 조성시대 | 이미지정보 | 향토문화유적소개 | 문화재공간정보분류 | 데이터 기준일자
@@ -3692,7 +3693,7 @@ culture-files,data/15115870,9,기준일 / 날짜,허가년도 | 어업종류코�
 culture-files,data/15115871,10,기준일 / 날짜,허가년도 | 어업종류코드 | 업종명 | 합의척수 | 총할당량 | 확정여부 | 확정일자 | 최초생성시점 | 최종변경시점 | 데이터기준일자
 culture-files,data/15115891,7,기준일,제목 | 제작년도 | 장르 | 상영기간 | 등급 | 줄거리 | 데이터기준일자
 culture-files,data/15115915,6,면적 / 날짜,현황도형 관리번호 | 라벨명 | 면적(도형) | 길이(도형) | 도면번호 | 현황도형 생성일
-culture-files,data/15115981,4,시설 이름 / 주소,연번 | 업종 | 업체명 | 업체소재지(동)
+culture-files,data/15115981,4,주소,연번 | 업종 | 사업체명칭 | 사업체소재지(도로명)
 culture-files,data/15116072,7,,일련번호 | 소속부서명 | 사용용도구분명 | 운영체제명 | 컴퓨터모델명 | 제조사명 | 도입년도
 culture-files,data/15116078,17,면적 / 주소 / 시군구 / 기준일 / 날짜,순번 | 종목 | 지정번호 | 문화재명 | 지정일 | 분야 | 수량_면적 | 소재시도 | 시군구 | 소재지 | 지정구역면적 | 지정구역지정면적 | 보호구역면적 | 보호구역지정면적 | 문화재소유구분 | 관리단체(자) | 데이터기준일자
 culture-files,data/15116289,3,,순번 | FTA체결목록 | FTA별 연관컨텐츠
@@ -4803,6 +4804,7 @@ culture-files,data/15138275,9,,시리즈명 | 제목 | 음반사1 | 음반사2 |
 culture-files,data/15138303,12,도서관 이름 / 장서 수 / 좌석 수 / 면적 / 주소 / 읍면동 / 기준일 / 운영 시간,읍면동명 | 작은도서관명 | 도로명주소 | 개관년도 | 운영요일 | 운영시간 | 면적(제곱미터) | 장서수(권) | 좌석수(석) | 운영주체 | 문의처 | 데이터기준일
 culture-files,data/15138392,4,,콘텐츠 순번 | 콘텐츠 이름 | 콘텐츠 공유 건수 | 콘텐츠 평가 건수
 culture-files,data/15138418,5,이용자 수,페이지코드 | 콘텐츠메뉴1 | 콘텐츠메뉴2 | 콘텐츠메뉴3 | 누적방문자수
+culture-files,data/15138421,11,주소 / 시군구 / 지역 부호,치매안심센터명 | 시도 | 시군구 | 우편번호 | 주소1 | 주소2 | 도로명코드 | 법정동코드 | 행정동코드 | 홈페이지 | 개소일
 culture-files,data/15138438,3,,차량코드(VHCLE_CODE) | 차명(VHCLE_NM) | 탑승인원(PERSONS)
 culture-files,data/15138466,3,날짜,작성일자 | 분류 | 제목
 culture-files,data/15138468,4,날짜,연번 | 제목 | 방문후기 | 후기등록일
@@ -5700,6 +5702,7 @@ culture-files,data/15167594,9,나이·성별 / 주소 / 날짜,번호 | 서비�
 culture-files,data/15167682,7,책 제목 / 저자·출판사 / 분류번호 / 기준일,청구기호 | 자료실 | 서명 | 저자 | 발행자 | 발행년 | 데이터 기준일자
 culture-files,data/15167688,6,책 제목 / 저자·출판사 / 분류번호,청구기호 | 자료실 | 서명 | 저자 | 발행자 | 발행년
 culture-files,data/15167708,9,주소 / 시군구 / 기준일,작품명 | 시도명 | 시군구명 | 소재지도로명주소 | 소재지지번주소 | 작품유형 | 규격 | 관리기관명 | 데이터기준일자
+culture-files,data/15167716,11,날짜,그룹인덱스 | 그룹이름 | 아이디 | 타입 | 코스이름 | 코스 영어이름 | 코스아이디 | 이름장소 | 시작일자 | 종료일자 | 내용
 culture-files,data/15167722,7,연도,연번 | 상품명 | 소분류 | 재질 | 사이즈 | 상품모티브 기관 | 연도
 culture-files,data/15167744,5,,기업명 | 상품명 | 가격(원) | 판매처 | 판매링크
 culture-files,data/15167752,4,이용자 수 / 연도,기준연도 | 통계구분 | 세부구분 | 방문인원수
@@ -5819,7 +5822,9 @@ culture-files,data/15171490,4,시설 이름 / 주소 / 날짜 / 운영 시간,�
 culture-files,data/15171512,9,,메뉴명 | 메뉴번호 | 상위메뉴번호 | 메뉴순서 | 팝업여부 | 관련 메뉴명목록 | 전체링크경로(menuNo포함) | 최초수정시 | 콘텐츠 내용
 culture-files,data/15171548,7,,콘텐츠명 | 년도구분 | 월구분 | 스토리소개 | 메인제목 | 작가소개 | 키워드명
 culture-files,data/15171626,3,,분류ID | 분류명 | 사용여부
+culture-files,data/15171648,16,요금 / 시설 이름 / 주소 / 시군구 / 운영 시간,순번 | 시설명 | 시설유형 | 시도명 | 시군구명 | 소재지도로명주소 | 외부공간여부 | 공간명 | 공간유형 | 층정보 | 공간소개 | 이용대상 | 이용방식 | 이용료구분 | 운영시간 | 주요시설장비
 culture-files,data/15171660,10,행사·공연 / 주소 / 연도 / 달마다,구분 | 축제명 | 연도 | 월 | 기간 | 개최장소 | 주최 | 주관 | 주소 | 사진수(건)
+culture-files,data/15171730,6,연도,하위역량코드명 | 관리지역 | 연도 | 교육실시횟수 | 총정원 | 총교육인원
 culture-files,data/15171780,4,,일련번호 | 카테고리 명칭 | 사용여부 | 메인여부
 culture-files,data/15171784,14,책 제목 / 저자·출판사 / 날짜,번호 | 도서명 | 가격 | 출판사 | 신청일 | 신청시작일 | 신청종료일 | 활동시작일 | 활동종료일 | 현상태 | 확인 | 사유 | 처리상태 | 결과회신
 culture-files,data/15171794,8,이용자 수 / 날짜 / 연도 / 달마다,통계번호 | 통계제목 | 기준연도 | 기준월 | 통계시작일자 | 통계종료일자 | 유료관람 | 무료관람
@@ -5851,11 +5856,13 @@ culture-files,data/15172312,13,,산코드 | 산이름 | 코스번호 | 코스경
 culture-files,data/15172346,6,기준일,연번 | 팝업제목 | 팝업내용 | 연결URL | 사용여부 | 데이터 기준일자
 culture-files,data/15172354,2,,분류 | 주제
 culture-files,data/15172390,4,,자원코드 | 사이트설명 | 사이트 주소 | 자원명칭
+culture-files,data/15172410,6,날짜,순번 | 게시글 제목 | 조회수 | 등록일 | 최종수정일 | 게시글
 culture-files,data/15172452,17,이용자 수,자원코드 | 간략한설명 | 규모 | 시대구분 | 유래 | 형태방법업적 | 연간이용객 | 관광안내시설 | 문화유산지정여부 | 문화유산지정관련 특이사항 | 유지보수현황 | 자원보전현황 | 부가정보 | 주변관광자원 | 관련인물 및 유적 | 관련 행사개요 | 자원명칭
 culture-files,data/15172562,6,,옵션구분 | 옵션코드 | 옵션명 | 옵션 영문명 | 정렬순서 | 사용여부
 culture-files,data/15172568,6,주소 / 날짜,위치번호 | 분류 | 시설번호 | 명칭 | 주소 | 등록일
 culture-files,data/15172580,6,,품목코드 | 품명 | 규격1 | 규격2 | 단위 | 신청주기
 culture-files,data/15172586,4,기준일,연번 | 할인대상 | 할인율 범위 | 데이터 기준일자
+culture-files,data/15172632,8,주소,시설현황 번호 | 시스템아이디 | 관내학교시설개방현황 학교구분 | 관내학교시설개방현황 설립구분 | 관내학교시설개방현황 학교명 | 시설링크 | 시설주소 | 우편번호
 culture-files,data/15172652,26,날짜 / 달마다,권차아이디 | 한글서명 | 한자서명 | 한글권차명 | 한자권차명 | 한글저자 | 한자저자 | 한글소장처 | 한자소장처 | 서기년 | 역법 | 연간지 | 왕대아이디 | 한글왕대명 | 한자왕대명 | 재위년 | 월 | 윤달 | 일 | 월미상제목 | 일미상제목 | 원문제목 | 원문본문 | 번역문제목 | 번역문본문 | 주석
 culture-files,data/15172668,3,,권차아이디 | 목차 | 이미지제목
 culture-files,data/15172682,8,,권차아이디 | 기사제목 | 일미상제목 | 재위년 | 재위월 | 재위일 | 월미상제목 | 자료
@@ -6044,6 +6051,7 @@ culture-files,data/15177310,6,날짜,첨부파일설명 | 등록일시 | 파일�
 culture-files,data/15177312,3,날짜 / 달마다 / 쉬는 날,일 | 월 | 휴관사유
 culture-files,data/15177322,7,도서관 이름 / 연도,기준연도 | 집계기준 | 도서관 | 통계명 | 항목 | 값 | 단위
 culture-files,data/15177336,17,달마다,코스키값 | 코스명 | 코스사용여부 | 1월_운영여부 | 2월_운영여부 | 3월_운영여부 | 4월_운영여부 | 5월_운영여부 | 6월_운영여부 | 7월_운영여부 | 8월_운영여부 | 9월_운영여부 | 10월_운영여부 | 11월_운영여부 | 12월_운영여부 | 최소인원수 | 최대인원수
+culture-files,data/15177374,3,,입주연도 | 기수 | 입주작가명
 culture-files,data/15177400,9,책 제목 / 저자·출판사 / 분류번호 / 대출 권수 / 연도,기준연도 | 순위 | 서명 | 저자 | 발행자 | 등록번호 | 청구기호 | 대출횟수 | 대상
 culture-files,data/15177428,7,도서관 이름 / 연도,기준연도 | 집계기준 | 도서관 | 통계명 | 항목 | 값 | 단위
 culture-files,data/15177470,7,날짜,등록일시 | 최종수정일시 | 구분 | 콘텐츠 아이디 | 제목 | 내용 | 사용여부
@@ -6094,7 +6102,7 @@ culture-files,data/3033669,6,책 제목 / 저자·출판사 / 도서관 이름 /
 culture-files,data/3033703,5,시설 이름 / 주소 / 기준일,업종 | 상호 | 시설주소(지번) | 시설주소(도로명) | 데이터기준일자
 culture-files,data/3033942,9,주소 / 시군구 / 기준일 / 날짜,문화재명 | 지정주체 | 지정구분 | 지정번호 | 지정연도 | 지정일자 | 행정구역 | 위치 | 기준일자
 culture-files,data/3034042,6,주소 / 날짜,번호 | 지정별 | 지정번호 | 명칭 | 소재지 | 지정일자
-culture-files,data/3034126,6,,��Ϲ�ȣ | ���� | ���ǻ� | ���ǳ� | �з� | �ǳ���
+culture-files,data/3034126,9,책 제목 / 저자·출판사,등록번호 | 서명 | 저자 | 출판사 | 출판년 | 분류 | 도서 | 권년차 | 복본
 culture-files,data/3034241,10,시군구 / 연도,시도 | 시군 | 관광지 | 내외국인 구분 | 2017년 | 2018년 | 2019년 | 2020년 | 2021년 | 2022년
 culture-files,data/3034615,6,주소 / 시군구,기관운영상태 | 교육지원청명 | 평생교육시설명 | 종류 | 행정구역명 | 주소(도로명주소)
 culture-files,data/3034659,4,주소,연번 | 업종 | 사업체명칭 | 사업체소재지(도로명)
@@ -6304,7 +6312,7 @@ culture-files,data/3072202,3,시설 이름 / 주소,용도 | 시설명 | 도로�
 culture-files,data/3072204,5,기준일,연번 | 수조명칭 | 전시생물명 | 생물수량(마리) | 데이터기준일자
 culture-files,data/3072394,4,시설 이름 / 주소 / 기준일,업종 | 상호 | 주소 | 데이터기준일자
 culture-files,data/3072417,5,주소 / 읍면동 / 기준일,읍면 | 명칭 | 소재지 | 관리기관 및 관리자 | 데이터기준일자
-culture-files,data/3072689,3,,���� | ���ǻ� | ���ǳ�
+culture-files,data/3072689,4,책 제목 / 저자·출판사,서명 | 저자 | 출판사 | 출판년
 culture-files,data/3072863,15,읍면동,읍면동 | 국가지정문화재(국보) | 국가지정문화재(보물) | 국가지정문화재(천연기념물) | 국가지정문화재(사적) | 국가지정문화재(명승) | 국가지정문화재(중요무형) | 국가지정문화재(중요민속문화재) | 지방지정문화재(유형) | 지방지정문화재(무형) | 지방지정문화재(기념물) | 지방지정문화재(민속자료) | 지방지정문화재(문화재자료) | 지방지정문화재(등록문화재) | 지방지정문화재(향토유산문화재)
 culture-files,data/3072865,4,회원 수,연번 | 분야 | 단체명 | 회원수
 culture-files,data/3072871,5,,도로명 | 과속방지턱설치장소 | 설치년도 | 적법설치규격(높이) | 적법설치규격(폭)
@@ -6586,6 +6594,7 @@ gov-lib-data,data/chongram-natlib,31,도서관 이름 / 장서 수 / 예산·사
 gov-lib-data,data/collection_policy,17,시설 이름 / 날짜 / 연도,번호 | 기관 | 제목 | 종류 | 연도 | 원천주소 | 형식 | 크기 | sha256 | 글자수 | 상태 | 지자체 | 자치법규명 | 조 | 조제목 | 본문 | 시행일자
 gov-lib-data,data/council_minutes,17,날짜,의회 | 세분화 영역 | 문화 안건 수 | 원천pk | 회의일 | 회의명 | 안건명 | 문화 낱말 수 | 원천 | 목록명 | 유형 | 확장자 | 수정일 | 문화 안건 | 상태 | 비고 | 받은 날
 gov-lib-data,data/depopulation_area,7,인구 / 시군구 / 지역 부호,시도 | 시군구 | 시군구코드 | 구분 | 인구활력플러스 | 앞 지정(2021) | 비고
+gov-lib-data,data/dong_profile,56,장서 수 / 인구 / 면적 / 시군구 / 읍면동 / 지역 부호 / 좌표 / 기준일,칸 | 분류 | 단위 | 뜻 | 셈 | 기준일 | 원천 | 원천 주소 | 이용조건 | 값 있는 곳 수 | 빈칸 수 | 0인 곳 수 | 가운데값 | 부천 값 있는 곳 수 | 주의 | 행정기관코드 | 시군구 | 읍면동 | 차례 | 닮은 코드 | 닮은 시도 | 닮은 시군구 | 닮은 읍면동 | 거리 | 견준 칸 수 | 시도 | 구분 | SGIS코드 | 시군구코드 | 면적(㎢) | 대표점 위도(도) | 대표점 경도(도) | 인구(명) | 가구(가구) | 평균 가구원수(명) | 인구밀도(명/㎢) | 인구 5년 증감률(%) | 공공도서관 수(관) | 가까운 공공도서관 | 가까운 공공도서관 거리(km) | 대표점 2km 안 공공도서관 수(관) | 시군구 공공도서관 목록 빠짐(관) | 작은도서관 수(곳) | 공립 작은도서관 수(곳) | 사립 작은도서관 수(곳) | 가까운 공립 작은도서관 거리(km) | 도서관 자리 주의 | 서점 수(곳) | 독서실·스터디카페 수(곳) | 교과·외국어 학원 수(곳) | 음악·미술학원 수(곳) | 국공립 초등학교 수(곳) | 국공립 중·고등학교 수(곳) | 국공립 초등학생 수(명) | 초등 학교도서관 학생 1인당 장서(권) | 빈칸 까닭
 gov-lib-data,data/ext-notes,17,책 제목 / 시군구 / 지역 부호 / 기준일 / 날짜,식별자 | 자료명 | 발행기관 | 발행일 | 원천주소 | 이용조건 | 수집일 | 길 | 원문보관 | 쓸 수 있는 질문 | 요약파일 | 시도 | 시군구 | 시군구코드 | 항목 | 값 | 기준일
 gov-lib-data,data/facility_space,11,면적 / 직원 수 / 시설 이름 / 시군구 / 지역 부호 / 연도,시설종류 | 세분화 칸 | 시설명 | 시도 | 시군구 | 시군구코드 | 연면적(㎡) | 부지면적(㎡) | 직원 수 | 연간 이용(관람)자 | 기준연도
 gov-lib-data,data/g2b_culture,168,예산·사업비 / 날짜,_id | _낱말 | VAT | arsltApplDocRcptMthdNm | arsltCmptYn | arsltReqstdocRcptDt | asignBdgtAmt | befBidBbancNo | bfSpecRgstNo | bidBeginDt | bidClseDt | bidGrntymnyPaymntYn | bidMethdNm | bidNtceDt | bidNtceDtlUrl | bidNtceNm | bidNtceNo | bidNtceUrl | bidPrceEvlRt | bidPrtcptFee | bidPrtcptFeePaymntYn | bidPrtcptLmtYn | bidQlfctRgstDt | bidWgrnteeRcptClseDt | brffcBidprcPermsnYn | chgDt | chgNtceRsn | cmmnSpldmdAgrmntClseDt | cmmnSpldmdAgrmntRcptdocMethd | cmmnSpldmdCorpRgnLmtYn | cmmnSpldmdMethdCd | cmmnSpldmdMethdNm | cntrctCnclsMthdNm | dcmtgOprtnDt | dcmtgOprtnPlce | dminsttCd | dminsttNm | drwtPrdprcNum | dsgntCmptYn | dtlsBidYn | indstrytyLmtYn | indutyVAT | infoBizYn | intrbidYn | jntcontrctDutyRgnNm1 | jntcontrctDutyRgnNm2 | jntcontrctDutyRgnNm3 | mnfctYn | ntceDscrptYn | ntceInsttCd | ntceInsttNm | ntceKindNm | ntceSpecDocUrl1 | ntceSpecDocUrl10 | ntceSpecDocUrl2 | ntceSpecDocUrl3 | ntceSpecDocUrl4 | ntceSpecDocUrl5 | ntceSpecDocUrl6 | ntceSpecDocUrl7 | ntceSpecDocUrl8 | ntceSpecDocUrl9 | ntceSpecFileNm1 | ntceSpecFileNm10 | ntceSpecFileNm2 | ntceSpecFileNm3 | ntceSpecFileNm4 | ntceSpecFileNm5 | ntceSpecFileNm6 | ntceSpecFileNm7 | ntceSpecFileNm8 | ntceSpecFileNm9 | opengDt | opengPlce | orderPlanUntyNo | ppswGnrlSrvceYn | pqApplDocRcptDt | pqApplDocRcptMthdNm | pqEvalYn | prdctClsfcLmtYn | prearngPrceDcsnMthdNm | presmptPrce | pubPrcrmntClsfcNm | pubPrcrmntClsfcNo | pubPrcrmntLrgClsfcNm | pubPrcrmntMidClsfcNm | purchsObjPrdctList | rbidOpengDt | rbidPermsnYn | reNtceYn | refNo | rgnDutyJntcontrctRt | rgnLmtBidLocplcJdgmBssCd | rgnLmtBidLocplcJdgmBssNm | rgstDt | rgstTyNm | rsrvtnPrceReMkngMthdNm | srvceDivNm | stdNtceDocUrl | sucsfbidLwltRate | sucsfbidMthdAppStd | sucsfbidMthdCd | sucsfbidMthdNm | techAbltEvlRt | totPrdprcNum | tpEvalApplClseDt | tpEvalApplMthdNm | tpEvalYn | untyNtceNo | baseDtls | baseLawNm | bsnsDivNm | cmmnCntrctYn | cntrctCnclsDate | cntrctDate | cntrctDtlInfoUrl | cntrctInfoUrl | cntrctInsttCd | cntrctInsttChrgDeptNm | cntrctInsttJrsdctnDivNm | cntrctInsttNm | cntrctNm | cntrctPrd | cntrctRefNo | corpList | dcsnCntrctNo | dfrcmpnstRt | dminsttList | grntymnyRate | lngtrmCtnuDivNm | ntceNo | payDivNm | reqNo | thtmCntrctAmt | thtmScmpltDate | totCntrctAmt | ttalScmpltDate | untyCntrctNo | wbgnDate | bidNtceNoList | dlvrDaynum | dlvrTmlmtDt | opninRgstClseDt | orderInsttNm | prdctClsfcNoNm | prdctDtlList | rcptDt | rlDminsttNm | specDocFileUrl1 | specDocFileUrl2 | specDocFileUrl3 | specDocFileUrl4 | specDocFileUrl5 | swBizObjYn | bidClsfcNo | inptDt | opengCorpInfo | opengRsltNtcCntnts | progrsDivCdNm | prtcptCnum | rbidNo | rsrvtnPrceFileExistnceYn | cbgnDate | cnstwkNm | prcesChangeAplBssCd | prcesChangeAplBssNm | thtmCcmpltDate | ttalCcmpltDate
