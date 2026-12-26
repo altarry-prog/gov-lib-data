@@ -307,6 +307,15 @@ def keep_success(out, st):
     return True
 
 
+def keep_link(prev, st):
+    """전에 '외부 링크'(포털에 파일이 없는 바로가기)로 본 자료를 다시 보다 끊긴 것은 '실패'가 아니라 '외부 링크'로 둔다(2026-12-27: 밤새 15종이 실패로 넘어감).
+    비고가 OLD 로 시작하므로 하루 뒤 다시 본다."""
+    if prev.get("상태") != "외부 링크" or st.get("상태") != "실패" or not (CUT.search(str(st.get("비고") or "")) or STALLED.search(str(st.get("비고") or ""))):
+        return False
+    st.update({"상태": "외부 링크", "이용허락범위": st.get("이용허락범위") or prev.get("이용허락범위", ""), "비고": f"{OLD}{version_date(prev) or '미상'}) 유지: {st['비고']}"})
+    return True
+
+
 def version_date(st):
     """받아 둔 표의 기준일. 앞 판을 지킨 자료는 원천의 새 수정일이 아니라 앞 판 날짜다."""
     note = str(st.get("비고") or "")
@@ -485,13 +494,28 @@ def why(e):
     return " ".join(s.split())[-200:]
 
 
+ESCAPES = "--allow-escape-sequences"
+
+
 class Originals:
     """비공개 Release(files-날짜)에 둔 원본 찾기. 목록은 처음 쓸 때 한 번만 받는다."""
     def __init__(self, repo=O.U.REPO):
         self.repo, self.by = repo, None
 
     def _gh(self, *a, **k):
-        return subprocess.run(["gh", "api", *a], check=True, stderr=subprocess.PIPE, timeout=k.pop("timeout", 300), **k)
+        """2026-12-27: 새 gh 는 csv 처럼 글로 된 첨부에 화면 제어 글자가 섞이면 내주지 않고 --allow-escape-sequences 를 붙이라고 한다(앞의 셋이 날마다 이래서 막혀 뒤의 원본까지 183개가 기다림).
+        파일로만 받고 화면에 찍지 않으므로 붙여서 한 번 더 부른다. 옛 gh 는 이 말을 모르니 그 까닭으로 막혔을 때만 붙인다."""
+        run = lambda *more: subprocess.run(["gh", "api", *more, *a], check=True, stderr=subprocess.PIPE, timeout=t, **k)
+        t = k.pop("timeout", 300)
+        try:
+            return run()
+        except subprocess.CalledProcessError as e:
+            if ESCAPES.encode() not in (e.stderr or b""):
+                raise
+        if hasattr(k.get("stdout"), "truncate"):   # 앞에 조금 쓴 것이 있으면 지우고 처음부터
+            k["stdout"].seek(0)
+            k["stdout"].truncate()
+        return run(ESCAPES)
 
     def _load(self):
         by = {}
@@ -756,6 +780,7 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
         except (Exception, ItemTimeout) as e:  # noqa: BLE001
             st.update({"상태": "실패", "비고": ca.redact(str(e), key)[:120] if key else str(e)[:120]})
         stalled = stalled + 1 if st["상태"] == "실패" and STALLED.search(st["비고"]) else 0
+        keep_link(state.get(c["pk"], {}), st)
         state[c["pk"]] = st
         done += 1
         log(f"{st['상태']:<8} {st['건수']!s:>6}  {c['기관'][:14]} | {c['목록명'][:40]}")

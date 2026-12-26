@@ -15,7 +15,12 @@ jobs:
   collect:
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    env:   # 2026-12-27: 저장소를 받다 연결이 멎어 한 시간을 기다린 실행이 2시간 한도에 취소됨. 3분 동안 거의 안 오면 끊고 다시 받는다(checkout 은 세 번까지 스스로 다시 함)
+      GIT_HTTP_LOW_SPEED_LIMIT: "100"
+      GIT_HTTP_LOW_SPEED_TIME: "180"
     steps:
+      - name: 시작한 때(남은 시간 셈)
+        run: echo "JOB_T0=$(date +%s)" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
@@ -36,7 +41,12 @@ jobs:
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
           GH_TOKEN: ${{ secrets.DATA_REPOS_TOKEN }}   # 비공개 Release 의 원본으로 묶음·여러 시트를 다시 풀 때(--open-minutes)
-        run: python3 -u collectors/file_bulk.py --out target/data --raw raw --max "${{ github.event.inputs.max || '200' }}" --minutes 55 --open-minutes 20
+        run: |   # 앞 단계가 늦었으면 그만큼 덜 받고, 반영·원본 올리기에 25분을 남긴다(한도에 걸려 취소되면 받은 것을 다 잃음)
+          left=$(( 120 - 25 - ($(date +%s) - JOB_T0) / 60 )); m=55; o=20
+          [ "$left" -ge 75 ] || { o=0; m=$(( left < 55 ? left : 55 )); }
+          [ "$m" -ge 5 ] || m=5
+          echo "받기 ${m}분 · 다시 풀기 ${o}분(남은 시간 ${left}분)"
+          python3 -u collectors/file_bulk.py --out target/data --raw raw --max "${{ github.event.inputs.max || '200' }}" --minutes "$m" --open-minutes "$o"
       - name: 큰 파일 확인(90MB 넘는 정리본은 빼기)
         run: find target/data -type f -size +90M -print -delete
       - name: 분야 저장소에 반영

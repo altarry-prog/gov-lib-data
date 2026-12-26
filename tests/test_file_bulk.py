@@ -323,6 +323,33 @@ class TRefetch(unittest.TestCase):
             s = go(get, new, "2026-12-11")
             self.assertEqual((s["이번에 본 것"], date(s), state()["비고"]), (1, "2026-12-05", ""))
 
+    def test_external_link_stays_when_cut(self):
+        """2026-12-27: 외부 링크로 본 자료를 다시 보다 끊기면 '실패'로 바꾸지 않고, 하루 뒤 다시 본다."""
+        prev = {"pk": "1", "상태": "외부 링크", "수정일": "2024-03-25", "비고": "", "이용허락범위": "제한 없음"}
+        cut = lambda why: {"pk": "1", "상태": "실패", "수정일": "2026-02-10", "비고": why, "이용허락범위": ""}
+        st = cut("Remote end closed connection without response")
+        self.assertTrue(FB.keep_link(prev, st))
+        self.assertEqual((st["상태"], st["이용허락범위"], FB.version_date(st)), ("외부 링크", "제한 없음", "2024-03-25"))
+        again = cut("<urlopen error timed out>")
+        self.assertTrue(FB.keep_link(st, again))
+        self.assertEqual(FB.version_date(again), "2024-03-25")                 # 거듭 끊겨도 처음 본 판의 날짜
+        self.assertFalse(FB.keep_link(prev, cut("HTTP Error 500")))            # 원천이 답한 오류는 실패
+        self.assertFalse(FB.keep_link({**prev, "상태": "실패"}, cut("timed out")))
+        def broken(url, timeout=0):
+            if "/1001/" in url:
+                raise OSError("Remote end closed connection without response")
+            return get(url)
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "data")
+            go = lambda day: FB.run(out, os.path.join(d, "raw"), "K", get=broken, post=post, rows=LIST, today=day, log=lambda *a: None, delay=0)
+            go("2026-12-01")
+            sp = os.path.join(out, "_state.csv")
+            text = open(sp, encoding="utf-8-sig").read()
+            row = next(x for x in text.splitlines() if x.startswith("1001,"))
+            open(sp, "w", encoding="utf-8-sig").write(text.replace(row, row.replace(",실패,", ",외부 링크,").replace("2026-10-01", "2026-01-01")))
+            self.assertEqual((go("2026-12-10")["실패"], FB.load_state(sp)["1001"]["상태"]), (0, "외부 링크"))
+            self.assertEqual([go(x)["이번에 본 것"] for x in ("2026-12-10", "2026-12-11")], [0, 1])
+
     def test_stops_when_portal_unreachable(self):
         """2026-12-26: 포털에 안 닿는 실행기면 다섯 건에서 그만두고 저장한다. 드문드문 실패하면 끝까지 간다."""
         rows = [{"목록명": f"어느시_박물관 유물 {i}", "목록유형": "FILE", "기관명": "어느시", "분류체계": "문화관광", "데이터 확장자": "CSV",
