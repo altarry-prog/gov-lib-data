@@ -19,6 +19,17 @@ jobs:
         with: { python-version: "3.12" }
       - name: 시험
         run: python3 -m unittest discover -s tests
+      - name: 돌봄·노인 기관 목록(어린이집·유치원·다함께돌봄센터·지역아동센터·경로당, 정의 catalog/gg_places.json. only 에 places 를 적으면 이 단계만, 2026-12-26)
+        if: ${{ !github.event.inputs.only || github.event.inputs.only == 'places' }}
+        continue-on-error: true
+        timeout-minutes: 14
+        env:
+          GG_KEY: ${{ secrets.GG_KEY }}
+          MOVE_TOKEN: ${{ secrets.DATA_REPOS_TOKEN }}
+        run: |   # 표(민간 기관의 이름·주소)는 비공개(culture-research Release from-public)로만. .gitignore 로도 막는다. 읍면동마다 세는 일은 unify 가 한다
+          GH_TOKEN="$MOVE_TOKEN" bash collectors/move_private.sh restore data/gg_places || true
+          python3 -u collectors/gg_places.py --minutes 8 || echo "::warning::기관 목록 실패(앞 결과 유지)"
+          GH_TOKEN="$MOVE_TOKEN" bash collectors/move_private.sh data/gg_places
       - name: 수집
         env:
           GG_KEY: ${{ secrets.GG_KEY }}
@@ -27,6 +38,7 @@ jobs:
         run: |
           git config user.name "gov-lib-data bot"
           git config user.email "actions@users.noreply.github.com"
+          [ ! -f data/gg_places/meta.json ] || git add data/gg_places/meta.json   # 셈만
           git add data/gg
           git diff --cached --quiet || git commit -qm "gg: $(date +%F) 경기데이터드림 문화"
           for i in 1 2 3 4 5; do git pull --rebase --autostash -q && git push -q && break; sleep $((i*10)); done

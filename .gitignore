@@ -1,6 +1,9 @@
 __pycache__/
 *.pyc
 data/_watch/_dispatch.json
+# 경기도 돌봄·노인 기관 목록(민간 어린이집 등의 이름·주소가 든 비공개 표, 2026-12-26). 공개 쪽은 셈(meta.json)만
+data/gg_places/*
+!data/gg_places/meta.json
 # 도서관 자리(사립 작은도서관의 주소·좌표가 든 비공개 표). 되돌려 쓰다 멈춰도 올라가지 않게 meta.json 말고는 모두 막는다(2026-12-26)
 data/library_points/*
 !data/library_points/meta.json
