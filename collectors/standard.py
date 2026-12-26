@@ -68,6 +68,7 @@ def fetch(tn, key, get=get_json, size=1000, max_pages=500, log=print):
 
 
 FILE_BASE = "https://www.data.go.kr/download/"
+FULL = 50000   # 2026-12-26: 경로당(15114136)이 원천 전체 건수까지 꼭 50,000 이고 끝 기관(거제시)이 7줄 → 포털이 여기서 자르는 것으로 보임(미확인)
 
 
 def fetch_file(pk, get=get_json, per=10000, log=print):
@@ -100,6 +101,8 @@ def fetch_file(pk, get=get_json, per=10000, log=print):
         if not got:
             break
         time.sleep(0.5)
+    if not note and total == len(rows) == FULL:
+        note = f"원천 전체 건수가 꼭 {FULL:,}이라 포털이 잘라서 준 것일 수 있음(미확인). 빠진 기관이 있을 수 있어 시군구 개수를 전체로 보지 않기"
     status = "실패" if not rows else ("일부" if note or (total and len(rows) < total) else "성공")
     return {"rows": rows, "total": total, "note": note, "status": status, "how": f"{FILE_BASE}standard.json?publicDataPk={pk}"}
 
@@ -230,6 +233,14 @@ def last_day(d):
         return ""
 
 
+def old_summary(out):
+    try:
+        with open(os.path.join(out, "_summary.json"), encoding="utf-8") as f:
+            return json.load(f).get("결과") or {}
+    except (OSError, ValueError):
+        return {}
+
+
 def receive(s, key, log):
     res = fetch_file(s["pk"], log=log)          # 먼저 키 없는 파일 받기(표준 API 는 2026-11-29 전부 시간 초과)
     if res["status"] != "성공" and key and s.get("tn"):
@@ -271,6 +282,8 @@ def run(out, only=None, log=print, raw=None, minutes=0, dongs=None):
         summary[s["slug"]] = {k: m.get(k) for k in ("자료", "상태", "건수", "시군구수", "비고")}
         log(f"{s['slug']}: {m.get('상태')} {m.get('건수', '')} {m.get('비고', '')}")
     os.makedirs(out, exist_ok=True)
+    if only:   # 골라 받은 실행이 나머지 자료를 요약에서 지우지 않게(2026-12-26: 두 종만 받자 진행판이 24종 → 2종)
+        summary = {**old_summary(out), **summary}
     json.dump({"수집일": today, "결과": summary}, open(os.path.join(out, "_summary.json"), "w", encoding="utf-8"),
               ensure_ascii=False, indent=2)
     return summary

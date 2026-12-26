@@ -79,6 +79,25 @@ class TKeepFull(unittest.TestCase):
             self.assertEqual(self.go(d, 4, "성공")[1], 4)      # 원천이 정말 줄었으면 따른다
 
 
+class TFull(unittest.TestCase):
+    def test_exactly_full_is_partial(self):
+        """포털이 꼭 5만 줄에서 자른 것으로 보이는 자료는 '성공'이라 하지 않는다(2026-12-26 경로당)."""
+        def go(n):
+            def get(url, timeout=0):
+                if "columList" in url:
+                    return {"tableVO": {"colNmList": "A", "svcTableNm": "T"}, "totalCount": n}
+                return [{"A": 1}] * min(10000, n)
+            old, st.time.sleep = st.time.sleep, lambda s: None
+            try:
+                return st.fetch_file("1", get=get)
+            finally:
+                st.time.sleep = old
+        r = go(st.FULL)
+        self.assertEqual((len(r["rows"]), r["status"]), (st.FULL, "일부"))
+        self.assertIn("잘라서", r["note"])
+        self.assertEqual(go(40000)["status"], "성공")
+
+
 class TTime(unittest.TestCase):
     """포털이 느려도 받은 것까지 저장하고 끝낸다(2026-12-25: 3시간 한도에 취소되어 받은 것을 모두 잃음)."""
     def test_slow_set_is_skipped_and_rest_saved(self):
@@ -102,6 +121,8 @@ class TTime(unittest.TestCase):
                 self.assertEqual(asked[-1], sets[0])                       # 오래된 것(여기서는 받은 적 없는 것) 먼저
                 self.assertEqual([got[s]["상태"] for s in sets], ["성공", "실패", "성공"])
                 self.assertIn("건너뜀", got[sets[1]]["비고"])
+                self.assertEqual(list(json.load(open(os.path.join(d, "_summary.json"), encoding="utf-8"))["결과"]), sets)
+                st.run(d, sets[0], log=lambda *a: None)                    # 하나만 받아도 나머지가 요약에서 지워지지 않는다
                 self.assertEqual(list(json.load(open(os.path.join(d, "_summary.json"), encoding="utf-8"))["결과"]), sets)
                 left = st.run(d, sets[0], log=lambda *a: None, minutes=1e-9)
                 self.assertIn("다음 실행", left[sets[0]]["비고"])

@@ -15,6 +15,13 @@ class T(unittest.TestCase):
             if isinstance(r.get("진행률"), (int, float)):
                 self.assertTrue(0 <= r["진행률"] <= 100)
 
+    def test_file_bulk_candidates_from_index(self):
+        ix = json.dumps({"후보": 5, "남은 것": 2})
+        p = P.build(get_text=lambda u: ix if u.endswith("culture-files/main/data/index.json") else "pk,상태,비고\n1,성공,\n")
+        fb = next(r for r in p["워크플로"] if r["워크플로"] == "file-bulk")
+        self.assertEqual((fb["받음"], fb["전체"]), (1, 5))
+        self.assertIn("다시 볼 것 2", fb["비고"])
+
     def test_network_failure_does_not_break(self):
         def boom(u):
             raise OSError("끊김")

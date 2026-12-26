@@ -65,6 +65,16 @@ class TBook(unittest.TestCase):
             self.assertNotIn("어느누구", json.dumps(r["표 목록"], ensure_ascii=False))
 
 
+class TWhy(unittest.TestCase):
+    def test_reason_without_secret(self):
+        e = subprocess.CalledProcessError(1, ["gh"], stderr="gh: HTTP 403 https://x.example/a?sig=비밀 ghs_abc".encode())
+        w = FB.why(e)
+        self.assertIn("HTTP 403", w)
+        self.assertNotIn("비밀", w)
+        self.assertNotIn("ghs_", w)
+        self.assertEqual(FB.why(OSError("끊김")), "")
+
+
 class TBundle(unittest.TestCase):
     def test_stack_same_columns_and_keep_others(self):
         files = {"2023.csv": "도서관,권수\n가,1\n나,2\n".encode("cp949"), "2024.csv": "권수,도서관\n3,가\n".encode("utf-8"), "뜻.csv": "코드,뜻\n1,가\n", "사본.csv": "코드,뜻\n1,가\n",

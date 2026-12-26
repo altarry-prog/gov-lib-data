@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "docs", "progress.json")
 RAW = "https://raw.githubusercontent.com/altarry-prog/{repo}/main/{path}"
 GONE_STANDARD = {"cinema", "sports-facility", "school-basic", "playground", "kindergarten", "academy", "bus-stop"}   # bus-stop: 12-08 파일 없음(오픈API만)   # 2026-12-03 포털 파일 받기 0건·404 확인(브라우저)
-FILE_BULK_TOTAL = 9100   # 공공데이터포털 문화 분야 파일데이터 후보 수(대략, file_bulk.pick 기준)
+FILE_BULK_TOTAL = 9100   # culture-files index.json 을 못 읽을 때만 쓰는 후보 수(대략)
 
 
 def has_rows(v):
@@ -243,7 +243,13 @@ def build(get_text=http_text, today=None):
         ok = sum(1 for r in st if str(r.get("상태", "")).startswith("성공"))
         ext = sum(1 for r in st if r.get("상태") == "외부 링크" or r.get("비고") == "내려받기 단추 못 찾음")
         bad = sum(1 for r in st if r.get("상태") == "실패") - sum(1 for r in st if r.get("비고") == "내려받기 단추 못 찾음")
-        rows.append(item("file-bulk", len(st), FILE_BULK_TOTAL, "건", f"받음 {ok} · 외부 링크 {ext} · 실패(원천 오류) {max(bad, 0)} · 후보 약 {FILE_BULK_TOTAL:,}"))
+        try:   # 2026-12-26: 후보 수가 옛 값(9,100)이었고, 새 판이 나왔는지 다시 볼 것이 수천 건 남아도 보이지 않았다
+            ix = json.loads(get_text(RAW.format(repo="culture-files", path="data/index.json")))
+            cand, left = int(ix["후보"]), int(ix["남은 것"])
+        except Exception:  # noqa: BLE001
+            cand, left = FILE_BULK_TOTAL, None
+        rows.append(item("file-bulk", len(st), cand, "건", f"받음 {ok} · 외부 링크 {ext} · 실패(원천 오류) {max(bad, 0)} · 후보 {cand:,}"
+                         + (f" · 새 판이 있는지 다시 볼 것 {left:,}" if left is not None else "")))
     except Exception as e:  # noqa: BLE001
         rows.append({"워크플로": "file-bulk", "진행률": None, "비고": f"읽기 실패: {str(e)[:60]}"})
 
