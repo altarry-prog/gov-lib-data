@@ -17,5 +17,44 @@
   "사람이 살지 않는 면(강원 철원·고성의 다섯 면)은 원천이 빼서 줄이 없다",
   "원천은 2022년 10월부터 값을 준다. 그 앞 해는 이 API 로 받을 수 없다",
   "인구주택총조사 인구(data/sgis, 외국인 포함)와 다르다"
- ]
+ ],
+ "마지막 시도": {
+  "날": "2026-12-26",
+  "기준연월": "202610",
+  "맞은 시군구": 226,
+  "물을 시군구": 256,
+  "못 맞춘 수": 30,
+  "까닭": [
+   "서울특별시 강동구(1174000000): Remote end closed connection without response",
+   "부산광역시 연제구(2647000000): Remote end closed connection without response",
+   "부산광역시 수영구(2650000000): Remote end closed connection without response",
+   "부산광역시 사상구(2653000000): Remote end closed connection without response",
+   "대구광역시 중구(2711000000): Remote end closed connection without response",
+   "대구광역시 달성군(2771000000): Remote end closed connection without response",
+   "인천광역시 제물포구(2812500000): Remote end closed connection without response",
+   "인천광역시 미추홀구(2817700000): <urlopen error _ssl.c:994: The handshake operation timed out>",
+   "인천광역시 옹진군(2872000000): Remote end closed connection without response",
+   "경기도 고양시 덕양구(4128100000): Remote end closed connection without response",
+   "경기도 남양주시(4136000000): Remote end closed connection without response",
+   "경기도 하남시(4145000000): Remote end closed connection without response",
+   "경기도 용인시 처인구(4146100000): Remote end closed connection without response",
+   "경기도 용인시 기흥구(4146300000): Remote end closed connection without response",
+   "경기도 화성시 병점구(4159500000): Remote end closed connection without response",
+   "경기도 양주시(4163000000): Remote end closed connection without response",
+   "충청북도 보은군(4372000000): Remote end closed connection without response",
+   "경상북도 김천시(4715000000): Remote end closed connection without response",
+   "경상북도 안동시(4717000000): Remote end closed connection without response",
+   "경상북도 구미시(4719000000): Remote end closed connection without response",
+   "경상북도 영천시(4723000000): Remote end closed connection without response",
+   "경상남도 산청군(4886000000): Remote end closed connection without response",
+   "강원특별자치도 정선군(5177000000): Remote end closed connection without response",
+   "강원특별자치도 화천군(5179000000): Remote end closed connection without response",
+   "강원특별자치도 인제군(5181000000): Remote end closed connection without response",
+   "전북특별자치도 고창군(5279000000): Remote end closed connection without response",
+   "전남광주통합특별시 보성군(1275000000): Remote end closed connection without response",
+   "전남광주통합특별시 화순군(1276000000): Remote end closed connection without response",
+   "전남광주통합특별시 함평군(1282000000): Remote end closed connection without response",
+   "전남광주통합특별시 장성군(1284000000): Remote end closed connection without response"
+  ]
+ }
 }
