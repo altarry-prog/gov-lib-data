@@ -6,6 +6,7 @@
 대상과 주소(정의 catalog/library_points.json)
 - 공공: 국가도서관통계 결과표(data/libsta_ref, 비공개 Release)의 주소. 번지가 빠졌으면 앞선 해 결과표, 그다음 표준데이터의 주소. 표준데이터에만 있고 좌표가 없는 관은 그 주소
 - 작은: 문화체육관광부 작은도서관 운영 현황(culture-files data/15152519)의 주소
+- 협력: 읍면동 협력 기관(catalog/dong_partners.json)에서 '주소로 찾기'인 자료의 주소. 도서관을 다 물은 뒤에 묻는다(2026-12-26)
 - 정보나루 자료의 주소는 쓰지 않는다(이용조건: 제3자에게 넘기지 못함)
 좌표: SGIS addr/geocode.json 은 UTM-K(EPSG:5179) → 여기서 위도·경도로 바꾼다. 번지까지 맞은 것만 쓰고, 놓은 자리의 시군구가 주소와 다르면 버린다.
   좌표를 이미 아는 도서관 30곳(기준점)의 주소도 함께 물어 얼마나 어긋나는지 잰다. 가운데값이 문턱을 넘으면 아무것도 쓰지 않는다.
@@ -30,6 +31,7 @@ import urllib.parse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import building_register as B  # noqa: E402  SGIS 주소·망 요청·열쇠 가리기
+import dong_partners as P  # noqa: E402  협력 기관 주소
 import dong_profile as D  # noqa: E402  이름·주소·경계
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -355,6 +357,8 @@ def run(geo, standard, files, stat, root=ROOT, conf=None, dong_conf=None, key=No
         if len(known.get(c + (D.lib_name(r["도서관명"]),), [])) != 1:
             late.append((c != tuple(conf["먼저 물을 곳"]), r["운영주체"] != "공립", a))   # 부천, 공립, 사립 차례
     todo += [(a, "작은") for _, _, a in sorted(late)]
+    first = " ".join(conf["먼저 물을 곳"]) + " "
+    todo += [(a, "협력") for a in sorted(set(P.ask_addresses(D.read_json(os.path.join(root, P.CONF)) or {"갈래": []}, standard, files)), key=lambda a: (not a.startswith(first), a))]
     again = (dt.date.fromisoformat(today) - dt.timedelta(days=conf["못 찾은 주소를 다시 묻는 날"])).isoformat()
     want, queue = {}, []
     for a, kind in todo:
@@ -420,10 +424,11 @@ def run(geo, standard, files, stat, root=ROOT, conf=None, dong_conf=None, key=No
         "상태": "일부" if left else "성공", "건수": len(rows), "물은 주소 수": len(cache), "이번에 물은 주소": asked, "이번 호출 수": api.calls, "남은 주소": left, **({"멈춘 까닭": why} if why else {}), "실패": fails,
         "공공도서관": {"통계의 관": sum(1 for r in rows if r["통계"]), "표준데이터에만 있고 좌표 없는 관": sum(1 for r in rows if not r["통계"]), "상태": tally(rows, "상태"), "찾은 관의 주소 원천": tally([r for r in rows if r["상태"] == "주소로 찾음"], "주소 원천")},
         "작은도서관": {"목록": len(small_rows), "표준데이터 좌표가 있어 안 물음": len(small_rows) - no_number - len(late), "주소에 번지 없음": no_number, "물을 주소(겹침 뺌)": sum(1 for k in want.values() if k == "작은"), "결과": tally(found_small, "결과")},
+        "협력 기관": {"물을 주소(겹침 뺌)": sum(1 for k in want.values() if k == "협력"), "결과": tally([c for c in now if c["갈래"] == "협력"], "결과")},
         "기준점": {"무엇": "표준데이터가 좌표를 준 공공도서관의 주소를 똑같이 물어 두 자리의 거리를 잰 것", "수": len(marks), "찾음": len(v), "가운데값(m)": round(statistics.median(v)), "90%가 드는 거리(m)": round(v[min(len(v) - 1, int(len(v) * .9))]), "200m 안": sum(x <= 200 for x in v)},
         "행정동 맞대 보기": {"무엇": "SGIS 가 준 행정동 이름 ↔ 좌표를 경계에 놓은 행정동", "견준 주소": len(agree), "같음": same},
         **({"비공개로 옮김": old["비공개로 옮김"]} if old.get("비공개로 옮김") else {}),   # 올리기에 실패한 날 move_private.sh 의 hold 가 앞선 모습으로 되돌릴 수 있게
-        "쓰는 곳": "collectors/dong_profile.py (읍면동마다 도서관 수·거리)"}
+        "쓰는 곳": "collectors/dong_profile.py (읍면동마다 도서관 수·거리), collectors/dong_partners.py (읍면동마다 협력 기관 수)"}
     write_json(os.path.join(d, "meta.json"), meta)
     log(f"도서관 자리: 물은 주소 {asked}, 남은 주소 {left}, 호출 {api.calls}, 기준점 어긋남 가운데값 {meta['기준점']['가운데값(m)']}m, 상태 {meta['상태']}")
     return meta

@@ -123,6 +123,9 @@
   "dong_profile": {
    "공간 단위": "읍면동"
   },
+  "dong_partners": {
+   "공간 단위": "읍면동"
+  },
   "region_profile": {
    "공간 단위": "시군구",
    "구 줄 빼기": true
@@ -292,6 +295,9 @@
   },
   "population": {
    "공간 단위": "시군구"
+  },
+  "population_dong": {
+   "공간 단위": "읍면동"
   },
   "kopis": {
    "공간 단위": "시도·전국",
