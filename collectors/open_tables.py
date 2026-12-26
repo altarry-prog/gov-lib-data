@@ -4,6 +4,7 @@
 - 읽기 : csv·txt·dbf(shp 속성표)·xlsx(모든 시트)를 줄로 읽어 임시 폴더에 적어 두고 두 번 본다(수백 MB 표도 메모리에 다 올리지 않게).
          엑셀은 시트 순서·날짜·합친 칸을 살린다(합친 칸의 글은 아래 줄에도 채운다. 숫자는 두 번 세지 않게 채우지 않는다).
 - 제목 줄 : 위에 붙은 자료 제목·단위 줄은 건너뛰고, 두 줄짜리 제목은 '위_아래' 로 잇는다.
+         묶음이 아닌 것도 속이 글자 표(확장자만 hwpx·pdf 인 csv)거나 줄마다 같은 꼴인 xml 이면 읽는다(2026-12-26).
 - 놓는 법 : 칸이 같은 표끼리는 '파일' 칸을 붙여 한 표로 쌓는다. 가장 큰 표가 latest.csv.gz, 칸이 다른 나머지 표는 표/<번호>_<이름>.csv.gz.
          meta '표 목록' 에 표마다 이름·줄·칸·파일을 적고, 표지·빈 시트·숨긴 시트처럼 싣지 않은 것도 까닭과 함께 적는다. '건수' 는 latest.csv.gz 의 줄 수.
 - 개인정보 : 표마다 culture_api.clean_rows 와 personal 규칙을 그대로 쓴다. 한 표라도 사람마다 한 줄이면 자료 전체를 공개하지 않는다.
@@ -494,6 +495,70 @@ def read_zip(src, tmp, depth=1, budget=None, prefix=""):
                 yield Found(base, where, f"못 읽음: {type(e).__name__} {str(e)[:60]}")
 
 
+def holds_table(src):
+    """zip 원본(경로·바이트·파일 객체)에 표가 될 만한 파일이 있나. 사진·3D·음원·문서뿐이면 False(통째로 받지 않으려고 이름만 본다)."""
+    with zipfile.ZipFile(io.BytesIO(src) if isinstance(src, (bytes, bytearray)) else src) as z:
+        names = {U.member_name(i) for i in z.infolist() if not i.is_dir()}
+    if "xl/workbook.xml" in names:
+        return True
+    if names & set(U.DOC):
+        return False
+    return any(os.path.splitext(n)[1].lower() in TABLE_EXT and not n.lower().endswith(".txt") and not os.path.basename(n).startswith(("~$", "._")) for n in names)
+
+
+def xml_rows(b):
+    """줄마다 같은 꼴인 xml(<root><row><칸>값</칸>…</row>…) → 제목 줄과 줄. 그런 꼴이 아니면 ValueError."""
+    if b"<!ENTITY" in b[:1 << 16]:
+        raise ValueError("엔티티가 든 xml 은 안 엶")
+    try:
+        top = ET.fromstring(b)
+    except ET.ParseError:                                       # 글 속의 & 와 못 쓰는 글자만 고쳐 한 번 더
+        t = b.decode(text_encoding(io.BytesIO(b)), "replace").lstrip("\ufeff")
+        t = re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", re.sub(r"&(?!#?\w{1,10};)", "&amp;", re.sub(r"^<\?xml[^>]*\?>", "", t)))
+        try:
+            top = ET.fromstring(t)
+        except ET.ParseError as e:
+            raise ValueError(f"xml 을 못 읽음: {e}") from None
+    while len(top) == 1 and len(top[0]) and len(top[0][0]):       # <root><list><row>…
+        top = top[0]
+    recs, tags = [], {}
+    for e in top:
+        r = {}
+        for c in e:
+            t, v = _tag(c), re.sub(r"\s+", " ", " ".join(c.itertext())).strip()
+            r[t] = f"{r[t]} {v}".strip() if t in r else v
+            tags.setdefault(t)
+        if r:
+            recs.append(r)
+    if len(recs) < 2 or len(tags) < 2 or len(recs) * 2 < len(top) or sum(map(len, recs)) < len(recs) * len(tags) * 0.3:
+        raise ValueError("줄마다 같은 꼴인 xml 이 아님")
+    cols = list(tags)
+    return [cols] + [[r.get(c, "") for c in cols] for r in recs]
+
+
+def maybe_text(head):
+    """앞부분(4KB쯤)만 보고: 글자 표나 xml 일 수 있나. 사진·음원·영상·PDF·json 이면 False."""
+    if head[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return True
+    return bool(head.strip()) and b"\0" not in head and head.lstrip(b"\xef\xbb\xbf \r\n\t")[:1] not in (b"{", b"[") and head[:4] not in (b"%PDF", b"\x89PNG", b"OggS", b"RIFF") and head[:3] not in (b"\xff\xd8\xff", b"GIF", b"ID3")
+
+
+def read_plain(b, tmp):
+    """zip 이 아닌 원본(바이트) → [Found]. 글자 표나 줄 꼴 xml 이 아니면 ValueError."""
+    head = b[:4096]
+    if not maybe_text(head):
+        raise ValueError("글자 표가 아님")
+    if head.lstrip(b"\xef\xbb\xbf \r\n\t")[:1] == b"<" or head[:4] in (b"\xff\xfe<\0", b"\xfe\xff\0<"):
+        rows = xml_rows(b)
+        t = spool(tmp, "표", "", rows)
+        t.cols = t.cols if t.cols == rows[0] or not t.path else rows[0]
+        return [t]
+    t = spool(tmp, "표", "", text_rows(io.BytesIO(b)))
+    if not t.path or len(t.cols) < 2 or not _steady(t) and t.n > 1:
+        raise ValueError("글자 표가 아님")
+    return [t]
+
+
 def _chain(a, b):
     yield from a
     yield from b
@@ -514,6 +579,11 @@ def read_all(src, tmp):
     """원본 파일(엑셀 또는 묶음) → [Found]."""
     if U.is_bundle(src):
         return list(read_zip(src, tmp))
+    if not zipfile.is_zipfile(io.BytesIO(src) if isinstance(src, (bytes, bytearray)) else src):
+        if isinstance(src, (bytes, bytearray)):
+            return read_plain(bytes(src), tmp)
+        with open(src, "rb") as f:
+            return read_plain(f.read(U.MAX_BYTES), tmp)
     with zipfile.ZipFile(io.BytesIO(src) if isinstance(src, (bytes, bytearray)) else src) as z:
         if "xl/workbook.xml" not in z.namelist():
             raise ValueError("엑셀도 표 묶음도 아님(문서 파일)")

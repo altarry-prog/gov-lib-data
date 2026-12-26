@@ -66,73 +66,7 @@ class NotDoc(Skip):
 
 
 # ---------- 원본 찾기·끝부분만 읽기 ----------
-class Remote(io.RawIOBase):
-    """Release 첨부를 필요한 곳만 받아 읽는 파일. get(a, b) → a~b 바이트(b 포함)."""
-    BLOCK, TAIL = 1 << 20, 66000
-
-    def __init__(self, get, size):
-        self.get, self.size, self.pos, self.have = get, size, 0, []
-
-    def readable(self):
-        return True
-
-    def seekable(self):
-        return True
-
-    def tell(self):
-        return self.pos
-
-    def seek(self, off, how=0):
-        self.pos = max(0, off + (0 if how == 0 else self.pos if how == 1 else self.size))
-        return self.pos
-
-    def _block(self, at, n):
-        for a, b in self.have:
-            if a <= at < a + len(b):
-                return a, b
-        a, end = (max(0, self.size - self.TAIL), self.size) if at >= self.size - self.TAIL else (at, min(self.size, at + max(n, self.BLOCK)))
-        b = self.get(a, end - 1)
-        if len(b) != end - a:
-            raise OSError(f"일부만 받기 실패({len(b)}/{end - a})")
-        self.have = self.have[-3:] + [(a, b)]
-        return a, b
-
-    def read(self, n=-1):
-        n = self.size - self.pos if n is None or n < 0 else min(n, self.size - self.pos)
-        out = []
-        while n > 0:
-            a, b = self._block(self.pos, n)
-            x = b[self.pos - a:self.pos - a + n]
-            out.append(x)
-            self.pos += len(x)
-            n -= len(x)
-        return b"".join(out)
-
-    def readinto(self, buf):
-        x = self.read(len(buf))
-        buf[:len(x)] = x
-        return len(x)
-
-
-class Store(F.Originals):
-    """비공개 Release 의 원본. 통째로 받기(지문 확인)는 Originals 그대로, 여기에 '일부만 읽기'를 더한다."""
-    def remote(self, name, size):
-        if self.by is None:
-            self._load()
-        aid = next((a for _, a, n in self.by.get(name, []) if n == size), None)
-        if aid is None:
-            raise LookupError("이름·크기가 같은 원본이 Release 에 없음")
-
-        def get(a, b, tries=3):
-            for i in range(tries):
-                try:
-                    return self._gh("-H", "Accept: application/octet-stream", "-H", f"Range: bytes={a}-{b}", f"repos/{self.repo}/releases/assets/{aid}",
-                                    stdout=subprocess.PIPE, timeout=90).stdout
-                except (subprocess.SubprocessError, OSError):
-                    if i == tries - 1:
-                        raise
-                    time.sleep(3 * (i + 1))
-        return Remote(get, size)
+Remote, Store = F.Remote, F.Originals                  # 비공개 Release 의 원본. 통째로 받거나(지문 확인) 필요한 곳만 읽는다
 
 
 # ---------- 무엇이 들었나 ----------
