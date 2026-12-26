@@ -9,6 +9,7 @@
 - peers.csv   : 읍면동마다 가장 닮은 열 곳(읍은 읍, 면은 면, 동은 동끼리)
 - columns.csv : profile.csv 칸마다 뜻·셈·단위·기준일·원천·값 있는 곳 수·주의
 - meta.json   : 원천·기준일·이용조건·맞대 본 결과
+읍면동 나이대 주민등록 인구(data/population_dong, collectors/population.py --dong)가 있으면 나이 칸을 더하고 닮은 동도 나이로 잰다. 없으면 그 칸 없이 앞서처럼.
 좌표를 모르는 도서관은 collectors/library_points.py 가 주소로 찾아 비공개에 둔 자리를 --points 로 읽어 놓는다. 자리·주소는 결과에 적지 않고 셈과 거리만 쓴다.
 빈칸은 0 이 아니라 모르는 값이고, 까닭은 '빈칸 까닭' 칸에 적는다. 공공도서관 말고는 시설 이름을 적지 않는다.
 """
@@ -293,6 +294,85 @@ def growth(pop, last, conf):
     return out, why
 
 
+def ages(root):
+    """행정안전부 읍면동 나이대 인구: ({행정기관코드: 줄}, 기준연월). 다 맞춘 표(상태 성공)만 쓴다. 없으면 ({}, '')."""
+    d = os.path.join(root, "data", "population_dong")
+    m = read_json(os.path.join(d, "meta.json"))
+    rows = read_csv(os.path.join(d, "by_dong.csv")) if m.get("상태") == "성공" else []
+    return {r["행정기관코드"]: r for r in rows}, str(m.get("기준연월") or "") if rows else ""
+
+
+def with_ages(conf, on):
+    """나이대 인구가 있을 때·없을 때의 정의. 없으면 나이 칸을 빼고 닮은 동도 앞서의 칸으로."""
+    need = "나이대 인구가 있을 때만"
+    c = {**conf, "칸": [x for x in conf["칸"] if on or not x.get(need)]}
+    if on:
+        c["닮은 동"] = {**conf["닮은 동"], **conf["닮은 동"].get("나이대 인구가 있을 때", {})}
+    gone = "나이대 인구가 오면 뺌"
+    c["기다리는 칸"] = [{k: v for k, v in x.items() if k != gone} for x in conf["기다리는 칸"] if not (on and x.get(gone))]
+    return c
+
+
+def name_forms(x):
+    """같은 코드끼리만 맞대 보는 이름 꼴. 가운뎃점이 있고 없고, '홍제1동' ↔ '홍제제1동' 처럼 '제' 가 하나 더 있고 없고를 같게 본다."""
+    b = re.sub(r"[.,ㆍ·\s]+", "", x or "")
+    return {b, re.sub(r"(?<=[가-힣])제(?=\d)", "", b)}
+
+
+def add_parts(dongs, table, conf):
+    """경계에는 없고 주민등록 인구에만 줄이 있는 곳을 딸린 읍면동에 잇는다: {읍면동 코드: [코드]}.
+    출장소가 맡은 마을의 사람은 읍면 줄에서 빠져 있어(순천 해룡면 3,955명, 신대출장소 32,741명) 더하지 않으면 읍면이 크게 적게 나온다.
+    ① 이름 앞이 그 읍면이면 그 읍면 ② 아니면 앞 7자리가 같은 읍면이 하나일 때 그 읍면 ③ 둘 다 아니면 정의의 목록(근거와 함께)."""
+    known = {d["행정기관코드"]: d for d in dongs}
+    hand = {c: x["읍면동 코드"] for x in conf["주민등록 인구에서 합칠 곳"]["목록"] for c in x["코드"]}
+    towns = [d for d in dongs if d["구분"] != "동"]
+    out = {}
+    for c, r in sorted(table.items()):
+        if c in known:
+            continue
+        up = hand.get(c)
+        if not up and r["읍면동"].endswith("출장소"):
+            near = [d for d in towns if d["행정기관코드"][:5] == c[:5]]
+            hit = [d for d in near if r["읍면동"].startswith(d["읍면동"])] or [d for d in near if d["행정기관코드"][:7] == c[:7]]
+            up = hit[0]["행정기관코드"] if len(hit) == 1 else None
+        if up in known:
+            out.setdefault(up, []).append(c)
+    return out
+
+
+def add_ages(dongs, val, why, table, conf):
+    """10자리 코드로 잇고 이름을 맞대 본다. 셈을 돌려준다."""
+    parts, used = add_parts(dongs, table, conf), set()
+    split = {x["읍면동 코드"] for x in conf["주민등록 인구에서 합칠 곳"]["목록"] if x.get("나뉜 동")}   # 스스로의 줄이 없어진 동
+    new = {(a, b, dong_name(x)): dong_name(y) for a, b, x, y in conf["이름만 바뀐 동"]["목록"]}
+    young, old = ["0~9세", "10~19세"], ["60~69세", "70~79세", "80~89세", "90~99세", "100세 이상"]
+    none, other = [], []
+    for i, d in enumerate(dongs):
+        code = d["행정기관코드"]
+        r = table.get(code)
+        if r is None and code in split and parts.get(code):
+            r = {**table[parts[code][0]], "읍면동": d["읍면동"]}
+        elif r is not None:
+            parts.setdefault(code, []).insert(0, code)
+        if r is None:
+            why[i].append("주민등록 인구: 자료에 코드가 없음(사람이 살지 않는 면이거나 그사이 코드가 바뀜)")
+            none.append(f"{d['시군구']} {d['읍면동']}")
+            continue
+        n = dong_name(r["읍면동"])
+        if new.get(d["시"] + (n,), n) != d["이름"] and not name_forms(r["읍면동"]) & name_forms(d["읍면동"]):
+            why[i].append(f"주민등록 인구: 같은 코드의 이름이 다름({r['읍면동']})")
+            other.append(f"{d['시군구']} {d['읍면동']}≠{r['읍면동']}")
+            continue
+        used.update(parts[code])
+        r = {k: sum(num(table[c][k]) for c in parts[code]) for k in ["총인구", *young, *old]}
+        t = r["총인구"]
+        got = {"0~9세": num(r[young[0]]), "10~19세": num(r[young[1]]), "60세 이상": sum(num(r[k]) for k in old), "70세 이상": sum(num(r[k]) for k in old[1:])}
+        val[i].update({"주민등록 인구": t, **got, **{f"{k} 비율": v / t * 100 if t else None for k, v in got.items()}})
+    left = sorted(set(table) - used)
+    return {"표": len(table), "이은 인구": int(sum(num(table[c]["총인구"]) for c in used)), "표의 인구": int(sum(num(x["총인구"]) for x in table.values())),
+            "읍면동에 더한 줄": len(used) - sum(d["행정기관코드"] in used for d in dongs), "이은 곳": len(dongs) - len(none) - len(other), "코드가 없는 곳": none, "이름이 다른 곳": other, "잇지 못한 줄": [f"{table[c]['시군구']} {table[c]['읍면동']} {c}" for c in left]}
+
+
 # ── 도서관 ──
 
 def libraries(rows, extra, small_rows, stat_rows, places, dongs, conf):
@@ -535,6 +615,9 @@ def build(root, geo, standard, files, conf, log=print, points=None):
             elif grow or grow_why:
                 why[i].append("증감률: " + grow_why.get(k, "앞선 해 자료 없음"))
     note["인구 자료에만 있는 이름"] = sorted(" ".join(k) for k in set(pop[last]) - used)
+    table, ym = ages(root)
+    if table:
+        note["주민등록 인구 셈"] = {"기준연월": ym, **add_ages(dongs, val, why, table, conf)}
 
     # 도서관
     std = read_csv(os.path.join(standard, "data", "lbrry", "latest.csv.gz"))
@@ -695,7 +778,7 @@ def build(root, geo, standard, files, conf, log=print, points=None):
             else:
                 v["국공립 초등학생 수"] = kids[i][0]
                 v["초등 학교도서관 학생 1인당 장서"] = None if kids[i][1] is None else kids[i][1] / kids[i][0]
-    base = {"경계": conf["경계"]["기준일"], "인구": f"{last}-11-01", "증감": f"{last - conf['인구']['과거 간격(년)']}-11-01 → {last}-11-01",
+    base = {"경계": conf["경계"]["기준일"], "인구": f"{last}-11-01", "주민등록": f"{ym[:4]}-{ym[4:]} 말일" if ym else "", "증감": f"{last - conf['인구']['과거 간격(년)']}-11-01 → {last}-11-01",
             "도서관": f"수집 {read_json(os.path.join(standard, 'data', 'lbrry', 'meta.json')).get('수집일', '')}(관마다 기준일이 다름)",
             "작은도서관": read_json(os.path.join(files, "data", "15152519", "meta.json")).get("기준일", ""), "상가": max((r["기준일"] for r in rows), default=""),
             "학교": f"수집 {read_json(os.path.join(standard, 'data', 'school-location', 'meta.json')).get('수집일', '')}", "학생": f"{sc['학생 공시 연도']}년 공시"}
@@ -783,6 +866,8 @@ def run(geo, standard, files, root=ROOT, conf=None, today=None, log=print, point
     if read_json(os.path.join(root, "data", "library_points", "meta.json")).get("물은 주소 수") and not (points and os.path.exists(os.path.join(points, "addresses.csv.gz")) and os.path.exists(os.path.join(points, "public.csv.gz"))):
         log("::warning::도서관 자리(비공개)를 되돌리지 못해 쓰지 않음(앞선 표를 그대로 둠)")   # 하루는 찾았다가 하루는 못 찾은 표로 뒤집히지 않게
         return {}
+    aged = bool(ages(root)[0])
+    conf = with_ages(conf, aged)
     try:
         dongs, val, why, base, note = build(root, geo, standard, files, conf, log, points)
     except (OSError, EOFError, ValueError, KeyError) as e:
@@ -817,9 +902,9 @@ def run(geo, standard, files, root=ROOT, conf=None, today=None, log=print, point
         made = old.get("수집일") or made   # 표가 그대로면 날짜도 그대로 두어 날마다 빈 커밋이 쌓이지 않게
     meta = {
         "자료": "읍면동 프로필(도서관까지 거리·사는 사람·닮은 동)", "세분화 칸": "대상 인구·지역 기초",
-        "원천": "https://sgis.mods.go.kr/developer/html/newOpenApi/api/dataApi/census.html", "원천 모두": "통계청 SGIS 읍면동 인구·가구와 행정동 경계, 전국도서관표준데이터, 공공도서관 열람실 자료, 작은도서관 운영 현황, 상가(상권)정보, 전국초중등학교위치표준데이터, 학교알리미(칸마다 columns.csv)",
+        "원천": "https://sgis.mods.go.kr/developer/html/newOpenApi/api/dataApi/census.html", "원천 모두": "통계청 SGIS 읍면동 인구·가구와 행정동 경계, 전국도서관표준데이터, 공공도서관 열람실 자료, 작은도서관 운영 현황, 상가(상권)정보, 전국초중등학교위치표준데이터, 학교알리미" + (", 행정안전부 읍면동 주민등록 인구" if aged else "") + "(칸마다 columns.csv)",
         "정의": "catalog/dong_profile.json", "만든 방법": "collectors/dong_profile.py. 경계 파일의 지금 읍면동에 이름으로 인구를 잇고, 좌표로 도서관·학교를, 코드로 상가를 놓음",
-        "수집일": made, "기준일": f"경계 {base['경계']}, 인구 {base['인구']}, 상가 {base['상가']}(칸마다 columns.csv)",
+        "수집일": made, "기준일": f"경계 {base['경계']}, 인구 {base['인구']}, 상가 {base['상가']}{', 주민등록 인구 ' + base['주민등록'] if aged else ''}(칸마다 columns.csv)",
         "이용조건": "출처 표시. 원천은 모두 공공누리 제1유형·이용허락범위 제한 없음·출처표시 후 이용이고, 경계 가공물은 CC BY 4.0. 가공한 표임을 함께 적는다",
         "경계": {k: b[k] for k in ("판", "기준일", "주소", "sha256", "원천", "이용조건", "출처 표기")},
         "코드": "행정기관코드 = 행정안전부 10자리(앞 8자리가 상가정보 행정동코드, 앞 5자리가 시군구코드). SGIS코드 = 통계청 8자리(2026-10 판). data/sgis 표의 코드는 2026년 개편 앞 번호라 같은 번호가 다른 곳을 가리킬 수 있으니 이름으로 잇는다",
@@ -830,8 +915,8 @@ def run(geo, standard, files, root=ROOT, conf=None, today=None, log=print, point
             "빈칸은 0이 아니라 모르는 값이다. 까닭은 profile.csv 의 '빈칸 까닭' 칸에 있다",
             "거리는 읍면동 땅의 가운데(대표점)에서 잰 곧은 줄이다. 걷는 길도 아니고 사람이 모여 사는 곳에서 잰 것도 아니다. 넓은 읍·면은 특히 그렇다",
             "'시군구 공공도서관 목록 빠짐'이 0이 아니면 좌표를 모르는 관이 있어 실제로는 더 가까울 수 있다. 이웃 시군구의 빠짐도 함께 본다",
-            "나이대별 인구가 없다. 국공립 초등학생 수는 그 동 학교에 다니는 아이 수이지 그 동에 사는 아이 수가 아니다",
-            "닮은 동은 견주기 좋은 배경(사람 수·빽빽함·가구 크기·늘고 줆·학원)이 닮았다는 뜻이고 도서관 형편이 닮았다는 뜻이 아니다"]}
+            ("나이대는 주민등록 인구의 열 살 단위라 65세 이상은 없다. 비율의 분모도 주민등록 인구이고 '인구' 칸(인구주택총조사, 외국인 포함)과 다르다. " if aged else "나이대별 인구가 없다. ") + "국공립 초등학생 수는 그 동 학교에 다니는 아이 수이지 그 동에 사는 아이 수가 아니다",
+            "닮은 동은 견주기 좋은 배경(사람 수·빽빽함·가구 크기·늘고 줆·" + ("나이" if aged else "학원") + ")이 닮았다는 뜻이고 도서관 형편이 닮았다는 뜻이 아니다"]}
     with open(os.path.join(d, "meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=1)
     log(f"읍면동 프로필: {len(rows)}줄 · 칸 {len(desc)} · 닮은 곳 {len(near)}줄")
