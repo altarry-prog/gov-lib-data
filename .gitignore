@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 data/_watch/_dispatch.json
+# 도서관 자리(사립 작은도서관의 주소·좌표가 든 비공개 표). 되돌려 쓰다 멈춰도 올라가지 않게 meta.json 말고는 모두 막는다(2026-12-26)
+data/library_points/*
+!data/library_points/meta.json

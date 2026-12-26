@@ -1,6 +1,6 @@
 """읍면동 프로필(2026-12-26): 행정동마다 한 줄. 도서관에서 먼 동네, 거기 사는 사람, 견줄 만한 다른 동네.
 
-  python3 collectors/dong_profile.py --geo <행정동 경계 geojson> --standard ../culture-standard --files ../culture-files
+  python3 collectors/dong_profile.py --geo <행정동 경계 geojson> --standard ../culture-standard --files ../culture-files [--points <비공개 도서관 자리 폴더>]
 
 정의는 catalog/dong_profile.json 하나에서 정한다(칸 이름·뜻·문턱·이름이 바뀐 동·닮은 동 칸). 망 요청은 하지 않는다.
 경계 파일은 워크플로가 /tmp 에 받아 길로 넘긴다. 정의에 적은 sha256 과 다르면 쓰지 않고 앞선 표를 지킨다. 경계는 저장하지 않고 대표점·넓이만 남긴다.
@@ -9,6 +9,7 @@
 - peers.csv   : 읍면동마다 가장 닮은 열 곳(읍은 읍, 면은 면, 동은 동끼리)
 - columns.csv : profile.csv 칸마다 뜻·셈·단위·기준일·원천·값 있는 곳 수·주의
 - meta.json   : 원천·기준일·이용조건·맞대 본 결과
+좌표를 모르는 도서관은 collectors/library_points.py 가 주소로 찾아 비공개에 둔 자리를 --points 로 읽어 놓는다. 자리·주소는 결과에 적지 않고 셈과 거리만 쓴다.
 빈칸은 0 이 아니라 모르는 값이고, 까닭은 '빈칸 까닭' 칸에 적는다. 공공도서관 말고는 시설 이름을 적지 않는다.
 """
 import argparse
@@ -17,6 +18,7 @@ import datetime as dt
 import gzip
 import hashlib
 import heapq
+import html
 import json
 import math
 import os
@@ -108,6 +110,28 @@ def address(a):
         return "", "", ""
     town = next((x for x in w[1:4] if re.fullmatch(r"[가-힣0-9]+[읍면]", x)), "")
     return city(w[0], w[1]) + (town,)
+
+
+def road_address(a):
+    """주소 → '시도 시군구 … 길이름 번호'(괄호·층·건물 이름을 뺌). 번호까지 없으면 ''."""
+    a = re.sub(r"\(.*?\)|\[.*?\]", " ", html.unescape(a or ""))
+    a = re.sub(r"\s+", " ", a).strip()
+    m = re.match(r"(.+?\s\S*?(?:로|길))\s?(지하)?\s?(\d+(?:-\d+)?)(?![\d-]*(?!번지)[가-힣])", a)
+    if not m:   # 길이름이 없는 땅 번호 주소
+        m = re.match(r"(.+?\s\S*[동리가])\s(산)?\s?(\d+(?:-\d+)?)(?![\d-]*(?!번지)[가-힣])", a)
+    return f"{m[1]} {m[2] or ''}{m[3]}" if m and len(m[1].split()) >= 3 or m and m[1].startswith("세종") else ""
+
+
+def addr_key(a):
+    """같은 주소면 같은 열쇠: 시도 옛 이름·일반구·읍면을 가리지 않는다. 번호가 없으면 ''."""
+    r = road_address(a)
+    if not r:
+        return ""
+    w, c = r.split(" "), city(*r.split(" ")[:2])
+    rest = [x for x in w[1 if c[0] == "세종특별자치시" else 2:] if not re.fullmatch(r"[가-힣0-9]+[읍면]|[가-힣]+구", x)]
+    if c[1] == "인천 원도심·서구":   # 한 묶음으로 다루는 옛 구들은 같은 길이름이 따로 있을 수 있다
+        rest.insert(0, w[1])
+    return " ".join(c) + "|" + "".join(x for x in rest if x != "세종특별자치시")
 
 
 # ── 땅 ──
@@ -319,7 +343,7 @@ def libraries(rows, extra, small_rows, stat_rows, places, dongs, conf):
         if twin(have, n, y, x, addr, r["INSTT_NM"]):
             st["겹쳐 뺀 줄"] += 1
             continue
-        have.append({"이름": n, "보일 이름": re.sub(r"\s+", " ", r["LBRRY_NM"]).strip(), "y": y, "x": x, "동": i, "주소": addr, "기관": r["INSTT_NM"]})
+        have.append({"이름": n, "보일 이름": re.sub(r"\s+", " ", r["LBRRY_NM"]).strip(), "y": y, "x": x, "동": i, "주소": addr, "주소열쇠": addr_key(r["RDNMADR"]), "기관": r["INSTT_NM"]})
     for r in sorted(extra, key=lambda r: r["pblibId"]):
         y, x, n = num(r["lat"]), num(r["lot"]), lib_name(r["pblibNm"])
         if r["pblibTypeNm"] not in c["공공 유형"] or as_small.search(r["pblibNm"]) or drop.search(r["pblibNm"]) or y is None or x is None:
@@ -331,9 +355,61 @@ def libraries(rows, extra, small_rows, stat_rows, places, dongs, conf):
         core = n.removesuffix("도서관")
         if any((dongs[p["동"]]["시"] == dongs[i]["시"] and (core in p["이름"] or p["이름"].removesuffix("도서관") in n)) or km(y, x, p["y"], p["x"]) <= c["열람실 더하기 거리(km)"] for p in pub):
             continue
-        pub.append({"이름": n, "보일 이름": re.sub(r"\s+", " ", r["pblibNm"]).strip(), "y": y, "x": x, "동": i, "주소": "", "기관": ""})
+        pub.append({"이름": n, "보일 이름": re.sub(r"\s+", " ", r["pblibNm"]).strip(), "y": y, "x": x, "동": i, "주소": "", "주소열쇠": addr_key(r["pblibRoadNmAddr"]), "기관": ""})
         st["열람실 자료에서 더한 관"] += 1
     return pub, small, st
+
+
+def same_building(pub, conf, standard, places, dongs):
+    """도서관 자료에는 좌표가 없지만 같은 건물·같은 이름의 시설이 다른 표준데이터에 좌표로 있는 관(정의의 목록)을 더한다. 더한 수를 돌려준다."""
+    n, books = 0, {}
+    for b in conf["도서관"].get("같은 건물 자료에서 좌표", {}).get("목록", []):
+        if b["자료"] not in books:
+            books[b["자료"]] = read_csv(os.path.join(standard, "data", b["자료"], "latest.csv.gz"))
+        c, name, spots = city(b["시도"], b["시군구"]), lib_name(b["도서관"]), set()
+        for r in books[b["자료"]]:
+            y, x = num(r.get("LATITUDE")), num(r.get("LONGITUDE"))
+            if (r.get(b["이름 칸"]) or "").strip() == b["시설 이름"] and y and x:
+                i = places.find(x, y)
+                if i is not None and dongs[i]["시"] == c:
+                    spots.add((y, x, i))
+        if not spots or any(p["이름"] == name and dongs[p["동"]]["시"] == c for p in pub):
+            continue
+        y, x, i = min(spots)
+        if all(km(y, x, v, w) <= 0.3 for v, w, _ in spots):   # 같은 이름이 떨어진 두 곳이면 어느 쪽인지 모른다
+            pub.append({"이름": name, "보일 이름": b["도서관"], "y": y, "x": x, "동": i, "주소": "", "주소열쇠": "", "기관": ""})
+            n += 1
+    return n
+
+
+def load_points(d, places):
+    """비공개에서 되돌린 도서관 자리(collectors/library_points.py): (주소열쇠 → (위도, 경도, 동), 공공도서관 줄). 없으면 ({}, [])."""
+    spot = {}
+    for r in read_csv(os.path.join(d, "addresses.csv.gz")) if d else []:
+        y, x = num(r["위도"]), num(r["경도"])
+        i = places.find(x, y) if r["결과"] == "찾음" and y and x else None
+        if i is not None:
+            spot[r["주소열쇠"]] = (y, x, i)
+    return spot, read_csv(os.path.join(d, "public.csv.gz")) if d else []
+
+
+def add_public(pub, rows, places, dongs):
+    """주소로 찾은 공공도서관을 더한다. (더한 수, {(시도, 시군구): 자리를 모르는 통계의 관 수})."""
+    n, lost = 0, {}
+    names = {(dongs[p["동"]]["시"], p["이름"]) for p in pub}
+    for r in rows:
+        c = city(r["시도"], r["시군구"])
+        if (c, r["이름"]) in names:   # 그사이 표준데이터에 좌표가 들어옴
+            continue
+        y, x = num(r["위도"]), num(r["경도"])
+        i = places.find(x, y) if r["상태"] == "주소로 찾음" and y and x else None
+        if i is not None:
+            pub.append({"이름": r["이름"], "보일 이름": r["보일 이름"], "y": y, "x": x, "동": i, "주소": "", "주소열쇠": r["주소열쇠"], "기관": ""})
+            n += 1
+        elif r["상태"] != "표준데이터 좌표" and r["통계"]:
+            k = (r["시도"], r["시군구"])
+            lost[k] = lost.get(k, 0) + 1
+    return n, lost
 
 
 def nearest(d, libs, within):
@@ -349,8 +425,8 @@ def nearest(d, libs, within):
 
 
 def city_rows(root):
-    """시군구 프로필의 시군구 줄: ({시군구코드: 줄 열쇠}, {줄 열쇠: 공공도서관 통계 수}). 인천은 두 구가 한 줄, 일반구는 시 줄."""
-    unit, stat, by_name = {}, {}, {}
+    """시군구 프로필의 시군구 줄: ({시군구코드: 줄 열쇠}, {줄 열쇠: 공공도서관 통계 수}, {인천 구의 앞뒤 이름: 줄 열쇠}). 인천은 두 구가 한 줄, 일반구는 시 줄."""
+    unit, stat, by_name, old = {}, {}, {}, {}
     rows = read_csv(os.path.join(root, "data", "region_profile", "profile.csv"))
     col = next((c for c in (rows[0] if rows else {}) if c.startswith("공공도서관 수")), None)
     for r in rows:
@@ -359,12 +435,14 @@ def city_rows(root):
         for c in r["든 코드"].split("·"):
             unit[c] = r["시군구코드"]
         by_name[(r["시도"], r["시군구"])] = r["시군구코드"]
+        if r["시도"] == "인천광역시":
+            old.update({x: r["시군구코드"] for x in re.split(r"[·()]", r["시군구"]) if x})
         if col and num(r[col]) is not None:
             stat[r["시군구코드"]] = int(num(r[col]))
     for r in rows:
         if r["구분"] == "일반구":
             unit[r["시군구코드"]] = by_name.get((r["시도"], r["시군구"].split(" ")[0]), r["시군구코드"])
-    return unit, stat
+    return unit, stat, old
 
 
 # ── 학교 ──
@@ -422,7 +500,7 @@ def cell(v, digits):
     return str(int(r)) if digits == 0 or r == int(r) else str(r)
 
 
-def build(root, geo, standard, files, conf, log=print):
+def build(root, geo, standard, files, conf, log=print, points=None):
     dongs = load_dongs(geo, read_csv(os.path.join(root, "data", "codes", "sigungu.csv")), conf)
     places = Places(dongs)
     split = {}
@@ -465,59 +543,115 @@ def build(root, geo, standard, files, conf, log=print):
         raise ValueError("도서관 표준데이터나 작은도서관 목록을 못 읽음")
     pub, small, st = libraries(std, read_csv(os.path.join(root, "data", "reading-rooms", "list.csv")), small_rows,
                                read_csv(os.path.join(files, "data", "15072611", "latest.csv.gz")), places, dongs, conf)
-    unit, stat = city_rows(root)
+    st["같은 건물 자료에서 좌표를 얻은 관"] = same_building(pub, conf, standard, places, dongs)
+    spot, listed = load_points(points, places)
+    st["주소로 찾아 더한 관"], lost_city = add_public(pub, listed, places, dongs)
+    unit, stat, incheon = city_rows(root)
     u = [unit.get(d["시군구코드"], d["시군구코드"]) for d in dongs]
-    have, have_small, stat_small = {}, {}, {}
-    n_pub, n_small = {}, {}
-    for libs, by_city, by_dong in ((pub, have, n_pub), (small, have_small, n_small)):
-        for p in libs:
-            by_city[u[p["동"]]] = by_city.get(u[p["동"]], 0) + 1
-            by_dong[p["동"]] = by_dong.get(p["동"], 0) + 1
     town, city_unit = {}, {}
     for i, d in enumerate(dongs):
         city_unit.setdefault(d["시"], u[i])
         if d["구분"] != "동":
             town[d["시"] + (d["이름"],)] = i
+
+    def unit_of(sido, sgg):   # 인천 옛 구 묶음은 두 줄(중구·동구, 서구)로 나뉘어 어느 쪽인지 모르므로 적힌 구 이름으로 가른다
+        c = city(sido, sgg)
+        return incheon.get(sgg) if c[1].startswith("인천") else city_unit.get(c)
+
+    have, n_pub, unseen = {}, {}, {}
+    for p in pub:
+        have[u[p["동"]]] = have.get(u[p["동"]], 0) + 1
+        n_pub[p["동"]] = n_pub.get(p["동"], 0) + 1
+    if listed:   # 통계의 관마다 자리를 아는지 적힌 표가 있으면 그것으로, 없으면 수의 차이로 빠짐을 센다
+        for (a, b), n in lost_city.items():
+            unseen[unit_of(a, b)] = unseen.get(unit_of(a, b), 0) + n
+    else:
+        unseen = {c: max(0, n - have.get(c, 0)) for c, n in stat.items()}
+
+    # 작은도서관: 읍·면은 주소에 적힌 이름으로, 동은 주소로 찾은 자리(없으면 표준데이터 좌표)로 놓는다
     new = {(a, b, dong_name(x)): dong_name(y) for a, b, x, y in conf["이름만 바뀐 동"]["목록"]}
-    per_town, lost_town = {}, 0
+    kinds = ("공립", "사립")
+    per, total, got, lost_town = {k: {} for k in kinds}, {k: {} for k in kinds}, {k: {} for k in kinds}, 0
+    where = {}
+    for p in small:
+        where.setdefault(dongs[p["동"]]["시"] + (p["이름"],), []).append((p["y"], p["x"], p["동"]))
+    near_small, by_std, all_public, got_public = list(small), {}, {}, {}
+    for p in small:
+        by_std[u[p["동"]]] = by_std.get(u[p["동"]], 0) + 1
     for r in small_rows:
-        a = address(r["주소"])
-        # 인천 옛 구 묶음은 두 줄(중구·동구, 서구)로 나뉘어 어느 쪽인지 모르므로 주소의 지금 구 이름으로 가른다
-        w = r["주소"].split()
-        g = next((unit[c["시군구코드"]] for c in dongs if len(w) > 1 and (c["시도"], c["시군구"]) == (U.norm_sido(w[0]), w[1]) and c["시군구코드"] in unit), None) if a[1].startswith("인천") else city_unit.get(a[:2])
-        if r["운영주체"] == "공립" and g:
-            stat_small[g] = stat_small.get(g, 0) + 1
+        a, k = address(r["주소"]), r["운영주체"] if r["운영주체"] in kinds else "사립"
+        g = unit_of(*r["주소"].split()[:2]) if len(r["주소"].split()) > 1 else None
+        n = lib_name(r["도서관명"])
+        s = where.get(a[:2] + (n,), [])
+        s = s[0] if len(s) == 1 else None
+        q = s or spot.get(addr_key(r["주소"]))
+        if q and dongs[q[2]]["시"] != a[:2]:
+            q = None
+        if k == "공립" and g:
+            all_public[g] = all_public.get(g, 0) + 1
+            got_public[g] = got_public.get(g, 0) + (q is not None)
+            if q and not s:
+                near_small.append({"y": q[0], "x": q[1], "보일 이름": ""})
         if a[2]:
-            n = dong_name(a[2])
-            i = town.get(a[:2] + (new.get(a[:2] + (n,), n),))
+            t = dong_name(a[2])
+            i = town.get(a[:2] + (new.get(a[:2] + (t,), t),))
             if i is None:
                 lost_town += 1
-            else:
-                per_town[i] = per_town.get(i, 0) + 1
+                continue
+        else:
+            if g:
+                total[k][g] = total[k].get(g, 0) + 1
+                got[k][g] = got[k].get(g, 0) + (q is not None)
+            i = q[2] if q else None
+        if i is not None:
+            per[k][i] = per[k].get(i, 0) + 1
+    if not spot:   # 주소로 찾은 자리가 없으면 표준데이터에 좌표가 있는 공립만 안다
+        got_public = by_std
     least, near_km = conf["도서관"]["적어도 덮는 비율"], conf["도서관"]["가까움(km)"]
     st["동 바깥 이름이라 못 이은 읍·면 작은도서관"] = lost_town
+    n_std = {}
+    for p in small:
+        n_std[p["동"]] = n_std.get(p["동"], 0) + 1
     for i, d in enumerate(dongs):
-        v, w = val[i], why[i]
-        total, got = stat.get(u[i]), have.get(u[i], 0)
-        full = total is None or not total or got / total >= least
-        v["시군구 공공도서관 목록 빠짐"] = None if total is None else max(0, total - got)
+        v, w, warn = val[i], why[i], []
+        g = u[i]
+        t, miss = stat.get(g), min(unseen.get(g, 0), stat.get(g) or 0)
+        full = not t or (t - miss) / t >= least
+        v["시군구 공공도서관 목록 빠짐"] = None if t is None else miss
         v["공공도서관 수"] = n_pub.get(i, 0) or (0 if full else None)
         if full:
             best, count = nearest(d, pub, near_km)
             if best:
                 v.update({"가까운 공공도서관": best[1], "가까운 공공도서관 거리": best[0], "대표점 2km 안 공공도서관 수": count})
         else:
-            w.append(f"공공도서관 거리: 시군구 {total}관 가운데 {got}관만 좌표를 앎")
-        total, got = stat_small.get(u[i], 0), have_small.get(u[i], 0)
-        full = total > 0 and got / total >= least
-        v["공립 작은도서관 수(좌표 있는 곳)"] = n_small.get(i, 0) or (0 if full else None)
-        if full:
-            best, _ = nearest(d, small, near_km)
+            w.append(f"공공도서관 거리: 시군구 {t}관 가운데 {t - miss}관만 좌표를 앎")
+        if t and miss:
+            warn.append(f"시군구 공공도서관 {t}관 가운데 {miss}관의 자리를 몰라 실제로는 더 가까운 곳이 있을 수 있음")
+        t, h = all_public.get(g, 0), got_public.get(g, 0)
+        if t and h / t >= least:
+            best, _ = nearest(d, near_small, near_km)
             v["가까운 공립 작은도서관 거리"] = best[0] if best else None
         else:
-            w.append("공립 작은도서관: " + (f"시군구 {total}곳 가운데 {got}곳만 좌표를 앎" if total else "시군구에 등록된 공립이 없거나 못 셈"))
-        if d["구분"] != "동":
-            v["작은도서관 수(읍·면만)"] = per_town.get(i, 0)
+            w.append("공립 작은도서관 거리: " + (f"시군구 {t}곳 가운데 {h}곳만 좌표를 앎" if t else "시군구에 등록된 공립이 없거나 못 셈"))
+        n = {k: per[k].get(i, 0) for k in kinds}
+        if d["구분"] == "동":
+            blank = []
+            for k in kinds:
+                t, h = total[k].get(g, 0), got[k].get(g, 0)
+                if k == "공립" and not spot:
+                    n[k], h = n_std.get(i, 0), min(t, h)
+                    ok = not t or by_std.get(g, 0) / all_public.get(g, 1) >= least
+                else:
+                    ok = not t or h / t >= least
+                if not ok:
+                    n[k] = None
+                    blank.append(f"{k} {t}곳 가운데 {h}곳")
+                elif h < t:
+                    warn.append(f"시군구 동 지역 {k} 작은도서관 {t}곳 가운데 {t - h}곳의 자리를 몰라 실제로는 더 있을 수 있음")
+            if blank:
+                w.append(f"작은도서관 수: 시군구 동 지역 {', '.join(blank)}만 좌표를 앎")
+        v.update({"공립 작은도서관 수": n["공립"], "사립 작은도서관 수": n["사립"], "작은도서관 수": None if None in n.values() else sum(n.values())})
+        v["도서관 자리 주의"] = "; ".join(warn)
 
     # 상가
     shop, by_name = {}, {}
@@ -566,8 +700,9 @@ def build(root, geo, standard, files, conf, log=print):
             "작은도서관": read_json(os.path.join(files, "data", "15152519", "meta.json")).get("기준일", ""), "상가": max((r["기준일"] for r in rows), default=""),
             "학교": f"수집 {read_json(os.path.join(standard, 'data', 'school-location', 'meta.json')).get('수집일', '')}", "학생": f"{sc['학생 공시 연도']}년 공시"}
     note.update({"도서관 셈": {"공공도서관": len(pub), "공립 작은도서관(좌표 있는 곳)": len(small), "국가도서관통계 공공도서관": sum(stat.values()), **st},
+                 "공공도서관 자리가 빠진 시군구": sum(1 for c in stat if unseen.get(c)), "작은도서관 셈": {"목록": len(small_rows), "공립 자리를 앎": sum(got_public.values()), "공립": sum(all_public.values()), "동에 놓은 곳": sum(sum(x.values()) for x in got.values()), "동 지역 목록": sum(sum(x.values()) for x in total.values())},
                  "통계보다 목록이 적은 시군구": sum(1 for c, n in stat.items() if have.get(c, 0) < n), "통계보다 목록이 많은 시군구": sum(1 for c, n in stat.items() if have.get(c, 0) > n),
-                 "거리를 비운 시군구": sum(1 for c, n in stat.items() if n and have.get(c, 0) / n < least), "학교 셈": sc, "대표점을 경계 안으로 옮긴 곳": sum(d["옮김"] for d in dongs)})
+                 "거리를 비운 시군구": sum(1 for c, n in stat.items() if n and (n - min(unseen.get(c, 0), n)) / n < least), "학교 셈": sc, "대표점을 경계 안으로 옮긴 곳": sum(d["옮김"] for d in dongs)})
     note["맞대 보기"] = household_check(root, pop[last], last)
     log(f"읍면동 {len(dongs)} · 공공도서관 {len(pub)} · 공립 작은도서관 {len(small)}")
     return dongs, val, why, base, note
@@ -639,14 +774,17 @@ def peers(dongs, val, conf):
     return [r for _, r in out]
 
 
-def run(geo, standard, files, root=ROOT, conf=None, today=None, log=print):
+def run(geo, standard, files, root=ROOT, conf=None, today=None, log=print, points=None):
     conf = conf or read_json(os.path.join(root, "catalog", "dong_profile.json"))
     d = os.path.join(root, OUT)
     if not geo or not os.path.exists(geo) or sha(geo) != conf["경계"]["sha256"]:   # 못 받았거나 다른 판이면 앞선 표를 지킨다
         log("::warning::행정동 경계 파일이 없거나 정의의 sha256 과 달라 쓰지 않음(앞선 표를 그대로 둠)")
         return {}
+    if read_json(os.path.join(root, "data", "library_points", "meta.json")).get("물은 주소 수") and not (points and os.path.exists(os.path.join(points, "addresses.csv.gz")) and os.path.exists(os.path.join(points, "public.csv.gz"))):
+        log("::warning::도서관 자리(비공개)를 되돌리지 못해 쓰지 않음(앞선 표를 그대로 둠)")   # 하루는 찾았다가 하루는 못 찾은 표로 뒤집히지 않게
+        return {}
     try:
-        dongs, val, why, base, note = build(root, geo, standard, files, conf, log)
+        dongs, val, why, base, note = build(root, geo, standard, files, conf, log, points)
     except (OSError, EOFError, ValueError, KeyError) as e:
         log(f"::warning::읍면동 프로필을 만들지 못함(앞선 표를 그대로 둠): {type(e).__name__} {e}")
         return {}
@@ -705,5 +843,6 @@ if __name__ == "__main__":
     ap.add_argument("--geo", required=True, help="행정동 경계 geojson(정의의 주소에서 받은 것)")
     ap.add_argument("--standard", default=os.path.join(ROOT, "..", "culture-standard"))
     ap.add_argument("--files", default=os.path.join(ROOT, "..", "culture-files"))
+    ap.add_argument("--points", default="", help="비공개에서 되돌린 도서관 자리 폴더(data/library_points). 없으면 표준데이터 좌표만으로")
     a = ap.parse_args()
-    run(a.geo, a.standard, a.files)
+    run(a.geo, a.standard, a.files, points=a.points)

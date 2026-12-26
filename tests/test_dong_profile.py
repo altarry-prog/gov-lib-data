@@ -134,6 +134,20 @@ class TestLand(unittest.TestCase):
         self.assertEqual(D.address("경기도 부천시 원미구 읍내로 1")[2], "")
 
 
+class TestAddress(unittest.TestCase):
+    def test_road_address(self):
+        for a, b in (("경기도 부천시 길주로 1 (상동)", "경기도 부천시 길주로 1"), ("전라남도 무안군 무안읍 면성1길130 복합문화센터", "전라남도 무안군 무안읍 면성1길 130"), ("경상남도 창원시 마산합포구 3&middot;15대로 지하351", "경상남도 창원시 마산합포구 3·15대로 지하351"),
+                     ("부산광역시 강서구 명지국제8로 235번지, 501호", "부산광역시 강서구 명지국제8로 235"), ("경기도 남양주시 화도읍 수레로1260번길", ""), ("전라남도 해남군 해남읍", ""), ("서울특별시 성북구 석관동 134-2", "서울특별시 성북구 석관동 134-2"), ("", "")):
+            self.assertEqual(D.road_address(a), b)
+
+    def test_key(self):
+        self.assertEqual(D.addr_key("경기도 부천시 원미구 길주로 1"), D.addr_key("경기도 부천시 길주로1 (상동)"))
+        self.assertEqual(D.addr_key("전라남도 나주시 세지면 화탑길 48-1"), D.addr_key("전남광주통합특별시 나주시 화탑길 48-1"))
+        self.assertNotEqual(D.addr_key("경기도 부천시 길주로 1"), D.addr_key("경기도 부천시 길주로 1-1"))
+        self.assertNotEqual(D.addr_key("인천광역시 중구 중앙로 1"), D.addr_key("인천광역시 서구 중앙로 1"))
+        self.assertEqual(D.addr_key("경기도 부천시"), "")
+
+
 class TestTable(Base):
     def test_people_and_changes(self):
         m, r = self.go(today="2026-12-26")
@@ -154,12 +168,26 @@ class TestTable(Base):
         self.assertEqual((a["공공도서관 수(관)"], a["가까운 공공도서관"], a["시군구 공공도서관 목록 빠짐(관)"]), ("1", "상동도서관", "0"))   # 교육청이 또 올린 같은 관은 하나
         self.assertAlmostEqual(float(a["가까운 공공도서관 거리(km)"]), 0.44, delta=.01)
         self.assertEqual(r["송내동"]["공공도서관 수(관)"], "1")      # 주소가 같고 올린 기관이 다르면 같은 관
-        self.assertEqual((r["상2동"]["공공도서관 수(관)"], r["상2동"]["공립 작은도서관 수(좌표 있는 곳)(곳)"]), ("0", "2"))   # 작은·스마트도서관은 공공도서관이 아니다
+        self.assertEqual((r["상2동"]["공공도서관 수(관)"], r["상2동"]["공립 작은도서관 수(곳)"]), ("0", "2"))   # 작은·스마트도서관은 공공도서관이 아니다
         self.assertEqual((r["가정동"]["가까운 공공도서관"], r["가정동"]["공공도서관 수(관)"]), ("", "1"))   # 열 관 가운데 하나만 알면 거리를 적지 않는다
         self.assertIn("10관 가운데 1관", r["가정동"][D.WHY])
         self.assertEqual(r["운서동"]["가까운 공공도서관"], "동네도서관")   # 열람실 자료에서 채움
         self.assertEqual(m["도서관 셈"]["열람실 자료에서 더한 관"], 1)     # 이미 있는 상동도서관은 더하지 않는다
-        self.assertEqual((r["구지읍"]["작은도서관 수(읍·면만)(곳)"], r["상2동"]["작은도서관 수(읍·면만)(곳)"]), ("1", ""))
+        self.assertEqual([r["구지읍"][k + "작은도서관 수(곳)"] for k in ("", "공립 ", "사립 ")], ["1", "0", "1"])   # 읍·면은 주소에 적힌 이름으로
+        self.assertEqual([r["상2동"][k + "작은도서관 수(곳)"] for k in ("", "공립 ", "사립 ")], ["", "2", ""])          # 동의 사립은 자리를 모르면 0 이 아니라 빈칸
+        self.assertIn("사립 1곳 가운데 0곳만", r["상2동"][D.WHY])
+        self.assertIn("10관 가운데 9관의 자리를 몰라", r["가정동"]["도서관 자리 주의"])
+        self.assertEqual(a["도서관 자리 주의"], "")
+
+    def test_same_building(self):
+        rule = {"도서관": "만화도서관", "시도": "경기도", "시군구": "부천시", "자료": "museum", "이름 칸": "FCLTY_NM", "시설 이름": "만화박물관"}
+        self.conf["도서관"]["같은 건물 자료에서 좌표"] = {"목록": [rule]}
+        self.assertEqual(self.go()[1]["송내동"]["가까운 공공도서관"], "송내어린이도서관")   # 그 자료가 없으면 전과 같다
+        put(os.path.join(self.std, "data/museum/latest.csv.gz"), [{"FCLTY_NM": "만화박물관", "LATITUDE": y, "LONGITUDE": x} for y, x in ((37.49, 126.761), (37.49, 126.51), ("", ""))])   # 둘째는 다른 시의 같은 이름
+        m, r = self.go()
+        self.assertEqual((r["상2동"]["공공도서관 수(관)"], r["상2동"]["가까운 공공도서관"], m["도서관 셈"]["같은 건물 자료에서 좌표를 얻은 관"]), ("1", "만화도서관", 1))
+        put(os.path.join(self.std, "data/museum/latest.csv.gz"), [{"FCLTY_NM": "만화박물관", "LATITUDE": y, "LONGITUDE": 126.77} for y in (37.485, 37.495)])   # 같은 시에 떨어진 두 곳이면 쓰지 않는다
+        self.assertEqual(self.go()[0]["도서관 셈"]["같은 건물 자료에서 좌표를 얻은 관"], 0)
 
     def test_stat_name_keeps_public(self):
         put(os.path.join(self.files, "data/15072611/latest.csv.gz"), [{"행정구역": "경기", "시군구": "부천시", "도서관명": "부천시 솔밭도서관"}])
@@ -222,6 +250,8 @@ class TestPublished(unittest.TestCase):
             self.skipTest("표 없음")
         self.assertEqual(len({r["행정기관코드"] for r in rows}), len(rows))
         self.assertEqual(list(rows[0]), D.KEYS + [c["칸"] for c in cols] + [D.WHY])
+        sang3 = next(r for r in rows if r["행정기관코드"] == "4119270000")   # 만화도서관은 부천 상3동 안에 있다(2026-12-26: 부평기적의도서관이라고 잘못 적었던 곳)
+        self.assertEqual(sang3["가까운 공공도서관"], "만화도서관")
         n = [int(r["국공립 초등학생 수(명)"]) for r in rows if r["국공립 초등학생 수(명)"]]
         self.assertFalse([x for x in n if 0 < x < 10])
         self.assertTrue(all(r["인구(명)"] or r[D.WHY] for r in rows))
@@ -235,6 +265,8 @@ class TestPublished(unittest.TestCase):
         self.assertEqual(len(names), len(set(names)))
         self.assertTrue(set(c["닮은 동"]["학원 칸"]) <= set(names))
         self.assertTrue(all(x.get("글") or "자리" in x for x in c["칸"]))
+        for b in c["도서관"]["같은 건물 자료에서 좌표"]["목록"]:
+            self.assertEqual(set(b), {"도서관", "시도", "시군구", "자료", "이름 칸", "시설 이름", "근거"})   # 좌표를 손으로 적지 않는다
 
 
 if __name__ == "__main__":

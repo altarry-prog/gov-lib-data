@@ -117,6 +117,9 @@
   "small_library": {
    "공간 단위": "시군구"
   },
+  "library_points": {
+   "공간 단위": "시설"
+  },
   "dong_profile": {
    "공간 단위": "읍면동"
   },
