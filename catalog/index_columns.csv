@@ -291,7 +291,7 @@ culture-files,data/15032497,7,시설 이름 / 강좌·프로그램,시설명 | �
 culture-files,data/15032507,11,면적 / 시설 이름 / 주소 / 기준일,시설명 | 업종 | 위치 | 시설타입 | 객실면적_제곱미터 | 기준인원_명 | 예약방법 | 이용가격_원 | 총객실수_개 | 운영여부 | 기준일자
 culture-files,data/15032525,7,시설 이름 / 강좌·프로그램,센터명 | 강좌명 | 인원(반수) | 수강기간 | 강의실 | 요일 | 수강시간
 culture-files,data/15032550,6,책 제목 / 저자·출판사 / 도서관 이름 / 기준일 / 날짜,도서명 | 저자 | 출판사 | 입수일자 | 배가 도서관 | 데이터기준일자
-culture-files,data/15033279,8,시설 이름 / 주소 / 읍면동 / 기준일,연번 | 종교구분 | 시설명 | 행정동 | 도로명주소 | 지번주소 | 대표번호 | 데이터기준일자
+culture-files,data/15033279,7,시설 이름 / 주소 / 읍면동 / 기준일,연번 | 종교구분 | 시설명 | 행정동 | 도로명주소 | 대표번호 | 데이터기준일자
 culture-files,data/15033520,5,시설 이름 / 주소 / 읍면동 / 기준일,업소명 | 주소 | 행정동 | 지정층 및 지정룸 | 데이터기준일
 culture-files,data/15033540,10,강좌·프로그램 / 주소 / 날짜,순번 | 사업유형 | 장르 | 예술단체 | 프로그램명 | 순회대상처 | 공연일 | 공연시간 | 지역 | 주소
 culture-files,data/15033610,4,시설 이름 / 주소 / 기준일,업종 | 상호 | 시설주소 | 데이터기준일자
@@ -2813,7 +2813,7 @@ culture-files,data/15098982,5,날짜,작품명 | 작가명 | 게시보관장소 
 culture-files,data/15098984,5,,순번 | 미술품구분 | 미술작품명 | 부서취득일 | 부서
 culture-files,data/15098986,4,기준일,연번 | 작품명 | 작품수(점) | 데이터기준일
 culture-files,data/15098989,8,시군구 / 기준일,연번 | 시도 | 시군구 | 공공미술 프로젝트 명칭 | 작품유형 | 작품수량 | 담당부서 | 데이터기준일자
-culture-files,data/15098997,9,날짜,일련번호 | 이벤트 일련번호 | 스포츠센터 | 제목 | 홈페이지링크 | 시작일 | 종료일 | 첨부링크 | 등록일
+culture-files,data/15098997,8,날짜,일련번호 | 이벤트 일련번호 | 스포츠센터 | 제목 | 시작일 | 종료일 | 연계URL | 등록일
 culture-files,data/15099006,9,기준일 / 날짜,일련번호 | 공연포스터 일련번호 | 제목 | 공연일 | 공연장소 | 공연가수 | 연결홈페이지주소 | 등록일 | 데이터 기준일
 culture-files,data/15099009,35,예산·사업비 / 주소 / 시군구 / 읍면동 / 지역 부호,번호 | 지자체명 | 프로젝트명 | 작품명 | 작품재료 | 작품사이즈 | 사업기간 | 설치위치 | 소요예산(백만원) | 새우편번호 | 지번주소 상위부분 | 지번주소 하위부분 | 새주소 상위부분 | 새주소 하위부분 | 주소정제결과코드 | 지번코드 | 새주소 건물관리번호 | 광역시도코드 | 광역시도명 | 시군구코드 | 시군구명 | 법정동코드 | 법정동명 | 행정동코드 | 행정동명 | 리명 | 지목 | 주번지 | 부번지 | 새주소 길이름 | 새주소 주건물번호 | 새주소 부건물번호 | 구우편번호 | 도로명길코드 | 지상지하구분
 culture-files,data/15099012,7,기준일,제작연도 | 작품명 | 유형 | 작가(팀) | 관리기관명 | 관리부서 | 데이터기준일자
@@ -6096,7 +6096,7 @@ culture-files,data/2313412,3,주소,국립공원 | 지점명 | 지점주소
 culture-files,data/2749291,7,시설 이름 / 주소 / 기준일 / 날짜,업체명 | 업종 | 소재지도로명주소 | 객실수 | 부대시설 | 허가일 | 데이터기준일자
 culture-files,data/2921436,8,주소,분류1 | 분류2 | 분류3 | 데이터명 | 제공 데이터 형태 | 제공 데이터 설명 | 저작권 | 주소
 culture-files,data/3033237,6,책 제목 / 저자·출판사,구분 | 등록번호 | 서명 | 저작자 | 발행자 | 발행년
-culture-files,data/3033262,7,주소 / 기준일,명칭 | 조성연도 | 체력단련시설 | 위치 | 담당부서 | 관리기관명 | 데이터기준일
+culture-files,data/3033262,8,면적 / 주소 / 기준일,명칭 | 조성연도 | 면적(제곱미터) | 체력단련시설 | 위치 | 담당부서 | 관리기관명 | 데이터기준일자
 culture-files,data/3033314,5,면적 / 시설 이름 / 주소,시 설 명 | 주소 | 부지면적(제곱미터) | 건물총면적(제곱미터) | 준공연도
 culture-files,data/3033315,7,주소 / 기준일 / 날짜,문화재명칭 | 지정종별 | 종류 | 번호 | 지정일 | 소재지 주소 | 데이터기준일자
 culture-files,data/3033335,9,,관측장소 | 관측시기 | 흑두루미 | 재두루미 | 청둥오리 | 쇠기러기 | 큰고니(백조) | 합계 | 관리기관명
@@ -6779,6 +6779,7 @@ gov-lib-data,data/research/nl,5,,제목 | 구분 | 수행년도 | 연구수행�
 gov-lib-data,data/research/pimac,8,,pub_no | 분류 | 유형 | 분야(세분화) | 제목 | 발간 | 쪽수 | 원천
 gov-lib-data,data/research/si,6,날짜,게시번호 | 등록일 | 주제 | 제목 | 고른 까닭 | 원천주소
 gov-lib-data,data/research/uri,6,,원천번호 | 발행시기 | 구분 | 제목 | 꼬리표 | 원천주소
+gov-lib-data,data/school_zones,76,도서관 이름 / 도서관 부호 / 면적 / 시군구 / 읍면동 / 지역 부호 / 좌표 / 기준일,표 | 칸 | 분류 | 단위 | 뜻 | 셈 | 기준일 | 원천 | 원천 주소 | 이용조건 | 값 있는 곳 수 | 빈칸 수 | 0인 곳 수 | 가운데값 | 부천 값 있는 곳 수 | 주의 | 도서관 | 도서관코드 | 시도 | 시군구 | 시군구코드 | 읍면동 | 행정기관코드 | 든 통학구역 학구ID | 든 통학구역 | 든 통학구역 구분 | 든 통학구역 학교 | 바로 옆 통학구역 학구ID | 바로 옆 통학구역 | 바로 옆 통학구역 거리(km) | 바로 옆 통학구역 학교 | 가까운 초등학교 | 가까운 초등학교 거리(km) | 1km 안 초등학교 수(곳) | 1km 안 초등학교 | 1km 안 초등학교 학생 수(명) | 2km 안 초등학교 수(곳) | 2km 안 초등학교 | 2km 안 초등학교 학생 수(명) | 빈칸 까닭 | 학교ID | 학교 | 설립 | 본교·분교 | 학생 수(명) | 통학구역 학구ID | 공동통학구역 수(곳) | 공동통학구역 학구ID | 구역 안 공공도서관 수(관) | 구역 안 공공도서관 | 가까운 공공도서관 1 | 거리 1(km) | 가까운 공공도서관 2 | 거리 2(km) | 가까운 공공도서관 3 | 거리 3(km) | 1km 안 공공도서관 수(관) | 2km 안 공공도서관 수(관) | 학구ID | 통학구역 | 구분 | 공동 종류 | 교육지원청 | 학교 수(곳) | 면적(㎢) | 대표점 위도(도) | 대표점 경도(도) | 대표점에서 가까운 공공도서관 | 대표점에서 거리(km) | 학교에서 가까운 공공도서관 | 학교에서 거리(km) | 학교 학생 수(명) | 겹치는 읍면동 | 겹치는 읍면동 코드 | 읍면동 경계 밖(%) | 구역 고친 날
 gov-lib-data,data/schoollib,42,대출 권수 / 장서 수 / 직원 수 / 지역 부호,BKRUM_FGR | LBRRY_CRQFC_RET_STAFF_FGR | FOND_SC_CODE | LBRRY_CRQFC_UN_RET_STAFF_FGR | SCHUL_KND_SC_CODE | ADRCD_NM | JU_ORG_NM | ATPT_OFCDC_ORG_NM | JU_ORG_CODE | PBAN_EXCP_YN | PRTI_LBRRY_OPER_CST | SCHUL_CODE | LBRRY_FGR | ATPT_OFCDC_ORG_CODE | LCTN_SC_CODE | ADRCD_CD | BNHH_YN | SCHUL_NM | PBAN_EXCP_RSN | PRTI_DTA_PHS_CST | 시군구코드_조회 | 시도코드_조회 | HS_KND_SC_NM | SCHUL_CRSE_SC_VALUE | SCHUL_CRSE_SC_VALUE_NM | DATA1 | LBRRY_LN_DTA_FGR | LYR_ALL_STDNT_FGR | LBRRY_LEND_STDNT_FGR | NN_BOS_DTA_FGR | GNRL_BOKS_FGR | RATIO | PBAN_YR_ALL_STDNT_FGR | SUMCNT | LYR_LBRRY_BDG_EXCUT_AMT | LBRRY_TEACH_FGR | LYR_LBRRY_OPE | LBRRY_TEACH_TOTAL | LBRRY_VOL_FGR | DATA3 | DATA2 | ANUL_INCRS_DTA_FGR
 gov-lib-data,data/seoul-libraries,9,도서관 부호 / 주소 / 날짜,ADRES | CODE_VALUE | FDRM_CLOSE_DATE | GU_CODE | HMPG_URL | LBRRY_NAME | LBRRY_SEQ_NO | LBRRY_SE_NAME | OP_TIME
 gov-lib-data,data/sgis,10,인구 / 시군구 / 지역 부호 / 연도,연도 | 시도코드 | 시도 | 시군구코드 | 시군구 | 행정구역코드 | 행정구역명 | 인구 | 가구 | 평균가구원수
