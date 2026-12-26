@@ -287,6 +287,28 @@
    "repo": "altarry-prog/culture-standard",
    "src": "https://www.data.go.kr/data/15013199/standard.do",
    "note": "2026-12-07 H25 보강 3·4(접근성·문화 사막 지도, 기후 쉼터 도서관)"
+  },
+  {
+   "pk": "15129438",
+   "slug": "local-child-center",
+   "name": "전국지역아동센터표준데이터",
+   "tn": "",
+   "kind": "context",
+   "repo": "altarry-prog/culture-standard",
+   "src": "https://www.data.go.kr/data/15129438/standard.do",
+   "행정동": true,
+   "추가": "2026-12-26 읍면동 협력 기관(data/dong_partners). 좌표 대신 행정기관코드만 남김"
+  },
+  {
+   "pk": "15114136",
+   "slug": "senior-center",
+   "name": "전국마을회관및경로당표준데이터",
+   "tn": "",
+   "kind": "context",
+   "repo": "altarry-prog/culture-standard",
+   "src": "https://www.data.go.kr/data/15114136/standard.do",
+   "행정동": true,
+   "추가": "2026-12-26 읍면동 협력 기관(data/dong_partners). 좌표 대신 행정기관코드만 남김"
   }
  ]
 }

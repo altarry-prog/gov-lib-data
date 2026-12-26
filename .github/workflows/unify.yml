@@ -106,6 +106,7 @@ jobs:
           U=$(python3 -c "import json; print(json.load(open('catalog/dong_profile.json', encoding='utf-8'))['경계']['주소'])")
           curl -sSfL --retry 4 --retry-delay 10 --max-time 180 -o /tmp/dong.geojson "$U" || echo "::warning::행정동 경계를 못 받음"
           python3 -u collectors/dong_profile.py --geo /tmp/dong.geojson --standard ../culture-standard --files ../culture-files --points /tmp/points/data/library_points
+          python3 -u collectors/dong_partners.py --geo /tmp/dong.geojson --standard ../culture-standard --files ../culture-files --points /tmp/points/data/library_points   # 읍면동 협력 기관 수(data/dong_partners, 정의 catalog/dong_partners.json, 2026-12-26). 같은 경계·자리를 쓴다
           rm -rf /tmp/dong.geojson /tmp/points
       - name: 합치기
         run: python3 -u collectors/unify.py --other culture-standard=../culture-standard --other culture-files=../culture-files

@@ -7,9 +7,11 @@
   좌표는 catalog/coord_public.json(standard)에 적은 자료의 공공시설 줄만 남긴다(2026-12-15 사용자 결정).
 - 개인정보(2026-12-23 사용자 결정): 사람을 가리키는 칸·이름은 뺀다(collectors/personal.py). 그런 자료의 온전한 표는 --raw 폴더에 두고
   워크플로가 비공개 culture-research Release(standard-full)로 올린다.
+- 행정동 붙이기(2026-12-26): 목록에 "행정동": true 인 자료(경로당·지역아동센터)는 좌표를 버리기 전에 그 자리의 행정기관코드만 붙인다(읍면동마다 세는 collectors/dong_partners.py 가 씀).
+  경계 파일은 catalog/dong_profile.json 의 주소에서 임시로 받아 sha256 을 맞춰 본다. 못 받은 날은 앞서 받은 표를 그대로 둔다.
 - 저장소 크기를 늘리지 않게, 매달 원본 묶음은 Release 첨부파일로 올리고(워크플로가 함), 저장소 본문에는 최신 정리본만 둔다.
 """
-import argparse, contextlib, csv, gzip, io, json, os, re, signal, sys, threading, time, urllib.parse, urllib.request
+import argparse, contextlib, csv, gzip, io, json, os, re, signal, sys, tempfile, threading, time, urllib.parse, urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import culture_api as ca  # noqa: E402
@@ -100,6 +102,49 @@ def fetch_file(pk, get=get_json, per=10000, log=print):
         time.sleep(0.5)
     status = "실패" if not rows else ("일부" if note or (total and len(rows) < total) else "성공")
     return {"rows": rows, "total": total, "note": note, "status": status, "how": f"{FILE_BASE}standard.json?publicDataPk={pk}"}
+
+
+def get_bytes(url, timeout=120):
+    for i in range(4):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "gov-lib-data"}), timeout=timeout) as r:
+                return r.read()
+        except Exception as e:  # noqa: BLE001
+            last = e
+            time.sleep(4 * (i + 1))
+    raise last
+
+
+class Dongs:
+    """좌표 → 행정기관코드. 경계는 처음 쓸 때 한 번만 받고 저장하지 않는다."""
+    def __init__(self, get=get_bytes, root=ROOT, conf=None):
+        self.get, self.root, self.conf, self.dongs, self.places = get, root, conf, None, None
+
+    def load(self):
+        import dong_profile as D   # 이 자료를 받을 때만
+        conf = self.conf or D.read_json(os.path.join(self.root, "catalog", "dong_profile.json"))
+        with tempfile.TemporaryDirectory() as t:
+            p = os.path.join(t, "dong.geojson")
+            with open(p, "wb") as f:
+                f.write(self.get(conf["경계"]["주소"]))
+            if D.sha(p) != conf["경계"]["sha256"]:
+                raise ValueError("행정동 경계의 sha256 이 정의와 다름")
+            self.dongs = D.load_dongs(p, D.read_csv(os.path.join(self.root, "data", "codes", "sigungu.csv")), conf)
+        self.D, self.places = D, D.Places(self.dongs)
+
+    def code(self, r):
+        """줄 하나의 행정기관코드. 좌표가 없거나 주소의 시군구와 다른 곳에 떨어지면 빈 글."""
+        y, x = (next((v for v in (self.D.num(r.get(k)) for k in ks) if v), None) for ks in (("LAT", "LATITUDE"), ("LOT", "LONGITUDE")))
+        i = self.places.find(x, y) if x and y else None
+        if i is None:
+            return ""
+        a = next((v for v in (r.get(k) for k in ("LCTN_ROAD_NM_ADDR", "LCTN_ROAD_NM", "LCTN_LOTNO_ADDR", "RDNMADR", "LNMADR")) if v), "")
+        return self.dongs[i]["행정기관코드"] if self.D.address(a)[:2] == self.dongs[i]["시"] else ""
+
+    def attach(self, rows):
+        if self.places is None:
+            self.load()
+        return [{**r, "행정기관코드": self.code(r)} for r in rows]
 
 
 def write(s, res, out, today, raw=None):
@@ -194,7 +239,7 @@ def receive(s, key, log):
     return res
 
 
-def run(out, only=None, log=print, raw=None, minutes=0):
+def run(out, only=None, log=print, raw=None, minutes=0, dongs=None):
     """minutes 를 주면 그 시간이 지난 뒤에는 새 자료를 시작하지 않고 받은 것까지 저장한다. 2026-12-25: 포털이 느려 3시간 한도에 취소되면서
     그 실행에서 받은 것을 모두 잃었다. 못 받은 자료는 앞서 받은 표가 그대로 남고, 다음 실행이 가장 오래된 것부터 받는다."""
     key = os.environ.get("DATA_GO_KR_KEY", "")
@@ -203,7 +248,7 @@ def run(out, only=None, log=print, raw=None, minutes=0):
         sets = [s for s in sets if s["slug"] in only.split(",") or s["pk"] in only.split(",")]
     today = ca.TODAY.isoformat()
     summary = {s["slug"]: None for s in sets}   # 요약의 차례는 목록 그대로
-    t0 = time.time()
+    t0, dongs = time.time(), dongs or Dongs()
     for s in sorted(sets, key=lambda s: last_day(os.path.join(out, s["slug"]))):
         if minutes and time.time() - t0 > minutes * 60:
             res = {"rows": [], "status": "실패", "note": "시간이 다 되어 다음 실행에 받음. 앞서 받은 표는 그대로"}
@@ -213,6 +258,11 @@ def run(out, only=None, log=print, raw=None, minutes=0):
                     res = receive(s, key, log)
             except SetTimeout:
                 res = {"rows": [], "status": "실패", "note": f"{SET_SECONDS}초 넘게 걸려 건너뜀. 앞서 받은 표는 그대로"}
+        if s.get("행정동") and res["rows"]:
+            try:
+                res = {**res, "rows": dongs.attach(res["rows"])}
+            except (OSError, ValueError, KeyError) as e:
+                res = {"rows": [], "status": "실패", "note": f"행정동을 붙이지 못해 앞서 받은 표를 그대로 둠: {str(e)[:80]}"}
         old = kept_rows(os.path.join(out, s["slug"]), res)
         if old:
             m = {"자료": s["name"], "상태": "실패", "비고": f"{len(res['rows'])}줄만 받아 앞서 받은 {old}줄을 그대로 둠. {res['note']}".strip()}
