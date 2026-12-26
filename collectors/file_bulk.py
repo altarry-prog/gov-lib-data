@@ -284,6 +284,22 @@ def offload(d, pk, raw_dir, today, log=print):
 KEPT = "다시 받기 실패: "
 OLD = "새 판 못 받음, 앞 판("      # 뒤에 '<앞 판 기준일>) 유지: <까닭>'
 STALLED = re.compile(r"timed out|timeout|Connection refused|unreachable", re.I)
+DROPPED = re.compile(r"closed connection|UNEXPECTED_EOF|reset by peer|IncompleteRead", re.I)   # 시간 초과는 뺌: 90초씩 두 번 기다리면 STALL_STOP 이 늦어진다
+
+
+def once_more(fn, wait):
+    """포털이 바로 끊은 요청은 잠깐 쉬고 그 자리에서 한 번 더 한다(2026-12-27: 200건 가운데 35~60건이 끊겨 새 판을 못 받고 앞 판으로 남은 것이 하루에 562 → 1,029종)."""
+    def go(*a, **k):
+        try:
+            return fn(*a, **k)
+        except Exception as e:  # noqa: BLE001
+            if not DROPPED.search(str(e)):
+                raise
+        time.sleep(wait)
+        return fn(*a, **k)
+    return go
+
+
 STALL_STOP = 5   # 이만큼 잇달아 포털에 닿지도 못하면 그 실행은 그만둔다
 
 
@@ -659,6 +675,7 @@ def reopen(out, raw_dir, state, today, originals, minutes=25, max_n=600, log=pri
 def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=200, minutes=60, today=None, log=print, delay=1.0, refetch_path=REFETCH, extra_path=EXTRA,
         originals=None, open_minutes=25):
     today = today or datetime.date.today().isoformat()
+    get, post = once_more(get, delay * 4), once_more(post, delay * 4)
     live = rows is None
     if live:
         rows, _, _ = ac.fetch_rows(key, log=log)   # 어느 판을 읽었는지 실행 기록에 남긴다

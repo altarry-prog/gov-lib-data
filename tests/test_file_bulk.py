@@ -323,6 +323,26 @@ class TRefetch(unittest.TestCase):
             s = go(get, new, "2026-12-11")
             self.assertEqual((s["이번에 본 것"], date(s), state()["비고"]), (1, "2026-12-05", ""))
 
+    def test_dropped_request_is_tried_once_more(self):
+        """2026-12-27: 바로 끊긴 요청은 한 번 더, 시간 초과와 원천이 답한 오류는 그대로 넘긴다."""
+        for why, times in (("Remote end closed connection without response", 2), ("<urlopen error timed out>", 1), ("HTTP Error 500", 1)):
+            calls = []
+            def bad(url):
+                calls.append(url)
+                raise OSError(why)
+            with self.assertRaises(OSError):
+                FB.once_more(bad, 0)("x")
+            self.assertEqual(len(calls), times)
+        cut = set()
+        def flaky(url, timeout=0):   # 주소마다 처음 한 번은 끊김
+            if url not in cut:
+                cut.add(url)
+                raise OSError("Remote end closed connection without response")
+            return get(url)
+        with tempfile.TemporaryDirectory() as d:
+            go = lambda g, x: FB.run(os.path.join(d, x), os.path.join(d, "raw" + x), "K", get=g, post=post, rows=LIST, today="2026-12-01", log=lambda *a: None, delay=0)
+            self.assertEqual(go(flaky, "a")["받은 자료"], go(get, "b")["받은 자료"])
+
     def test_external_link_stays_when_cut(self):
         """2026-12-27: 외부 링크로 본 자료를 다시 보다 끊기면 '실패'로 바꾸지 않고, 하루 뒤 다시 본다."""
         prev = {"pk": "1", "상태": "외부 링크", "수정일": "2024-03-25", "비고": "", "이용허락범위": "제한 없음"}
