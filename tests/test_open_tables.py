@@ -212,5 +212,84 @@ class TReopen(unittest.TestCase):
         self.assertEqual(os.listdir(d), ["meta.json"])
 
 
+XML = "<?xml version='1.0' encoding='UTF-8'?><목록><줄><제목>가 & 나</제목><해>2020</해></줄><줄><제목>다</제목><해>2021</해></줄></목록>"
+
+
+class TPlain(unittest.TestCase):
+    """zip 이 아닌데 속은 표인 것(확장자가 hwpx 인 csv, 줄 꼴 xml)."""
+    def test_text_and_xml(self):
+        for b in (XML.encode(), XML.replace(" encoding='UTF-8'", "").encode("utf-16"), "제목,해\n가 & 나,2020\n다,2021\n".encode("cp949")):
+            with tempfile.TemporaryDirectory() as d:
+                self.assertEqual(O.build(b, "1", d)["건수"], 2)
+                self.assertEqual(table(os.path.join(d, "latest.csv.gz")), [["제목", "해"], ["가 & 나", "2020"], ["다", "2021"]])
+
+    def test_not_tables(self):
+        for b in (b"", b"\x89PNG\r\n\x1a\n\0\0", b'{"a": 1}', b"%PDF-1.4 a,b\nc,d", "그냥 글입니다.\n둘째 줄은, 쉼표가 하나.\n셋째\n".encode(), b"<html><body><p>a</p></body></html>",
+                  b"<!DOCTYPE x [<!ENTITY a 'b'>]><x><y><a>1</a><b>2</b></y><y><a>1</a><b>2</b></y></x>"):
+            with tempfile.TemporaryDirectory() as d, self.assertRaises(ValueError, msg=b[:20]):
+                O.build(b, "1", d)
+
+    def test_holds_table_by_names_only(self):
+        for files, want in (({"a.jpg": "x", "이용안내.txt": "x"}, False), ({"a.shp": "x", "a.dbf": "x"}, True), ({"mimetype": "hwp", "표.csv": "x"}, False), ({"가/나.zip": "x"}, True), ({"~$a.xlsx": "x"}, False)):
+            self.assertIs(O.holds_table(zipped(files)), want, files)
+        self.assertTrue(O.holds_table(BOOK))
+
+
+class Store:
+    """원본 흉내: 통째로 받은 것과 일부만 본 것을 적는다."""
+    def __init__(self, src):
+        self.src, self.whole, self.part = src, [], []
+
+    def __call__(self, name, size, fp, dest):
+        pk = name.split(".")[0]
+        self.whole.append(pk)
+        with open(dest, "wb") as f:
+            f.write(self.src[pk])
+        return dest
+
+    def remote(self, name, size):
+        b = self.src[name.split(".")[0]]
+        self.part.append(name.split(".")[0])
+        return FB.Remote(lambda a, z: b[a:z + 1], len(b))
+
+
+class TNeverOpened(unittest.TestCase):
+    """확장자(shp·zip·hwpx)만 보고 원본만 남긴 자료를 한 번씩 연다. 사진 묶음은 통째로 받지 않는다."""
+    def setUp(self):
+        self.t = tempfile.TemporaryDirectory()
+        self.addCleanup(self.t.cleanup)
+        self.out, self.raw = os.path.join(self.t.name, "data"), os.path.join(self.t.name, "raw")
+        os.makedirs(self.out)
+        self.src = {"21": zipped({"a.shp": "x", "b.csv": "시도,수\n경기도,1\n경기도,2\n"}), "22": zipped({"a.jpg": "x"}),
+                    "23": "구분,수\n가,1\n나,2\n".encode(), "24": b"\x89PNG\0\0\0", "25": zipped({"c.csv": "가,나\n1,2\n"}), "26": b""}
+        rows = []
+        for pk, b in self.src.items():
+            x = put(self.out, pk, b, **({"이용조건": "변경금지 (제 4유형)"} if pk == "25" else {}))
+            m = self.meta(pk)
+            m.update({"상태": "성공(원본만)", "비고": f"{'csv' if pk in ('23', '24', '26') else 'xlsx'} 형식이라 표로 풀지 않음"})
+            if pk in ("23", "24"):
+                m["원본"] = m["원본"].replace(".xlsx", ".hwpx")
+            m.pop("건수", None)
+            json.dump(m, open(os.path.join(self.out, pk, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False)
+            rows.append({**x, "상태": "성공(원본만)", "건수": ""})
+        FB.save_csv(os.path.join(self.out, "_state.csv"), rows, list(rows[0]))
+        self.store = Store(self.src)
+        self.whole, self.part = self.store.whole, self.store.part
+
+    meta = TReopen.meta
+
+    def test_open_once(self):
+        go = lambda: FB.run(self.out, self.raw, "", rows=[], today="2026-12-27", log=lambda *a: None, originals=self.store)  # noqa: E731
+        go()
+        self.assertEqual((sorted(self.part), sorted(self.whole)), (["21", "22", "23", "24"], ["21", "23"]))
+        self.assertEqual([(self.meta(p)["상태"], self.meta(p).get("건수")) for p in ("21", "22", "23", "24", "25", "26")],
+                         [("성공", 2), ("성공(원본만)", None), ("성공", 2), ("성공(원본만)", None), ("성공(원본만)", None), ("성공(원본만)", None)])
+        self.assertEqual((self.meta("22")["비고"], self.meta("22")[O.MARK]["결과"]), (FB.NO_TABLE, "표 없음"))
+        self.assertEqual(FB.load_state(os.path.join(self.out, "_state.csv"))["23"]["건수"], "2")
+        self.part.clear()
+        go()
+        self.assertEqual(self.part, [])
+
+
 if __name__ == "__main__":
     unittest.main()

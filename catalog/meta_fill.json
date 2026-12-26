@@ -136,6 +136,9 @@
   "school_zones": {
    "공간 단위": "시설"
   },
+  "file_docs": {
+   "공간 단위": "해당 없음"
+  },
   "region_profile": {
    "공간 단위": "시군구",
    "구 줄 빼기": true

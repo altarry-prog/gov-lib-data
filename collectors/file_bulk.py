@@ -7,7 +7,8 @@
 - 묶음·여러 시트(2026-12-23): zip 으로 묶인 csv·shp·엑셀과 시트가 여럿인 엑셀은 collectors/open_tables.py 로 모두 푼다. 가장 큰 표가 latest.csv.gz, 칸이 다른 표는 표/, 목록은 meta '표 목록'.
          전에 0줄·첫 시트만 남은 것은 비공개 Release 원본으로 다시 푼다(reopen, 다시 받지 않음). 푼 자료는 meta '묶음 풀기' 로 표시해 원본이 바뀔 때까지 다시 하지 않는다.
 - 받기 : CSV·XLSX 는 정리본(latest.csv.gz, 전화·대표자 칸 빼고, 좌표는 catalog/coord_public.json 의 공공시설 줄만), 시군구 개수(by_sigungu.csv), meta.json.
-         그 밖의 형식(PDF·HWP·ZIP·XLS 등)은 원본만 Release 묶음에 넣고 meta.json 만 둔다.
+         2026-12-26: 표인지는 목록의 확장자가 아니라 속을 보고 정한다. 확장자가 shp·zip·xls·hwpx 로 적힌 표 90여 종이 원본만 남아 있었다. 전에 남은 것은 reopen 이 한 번씩 본다.
+         속에 표가 없는 것(PDF·HWP·사진·3D 등)은 원본만 Release 묶음에 넣고 meta.json 만 둔다.
 - 개인정보(2026-12-23 사용자 결정): 사람마다 한 줄인 자료는 정리본을 공개하지 않고, 사람을 가리키는 칸은 뺀다(collectors/personal.py, catalog/personal_private.json).
          규칙이 바뀌면 이미 올라간 정리본도 실행할 때마다 맞춘다(personal_sweep). 온전한 원본은 늘 비공개 Release 에 있다.
 - 이어받기: <out>/_state.csv 에 (pk, 원천 수정일, 지문) 을 적어, 원천이 그대로면 다시 받지 않는다. 한 번에 --max 건, --minutes 분까지.
@@ -404,6 +405,21 @@ def open_into(d, pk, src, meta, rules_path=None):
     meta[O.MARK] = {"판": O.VER, "지문": meta["지문"], "결과": "비공개" if r["까닭"] else f"표 {r['묶은 표']}개"}
 
 
+NO_TABLE = "파일 안에 표가 없음(사진·3D·음원·문서 등)"
+OLD_NOTE = re.compile(r"(xlsx|csv) 형식이라 표로 풀지 않음")   # 2026-12-26 앞에 속을 안 보고 확장자로만 남긴 것
+
+
+def no_table(meta):
+    meta.update({"상태": "성공(원본만)", "비고": NO_TABLE, O.MARK: {"판": O.VER, "지문": meta["지문"], "결과": "표 없음"}})
+
+
+def tables_inside(src):
+    try:
+        return O.holds_table(src)
+    except zipfile.BadZipFile:                         # 깨진 묶음: open_into 가 까닭을 적는다
+        return True
+
+
 def private_bundles(path=O.U.CONF):
     """비공개 쪽에서 따로 푸는 자료(catalog/unpack_private.json). 공개 쪽에서는 열지 않는다."""
     try:
@@ -411,6 +427,54 @@ def private_bundles(path=O.U.CONF):
             return {x["pk"] for g in json.load(f)["묶음"] for x in g["자료"]}
     except (OSError, ValueError, KeyError):
         return set()
+
+
+class Remote(io.RawIOBase):
+    """Release 첨부를 필요한 곳만 받아 읽는 파일. get(a, b) → a~b 바이트(b 포함)."""
+    BLOCK, TAIL = 1 << 20, 66000
+
+    def __init__(self, get, size):
+        self.get, self.size, self.pos, self.have = get, size, 0, []
+
+    def readable(self):
+        return True
+
+    def seekable(self):
+        return True
+
+    def tell(self):
+        return self.pos
+
+    def seek(self, off, how=0):
+        self.pos = max(0, off + (0 if how == 0 else self.pos if how == 1 else self.size))
+        return self.pos
+
+    def _block(self, at, n):
+        for a, b in self.have:
+            if a <= at < a + len(b):
+                return a, b
+        a, end = (max(0, self.size - self.TAIL), self.size) if at >= self.size - self.TAIL else (at, min(self.size, at + max(n, self.BLOCK)))
+        b = self.get(a, end - 1)
+        if len(b) != end - a:
+            raise OSError(f"일부만 받기 실패({len(b)}/{end - a})")
+        self.have = self.have[-3:] + [(a, b)]
+        return a, b
+
+    def read(self, n=-1):
+        n = self.size - self.pos if n is None or n < 0 else min(n, self.size - self.pos)
+        out = []
+        while n > 0:
+            a, b = self._block(self.pos, n)
+            x = b[self.pos - a:self.pos - a + n]
+            out.append(x)
+            self.pos += len(x)
+            n -= len(x)
+        return b"".join(out)
+
+    def readinto(self, buf):
+        x = self.read(len(buf))
+        buf[:len(x)] = x
+        return len(x)
 
 
 class Originals:
@@ -444,6 +508,24 @@ class Originals:
                 return dest
         raise LookupError("지문이 같은 원본이 Release 에 없음")
 
+    def remote(self, name, size):
+        if self.by is None:
+            self._load()
+        aid = next((a for _, a, n in self.by.get(name, []) if n == size), None)
+        if aid is None:
+            raise LookupError("이름·크기가 같은 원본이 Release 에 없음")
+
+        def get(a, b, tries=3):
+            for i in range(tries):
+                try:
+                    return self._gh("-H", "Accept: application/octet-stream", "-H", f"Range: bytes={a}-{b}", f"repos/{self.repo}/releases/assets/{aid}",
+                                    stdout=subprocess.PIPE, timeout=90).stdout
+                except (subprocess.SubprocessError, OSError):
+                    if i == tries - 1:
+                        raise
+                    time.sleep(3 * (i + 1))
+        return Remote(get, size)
+
 
 def file_print(path):
     h = hashlib.sha256()
@@ -457,7 +539,7 @@ NOT_GOT = "못 함: "
 
 
 def reopen_due(out, state, today):
-    """다시 풀 자료 [(크기, pk)]: 엑셀로 저장된 원본(묶음 zip 포함)이고 아직 지금 판의 방법으로 안 푼 것. 작은 것부터.
+    """다시 풀 자료 [(크기, pk)]: 엑셀로 저장된 원본(묶음 zip 포함)이고 아직 지금 판의 방법으로 안 푼 것과, 확장자만 보고 한 번도 안 연 것. 작은 것부터.
     통째로 비공개인 자료도 0줄로 잘못 적혔으면 줄 수를 바로 세려고 한 번 연다(표는 내지 않는다)."""
     skip, due = private_bundles(), []
     for pk in sorted(state):
@@ -466,7 +548,9 @@ def reopen_due(out, state, today):
             continue
         with open(mp, encoding="utf-8") as f:
             m = json.load(f)
-        if m.get("상태") != "성공" or not str(m.get("원본", "")).endswith(".xlsx") or ("비공개로 옮김" in m and m.get("건수") != 0) or no_derivative(m.get("이용조건")):
+        left = m.get("상태") == "성공(원본만)" and OLD_NOTE.match(str(m.get("비고") or "")) and int(m.get("크기") or 0)   # 확장자만 보고 안 연 것
+        opened = m.get("상태") == "성공" and str(m.get("원본", "")).endswith(".xlsx") and not ("비공개로 옮김" in m and m.get("건수") != 0)
+        if not (left or opened) or no_derivative(m.get("이용조건")):
             continue
         k = m.get(O.MARK) or {}
         if k.get("판") == O.VER and k.get("지문") == m.get("지문"):
@@ -475,6 +559,19 @@ def reopen_due(out, state, today):
                 continue
         due.append((int(m.get("크기") or 0), pk))
     return sorted(due)
+
+
+def worth_open(originals, name, meta):
+    """원본의 일부만 받아 보고: 표가 들었을 수 있나."""
+    remote = getattr(originals, "remote", None)
+    if not remote:
+        return True
+    f = remote(name, int(meta["크기"]))
+    if f.read(4)[:2] == b"PK":
+        f.seek(0)
+        return tables_inside(f)
+    f.seek(0)
+    return O.maybe_text(f.read(4096))
 
 
 def reopen(out, raw_dir, state, today, originals, minutes=25, max_n=600, log=print, rules_path=None):
@@ -492,12 +589,18 @@ def reopen(out, raw_dir, state, today, originals, minutes=25, max_n=600, log=pri
         mp = os.path.join(d, "meta.json")
         with open(mp, encoding="utf-8") as f:
             meta = json.load(f)
-        old, t1 = meta.get("건수"), time.time()
+        old, t1, left = meta.get("건수"), time.time(), meta.get("상태") == "성공(원본만)"
+        name = meta["원본"].replace("Release 첨부 ", "")
         try:
             with item_limit(ITEM_SECONDS), tempfile.TemporaryDirectory() as t:
-                p = originals(meta["원본"].replace("Release 첨부 ", ""), meta.get("크기"), meta.get("지문"), os.path.join(t, "원본"))
+                if left and not worth_open(originals, name, meta):   # 사진·3D 묶음은 끝부분의 파일 목록만 받아 본다(764종 37GB 가운데 표가 든 것은 90여 종)
+                    p = None
+                else:
+                    p = originals(name, meta.get("크기"), meta.get("지문"), os.path.join(t, "원본"))
                 miss = 0
-                if zipfile.is_zipfile(p):
+                if p is None:
+                    no_table(meta)
+                elif left or zipfile.is_zipfile(p):
                     open_into(d, pk, p, meta, rules_path)
                 else:                                  # 이름만 xlsx 인 csv: 지금 정리본이 맞다
                     meta[O.MARK] = {"판": O.VER, "지문": meta["지문"], "결과": "묶음 아님"}
@@ -611,9 +714,9 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
                     drop_extra(d)
                     if no_derivative(meta["이용조건"]):
                         meta.update({"상태": "성공(원본만)", "정리본": "공개 안 함", "정리본 안 둔 이유": NO_DERIV_NOTE})
-                    elif kind == "xlsx" and c["확장자"] in ("csv", "xlsx", "") and c["pk"] in private_bundles():
+                    elif kind == "xlsx" and c["pk"] in private_bundles():
                         meta.update({"상태": "성공(원본만)", "비고": "비공개 쪽에서 표로 풂(catalog/unpack_private.json)"})
-                    elif kind == "xlsx" and c["확장자"] in ("csv", "xlsx", ""):
+                    elif (kind == "xlsx" and (c["확장자"] in ("csv", "xlsx", "") or tables_inside(b))) or (kind == "csv" and c["확장자"] not in ("csv", "xlsx", "") and O.maybe_text(b[:4096])):
                         open_into(d, c["pk"], b, meta)
                         st["건수"] = meta.get("건수", "")
                     elif kind == "csv" and c["확장자"] in ("csv", "xlsx", ""):
@@ -637,7 +740,7 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
                             personal.private_meta(meta, why)
                         st["건수"] = len(data)
                     else:
-                        meta.update({"상태": "성공(원본만)", "비고": f"{kind} 형식이라 표로 풀지 않음"})
+                        no_table(meta)
                     with open(os.path.join(d, "meta.json"), "w", encoding="utf-8") as f:
                         json.dump(meta, f, ensure_ascii=False, indent=1)
                     offload(d, c["pk"], raw_dir, today, log)

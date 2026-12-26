@@ -30,7 +30,7 @@ TODAY = dt.date.today()
 # 2026-12-15: 칸 규칙을 셋(연락처·좌표·사람 이름)으로 나눔. DROP 은 예전처럼 셋 모두(기본은 좌표도 뺌).
 # 좌표는 catalog/coord_public.json 에 적은 공공시설 목록의 공공시설 줄에서만 남긴다(사용자 결정, clean_row(coord=True)).
 _CONTACT = r"tel|tlphn|tlno|phone|fax|전화|팩스|연락처|contact|mail|이메일|(?:휴대폰|핸드폰)(?!\s*충전)|電話|电话|傳眞|传真"
-_COORD = (r"lat|lon|lng|위도|경도|mapx|mapy|좌표|crd|wgs84|logt$|_x$|_y$|^x$|^y$|lot$|_lat$|^lat$|geo_|coordinat|adresl[ao]$|lttd|lgtd|logitude|gps_?[xy]$|^[xy](cnts|dnts)$|_la$|_lo$|^la$|^lo$|[緯经経纬]度")
+_COORD = (r"lat|lon|lng|위도|경도|mapx|mapy|좌표|crd|wgs84|logt$|_x$|_y$|^x$|^y$|lot$|_lat$|^lat$|geo_|coordinat|adresl[ao]$|lttd|lgtd|logitude|gps_?[xy]$|^[xy](cnts|dnts)$|_la$|_lo$|^la$|^lo$|[緯经経纬]度|^(?:the_)?geom(?:etry)?$|^wkt$")
 _PERSON = (r"rprsv|re?prsntv|delegatee|reprsntcoach|head_officer|ins_officer|teacherNm|staffnm|^nttCn1$|대표자|ceo|owner|담당자|관리자명|소유자|보유자|ledr_nm|leader|설립자|관장명|"
            r"^\ufeff?\s*이름\s*$|인명|instrctr|강사|성명|작성자|등록자|신청자|기안자|저자명|^author|writer|personNm|psnNm|chrgr|charger|cttpc")   # 사람 이름 칸(ledr_nm·설립자: 12-06 점검, 경기 작은도서관 TBGGIBLLBR 설립자 이름 323줄)
 DROP = re.compile(f"({_CONTACT}|{_COORD}|{_PERSON})", re.I)
