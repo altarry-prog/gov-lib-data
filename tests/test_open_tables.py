@@ -74,6 +74,31 @@ class TWhy(unittest.TestCase):
         self.assertNotIn("ghs_", w)
         self.assertEqual(FB.why(OSError("끊김")), "")
 
+    def test_text_original_with_escape_characters(self):
+        """2026-12-27: 새 gh 는 화면 제어 글자가 섞인 첨부를 막는다 → 그 까닭일 때만 허락하는 말을 붙여 처음부터 다시 받는다."""
+        calls, old = [], FB.subprocess.run
+        def fake(cmd, **k):
+            calls.append(FB.ESCAPES in cmd)
+            if not calls[-1]:
+                k["stdout"].write("앞부분만".encode())
+                raise subprocess.CalledProcessError(1, cmd, stderr=self.said)
+            k["stdout"].write(b"a,b\n\x1b[0m1,2\n")
+        FB.subprocess.run = fake
+        try:
+            with tempfile.TemporaryDirectory() as t:
+                p = os.path.join(t, "x")
+                self.said = b"the response contains terminal escape sequences; pass --allow-escape-sequences to output it anyway"
+                with open(p, "wb") as f:
+                    FB.Originals()._gh("주소", stdout=f)
+                with open(p, "rb") as f:
+                    self.assertEqual((f.read(), calls), (b"a,b\n\x1b[0m1,2\n", [False, True]))
+                self.said, calls[:] = b"gh: HTTP 502", []
+                with open(p, "wb") as f, self.assertRaises(subprocess.CalledProcessError):
+                    FB.Originals()._gh("주소", stdout=f)
+                self.assertEqual(calls, [False])
+        finally:
+            FB.subprocess.run = old
+
 
 class TBundle(unittest.TestCase):
     def test_stack_same_columns_and_keep_others(self):
