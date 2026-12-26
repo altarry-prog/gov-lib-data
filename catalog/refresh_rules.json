@@ -37,6 +37,7 @@
   {"폴더": "^(facility_link|facility_space|indicators|lib_tables|library_panel|region_profile|small_library|dong_profile)$", "워크플로": "unify"},
   {"폴더": "^dong_partners$", "워크플로": "unify"},
   {"폴더": "^school_zones$", "워크플로": "unify", "주의": "날마다 보되 통학구역 원본(반기)·학교·도서관이 그대로면 다시 만들지 않음"},
+  {"폴더": "^small_library_report$", "주기": "연 1회", "다음": false, "주의": "워크플로 없음. 해마다 5~6월에 나오는 작은도서관 운영 실태조사 보고서를 받아 손으로 돌린다"},
   {"폴더": "^d4l_yearend$", "손 실행 워크플로": "d4l-yearend", "주기": "연 1회", "다음": false, "주의": "연말 결산용(손 실행). 다음 실행은 정해지지 않음"},
   {"폴더": "^bucheon_libspace$", "손 실행 워크플로": "unpack", "주기": "수시(손 실행)", "다음": false, "주의": "이미 받은 압축 묶음을 푼 것(H41). 풀 목록이 바뀔 때만"},
   {"폴더": "^street_photos$", "손 실행 워크플로": "street-photos", "주기": "수시(손 실행)", "다음": false, "주의": "예약 없음, 필요할 때 손 실행(H40)"},
