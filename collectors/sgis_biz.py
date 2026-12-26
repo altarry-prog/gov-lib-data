@@ -7,7 +7,7 @@
 - 읍면동: 시도(17)마다 low_search=2 로 묻는다. 원천은 지난 해 값도 지금 읍면동에 맞춰 준다.
 - 맞대기: 응답에 함께 오는 시도 전체 수(all_corp_cnt)와 읍면동 합이 다르면 그 업종은 그 해에 싣지 않는다(빈칸).
 - 0 과 빈칸: 물음에는 답했는데 줄이 없는 읍면동은 사업체가 없는 것이라 0. 답을 못 받은 업종은 그 해 칸이 모두 빈칸이고 다음 실행에 다시 묻는다.
-- 종사자: 원천이 알려 주지 않는 곳(N/A, 사업체가 아주 적은 곳)은 빈칸. 시군구 종사자 수는 원천의 시군구 값을 쓴다(읍면동을 더하면 알려 주지 않은 곳이 빠진다).
+- 원천이 알려 주지 않는 수(N/A)는 빈칸. 종사자 수는 사업체가 아주 적은 곳마다, 사업체 수는 사람이 거의 안 사는 몇 곳만 그렇다. 시군구 종사자 수는 원천의 시군구 값을 쓴다(읍면동을 더하면 알려 주지 않은 곳이 빠진다).
 결과(data/sgis_biz/)
 - emd_<연도>.csv        : 읍면동마다 한 줄(시도·시군구·읍면동·행정기관코드·SGIS코드 + 업종마다 사업체 수와 종사자 수)
 - by_sigungu_year.csv   : 시군구 × 해(구가 있는 시는 구를 더한 시 한 줄)
@@ -38,6 +38,7 @@ PATH = "stats/company.json"
 KEYS = ["연도", "시도", "시군구", "읍면동", "행정기관코드", "SGIS코드"]
 SGG_KEYS = ["연도", "시도", "시군구"]
 EMPTY = ("-100", -100)          # 검색 결과 없음
+HIDDEN = 4                      # 원천이 사업체 수를 'N/A' 로 적은 읍면동(사람이 거의 안 사는 민통선 안 면 등)에 있을 수 있는 가장 많은 수
 NO_TOKEN = ("-401", -401)       # 토큰이 끝남
 
 
@@ -121,17 +122,23 @@ def check_names(src, conf, deg):
     return bad
 
 
+def fits(vals, want):
+    """읍면동 수를 더한 것이 원천의 합과 맞나. 원천이 수를 안 알려 준 곳(None)이 있으면 한 곳에 HIDDEN 을 넘지 않게 모자란 것까지 맞다고 본다."""
+    gap = want - sum(v for v in vals if v is not None)
+    return 0 <= gap <= HIDDEN * sum(v is None for v in vals)
+
+
 def by_dong(rows):
     """원천 줄 → {SGIS코드: (이름, 사업체, 종사자)}. 시도 전체 수와 합이 다르면 NoAnswer."""
     out = {}
     for r in rows:
-        cd, n = str(r.get("adm_cd") or ""), num(r.get("corp_cnt"))
-        if len(cd) != 8 or n is None:
-            raise NoAnswer(f"읍면동 줄이 아니거나 사업체 수가 없음({cd} {r.get('adm_nm')} {r.get('corp_cnt')}, 줄 {len(rows)})")
-        out[cd] = (str(r.get("adm_nm") or ""), n, num(r.get("tot_worker")))
+        cd = str(r.get("adm_cd") or "")
+        if len(cd) != 8:
+            raise NoAnswer(f"읍면동 줄이 아님({cd})")
+        out[cd] = (str(r.get("adm_nm") or ""), num(r.get("corp_cnt")), num(r.get("tot_worker")))
     want = num(rows[0].get("all_corp_cnt")) if rows else None
-    if want is not None and want != sum(v[1] for v in out.values()):
-        raise NoAnswer(f"읍면동 합 {sum(v[1] for v in out.values())} 이 시도 수 {want} 와 다름")
+    if want is not None and not fits([v[1] for v in out.values()], want):
+        raise NoAnswer(f"읍면동 합 {sum(v[1] or 0 for v in out.values())} 이 시도 수 {want} 와 다름")
     return out
 
 
@@ -220,10 +227,11 @@ def one_item(src, year, code, sidos, pool):
             sgg[cd] = (str(r.get("adm_nm") or ""), num(r.get("corp_cnt")), num(r.get("tot_worker")))
     add = {}
     for cd, v in dongs.items():
-        add[cd[:5]] = add.get(cd[:5], 0) + v[1]
-    if {k: v for k, v in add.items() if v} != {k: v[1] for k, v in sgg.items() if v[1]}:
-        gap = [k for k in {**add, **sgg} if add.get(k, 0) != (sgg.get(k, ("", 0))[1] or 0)]
-        raise NoAnswer(f"읍면동을 더한 것이 원천의 시군구 수와 다름({len(gap)}곳, 예 {gap[0]}: {add.get(gap[0], 0)} / {sgg.get(gap[0], ('', 0))[1]})")
+        add.setdefault(cd[:5], []).append(v[1])
+    for g in {**add, **sgg}:
+        n = sgg.get(g, ("", 0, 0))[1]
+        if n is not None and not fits(add.get(g, []), n):
+            raise NoAnswer(f"읍면동을 더한 것이 원천의 시군구 수와 다름({g}: {sum(v or 0 for v in add.get(g, []))} / {n})")
     return dongs, sgg
 
 
@@ -243,7 +251,7 @@ def year_tables(year, conf, data, base, names, sido_names, old, old_sgg):
             n = k["이름"]
             if n in data:
                 v = data[n][0].get(cd, ("", 0, 0))
-                r[corp(n)], r[work(n)] = v[1], "" if v[2] is None else v[2]
+                r[corp(n)], r[work(n)] = ("" if x is None else x for x in v[1:])
             else:
                 r[corp(n)], r[work(n)] = (kept.get(cd, {}).get(c(n), "") for c in (corp, work))
         out.append(r)
@@ -255,9 +263,9 @@ def year_tables(year, conf, data, base, names, sido_names, old, old_sgg):
             n = k["이름"]
             if n in data:
                 d, g = data[n]
-                r[corp(n)] = sum(d.get(c, ("", 0, 0))[1] for c in cds)
-                vs = [g.get(c, ("", 0, 0))[2] for c in src] if clean else [d.get(c, ("", 0, 0))[2] for c in cds]
-                r[work(n)] = "" if None in vs else sum(vs)
+                vs = [g.get(c, ("", 0, 0)) for c in src] if clean else [d.get(c, ("", 0, 0)) for c in cds]
+                for i, c in ((1, corp), (2, work)):
+                    r[c(n)] = "" if any(v[i] is None for v in vs) else sum(v[i] for v in vs)
             else:
                 r[corp(n)], r[work(n)] = (was.get(city, {}).get(c(n), "") for c in (corp, work))
         sg.append(r)
@@ -349,7 +357,7 @@ def run(root=ROOT, key=None, secret=None, get=S.http_get, years=None, minutes=80
                     problems.append(f"{y} {n}: 전국에 하나도 없다고 답함")
                     continue
                 if not set(got[0]) <= set(base[0]):
-                    problems.append(f"{y} {n}: 전체 사업체 표에 없는 읍면동이 있음")
+                    problems.append(f"{y} {n}: 모든 업종 표에 없는 읍면동이 있음")
                     continue
                 data[n] = got
             if not data:
@@ -390,7 +398,7 @@ def finish(root, out, mp, meta, conf, cols, years, all_sgg, problems, new, late,
     for k in conf["업종"]:
         for c, what in ((corp(k["이름"]), "사업체 수"), (work(k["이름"]), "종사자 수")):
             vs = [r[c] for r in rows]
-            info.append({"칸": c, "갈래": k["갈래"], "뜻": f"{k['원천 이름'] or '모든 산업'}의 {what}", "산업분류코드": k["코드"], "기준": f"{last}년", "전국 합": sum(int(v) for v in vs if v != "") if what == "사업체 수" else "",
+            info.append({"칸": c, "갈래": k["갈래"], "뜻": f"{k['원천 이름'] or '모든 산업'}의 {what}", "산업분류코드": k["코드"], "기준": f"{last}년", "전국 합": sum(int(v or 0) for v in vs) if what == "사업체 수" else "",
                          "빈칸 수": sum(v == "" for v in vs), "0인 곳 수": sum(v == "0" for v in vs), "주의": k.get("주의", "")})
     write_csv(os.path.join(out, "columns.csv"), list(info[0]), info)
     m = {"자료": "읍면동마다 책·배움·문화·여가·돌봄 업종의 사업체 수와 종사자 수(해마다)", "세분화 칸": "대상 인구·지역 기초",
@@ -400,7 +408,7 @@ def finish(root, out, mp, meta, conf, cols, years, all_sgg, problems, new, late,
          "상태": "일부" if left else "완료", "건수": sum(f["읍면동"] for f in files.values()), "해마다": files, "남은 물음": left, "이번에 새로 받은 업종": new, "이번에 물은 수": asked,
          "받지 못한 것": problems[:40],
          "주의": [f"{conf['끊김']['뜻']}", "사업체는 신고된 업종 하나로 나뉜다. 다른 업종으로 잡혔거나 학교·관청 안에 있는 곳은 빠져 기관 목록의 수와 다르다",
-                "종사자 수의 빈칸은 원천이 알려 주지 않는 곳(사업체가 아주 적은 곳)이고 0 이 아니다", "지난 해 값도 원천이 지금 읍면동에 맞춰 준 것이다. 행정기관코드가 빈 곳은 그 뒤에 이름이 바뀌었거나 갈라진 읍면동이다",
+                "빈칸은 원천이 알려 주지 않는 곳(종사자 수는 사업체가 아주 적은 곳, 사업체 수는 사람이 거의 안 사는 몇 곳)이고 0 이 아니다", "지난 해 값도 원천이 지금 읍면동에 맞춰 준 것이다. 행정기관코드가 빈 곳은 그 뒤에 이름이 바뀌었거나 갈라진 읍면동이다",
                 "시군구는 지금 이름이다. 구가 갈라지거나 합쳐진 곳(인천)은 읍면동을 지금 구로 옮겨 더했고, 그런 곳의 종사자 수는 읍면동에 빈칸이 하나라도 있으면 빈칸이다"]}
     with open(mp, "w", encoding="utf-8") as f:
         json.dump(m, f, ensure_ascii=False, indent=1)

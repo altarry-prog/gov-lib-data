@@ -6,7 +6,7 @@ import sgis_biz as B
 HERE = os.path.join(os.path.dirname(__file__), "..")
 QUIET = lambda *a, **k: None  # noqa: E731
 CONF = {"첫 해": 2023, "차수": [{"차수": 10, "부터": 2017, "까지": 2023}, {"차수": 11, "부터": 2024, "까지": 9999}], "끊김": {"뜻": "2020년부터 세는 법이 바뀜"},
-        "업종": [{"이름": "전체 사업체", "갈래": "전체", "코드": "", "원천 이름": ""}, {"이름": "유치원", "갈래": "배움", "코드": "P85110", "원천 이름": "유아 교육기관"},
+        "업종": [{"이름": "모든 업종", "갈래": "전체", "코드": "", "원천 이름": ""}, {"이름": "유치원", "갈래": "배움", "코드": "P85110", "원천 이름": "유아 교육기관"},
                {"이름": "서점", "갈래": "읽기", "코드": "G47611", "원천 이름": "서적, 신문 및 잡지류 소매업"}]}
 SGG = {"31051": "부천시 원미구", "31053": "부천시 오정구", "23010": "중구"}
 DONG = {"31051511": "심곡1동", "31051521": "심곡2동", "31053510": "성곡동", "23010510": "신포동", "23010520": "영종1동"}
@@ -46,7 +46,7 @@ class Site:
             return json.dumps({"errCd": -100, "errMsg": "검색결과가 존재하지 않습니다"}).encode()
         if a:
             r = {k: v for k, v in d.items() if k.startswith(a)}
-            whole = sum(v[0] for v in r.values()) + ((y, c, a) in self.wrong)
+            whole = sum(1 if v[0] == "N/A" else v[0] for v in r.values()) + ((y, c, a) in self.wrong)
             out = [{"adm_cd": k, "adm_nm": DONG[k], "corp_cnt": str(v[0]), "tot_worker": str(v[1]), "all_corp_cnt": whole} for k, v in r.items()]
         elif q["low_search"] == "1":
             out = [{"adm_cd": k, "adm_nm": v, "corp_cnt": "1", "tot_worker": "1"} for k, v in SIDO.items()]
@@ -55,7 +55,7 @@ class Site:
             for g, n in SGG.items():
                 v = [x for k, x in d.items() if k.startswith(g)]
                 if v:       # 시군구 종사자 수는 읍면동이 가려져도 나온다
-                    out.append({"adm_cd": g, "adm_nm": n, "corp_cnt": str(sum(x[0] for x in v)), "tot_worker": str(sum(7 if x[1] == "N/A" else x[1] for x in v))})
+                    out.append({"adm_cd": g, "adm_nm": n, "corp_cnt": str(sum(1 if x[0] == "N/A" else x[0] for x in v)), "tot_worker": str(sum(7 if x[1] == "N/A" else x[1] for x in v))})
         return json.dumps({"errCd": 0, "result": out} if out else {"errCd": -100}).encode()
 
 
@@ -139,6 +139,18 @@ class T(unittest.TestCase):
         m = self.go(Site(wrong=[("2024", "G47611", "23")]))
         self.assertTrue(any("시도 수" in x and "서점" in x for x in m["받지 못한 것"]))
         self.assertEqual({r["서점 사업체 수(곳)"] for r in self.dong().values()}, {""})
+
+    def test_hidden_count_is_blank(self):
+        d = {**DATA, ("2024", ""): {**DATA[("2024", "")], "23010520": ("N/A", "N/A")}, ("2024", "P85110"): {"31051511": ("N/A", "N/A"), "31053510": (1, 4)}}
+        m = self.go(Site(data=d))
+        self.assertEqual(m["상태"], "완료")
+        self.assertEqual((self.dong()["영종1동"]["모든 업종 사업체 수(곳)"], self.dong()["심곡1동"]["유치원 사업체 수(곳)"]), ("", ""))
+        c = self.city()
+        self.assertEqual((c["부천시"]["유치원 사업체 수(곳)"], c["영종구"]["모든 업종 사업체 수(곳)"]), ("2", ""))      # 시군구는 원천 값, 갈라진 구는 모르면 빈칸
+
+    def test_fits(self):
+        self.assertTrue(B.fits([3, 2], 5) and B.fits([3, None], 5) and B.fits([], 0))
+        self.assertFalse(B.fits([3, 2], 6) or B.fits([3, None], 9) or B.fits([3, None], 2))
 
     def test_renamed_class_is_not_read(self):
         m = self.go(Site(names={"P85110": "다른 업종", "G47611": "서적, 신문 및 잡지류 소매업"}))
