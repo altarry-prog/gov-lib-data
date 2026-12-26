@@ -35,7 +35,11 @@ jobs:
         continue-on-error: true   # 시간이 넘어도 다 받은 표는 아래에서 반영
         env:
           GG_KEY: ${{ secrets.GG_KEY }}
-        run: python3 -u collectors/gg_moving.py run --work _work_gg_moving || echo "::warning::유동인구 실패(앞 결과 유지)"
+          MOVE_TOKEN: ${{ secrets.DATA_REPOS_TOKEN }}
+        run: |   # 표는 비공개(culture-research Release from-public)로만. .gitignore 로도 막는다. 옮기지 못하면 move_private.sh 가 앞선 모습으로 되돌린다
+          GH_TOKEN="$MOVE_TOKEN" bash collectors/move_private.sh restore data/gg_moving || true
+          python3 -u collectors/gg_moving.py run --work _work_gg_moving || echo "::warning::유동인구 실패(앞 결과 유지)"
+          [ ! -f data/gg_moving/meta.json ] || GH_TOKEN="$MOVE_TOKEN" bash collectors/move_private.sh data/gg_moving
       - name: 유동인구 받던 쪽 맡기기
         if: ${{ !cancelled() && hashFiles('_work_gg_moving/**') != '' }}
         continue-on-error: true
@@ -46,6 +50,6 @@ jobs:
           git config user.name "gov-lib-data bot"
           git config user.email "actions@users.noreply.github.com"
           git add data/gg
-          [ ! -d data/gg_moving ] || git add data/gg_moving
+          for f in meta.json _last_run.json; do [ ! -f data/gg_moving/$f ] || git add data/gg_moving/$f; done   # 표는 어떤 때도 더하지 않는다
           git diff --cached --quiet || git commit -qm "gg: $(date +%F) 경기데이터드림 문화"
           for i in 1 2 3 4 5; do git pull --rebase --autostash -q && git push -q && break; sleep $((i*10)); done

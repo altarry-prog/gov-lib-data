@@ -4,5 +4,8 @@ data/_watch/_dispatch.json
 # 도서관 자리(사립 작은도서관의 주소·좌표가 든 비공개 표). 되돌려 쓰다 멈춰도 올라가지 않게 meta.json 말고는 모두 막는다(2026-12-26)
 data/library_points/*
 !data/library_points/meta.json
-# 유동인구 원본 쪽(이어 받기용, 2026-12-26)
+# 유동인구 표(공개해도 되는지 사용자에게 묻기 전이라 비공개, gov-ax-lab H21)와 원본 쪽(이어 받기용, 2026-12-26)
+data/gg_moving/*
+!data/gg_moving/meta.json
+!data/gg_moving/_last_run.json
 _work_gg_moving/

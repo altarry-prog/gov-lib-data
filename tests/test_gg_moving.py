@@ -228,8 +228,34 @@ class TMoving(unittest.TestCase):
             y = f.read()
         self.assertIn("inputs.only != 'moving'", y)
         self.assertIn("collectors/gg_moving.py run", y)
+        self.assertIn("move_private.sh data/gg_moving", y)
+        self.assertNotIn("git add data/gg_moving\n", y)
         self.assertEqual(sum(t["확인한 줄 수"] for t in CONF["표"]), 1062287)
         self.assertEqual(set(RES), set(M.SHAPE))
+
+    def test_tables_stay_private(self):
+        """유동인구를 공개 저장소에 둘지는 사용자에게 묻기로 했다(gov-ax-lab H21). 공개 쪽 meta 에는 값이 없고 표는 비공개로 옮긴다."""
+        import private_move as PM
+        self.go(Api(data()))
+        self.assertEqual(self.meta()["표끼리 맞대 봄"], "cross.json(표와 함께 비공개)")
+        self.assertTrue(M.load(os.path.join(self.out, "cross.json")))
+        root = os.path.join(os.path.dirname(__file__), "..")
+        with open(os.path.join(root, "catalog", "private_move.json"), encoding="utf-8") as f:
+            c = json.load(f)
+        self.assertIn("data/gg_moving", c["더 옮길 자료"])
+        with open(os.path.join(root, ".gitignore"), encoding="utf-8") as f:
+            g = f.read().split("\n")
+        self.assertTrue({"data/gg_moving/*", "!data/gg_moving/meta.json"} <= set(g))
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "data", "gg_moving")); os.makedirs(os.path.join(d, "catalog"))
+            with open(os.path.join(d, "catalog", "private_move.json"), "w", encoding="utf-8") as f:
+                json.dump(c, f)
+            for n in os.listdir(self.out):
+                with open(os.path.join(self.out, n), "rb") as a, open(os.path.join(d, "data", "gg_moving", n), "wb") as b:
+                    b.write(a.read())
+            PM.prune("data/gg_moving", root=d)
+            self.assertEqual(sorted(os.listdir(os.path.join(d, "data", "gg_moving"))), ["_last_run.json", "meta.json"])
+            self.assertIn("H21", M.load(os.path.join(d, "data", "gg_moving", "meta.json"))["비공개로 옮김"]["까닭"])
 
 
 if __name__ == "__main__":

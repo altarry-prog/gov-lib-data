@@ -6,12 +6,13 @@
 - 원천 전체 줄 수가 지난번과 같으면 다시 받지 않는다(원천이 '1회성 데이터'). --force 면 다시 받는다.
 - 무엇이 왜 안 됐는지는 data/gg_moving/_last_run.json 에 원천이 준 말 그대로 적는다(키는 지움).
 - 단위 주의: 원천은 유동인구수가 하루 평균인지 한 달 합인지, TZ01 이 몇 시인지 적지 않았다. 그래서 시간대는 '하루 가운데 몫(%)'을 앞세운다.
-결과(data/gg_moving/):
+결과(data/gg_moving/, 표는 비공개 culture-research Release 로 옮기고 공개 쪽에는 meta.json·_last_run.json 만. gov-ax-lab H21: 유동인구를 공개 저장소에 둘지는 사용자에게 묻는다):
   dong_time.csv               경기 모든 행정동, 최근 12달 평균, 시간대마다 몫(%)
   dong_weekday.csv            경기 모든 행정동, 최근 12달 평균, 월~일과 토일÷평일
   dong_year.csv               경기 모든 행정동, 해마다 평균(요일 자료)
   bucheon_dong_time_month.csv, bucheon_dong_weekday_month.csv   부천 행정동 달마다 전부
   sgg_time.csv, sgg_age.csv   시군구, 최근 12달 평균
+  cross.json                  표끼리 맞대 본 값(단위와 시간대코드를 가릴 실마리)
   bucheon_hour.csv            부천시 0~69살, 평일/토요일/일요일·공휴일 × 한 시간 × 나이대(원천이 낸 기간만)
 키: GG_KEY(Secrets).  사용: python3 collectors/gg_moving.py run [--work 폴더] [--only "행정동 요일"] [--force]
 """
@@ -526,7 +527,8 @@ def run(work, only=None, force=False, get=http, out=OUT, cat=CAT, root=ROOT, tod
              "수집일": max(d["수집일"] for d in done.values()), "기준일": f"{max(ends)[:4]}-{max(ends)[4:]}" if ends else "", "상태": "일부" if missing else "성공", "못 받은 표": missing,
              "건수": sum(x["줄"] for d in done.values() for x in d["파일"].values()), "원천전체건수": sum(d["원천 줄 수"] for d in done.values()),
              "이용조건": "출처 표시(공공누리 제1유형). 부천 시간별은 이용허락범위 제한 없음. 출처: 경기도, 경기데이터드림 data.gg.go.kr. 가공한 표임을 함께 적는다",
-             "저장방식": "집계만(원본 줄은 두지 않음)", "주의": UNIT_NOTE, "시간대 뜻": conf.get("시간대 뜻") or "미확인(catalog/gg_moving.json '시간대 뜻 주의')", "표끼리 맞대 봄": cross(out), "표": done}
+             "저장방식": "집계만(원본 줄은 두지 않음)", "주의": UNIT_NOTE, "시간대 뜻": conf.get("시간대 뜻") or "미확인(catalog/gg_moving.json '시간대 뜻 주의')", "표끼리 맞대 봄": "cross.json(표와 함께 비공개)", "표": done}
+        write(os.path.join(out, "cross.json"), json.dumps(cross(out), ensure_ascii=False, indent=1))
         write(os.path.join(out, "meta.json"), json.dumps(m, ensure_ascii=False, indent=1))
     log("끝: " + " · ".join(f"{k} {v['상태']}" for k, v in last.items()))
     return last
