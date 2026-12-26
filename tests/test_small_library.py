@@ -1,4 +1,4 @@
-import csv, glob, gzip, io, json, os, shutil, subprocess, sys, tempfile, unittest
+import csv, glob, gzip, io, json, os, re, shutil, subprocess, sys, tarfile, tempfile, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "collectors"))
 import small_library as S
 
@@ -265,6 +265,81 @@ class Small(unittest.TestCase):
         r = subprocess.run([sys.executable, os.path.join(HERE, "collectors", "small_library.py"), "--private", os.path.join(HERE, "data", "small_library")], capture_output=True, text=True)
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("저장소 밖", r.stderr)
+
+    # ── 워크플로 ──
+    def step(self):
+        steps = re.split(r"\n      - ", read(os.path.join(HERE, ".github", "workflows", "unify.yml")))
+        find = lambda k: next(i for i, s in enumerate(steps) if re.search(k, s))  # noqa: E731
+        return steps, find
+
+    def test_workflow_step(self):
+        steps, find = self.step()
+        i = find("collectors/small_library.py")
+        self.assertLess(find("get_repo.sh"), i)
+        self.assertLess(i, find(r"run: bash collectors/move_private.sh\s*$"))
+        self.assertIn("continue-on-error: true", steps[i])
+        self.assertRegex(steps[i], r"--private /tmp/")
+        self.assertNotIn("data/libsta_small", steps[find("move_private.sh restore")])   # 관마다의 원표를 저장소 안에 되돌리지 않는다
+        self.assertIn("data/libsta_small", json.loads(read(os.path.join(HERE, "catalog", "private_move.json")))["더 옮길 자료"])
+
+    def shell(self, d, upload_ok, download_ok=True):
+        """워크플로의 단계 글을 그대로 꺼내 가짜 gh 로 돌린 뒤 '비공개로 옮기기'와 '반영'(git add -A data)까지 해 본다. 올라갈 파일 이름을 돌려준다."""
+        steps, find = self.step()
+        lines = steps[find("collectors/small_library.py")].split("run: |", 1)[1].split("\n")[1:]
+        repo, tmp, bin_ = (os.path.join(d, x) for x in ("repo", "tmp", "bin"))
+        for x in (repo, tmp, bin_):
+            os.makedirs(x)
+        shutil.copytree(os.path.join(HERE, "collectors"), os.path.join(repo, "collectors"), ignore=shutil.ignore_patterns("__pycache__"))
+        os.makedirs(os.path.join(repo, "catalog"))
+        for f in ("small_library.json", "library_panel.json", "private_move.json", "license_rules.json"):
+            shutil.copy(os.path.join(HERE, "catalog", f), os.path.join(repo, "catalog", f))
+        shutil.copytree(os.path.join(d, "data"), os.path.join(repo, "data"))
+        os.makedirs(os.path.join(repo, "data", "libsta_small"))
+        with open(os.path.join(repo, "data", "libsta_small", "meta.json"), "w", encoding="utf-8") as f:
+            json.dump({"자료": "작은", "비공개로 옮김": {"파일": "data_libsta_small.tar.gz"}}, f, ensure_ascii=False)
+        os.rename(os.path.join(d, "files"), os.path.join(d, "culture-files"))
+        with tarfile.open(os.path.join(d, "small.tar.gz"), "w:gz") as t:
+            t.add(os.path.join(d, "밖", "data", "libsta_small"), "data/libsta_small")
+        log = os.path.join(d, "올린것")
+        fake = {"gh": f"""#!/bin/bash
+if [ "$1 $2" = "release download" ]; then
+  [ {int(download_ok)} = 1 ] || exit 1
+  while [ $# -gt 0 ]; do [ "$1" = -D ] && D="$2"; [ "$1" = -p ] && P="$2"; shift; done
+  [ "$P" = data_libsta_small.tar.gz ] && mkdir -p "$D" && cp "{d}/small.tar.gz" "$D/$P"; exit
+fi
+if [ "$1 $2" = "release upload" ]; then echo "$*" >> "{log}"; [ {int(upload_ok)} = 1 ]; exit; fi
+if [ "$1 $2" = "release view" ]; then case "$*" in *assets*) echo data_libsta_small.tar.gz;; esac; fi
+exit 0
+""", "sleep": "#!/bin/bash\nexit 0\n"}
+        for n, s in fake.items():
+            with open(os.path.join(bin_, n), "w") as f:
+                f.write(s)
+            os.chmod(os.path.join(bin_, n), 0o755)
+        env = dict(os.environ, PATH=bin_ + ":" + os.environ["PATH"], GH_TOKEN="x", GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@example.com", GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@example.com", PYTHONDONTWRITEBYTECODE="1")
+        sh = lambda s: subprocess.run(["bash", "-e", "-c", s], cwd=repo, env=env, capture_output=True, text=True)  # noqa: E731
+        sh("git init -q && git add -A && git commit -qm first")
+        self.shell_out = sh("\n".join(x[10:] for x in lines).replace("/tmp/", tmp + "/"))
+        sh("bash collectors/move_private.sh")
+        sh("git add -A data")
+        names = sh("git -c core.quotePath=false diff --cached --name-only").stdout.split("\n")
+        self.uploaded = read(log) if os.path.exists(log) else ""
+        self.repo, self.sh = repo, sh
+        return sorted(filter(None, names))
+
+    PUBLIC = [f"data/small_library/{f}" for f in ("by_sigungu_year.csv", "changes_by_sigungu.csv", "columns.csv", "meta.json")]
+
+    def test_nothing_private_is_committed(self):
+        for ok in (True, False):   # 비공개 쪽 올리기가 모두 실패한 날에도
+            d = self.setup(FILLER, FILLER, FILLER, FILLER)
+            self.assertEqual(self.shell(d, ok), self.PUBLIC, self.shell_out.stderr)
+            self.assertIn("small_library_years.csv.gz", self.uploaded)
+            self.assertIn("small_library_profile.csv.gz", self.uploaded)
+            self.assertNotIn("data_libsta_small", self.uploaded)                     # 원표 묶음은 건드리지 않는다
+
+    def test_download_failure_changes_nothing(self):
+        d = self.setup(FILLER, FILLER, FILLER, FILLER)
+        self.assertEqual(self.shell(d, True, download_ok=False), [])
+        self.assertEqual(self.uploaded, "")
 
     # ── 올린 표 ──
     def test_committed_tables(self):

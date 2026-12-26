@@ -68,6 +68,19 @@ jobs:
           python3 -u collectors/library_panel.py --private /tmp/library_panel
           gh release view "$T" -R "$R" >/dev/null 2>&1 || gh release create "$T" -R "$R" -t "도서관 프로그램 한 틀 표" -n "culture-files 의 도서관 프로그램 자료를 한 틀로 이은 표와 도서관 해마다 표. 만듦: gov-lib-data unify, 설명은 gov-lib-data data/lib_tables/meta.json, data/library_panel/meta.json" >/dev/null
           for f in /tmp/library_panel/*.csv.gz; do [ -e "$f" ] || continue; gh release upload "$T" "$f" --clobber -R "$R" || echo "::warning::$(basename "$f") 올리기 실패(다음 실행에 다시)"; done
+      - name: 작은도서관 해마다 표(2022·2024·2025년 조사와 운영 목록, data/small_library, 정의 catalog/small_library.json, 망 요청 없음)
+        continue-on-error: true
+        timeout-minutes: 10
+        env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}" }
+        run: |   # 관마다의 원표(data/libsta_small, 비공개)는 저장소 밖(/tmp)에만 푼다. 저장소 안에 되돌리면 끝의 '비공개로 옮기기'가 실패한 날 공개 쪽에 올라갈 수 있다. 못 받은 날은 앞선 표를 그대로 둔다
+          R=altarry-prog/culture-research; T=lib-tables
+          mkdir -p /tmp/small_src
+          for i in 1 2 3; do gh release download from-public -R "$R" -p data_libsta_small.tar.gz -D /tmp/small_src --clobber && break; sleep $((i*10)); done
+          tar xzf /tmp/small_src/data_libsta_small.tar.gz -C /tmp/small_src || echo "::warning::작은도서관 원표를 못 받음(앞선 표를 그대로 둠)"
+          python3 -u collectors/small_library.py --small /tmp/small_src --files ../culture-files --private /tmp/small_library
+          gh release view "$T" -R "$R" >/dev/null 2>&1 || gh release create "$T" -R "$R" -t "도서관 프로그램 한 틀 표" -n "culture-files 의 도서관 프로그램 자료를 한 틀로 이은 표와 도서관·작은도서관 해마다 표. 만듦: gov-lib-data unify, 설명은 gov-lib-data data/lib_tables, data/library_panel, data/small_library 의 meta.json" >/dev/null
+          for f in /tmp/small_library/*.csv.gz; do [ -e "$f" ] || continue; gh release upload "$T" "$f" --clobber -R "$R" || echo "::warning::$(basename "$f") 올리기 실패(다음 실행에 다시)"; done
+          rm -rf /tmp/small_src
       - name: 시군구 프로필 1) KOSIS 지방지표 펴기(data/region_profile, 원본이 바뀐 때만 93MB 를 받음)
         continue-on-error: true
         timeout-minutes: 10
