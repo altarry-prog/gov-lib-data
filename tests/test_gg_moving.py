@@ -186,7 +186,7 @@ class TMoving(unittest.TestCase):
         api.hook = swap
         r = self.go(api, only=only)
         self.assertEqual(r["행정동 요일"]["상태"], "성공", r)   # 두 번 받은 것을 합치면 빠짐이 없다
-        self.assertEqual(self.meta()["표"]["행정동 요일"]["원천에 똑같이 겹친 줄"], 0)
+        self.assertEqual(self.meta()["표"]["행정동 요일"]["원천에 겹친 줄"], 0)
         api.hook = lambda res, p, n, rows: body(res, len(rows) + 1, rows[(p - 1) * n:p * n]) if p == 3 else None
         r = self.go(api, only=only, force=True)
         self.assertIn("전체 줄 수가 바뀜", r["행정동 요일"]["비고"])
@@ -198,7 +198,7 @@ class TMoving(unittest.TestCase):
         d["시군구 시간대"].append(dict(d["시군구 시간대"][0]))
         r = self.go(Api(d), only=only)
         self.assertEqual(r["시군구 시간대"]["상태"], "성공")
-        self.assertEqual(self.meta()["표"]["시군구 시간대"]["원천에 똑같이 겹친 줄"], 1)
+        self.assertEqual(self.meta()["표"]["시군구 시간대"]["원천에 겹친 줄"], 1)
         d["시군구 시간대"].append({**d["시군구 시간대"][0], "DYNMC_POPLTN_CNT": 999})
         self.assertIn("같은 칸에 다른 값", self.go(Api(d), only=only)["시군구 시간대"]["비고"])
 
@@ -232,6 +232,23 @@ class TMoving(unittest.TestCase):
         self.assertNotIn("git add data/gg_moving\n", y)
         self.assertEqual(sum(t["확인한 줄 수"] for t in CONF["표"]), 1062287)
         self.assertEqual(set(RES), set(M.SHAPE))
+
+    def test_day_with_two_sets_is_dropped(self):
+        """한 날짜에 서로 다른 값이 두 벌이면 그 날만 빼고 적는다. 까닭에 원천의 값은 적지 않는다."""
+        d, only = data(), ["부천 시간별"]
+        for x in d["부천 시간별"]:
+            if x["ETL_YMD"] == "20231205":
+                x["ETL_YMD"] = "20231206"
+        r = self.go(Api(d), only=only)
+        self.assertEqual(r["부천 시간별"]["상태"], "성공", r)
+        m = self.meta()["표"]["부천 시간별"]
+        self.assertEqual((m["값이 두 벌이라 뺀 날"], m["날 수"]), (["20231206"], 29))
+        for x in d["부천 시간별"]:
+            if x["ETL_YMD"] < "20231215" and int(x["ETL_YMD"]) % 2:
+                x["ETL_YMD"] = str(int(x["ETL_YMD"]) + 1)
+        r = self.go(Api(d), only=only, force=True)
+        self.assertIn("서로 다른 값이 두 벌씩", r["부천 시간별"]["비고"])
+        self.assertEqual(self.meta()["표"]["부천 시간별"]["날 수"], 29)   # 앞 표는 그대로
 
     def test_tables_stay_private(self):
         """유동인구를 공개 저장소에 둘지는 사용자에게 묻기로 했다(gov-ax-lab H21). 공개 쪽 meta 에는 값이 없고 표는 비공개로 옮긴다."""

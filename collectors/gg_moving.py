@@ -39,6 +39,7 @@ CAT = os.path.join(ROOT, "catalog", "gg_moving.json")
 OUT = os.path.join(ROOT, "data", "gg_moving")
 PAGE, SPLIT = 1000, 5          # 한 번에 1,000줄(원천 상한). 안 되면 같은 자리를 200줄씩 다섯 번
 WINDOW = 12                    # '최근' = 자료에 있는 마지막 열두 달
+MAX_BAD = 0.1                  # 값이 두 벌인 날이 이보다 많으면 표를 쓰지 않는다
 DAYS = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"]
 DAY_KO = dict(zip(DAYS, "월화수목금토일"))
 AGE_KO = dict(zip(["10", "15", "20", "25", "30", "35", "40", "45", "50", "55", "60", "65", "70"],
@@ -156,14 +157,18 @@ def one_pass(t, key, total, folder, get, deadline, clock, sleep, log):
     return out
 
 
-def merge(rows, seen):
-    """열쇠마다 하나. 같은 열쇠에 다른 값이면 멈춘다. → 똑같은 줄 수"""
+def merge(rows, seen, bad=None):
+    """열쇠마다 하나. 같은 열쇠에 다른 값이면 멈춘다. bad(집합)를 주면 멈추지 않고 그 날(열쇠의 첫 칸)을 적는다. → 똑같은 줄 수
+    까닭 글에는 원천의 값을 적지 않는다(_last_run.json 은 공개 쪽에 남는다)."""
     same = 0
     for k, v, name in rows:
         k = tuple(k)
         if k in seen:
             if seen[k][0] != v:
-                raise Stop(f"같은 칸에 다른 값: {'/'.join(k)} {seen[k][0][:2]} 과 {v[:2]}")
+                if bad is None:
+                    raise Stop(f"같은 칸에 다른 값: {'/'.join(k)}")
+                bad.add(k[0])
+                continue
             same += 1
         else:
             seen[k] = (v, name)
@@ -179,23 +184,30 @@ def fetch(t, key, total, work, get, deadline, clock=time.monotonic, sleep=time.s
         os.makedirs(folder, exist_ok=True)
         with open(mark, "w", encoding="utf-8") as f:
             json.dump({"전체": total, "칸": t["열쇠"] + t["값"]}, f, ensure_ascii=False)
-    seen = {}
+    seen, bad = {}, set() if t.get("값이 갈리는 날은 뺌") else None
     try:
         rows = one_pass(t, key, total, os.path.join(folder, "1"), get, deadline, clock, sleep, log)
         if len(rows) != total:
             raise Stop(f"받은 줄 {len(rows)} 과 원천 전체 {total} 이 다름")
-        merge(rows, seen)
+        merge(rows, seen, bad)
         if len(seen) < total:
             # 겹친 줄이 있으면 둘 중 하나: 원천에 똑같은 줄이 있거나, 쪽마다 순서가 흔들려 빠진 줄이 있거나. 한 번 더 받아 가린다
             before = len(seen)
             log(f"  {t['이름']}: 겹친 줄 {total - before} → 한 번 더 받아 맞대 봄")
-            merge(one_pass(t, key, total, os.path.join(folder, "2"), get, deadline, clock, sleep, log), seen)
+            merge(one_pass(t, key, total, os.path.join(folder, "2"), get, deadline, clock, sleep, log), seen, bad)
             if before != len(seen) < total:
                 raise Changed(f"쪽마다 순서가 흔들려 빠진 줄이 있음(두 번 받아 {len(seen)}/{total})")
     except Changed:
         shutil.rmtree(folder, ignore_errors=True)
         raise
-    return seen, total - len(seen)
+    same = total - len(seen)
+    if bad:   # 한 날짜에 서로 다른 값이 두 벌이면 어느 쪽이 그날인지 알 수 없다. 몇 날뿐이면 그 날들만 빼고, 많으면 자료를 못 믿는다
+        days = {k[0] for k in seen}
+        if len(bad) > MAX_BAD * len(days):
+            raise Stop(f"{len(days)}날 가운데 {len(bad)}날에 서로 다른 값이 두 벌씩 있음")
+        seen = {k: x for k, x in seen.items() if k[0] not in bad}
+    t["_뺀 날"] = sorted(bad or [])
+    return seen, same
 
 
 # ---------- 셈 ----------
@@ -501,7 +513,7 @@ def run(work, only=None, force=False, get=http, out=OUT, cat=CAT, root=ROOT, tod
             for f, text in files.items():
                 write(os.path.join(out, f), text)
             done[nm] = {"원천 이름": t["제목"], "서비스": t["res"], "원천주소": f"https://data.gg.go.kr/portal/data/service/selectServicePage.do?infId={t['inf']}",
-                        "공공데이터포털": f"https://www.data.go.kr/data/{t['pk']}/fileData.do", "이용조건": t["이용조건"], "수집일": today, "원천 줄 수": total, "원천에 똑같이 겹친 줄": same,
+                        "공공데이터포털": f"https://www.data.go.kr/data/{t['pk']}/fileData.do", "이용조건": t["이용조건"], "수집일": today, "원천 줄 수": total, "원천에 겹친 줄": same, **({"값이 두 벌이라 뺀 날": t["_뺀 날"]} if t.get("_뺀 날") else {}),
                         "파일": {f: {"줄": x.count("\n") - 1, "sha256": hashlib.sha256(x.encode("utf-8")).hexdigest()} for f, x in files.items()}, **info}
             shutil.rmtree(os.path.join(work, t["res"]), ignore_errors=True)   # 다 묶었으면 원본 쪽은 두지 않는다
             last[nm] = {"상태": "성공", "비고": f"{total:,}줄 모두 받음"}
