@@ -13,4 +13,5 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
-      - run: python3 -u collectors/_zone_try.py
+      - run: python3 -u collectors/_sgis_try.py
+        env: { SGIS_KEY: "${{ secrets.SGIS_KEY }}", SGIS_SECRET: "${{ secrets.SGIS_SECRET }}" }
