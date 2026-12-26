@@ -7,16 +7,16 @@
 | 도서관·독서 | 1164 | 1105 | 1006 | culture-files, culture-standard, gov-lib-data |
 | 출판·서점 | 231 | 228 | 210 | culture-files, gov-lib-data |
 | 공연예술 | 341 | 338 | 305 | culture-files, culture-standard, gov-lib-data |
-| 시각예술·전시 | 529 | 525 | 469 | culture-files, culture-standard, gov-lib-data |
+| 시각예술·전시 | 530 | 526 | 470 | culture-files, culture-standard, gov-lib-data |
 | 박물관 | 357 | 344 | 263 | culture-files, culture-standard, gov-lib-data |
 | 영화·영상 | 263 | 259 | 212 | culture-files, gov-lib-data |
 | 국가유산·기록 | 1162 | 1148 | 654 | culture-files, culture-standard, gov-lib-data |
-| 생활문화·축제·관광 | 2566 | 2558 | 2265 | culture-files, culture-standard, gov-lib-data |
-| 문화시설·공간 | 530 | 525 | 487 | culture-files, culture-standard, gov-lib-data |
+| 생활문화·축제·관광 | 2567 | 2559 | 2266 | culture-files, culture-standard, gov-lib-data |
+| 문화시설·공간 | 532 | 527 | 489 | culture-files, culture-standard, gov-lib-data |
 | 체육 | 1219 | 1212 | 1096 | culture-files, culture-standard, gov-lib-data |
-| 평생학습·인문 | 839 | 833 | 779 | culture-files, culture-standard, gov-lib-data |
+| 평생학습·인문 | 840 | 834 | 779 | culture-files, culture-standard, gov-lib-data |
 | 재정·정책 | 332 | 293 | 211 | culture-files, gov-lib-data |
-| 대상 인구·지역 기초 | 158 | 151 | 128 | culture-files, gov-lib-data |
+| 대상 인구·지역 기초 | 163 | 156 | 133 | culture-files, culture-standard, gov-lib-data |
 | 콘텐츠·산업 | 869 | 859 | 607 | culture-files, gov-lib-data |
 | 종교·국어 | 283 | 280 | 225 | culture-files, gov-lib-data |
 | 문화 밖·기타 | 173 | 173 | 170 | culture-files, culture-standard, gov-lib-data |
