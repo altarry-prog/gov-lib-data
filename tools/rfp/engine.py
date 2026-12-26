@@ -1,7 +1,9 @@
 """근거 묶음 엔진(지역 부분): gov-ax-lab scripts/rfp/engine.py(H20, 커밋 4b23b66)에서 지역 근거·표 그리기 함수를 그대로 옮겼다(2026-12-01, H23).
 
-고친 곳은 네 군데뿐이다: ① import(query → rfp.evidence) ④ 지역 찾기에서 '대구 수성구'처럼 앞 낱말이 시도 줄임말인 경우 ② 인구가 없는 시군구(예: 정리층에 인구 줄이 없는 곳)에서 멈추지 않고
+고친 곳: ① import(query → rfp.evidence) ④ 지역 찾기에서 '대구 수성구'처럼 앞 낱말이 시도 줄임말인 경우 ② 인구가 없는 시군구(예: 정리층에 인구 줄이 없는 곳)에서 멈추지 않고
 비슷한 시·인구 대비 칸을 비워 둠 ③ 작은도서관 실태조사(경기 12개 시)·부천 시설 목록처럼 공개 저장소에 없는 칸은 쓰지 않음.
+⑤ (2026-12-26) 이름이 바뀐 시군구(전남광주통합특별시, 인천 서해구·검단구)를 묶음 이름으로 맞춘 뒤 더하고, 순위는 묶음 시군구끼리만 매김.
+비공개로 옮긴 자료와 그 지역 줄이 없는 자료는 0 이 아니라 '값 없음'과 까닭으로 둠. 총람의 판·단위는 bundles/meta.json 에서 읽음.
 모든 숫자는 Evidence.ev() 로 만든다. 같은 입력·같은 원자료면 같은 결과.
 """
 import json
@@ -13,12 +15,14 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
+import bundle  # noqa: E402  (tools/bundle.py: 시군구 이름 맞추기·빈칸 까닭)
 from rfp import evidence as Q  # noqa: E402
 from rfp import defs, prism  # noqa: E402
 
 BUNDLE = "bundles/index.json"
-BUNDLE_KEYS = {"chongram-museum", "chongram-gallery", "chongram-arts-hall", "chongram-culture-center", "chongram-culture-house", "chongram-lvcl",
-               "chongram-literature", "kopis-venues", "indie-bookstores", "used-bookstores", "reading-rooms", "tour-festivals", "tour-culture-venues"}
+BUNDLE_META = "bundles/meta.json"
+BUNDLE_KEYS = {k for k, _ in bundle.COUNTS}    # 묶음이 시군구마다 센 자료(정리층 대신 묶음 값을 쓴다: 주소가 잘못 적힌 시설까지 자리를 찾아 셈)
+NONE = "이 지역 값 없음"
 PER_CAPITA = {"lib_10k", "books_pc", "bgt_pc", "staff_10k", "seat_1k"}
 N_SIMILAR = 12
 
@@ -30,8 +34,13 @@ class Region:
     def __init__(self, lib_data):
         self.lib_data = lib_data
         self.b = json.loads(Q.read_text(lib_data, BUNDLE))
+        try:
+            self.info = json.loads(Q.read_text(lib_data, BUNDLE_META))
+        except OSError:                    # 옛 묶음(12-26 앞): 단위·판을 모르므로 금액은 싣지 않는다
+            self.info = {"총람": {"금액 빈칸 까닭": bundle.UNIT_WHY}, "자료": {}}
         self.U = Q.Unified(lib_data)
         self.by = {(r["시도"], r["시군구"]): r for r in self.b}
+        self.std = {}                      # 표준데이터 개수(rfp_pack 이 채움): {자료id: {"값", "까닭", "겹침", "meta"}}
         self.urows = {}
         for r in self.U.rows:
             self.urows.setdefault((r["시도"], r["시군구"], r["자료id"], r["항목"]), []).append(r)
@@ -98,46 +107,83 @@ def _rank(vals, me):
 
 
 def metric_values(R, key, src):
-    """모든 시군구의 값 {(시도,시군구): 값}. src 가 '묶음'이면 bundles 열, 아니면 (자료id, 항목)."""
-    out = {}
+    """묶음 시군구의 값. {"값": {곳: 값}, "까닭": 곳 → 빈 까닭, "줄": {곳: 겹친 값들}, "출처": 'bundle'|'std'|'unified', "더함": {곳: 이름이 다른 줄 값들}}.
+    순위·중앙값이 이 값으로만 나오므로 묶음에 없는 이름(옛·새 구 이름, 도로명 등)은 넣지 않는다."""
     if src == "묶음":
-        for r in R.b:
-            v = _num(r.get(key))
-            if v is not None:
-                out[(r["시도"], r["시군구"])] = v
-        return out, {}
+        why = lambda k: bundle.why_empty(k, key, R.info)
+        blocked = key in bundle.MONEY + ("bgt_pc",) and (R.info.get("총람") or {}).get("금액 빈칸 까닭")
+        out = {} if blocked else {k: _num(r.get(key)) for k, r in R.by.items() if _num(r.get(key)) is not None}
+        return {"값": out, "까닭": why, "줄": {}, "더함": {}, "출처": "bundle"}
     did, item = key
-    dup, agg = {}, {}
+    if did in BUNDLE_KEYS:
+        out = {k: _num(r.get(did)) for k, r in R.by.items() if _num(r.get(did)) is not None}
+        d = (R.info.get("자료") or {}).get(did) or {}
+        if d.get("상태") != "있음":
+            out = {}
+        return {"값": out, "까닭": lambda k: bundle.why_empty(k, did, R.info) or "공개 저장소에 이 자료가 없음", "줄": {}, "더함": {}, "출처": "bundle"}
+    if did in R.std:
+        d = R.std[did]
+        from rfp import standard
+        return {"값": dict(d["값"]), "까닭": lambda k: d["까닭"].get(k) or standard.ONLY_LISTED, "줄": {}, "더함": {}, "출처": "std"}
+    whole, gu, dup, split, seen = {}, {}, {}, False, False
     for (s, g, d, it), rows in R.urows.items():
         if d != did or (item is not None and it != item):
             continue
         vs = [v for v in (_num(r["값"]) for r in rows) if v is not None]
         if not vs:
             continue
-        if " " in g:                       # 일반구 줄: 시 줄이 없을 때만 시로 합친다
-            agg[(s, g.split()[0])] = agg.get((s, g.split()[0]), 0) + max(vs)
+        seen = True
+        k = bundle.place(s, g, R.by)
+        if k is None:
+            split = split or bundle.is_split(s, g, R.by)
             continue
-        prev = out.get((s, g))
-        allv = ([prev] if prev is not None else []) + vs
-        if len(allv) > 1:
-            dup[(s, g)] = allv
-        out[(s, g)] = max(allv)
-    for k, v in agg.items():
-        out.setdefault(k, v)
-    if did in BUNDLE_KEYS:                 # 정리층에 줄이 없는 시군구는 묶음 값(묶음은 없는 곳을 0으로 셈)
-        for r in R.b:
-            k = (r["시도"], r["시군구"])
-            if k not in out and _num(r.get(did)) is not None:
-                out[k] = _num(r[did])
-                dup.setdefault("_묶음", set()).add(k)
-    return out, dup
+        if len(vs) > 1:
+            dup[k] = vs
+        if " " in g:                       # 일반구 줄: 시 줄이 없을 때만 시로 합친다
+            gu.setdefault(k, {})[(s, g)] = max(vs)
+        else:                              # 이름이 다른 줄(광주광역시 북구 + 전남광주통합특별시 북구, 서해구 + 검단구)은 더한다
+            whole.setdefault(k, {})[(s, g)] = max(vs)
+    out = {k: sum(v.values()) for k, v in gu.items()}
+    out.update({k: sum(v.values()) for k, v in whole.items()})
+    more = {k: sorted(v.values(), reverse=True) for k, v in whole.items() if len(v) > 1}
+    if split:
+        for k in bundle.SPLIT_OLD:
+            out.pop(k, None)
+    m = bundle.meta(did)
+
+    def why(k):
+        if not seen:
+            return bundle.MOVED_WHY if m and bundle.moved(did, m) else "공개 정리층에 이 자료가 없음"
+        if split and k in bundle.SPLIT_OLD:
+            return bundle.SPLIT_WHY
+        return "이 자료에 이 지역 줄이 없음(지자체가 올린 것만 실려 0이라고 볼 수 없음)" if did != "population" else "원천 수집 확인 필요"
+    return {"값": out, "까닭": why, "줄": dup, "더함": more, "출처": "unified"}
+
+
+def metric_source(E, R, kind, src, did, commit):
+    """지표 값의 출처 번호표. 묶음이 센 자료와 표준데이터는 자료마다 따로 적는다(기준일이 서로 다르므로)."""
+    if kind == "unified":
+        return "정리층"
+    if src == "묶음":
+        return "묶음"
+    if kind == "std":
+        m = R.std[did]["meta"]
+        sid = "도서관표준" if did == "lbrry" else "표준:" + did
+        if sid not in E.sources:
+            E.source(sid, "culture-standard", f"data/{did}/latest.csv.gz", f"공공데이터포털 {m.get('자료') or did} {m.get('원천', '')}", f"수집 {m.get('수집일', '')}", m.get("이용조건", ""), commit)
+        return sid
+    d = R.info["자료"][did]
+    sid = "묶음:" + did
+    if sid not in E.sources:
+        E.source(sid, "gov-lib-data", BUNDLE, f"{d['이름']} {d['원천']}", (f"{d['기준']} · " if d.get("기준") else "") + f"수집 {d['수집일']}", d["이용조건"], commit)
+    return sid
 
 
 def region_evidence(E, R, sido, sgg, field, ld_commit):
     """지역 근거 지표. 지표마다 값·전국 순위·시도 순위·전국/시도/비슷한 시 중앙값·인구 대비·원천 확인 필요 여부."""
     bm = R.by[(sido, sgg)]
-    E.source("묶음", "gov-lib-data", BUNDLE, "문화기반시설총람 공공도서관(한국문화정보원, 2024 발간·2023 기준) https://www.data.go.kr/data/15125097/openapi.do + 주민등록 인구",
-             "총람 2023 기준 · 인구는 묶음 만든 날 정리층 값", "공공데이터포털 이용허락범위(출처 표시)", ld_commit)
+    E.source("묶음", "gov-lib-data", BUNDLE, f"문화기반시설총람 공공도서관(한국문화정보원, {bundle.lib_basis(R.info)}) {bundle.LIB_URL} + 주민등록 인구",
+             f"총람 {(R.info.get('총람') or {}).get('기준연도') or '기준연도 미확인,'} 기준 · 인구는 묶음 만든 날 정리층 값", "공공데이터포털 이용허락범위(출처 표시)", ld_commit)
     E.source("정리층", "gov-lib-data", Q.UNIFIED, "줄마다 원천 칸(공공데이터포털·문화데이터광장·KOPIS 등)", "줄마다 기준일·수집일 칸", "줄마다 이용조건 칸", ld_commit)
     sim = R.similar(sido, sgg)
     simkeys = [(r["시도"], r["시군구"]) for r in sim]
@@ -152,22 +198,27 @@ def region_evidence(E, R, sido, sgg, field, ld_commit):
     defs_all += [("POP",) + m for m in defs.POP_METRICS] + [("CULTURE",) + m for m in defs.CULTURE_METRICS]
     pop_all = {(r["시도"], r["시군구"]): r["pop"] for r in R.b if r.get("pop")}
     for grp, key, name, unit, src, col, memo in defs_all:
-        vals, dup = metric_values(R, col, src)
+        D = metric_values(R, col, src)
+        vals, dup = D["값"], D["줄"]
         me = vals.get((sido, sgg))
         if me is None:
-            M[key] = {"grp": grp, "이름": name, "단위": unit, "값": None, "메모": "이 지역 값 없음(원천 확인 필요)"}
+            why = D["까닭"]((sido, sgg)) or "원천 확인 필요"
+            M[key] = {"grp": grp, "이름": name, "단위": unit, "값": None, "메모": f"{NONE} — {why}"}
             continue
-        from_bundle = (sido, sgg) in dup.get("_묶음", set())
-        sid = "묶음" if src == "묶음" or from_bundle else "정리층"
-        cond = f"시도={sido}, 시군구={sgg}, " + (f"열={col}" if src == "묶음" else (f"열={col[0]}(정리층에 줄 없음)" if from_bundle else f"자료id={col[0]}" + (f", 항목={col[1]}" if col[1] else "")))
+        did = col if src == "묶음" else col[0]
+        sid = metric_source(E, R, D["출처"], src, did, ld_commit)
+        cond = f"시도={sido}, 시군구={sgg}, " + (f"열={did}" if D["출처"] == "bundle" else f"자료id={did}" + (f", 항목={col[1]}" if col[1] else ""))
         m = {"grp": grp, "이름": name, "단위": unit, "메모": memo}
-        calc = "원천 값" + (f"(같은 시군구 {len(dup[(sido, sgg)])}줄 중 큰 값)" if (sido, sgg) in dup else "")
+        twice = R.std[did]["겹침"].get((sido, sgg), 0) if D["출처"] == "std" else 0
+        more = D["더함"].get((sido, sgg))
+        calc = "원천 값" + (f"(같은 시군구 {len(dup[(sido, sgg)])}줄 중 큰 값)" if (sido, sgg) in dup else "") \
+            + (f"(두 번 올린 {twice}줄은 한 번만 셈)" if twice else "") + (f"(이름이 다른 {len(more)}줄을 더함: {' + '.join(Q.fmt(v) for v in more)})" if more else "")
         shown = me
         if isinstance(me, float) and not me.is_integer():
             shown, calc = round(me, 2), calc + ", 소수 둘째 반올림(순위는 원래 값으로)"
         m["값"] = E.ev(shown, sid, cond, calc)
         r_, n_ = _rank(list(vals.values()), me)
-        m["전국"] = E.ev(f"{r_}/{n_}", sid, f"{col if src == '묶음' else col[0]} 값 있는 시군구 {n_}곳", "큰 값이 1위")
+        m["전국"] = E.ev(f"{r_}/{n_}", sid, f"{did} 값 있는 시군구 {n_}곳", "큰 값이 1위")
         sv = {k: v for k, v in vals.items() if k[0] == sido}
         r_, n_ = _rank(list(sv.values()), me)
         m["시도"] = E.ev(f"{r_}/{n_}", sid, f"{sido} 안 시군구 {n_}곳", "큰 값이 1위")
@@ -183,12 +234,12 @@ def region_evidence(E, R, sido, sgg, field, ld_commit):
             r_, n_ = _rank(list(pc.values()), pc[(sido, sgg)])
             m["10만당전국"] = E.ev(f"{r_}/{n_}", sid, f"인구 있는 시군구 {n_}곳의 10만 명당 값", "큰 값이 1위")
         if grp == "POP" and key != "pop":
-            tot = R.unified(sido, sgg, "population", "총인구")
+            tot = metric_values(R, ("population", "총인구"), "정리층")["값"].get((sido, sgg))
             if tot:
-                m["비중"] = E.ev(round(me / _num(tot[0]["값"]) * 100, 1), "정리층", f"{name} ÷ 총인구 × 100", "소수 첫째(%)")
+                m["비중"] = E.ev(round(me / tot * 100, 1), "정리층", f"{name} ÷ 총인구 × 100", "소수 첫째(%)")
         flag = _flag(me, m.get("비슷중앙"), vals)
-        if from_bundle:
-            flag = (flag + " · " if flag else "") + "정리층에 이 지역 줄이 없어 묶음 값을 씀(묶음은 없는 곳을 영으로 셈)"
+        if more and grp != "POP":
+            flag = (flag + " · " if flag else "") + "옛 이름과 새 이름으로 나뉜 줄을 더한 값이라 같은 것이 두 번 들었을 수 있음"
         if (sido, sgg) in dup:
             flag = (flag + " · " if flag else "") + f"같은 시군구에 {len(dup[(sido, sgg)])}줄({', '.join(Q.fmt(v) for v in dup[(sido, sgg)])}) — 큰 값을 씀"
         if flag:

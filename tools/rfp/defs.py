@@ -182,23 +182,24 @@ REQUIRED = {
 
 # ---------- 지역 근거 지표 ----------
 # (키, 이름, 단위, 자료, 항목/열, 원천 확인 메모)
-# 자료 "묶음" = gov-lib-data bundles/index.json(문화기반시설총람 공공도서관 2023 기준 + 주민등록 인구),
-# 자료 "정리층" = gov-lib-data data/unified/by_sigungu.csv 의 자료id.
+# 자료 "묶음" = gov-lib-data bundles/index.json(문화기반시설총람 공공도서관 + 주민등록 인구 + 시설·행사 개수. 판·단위·빈칸 까닭은 bundles/meta.json),
+# 자료 "정리층" = gov-lib-data data/unified/by_sigungu.csv 의 자료id. 묶음이 이미 센 자료면 묶음 값을 쓴다(engine.metric_values).
+# 2026-12-26: 총람 도서관 값은 국가도서관통계와 관마다 맞대어 뜻·단위를 확인했다(tools/bundle.py LIB_SUM 위 설명). 금액은 묶음에서 늘 '원'이다.
 LIB_METRICS = [
     ("lib_cnt", "공공도서관 수", "곳", "묶음", "lib_cnt", ""),
     ("clctnBkDataCnt", "인쇄 도서 장서", "권", "묶음", "clctnBkDataCnt", ""),
-    ("bgtAmt", "도서관 예산", "총람 단위(천원으로 보임)", "묶음", "bgtAmt", "단위 미확인: 원문 총람과 대조"),
-    ("operBgtDataPhct", "자료구입비", "총람 단위(천원으로 보임)", "묶음", "operBgtDataPhct", "단위 미확인: 원문 총람과 대조"),
-    ("lbrjCnnmCnt", "사서직 현원", "명", "묶음", "lbrjCnnmCnt", ""),
-    ("empCnnmCnt", "직원 현원", "명", "묶음", "empCnnmCnt", ""),
-    ("fcltLbceCnt", "열람석", "석", "묶음", "fcltLbceCnt", ""),
-    ("fcar", "시설 면적", "총람 단위(㎡로 보임)", "묶음", "fcar", "단위 미확인"),
-    ("ctmrCnt", "이용자 수", "명(정의 미확인)", "묶음", "ctmrCnt", "정의 미확인: 대출자·방문자 중 무엇인지"),
-    ("utlzBkCnt", "이용 도서 수", "권(정의 미확인)", "묶음", "utlzBkCnt", "정의 미확인"),
+    ("bgtAmt", "도서관 결산액", "원", "묶음", "bgtAmt", "그해 쓴 돈(인건비+자료구입비+운영비). 예산액이 아님"),
+    ("operBgtDataPhct", "자료구입비", "원", "묶음", "operBgtDataPhct", "결산"),
+    ("lbrjCnnmCnt", "사서직 현원", "명", "묶음", "lbrjCnnmCnt", "정규직"),
+    ("empCnnmCnt", "직원 현원", "명", "묶음", "empCnnmCnt", "정규직(비정규직은 빠짐)"),
+    ("fcltLbceCnt", "열람석", "석", "묶음", "fcltLbceCnt", "총 좌석수"),
+    ("fcar", "시설 면적", "㎡", "묶음", "fcar", "건물 연면적"),
+    ("ctmrCnt", "도서관 방문자 수", "명", "묶음", "ctmrCnt", "한 해 방문자(대출자 수가 아님)"),
+    ("utlzBkCnt", "인쇄자료 대출 권수", "권", "묶음", "utlzBkCnt", "한 해. 전자자료는 빠짐"),
     ("lib_10k", "인구 1만 명당 공공도서관", "곳", "묶음", "lib_10k", ""),
     ("books_pc", "1인당 장서", "권", "묶음", "books_pc", ""),
-    ("bgt_pc", "1인당 도서관 예산", "총람 단위/명", "묶음", "bgt_pc", "단위 미확인"),
-    ("staff_10k", "인구 1만 명당 사서직", "명", "묶음", "staff_10k", ""),
+    ("bgt_pc", "1인당 도서관 결산액", "원", "묶음", "bgt_pc", ""),
+    ("staff_10k", "인구 1만 명당 사서직", "명", "묶음", "staff_10k", "정규직"),
     ("seat_1k", "인구 1천 명당 열람석", "석", "묶음", "seat_1k", ""),
 ]
 POP_METRICS = [
@@ -215,12 +216,14 @@ CULTURE_METRICS = [
     ("artshall", "문예회관(총람)", "곳", "정리층", ("chongram-arts-hall", None), ""),
     ("lvcl", "생활문화센터(총람)", "곳", "정리층", ("chongram-lvcl", None), ""),
     ("kopis", "공연시설(KOPIS)", "곳", "정리층", ("kopis-venues", None), ""),
+    ("perfhall", "공연장(지자체 인허가)", "곳", "정리층", ("license-performance-hall", None), "공연장업 인허가를 받은 영업 중 업소. KOPIS 공연시설과 정의가 다름"),
     ("festival", "문화축제(표준데이터)", "건", "정리층", ("festival", None), "표준데이터는 지자체 등록분만: 누락 가능"),
     ("tourfest", "축제·공연행사(TourAPI)", "건", "정리층", ("tour-festivals", None), "수집 시점 진행·예정 행사만"),
     ("lecture", "평생학습 강좌(표준데이터)", "건", "정리층", ("lifelong-lecture", None), "수집 시점 등록 강좌만"),
     ("perf", "공연·행사(표준데이터)", "건", "정리층", ("performance-event", None), "수집 시점 등록분만"),
     ("indie", "독립서점", "곳", "정리층", ("indie-bookstores", None), ""),
     ("kidsbook", "아동서점", "곳", "정리층", ("kcisa-664", None), ""),
+    ("bookstore", "서점(상가정보)", "곳", "정리층", ("store_reading", "서점 수"), "상가업소로 올라 있는 서점 수. 독립·아동서점만 센 것이 아님"),
 ]
 
 # 장마다 어떤 지표 묶음을 붙이나(분야가 도서관이면 도서관 지표를 함께)
@@ -242,7 +245,7 @@ LIB_GROUPS = {
 # 과제명 주제 낱말에 이 열쇠가 있으면 장별 과업·근거 지표·필요 자료를 바꾸거나 더한다.
 TOPICS = {
     "작은도서관": {
-        "여건 지표": ["pop", "pop0", "pop10", "pop70", "lib_cnt", "lib_10k", "lbrry", "kidsbook", "indie"],
+        "여건 지표": ["pop", "pop0", "pop10", "pop70", "lib_cnt", "lib_10k", "lbrry", "kidsbook", "indie", "bookstore"],
         "배경 묶음": ["LIB"],          # 배경 '아래쪽 지표'는 도서관 지표만
         "과업": {
             "여건": ["작은도서관 공립·사립 현황(관별 개관 시간·인력·장서·대출)", "구별·생활권별 분포와 대상 인구(0~9세·70세 이상)"],

@@ -49,7 +49,7 @@ SECTION_TASKS = {
 # 장마다 붙이는 근거 지표 키
 SECTION_EVIDENCE = {
     "여건": ["pop", "pop0", "pop10", "pop60", "pop70", "lib_cnt", "clctnBkDataCnt", "lib_10k", "books_pc", "lbrry",
-             "museum", "gallery", "artshall", "lvcl", "kopis", "festival", "tourfest", "lecture", "perf", "indie", "kidsbook"],
+             "museum", "gallery", "artshall", "lvcl", "kopis", "perfhall", "festival", "tourfest", "lecture", "perf", "indie", "kidsbook", "bookstore"],
     "수요": ["pop0", "pop10", "pop60", "pop70", "ctmrCnt", "utlzBkCnt"],
     "시설": ["lib_cnt", "fcltLbceCnt", "fcar", "lib_10k", "seat_1k"],
     "운영": ["lbrjCnnmCnt", "empCnnmCnt", "staff_10k"],

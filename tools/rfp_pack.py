@@ -28,7 +28,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
-from rfp import defs, engine, frame, prism  # noqa: E402
+from rfp import defs, engine, frame, prism, standard  # noqa: E402
 from rfp import evidence as Q  # noqa: E402
 import bundle  # noqa: E402  (tools/bundle.py: 시도·시군구 이름 맞추기 규칙을 같이 쓴다)
 
@@ -61,9 +61,10 @@ def norm_lib(ctprvn, signgu, addr=""):
     return sido, sgg, gu
 
 
-def load_std(std_dir):
-    """표준데이터를 (시도, 시군구) 별 목록으로. 전화·좌표는 원천에서 이미 빠졌고, 주소는 구를 읽는 데만 쓰고 내보내지 않는다.
-    culture-standard 를 못 받았으면 빈 목록(시설·법정 칸이 '자료 없음'으로 나오고 나머지는 그대로 만든다)."""
+def load_std(std_dir, keys=None):
+    """표준데이터를 (시도, 시군구) 별 목록으로. 전화·좌표는 원천에서 이미 빠졌고, 주소는 구를 읽고 같은 도서관을 가리는 데만 쓰고 내보내지 않는다.
+    keys(묶음 시군구)를 주면 주소가 잘못 적힌 줄은 올린 기관으로 자리를 찾고, 인천 제물포구·영종구 줄은 같은 주소의 옛 중구·동구 줄로 자리를 찾는다.
+    같은 도서관을 두 번 올린 줄은 한 줄로 합친다(2026-12-26). culture-standard 를 못 받았으면 빈 목록(시설·법정 칸이 '자료 없음'으로 나오고 나머지는 그대로 만든다)."""
     if not std_dir or not os.path.exists(os.path.join(std_dir, STD_REL)):
         print(f"주의: {std_dir}/{STD_REL} 없음 — 시설·법정 기준 칸은 '자료 없음'", file=sys.stderr)
         return {}, {"수집일": "", "원천": "", "이용조건": ""}
@@ -73,13 +74,36 @@ def load_std(std_dir):
     out = {}
     for r in rows:
         sido, sgg, gu = norm_lib(r["CTPRVN_NM"], r["SIGNGU_NM"], r["RDNMADR"])
+        if keys and (sido, sgg) not in keys and (sido, sgg) not in bundle.SPLIT:
+            sido, sgg = bundle.place(sido, sgg, keys) or standard.owner(r, keys) or (sido, sgg)
         out.setdefault((sido, sgg), []).append({
             "이름": r["LBRRY_NM"].strip(), "구분": r["LBRRY_SE"].strip(), "구": gu,
             "좌석": _n0(r["SEAT_CO"]), "도서": _n0(r["BOOK_CO"]), "비도서": _n0(r["NONE_BOOK_CO"]), "연속간행물": _n0(r["PBLICTN_CO"]),
-            "면적": _n0(r["BULD_AR"]), "기준일": r["REFERENCE_DATE"], "원천시도": r["CTPRVN_NM"]})
+            "면적": _n0(r["BULD_AR"]), "기준일": r["REFERENCE_DATE"], "원천시도": r["CTPRVN_NM"], "_길": standard.road(r["RDNMADR"]), "_주소": r["RDNMADR"].split()[:2]})
+    if keys:
+        old = {d["_길"]: k for k in bundle.SPLIT_OLD if k in keys for d in out.get(k, []) if d["_길"]}
+        for new in sorted(bundle.SPLIT - set(keys)):
+            left = []
+            for d in out.pop(new, []):
+                a = bundle.norm(*d["_주소"]) if len(d["_주소"]) == 2 else None
+                k = a if a in bundle.SPLIT_OLD else old.get(d["_길"])
+                (out.setdefault(k, []) if k else left).append(d)
+            if left:
+                out[new] = left
     for k in out:
+        out[k], n = standard.merge_libraries(out[k])
+        for d in out[k]:
+            d.pop("_길"), d.pop("_주소")
+        if n:
+            meta.setdefault("겹침", {})[k] = n
         out[k].sort(key=lambda d: (d["구"], d["구분"], d["이름"]))
     return out, meta
+
+
+def std_library_counts(std, meta, keys):
+    """도서관 수(표준데이터). 옛 중구·동구로 나누지 못한 제물포구·영종구 줄이 남으면 두 구는 비운다."""
+    why = {k: bundle.SPLIT_WHY for k in bundle.SPLIT_OLD if k in keys} if any(k in std for k in bundle.SPLIT - set(keys)) else {}
+    return {"값": {k: len(v) for k, v in std.items() if k in keys and k not in why}, "까닭": why, "겹침": meta.get("겹침", {}), "meta": meta}
 
 
 def _n0(x):
@@ -98,14 +122,17 @@ def weak_variants(M):
     return out
 
 
-def facility(E, sido, sgg, libs, std_meta, M):
+def facility(E, sido, sgg, libs, std_meta, M, split_left=False):
     """시설 확인: 도서관 목록(이름·구분·구·좌석·장서·면적), 종류별 합, 구별 공급과 인구 대비, 구 순위."""
     if not libs:
-        return {"상태": "자료 없음", "사유": f"전국도서관표준데이터에 {sido} {sgg} 줄이 없음(지자체 등록분만 실림)"}
+        return {"상태": "자료 없음", "사유": f"전국도서관표준데이터에 {sido} {sgg} 줄이 없음(지자체 등록분만 실림)" if not split_left else bundle.SPLIT_WHY}
     refs = sorted({d["기준일"] for d in libs if d["기준일"]})
     note = ""
     if any(d["원천시도"] == "전남광주통합특별시" for d in libs):
         note = " · 원천 시도 표기 '전남광주통합특별시'를 묶음 이름으로 맞춤"
+    twice = (std_meta.get("겹침") or {}).get((sido, sgg), 0)
+    if twice:
+        note += f" · 같은 도서관을 두 번 올린 {twice}줄은 한 줄로 합침"
     E.source("도서관표준", "culture-standard", STD_REL, f"공공데이터포털 전국도서관표준데이터 {std_meta['원천']}",
              f"수집 {std_meta['수집일']} · 데이터 기준일 {refs[0] if refs else '미확인'}~{refs[-1] if refs else ''}{note}", std_meta["이용조건"])
     F = {"상태": "있음", "목록": []}
@@ -162,14 +189,14 @@ def facility(E, sido, sgg, libs, std_meta, M):
     return F
 
 
-def legal(E, sido, sgg, libs, sido_pub, sido_pop, M, law):
+def legal(E, sido, sgg, libs, sido_pub, sido_pop, M, law, lib_year="기준연도 미확인"):
     """도서관법 시행령 별표 2(공공도서관 등록요건)와 표준데이터 대조: 시설 면적·자료·법정 최소 사서."""
     L = law["도서관법 시행령 별표 2"]
     E.source("법령", "gov-lib-data", "tools/rfp/law.json", f"국가법령정보센터 도서관법 시행령 [별표 2] {L['원문']}", f"개정 {L['개정']} · 원문 확인 {L['원문 확인']}", "법령(저작권 보호 대상 아님)")
     out = {"기준": {"이름": f"도서관법 시행령 [별표 2] {L['이름']}", "개정": L["개정"], "원문": L["원문"], "확인할 것": L["확인할 것"], "특례": L["특례"]}}
     if not libs:
         out["상태"] = "자료 없음"
-        out["사유"] = "전국도서관표준데이터에 이 지역 도서관 줄이 없어 대조할 수 없음"
+        out["사유"] = "전국도서관표준데이터에서 이 지역 도서관 줄을 가려낼 수 없어 대조할 수 없음"
         return out
     out["상태"] = "있음"
     a_pub, a_small = L["시설_㎡"]["국공립 공공도서관"], L["시설_㎡"]["작은도서관"]
@@ -178,7 +205,7 @@ def legal(E, sido, sgg, libs, sido_pub, sido_pop, M, law):
     out["작은자료기준"] = list(E.ev(L["자료_점"]["작은도서관"], "법령", "자료: 작은도서관", "점 이상"))
     if sido_pop and sido_pub:
         per = round(sido_pop / sido_pub)
-        out["공공도서관당인구"] = list(E.ev(per, "법령", f"{sido} 인구(묶음 pop 합 {engine._fmt(sido_pop)}) ÷ {sido} 표준데이터 공공도서관 {sido_pub}곳",
+        out["공공도서관당인구"] = list(E.ev(per, "법령", f"{sido} 인구(주민등록 시군구 합 {engine._fmt(sido_pop)}) ÷ {sido} 표준데이터 공공도서관 {sido_pub}곳",
                                       "반올림 — 정의는 원문 비고 대조 필요"))
         thr = next(b["점"] for b in L["자료_점"]["국공립 공공도서관"] if b["공공도서관당 인구 미만"] is None or per < b["공공도서관당 인구 미만"])
         out["자료기준"] = list(E.ev(thr, "법령", f"자료: 국공립, 공공도서관당 인구 {engine._fmt(per)}명 구간", "점 이상"))
@@ -218,7 +245,7 @@ def legal(E, sido, sgg, libs, sido_pub, sido_pop, M, law):
         sv = M.get("lbrjCnnmCnt", {}).get("값")
         if sv and sv[0] is not None:
             out["공공"]["사서현원"] = list(sv)
-            out["공공"]["사서메모"] = "총람 사서직 현원(2023 기준)과 표준데이터(최근) 도서관 목록의 시점이 달라 참고로만 견줌"
+            out["공공"]["사서메모"] = f"총람 사서직 현원({lib_year} 기준)과 표준데이터(최근) 도서관 목록의 시점이 달라 참고로만 견줌"
     out["작은"] = {"수": list(E.ev(len(smalls), "도서관표준", f"{sgg}, LBRRY_SE=작은도서관", "행 수")),
                  "면적미달": list(E.ev(cnt(smalls, "면적", "미달"), "법령", f"작은도서관 BULD_AR < {a_small}㎡", "곳 수")),
                  "자료미달": list(E.ev(cnt(smalls, "자료", "미달"), "법령", f"작은도서관 자료합 < {L['자료_점']['작은도서관']}점", "곳 수")),
@@ -242,10 +269,15 @@ def gaps(sido, sgg, M, F, LG):
     """이 지역에서 비는 칸(사람이 읽는 문장)."""
     g = []
     if not M["_pop"][0]:
-        g.append("주민등록 인구가 정리층에 없음 → 인구 대비 지표·비슷한 시 비교·연령 인구를 셈하지 못함(원천 수집 확인 필요)")
-    miss = [m["이름"] for k, m in M.items() if not k.startswith("_") and isinstance(m, dict) and m.get("값") is None]
-    if miss:
-        g.append("이 지역 값이 없는 지표: " + ", ".join(miss))
+        why = bundle.SPLIT_WHY if (sido, sgg) in bundle.SPLIT_OLD else "원천 수집 확인 필요"
+        g.append(f"주민등록 인구가 정리층에 없음 → 인구 대비 지표·비슷한 시 비교·연령 인구를 셈하지 못함({why})")
+    empty = [m for k, m in M.items() if not k.startswith("_") and isinstance(m, dict) and m.get("값") is None]
+    if empty:
+        g.append("이 지역 값이 없는 지표: " + ", ".join(m["이름"] for m in empty))
+        whys = {}
+        for m in empty:
+            whys.setdefault(m["메모"].removeprefix(engine.NONE + " — "), []).append(m["이름"])
+        g += [f"값이 없는 까닭({', '.join(ns)}): {w}" for w, ns in whys.items()]
     flags = [m["이름"] for k, m in M.items() if not k.startswith("_") and isinstance(m, dict) and m.get("확인")]
     if flags:
         g.append("원천 확인이 필요한 값: " + ", ".join(flags))
@@ -273,8 +305,10 @@ def region_pack(R, sido, sgg, std, std_meta, sido_pub, sido_pop, law):
             m["줄"] = engine.metric_row(m)
     X = {"M": M, "E": E}
     libs = std.get((sido, sgg), [])
-    F = facility(E, sido, sgg, libs, std_meta, M)
-    LG = legal(E, sido, sgg, libs, sido_pub.get(sido, 0), sido_pop.get(sido), M, law)
+    if (sido, sgg) in R.std.get("lbrry", {}).get("까닭", {}):     # 새 구 이름 줄을 옛 구로 나누지 못한 곳: 남은 줄만으로는 모자라 목록도 내지 않는다
+        libs = []
+    F = facility(E, sido, sgg, libs, std_meta, M, split_left=(sido, sgg) in R.std.get("lbrry", {}).get("까닭", {}))
+    LG = legal(E, sido, sgg, libs, sido_pub.get(sido, 0), sido_pop.get(sido), M, law, (R.info.get("총람") or {}).get("기준연도") or "기준연도 미확인")
     gu_md = engine.gu_table(X) if M.get("_gu") else []
     pack = {
         "버전": VERSION, "시도": sido, "시군구": sgg, "종류": sgg[-1],
@@ -342,18 +376,23 @@ def write_json(path, obj):
 
 def build(lib_data, std_dir, out, only=None):
     R = engine.Region(lib_data)
-    std, std_meta = load_std(std_dir)
+    std, std_meta = load_std(std_dir, set(R.by))
+    if std:
+        R.std = dict(standard.counts(std_dir, R.by), lbrry=std_library_counts(std, std_meta, R.by))
     law = frame.load_json("law.json")
+    # 시도 합: 시군구로 나눌 수 없는 줄(인천 제물포구·영종구)도 시도 합에는 넣는다. 묶음 시군구에 있는 시도만
+    sidos = {s for s, _ in R.by}
     sido_pub, sido_pop = {}, {}
     for (s, g), libs in std.items():
-        if (s, g) in R.by:
+        if s in sidos:
             sido_pub[s] = sido_pub.get(s, 0) + sum(d["구분"] == "공공도서관" for d in libs)
-    for r in R.b:
-        if r.get("pop"):
-            sido_pop[r["시도"]] = sido_pop.get(r["시도"], 0) + r["pop"]
-    for r in R.b:                           # 인구 줄이 빠진 시군구가 있는 시도는 합을 쓰지 않는다
-        if not r.get("pop"):
-            sido_pop[r["시도"]] = None
+    for (s, g, did, item), rs in R.urows.items():
+        k = bundle.norm(s, g)
+        if did == "population" and item == "총인구" and " " not in g and k[0] in sidos:
+            sido_pop[k[0]] = sido_pop.get(k[0], 0) + engine._num(rs[0]["값"])
+    for k, r in R.by.items():               # 인구 줄이 빠진 시군구가 있는 시도는 합을 쓰지 않는다(시군구로 나눌 수 없을 뿐인 곳은 시도 합에 들어 있음)
+        if not r.get("pop") and k not in bundle.SPLIT_OLD:
+            sido_pop[k[0]] = None
     rows = prism.load(lib_data)
     pm = json.loads(Q.read_text(lib_data, prism.PRISM_META))
     write_json(os.path.join(out, "rules.json"), rules())
