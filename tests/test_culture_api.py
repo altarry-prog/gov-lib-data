@@ -279,6 +279,9 @@ class TScrubGz(unittest.TestCase):
 
 
 class DropBareLaLo(unittest.TestCase):
+    def test_geometry_text_is_coordinate(self):
+        self.assertEqual([ca.keep_col(c) for c in ("GEOM", "the_geom", "WKT", "geometry", "geometry_type", "종류")], [False] * 4 + [True] * 2)
+
     def test_bare_la_lo_are_coordinates(self):
         # 2026-12-02 점검: 세종 보물 현황(15098414)·교육시설(15098473)에 좌표 칸 'la'·'lo' 가 남았음
         import culture_api as ca
