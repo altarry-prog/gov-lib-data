@@ -94,7 +94,7 @@ jobs:
           else echo "KOSIS 원본이 그대로라 받지 않음"; fi
       - name: 읍면동 프로필(도서관까지 거리·사는 사람·닮은 동, data/dong_profile, 정의 catalog/dong_profile.json)
         continue-on-error: true
-        timeout-minutes: 10
+        timeout-minutes: 15
         env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}" }
         run: |   # 행정동 경계(35MB)는 /tmp 에만 받는다. 못 받았거나 정의의 sha256 과 다르면 앞선 표를 그대로 둔다
           # 도서관 자리(data/library_points, 비공개)도 저장소 밖(/tmp)에만 되돌린다. 한 번이라도 모은 뒤에 못 되돌린 날은 앞선 표를 그대로 둔다
@@ -105,6 +105,7 @@ jobs:
           fi
           U=$(python3 -c "import json; print(json.load(open('catalog/dong_profile.json', encoding='utf-8'))['경계']['주소'])")
           curl -sSfL --retry 4 --retry-delay 10 --max-time 180 -o /tmp/dong.geojson "$U" || echo "::warning::행정동 경계를 못 받음"
+          timeout 420 python3 -u collectors/school_zones.py --geo /tmp/dong.geojson --standard ../culture-standard --files ../culture-files --points /tmp/points/data/library_points || echo "::warning::통학구역 표 실패(앞선 표를 그대로 둠)"   # 초등학교 통학구역과 도서관(data/school_zones, 정의 catalog/school_zones.json, 2026-12-26). 원본(35MB, 비공개 Release)은 경계·학교·도서관이 바뀐 때만 받는다
           python3 -u collectors/dong_profile.py --geo /tmp/dong.geojson --standard ../culture-standard --files ../culture-files --points /tmp/points/data/library_points
           python3 -u collectors/dong_partners.py --geo /tmp/dong.geojson --standard ../culture-standard --files ../culture-files --points /tmp/points/data/library_points   # 읍면동 협력 기관 수(data/dong_partners, 정의 catalog/dong_partners.json, 2026-12-26). 같은 경계·자리를 쓴다
           rm -rf /tmp/dong.geojson /tmp/points
