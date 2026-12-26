@@ -29,6 +29,8 @@ ROW_DATE = re.compile(r"^(데이터\s*기준\s*일자|데이터기준일|기준�
 FACILITY = re.compile(r"주소|소재지|^(시설|도서관|박물관|미술관|공연장|사업장|업소|상호|기관)명$|addr|adres|rdnm|LOTNO|ROAD_?NM|BPLC_NM|BIZPLC_NM|place_nm|fcltyNm|FCLTY_NM|lbrryNm|LBRRY_NM|^fcltsNm$|^culName$|^pblibNm$|^LIBRARY_ID$|^(LC|locplc|FCLTY_LC)$", re.I)
 # 물건·글·작품을 한 줄씩 적은 목록(2026-12-24). 곳을 가리키는 칸이 하나도 없을 때만 자료 이름으로 가린다. 통계·현황·신청처럼 수를 세는 자료 이름이면 쓰지 않는다
 ITEMS = re.compile(r"문화유산\(|소장품|소장유물|소장자료|유물|추천도서|권장도서|읽을만한책|세종도서|새로들어온책|신간|희망도서|도서정보|도서 현황|_도서\(|전자책|출판물|보고서|정책연구|평가통계연구|논총|정책동향|보도자료|시정뉴스|저작물|사진|영상 정보|비디오물 등급분류|음원|구술|해설서|향토지|생물도감|사서의 책장|이미지")
+# 책·작품을 적은 칸(2026-12-27)과 문화데이터광장 공통 틀의 칸(글·작품·행사 한 건이 한 줄). 곳을 가리키는 칸이 없을 때만 본다
+ITEM_COL = re.compile(r"^(서명|도서명|책이름|청구기호|ISBN|작품명|collectionDb|localId|LOCAL_ID)$", re.I)
 COUNTED = re.compile(r"통계 정보|통계정보|집계|건수|이용현황|대출현황")
 DONG = re.compile(r"읍면동|행정동|법정동|^동\s*명$|^dongNm$|admmCd|^emd", re.I)
 SGG = re.compile(r"시군구|시군\s*명|자치구|구군|^sgg|signgu|sigungu|^SIGUN_", re.I)
@@ -165,7 +167,7 @@ def space_unit(meta, cols, coded, fill="", title=""):
         return "시군구"
     if any(SIDO.search(c) for c in cols):
         return "시도·전국"
-    if cols and ITEMS.search(str(title)) and not COUNTED.search(str(title)):
+    if cols and (ITEMS.search(str(title)) or any(ITEM_COL.search(c) for c in cols)) and not COUNTED.search(str(title)):
         return "해당 없음"
     return "미확인"
 

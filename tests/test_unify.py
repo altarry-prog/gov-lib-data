@@ -312,6 +312,39 @@ class TMergedSido(unittest.TestCase):
         self.assertEqual(c.code("대구광역시", "동구"), "")        # 다른 시로 잘못 붙이지 않음
 
 
+class TPlaces(unittest.TestCase):
+    """2026-12-27: 시도 칸에 시군구가 온 줄, 옛 이름, 시 없이 적은 일반구에 코드 붙이기."""
+    ROWS = [{"시도": a, "시군구": b, "시군구코드": c} for a, b, c in (
+        ("전북특별자치도", "전주시", "52110"), ("전북특별자치도", "전주시 완산구", "52111"), ("전북특별자치도", "전주시 덕진구", "52113"),
+        ("경기도", "여주시", "41670"), ("경기도", "광주시", "41610"), ("전남광주통합특별시", "북구", "12300"), ("부산광역시", "북구", "26320"),
+        ("강원특별자치도", "고성군", "51820"), ("경상남도", "고성군", "48820"), ("충청북도", "청주시", "43110"), ("충청북도", "청주시 상당구", "43111"))]
+
+    def test_names(self):
+        p = U.Places(self.ROWS)
+        self.assertEqual(p("전주시", "완산구"), ("전북특별자치도", "전주시", "전주시 완산구", True))
+        self.assertEqual(p("경기도", "여주군"), ("경기도", "여주시", "여주군", False))
+        self.assertEqual(p("충청북도", "상당구"), ("충청북도", "청주시", "청주시 상당구", True))
+        self.assertEqual(p("충청북도", "청원군")[:2], ("충청북도", "청주시"))
+        self.assertEqual(p("광주시", "태전동")[:2], ("경기도", "광주시"))
+        for a in (("광주시", "북구"), ("고성군", "고성읍"), ("북구", "금곡동"), ("각산,", "와룡산"), ("경기도", "(미상)"), ("충청남도", "연기군")):
+            self.assertIsNone(p(*a))      # 여러 곳이거나 이름이 아니면 짐작하지 않는다
+
+    def test_gather_adds_and_skips_rates(self):
+        with tempfile.TemporaryDirectory() as root:
+            w(os.path.join(root, "data/x/meta.json"), json.dumps({"자료": "종교시설", "수집일": "2026-12-01", "상태": "성공"}))
+            w(os.path.join(root, "data/x/by_sigungu.csv"), "시도,시군구,값\n전주시,완산구,17\n전주시,덕진구,14\n전북,전주시,2\n고성군,고성읍,3\n")
+            w(os.path.join(root, "data/y/meta.json"), json.dumps({"자료": "지표", "수집일": "2026-12-01", "상태": "성공"}))
+            w(os.path.join(root, "data/y/by_sigungu.csv"), "시도,시군구,항목,값\n전주시,완산구,이용률(%),40\n경기도,여주군,이용률(%),30\n")
+            tally = {}
+            long, _i, un = U.gather([("gov-lib-data", os.path.join(root, "data"))], U.Codes(self.ROWS), "2026-12-27", fill={}, root=root, tally=tally, places=U.Places(self.ROWS))
+        got = {(r["자료id"], r["시군구"]): (r["시군구코드"], r["값"]) for r in long}
+        self.assertEqual(got[("x", "전주시")], ("52110", "33"))
+        self.assertEqual(got[("x", "고성읍")], ("", "3"))
+        self.assertEqual(got[("y", "여주시")], ("41670", "30"))
+        self.assertEqual(got[("y", "완산구")], ("", "40"))         # 구의 비율은 시 값이 아니다
+        self.assertEqual(tally["이름을 다시 읽어 코드를 붙인 줄"], 3)
+        self.assertEqual(sum(un.values()), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

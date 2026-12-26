@@ -35,7 +35,7 @@ import research as R  # noqa: E402  분야 낱말
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 SIDO_ALIAS = {
     "서울": "서울특별시", "부산": "부산광역시", "대구": "대구광역시", "인천": "인천광역시", "광주": "광주광역시", "대전": "대전광역시",
-    "울산": "울산광역시", "세종": "세종특별자치시", "세종시": "세종특별자치시", "경기": "경기도", "강원": "강원특별자치도", "강원도": "강원특별자치도",
+    "울산": "울산광역시", "세종": "세종특별자치시", "세종시": "세종특별자치시", "세종특별시": "세종특별자치시", "경기": "경기도", "강원": "강원특별자치도", "강원도": "강원특별자치도",
     "충북": "충청북도", "충남": "충청남도", "전북": "전북특별자치도", "전라북도": "전북특별자치도", "전남": "전라남도", "경북": "경상북도",
     "경남": "경상남도", "제주": "제주특별자치도", "제주도": "제주특별자치도", "전남광주": "전남광주통합특별시",
 }
@@ -118,6 +118,43 @@ class Codes:
 
     def code(self, sido, sgg):
         return self.by.get((sido, sgg)) or self.by.get((MERGED.get(sido), sgg)) or self.unique.get(sgg, "")
+
+
+# 이름만 바뀐 곳과, 다른 시에 합쳐진 곳(2026-12-27). 코드를 못 붙였을 때만 본다
+RENAMED = {("경기도", "여주군"): "여주시", ("충청남도", "당진군"): "당진시", ("인천광역시", "남구"): "미추홀구", ("부산광역시", "진구"): "부산진구"}
+# 시도까지 바뀐 연기군(세종)은 넣지 않는다: 국가유산 목록처럼 옛 시도와 새 시도에 같은 것이 두 번 실린 원천이 있어 더하면 두 번 센다(군위군 27건 모두 그랬음)
+ABSORBED = {("충청북도", "청원군"): ("충청북도", "청주시"), ("경상남도", "마산시"): ("경상남도", "창원시"), ("경상남도", "진해시"): ("경상남도", "창원시")}
+GWANGJU_GU = ("동구", "서구", "남구", "북구", "광산구")
+
+
+class Places:
+    """코드를 못 붙인 이름을 다시 읽는다(2026-12-27). 원천 주소에 시도가 없어 한 칸씩 밀린 것(시도 '전주시', 시군구 '완산구'), 옛 이름, 시 없이 적은 일반구.
+    나라에 하나뿐인 이름만 쓰고, 여럿이면(고성군·서구) 그대로 둔다."""
+
+    def __init__(self, code_rows):
+        owners, gus = {}, {}
+        for r in code_rows:
+            city, _, gu = r["시군구"].partition(" ")
+            if gu:
+                gus.setdefault((r["시도"], gu), set()).add(city)
+            else:
+                owners.setdefault(city, set()).add(r["시도"])
+        self.owner = {n: next(iter(s)) for n, s in owners.items() if len(s) == 1}
+        self.gu = {k: next(iter(s)) for k, s in gus.items() if len(s) == 1}
+
+    def __call__(self, sido, sgg):
+        """(시도, 시군구, fold 에 넘길 원천 이름, 그곳의 일부분인가) 또는 None."""
+        if (sido, sgg) in RENAMED:
+            return sido, RENAMED[(sido, sgg)], sgg, False
+        if (sido, sgg) in ABSORBED:
+            return ABSORBED[(sido, sgg)] + (sgg, True)
+        if (sido, sgg) in self.gu:
+            city = self.gu[(sido, sgg)]
+            return sido, city, f"{city} {sgg}", True
+        if sido in self.owner and re.search(r"[시군구]$", sido) and not (sido == "광주시" and sgg in GWANGJU_GU):   # '광주시 북구' 는 경기도 광주시가 아니다
+            part = sgg not in ("", "(미상)", sido)
+            return self.owner[sido], sido, f"{sido} {sgg}" if part else sido, part
+        return None
 
 
 RULES_PATH = os.path.join(ROOT, "catalog", "field_rules.json")
@@ -413,7 +450,7 @@ def keep_out(repo, folder, meta, private, conf):
 NOT_REGION = ("(지역 이름 아님)", "(뺀 줄)")
 
 
-def gather(sources, codes, today, refresh=None, now=None, fill=None, root=ROOT, spots=None, whole=None, tally=None):
+def gather(sources, codes, today, refresh=None, now=None, fill=None, root=ROOT, spots=None, whole=None, tally=None, places=None):
     """spots(목록)를 주면 색인 줄마다 (줄, meta, 폴더 길, 열지 않을 비공개 자료인가)를 담는다(index_more 가 씀)."""
     long, index, unmatched, work, coded, hidden = [], [], {}, [], {}, {}
     fill = load_fill() if fill is None else fill
@@ -479,6 +516,15 @@ def gather(sources, codes, today, refresh=None, now=None, fill=None, root=ROOT, 
                 if not sido or sido in ("(미상)",) or not r.get("값"):
                     continue
                 code = codes.code(sido, sgg)
+                named = r.get("항목") or r.get(item_col)
+                again = places(sido, sgg) if places and not code else None
+                if again and again[3] and named and not additive(named, (r.get("단위") or "").strip()):   # 일부분의 비율·지수는 시 값이 아니다
+                    again = None
+                if again:
+                    sido, sgg = again[:2]
+                    code = codes.code(sido, sgg)
+                    if tally is not None:
+                        tally["이름을 다시 읽어 코드를 붙인 줄"] = tally.get("이름을 다시 읽어 코드를 붙인 줄", 0) + 1
                 if not code and not re.match("[가-힣]", sido):   # 2026-12-25: 영어·중국어 주소, 번지, 누리집 주소가 시도 칸에 온 것. 지역이 아니라 싣지 않고 수만 적는다
                     unmatched[NOT_REGION] = unmatched.get(NOT_REGION, 0) + 1
                     continue
@@ -488,7 +534,8 @@ def gather(sources, codes, today, refresh=None, now=None, fill=None, root=ROOT, 
                 raw = (sido if r.get("시도") in (None, "", sido) else r["시도"].strip(), bare(sido, r.get("시군구")))
                 if sido == "세종특별자치시" and raw[1] in ("", "세종시"):
                     raw = (raw[0], sgg)
-                named = r.get("항목") or r.get(item_col)
+                if again:
+                    raw = (raw[0], again[2])
                 block.append(({"저장소": repo, "자료id": name, "자료": title, "시도": sido, "시군구": sgg, "시군구코드": code,
                              "항목": named or title, "값": r.get("값"), "기준일": r.get("기준일") or r.get("연도") or basis,
                              "수집일": got, "이용조건": lic or "미확인", "원천": src}, raw, (r.get("단위") or "").strip(), bool(named)))
@@ -557,7 +604,7 @@ def run(root=ROOT, others=(), today=None, log=print, now=None):
     sources = [("gov-lib-data", os.path.join(root, "data")), ("gov-lib-data", os.path.join(root, "data", "dg"))] + [(n, os.path.join(p, "data")) for n, p in others]
     refresh = load_refresh(os.path.join(root, "catalog", "refresh_rules.json"), os.path.join(root, ".github", "workflows"))
     spots, folded = [], {}
-    long, index, unmatched = gather(sources, codes, today, refresh, now, load_fill(os.path.join(root, "catalog", "meta_fill.json")), root, spots, gu_sets(code_rows), folded)
+    long, index, unmatched = gather(sources, codes, today, refresh, now, load_fill(os.path.join(root, "catalog", "meta_fill.json")), root, spots, gu_sets(code_rows), folded, Places(code_rows))
     pop = population_long(root, codes)
     for r in index:   # 인구는 넓은 표라 따로 넣으므로 줄 수도 따로 센다
         if (r["저장소"], r["폴더"]) == ("gov-lib-data", "data/population"):
