@@ -104,7 +104,7 @@ class TestDong(unittest.TestCase):
         with open(os.path.join(self.src, "meta.json"), "w", encoding="utf-8") as f:
             json.dump({"기준연월": ym}, f)
 
-    def fake(self, q, timeout=90):
+    def fake(self, q, timeout=90, tries=5):
         self.asked.append((q["admmCd"], q["lv"], q["srchFrYm"]))
         self.assertLessEqual(int(q["numOfRows"]), 100)
         n, page = int(q["numOfRows"]), int(q["pageNo"])
@@ -177,7 +177,7 @@ class TestDong(unittest.TestCase):
 
     def test_second_try(self):
         good, n = self.dongs["4119400000"], []
-        def once(q, timeout=90):
+        def once(q, timeout=90, tries=5):
             if q["admmCd"] == "4119400000" and not n:
                 n.append(1)
                 raise RuntimeError("한 번 끊김")
@@ -185,6 +185,38 @@ class TestDong(unittest.TestCase):
         P.get = once
         self.assertTrue(self.go()[0])
         self.assertTrue(good and n)
+
+    def test_resume(self):
+        """다 못 받은 날의 맞은 시군구는 다음 실행이 이어받고, 다 맞으면 이어받기 파일을 지운다."""
+        good, part = self.dongs["4119200000"], os.path.join(self.root, "part.json")
+        self.dongs["4119200000"] = RuntimeError("timed out")
+        ok, m = self.go()
+        self.assertFalse(ok)
+        self.assertIn("timed out", m["마지막 시도"]["까닭"][0])
+        self.assertTrue(os.path.exists(part))
+        self.assertFalse(os.path.exists(os.path.join(self.root, "by_dong.csv")))
+        self.dongs["4119200000"] = good
+        self.asked.clear()
+        self.assertTrue(self.go()[0])
+        self.assertEqual({c for c, _, _ in self.asked}, {"4119200000"})
+        self.assertEqual((len(self.table()), os.path.exists(part)), (125, False))
+
+    def test_resume_drops_changed(self):
+        self.dongs["4119200000"], good = RuntimeError("timed out"), self.dongs["4119200000"]
+        self.go()
+        self.dongs["4119200000"] = good
+        self.dongs["4119400000"] = [raw("4119459000", "부천시 소사구", "송내1동", 4)]   # 시군구 값이 새로 나옴
+        self.sigungu(); self.asked.clear()
+        self.assertTrue(self.go()[0])
+        self.assertEqual({c for c, _, _ in self.asked}, {"4119200000", "4119400000"})
+
+    def test_dead_source_stops(self):
+        self.patch(P, "DEAD", 2)
+        for c in self.dongs:
+            self.dongs[c] = RuntimeError("timed out")
+        ok, m = self.go(workers=1)
+        self.assertEqual((ok, len(self.asked), m["마지막 시도"]["맞은 시군구"]), (False, 2, 0))
+        self.assertIn("timed out", m["마지막 시도"]["까닭"][0])
 
     def test_no_key_no_time_no_month(self):
         self.assertIn("시간 예산", self.go(minutes=-1)[1]["마지막 시도"]["까닭"][0])

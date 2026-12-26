@@ -35,9 +35,9 @@ def redact(s):
     return s
 
 
-def get(params, timeout=90):
+def get(params, timeout=90, tries=5):
     q = urllib.parse.urlencode(params)
-    for i in range(5):
+    for i in range(tries):
         try:
             with urllib.request.urlopen(urllib.request.Request(URL + "?" + q, headers={"User-Agent": "gov-lib-data"}), timeout=timeout) as r:
                 return json.loads(r.read().decode("utf-8", "replace"))
@@ -208,6 +208,9 @@ def squeeze(s):
     return re.sub(r"\s+", "", s or "")
 
 
+DEAD = 12   # 이만큼 내리 답이 없으면 원천이 멈춘 것으로 보고 그날은 그만 묻는다
+
+
 def dong_units(rows):
     """시군구 표 → 읍면동을 물을 줄. 일반구가 있는 시는 시 줄을 빼고 구 줄만(둘 다 물으면 같은 동이 두 번 온다)."""
     return [r for r in rows if num(r.get("총인구")) and not (r["시군구"] and any(
@@ -269,7 +272,7 @@ def ask_dongs(unit, code, ym, key):
     try:
         for page in range(1, 6):
             last = get({"serviceKey": key, "type": "json", "admmCd": code, "lv": "3", "regSeCd": "1",
-                        "srchFrYm": ym, "srchToYm": ym, "numOfRows": "100", "pageNo": str(page)})
+                        "srchFrYm": ym, "srchToYm": ym, "numOfRows": "100", "pageNo": str(page)}, timeout=60, tries=2)
             part = rows_of(last)
             part = part if part and any("admmCd" in r for r in part) else []   # 오류 응답의 머리를 줄로 읽지 않게
             rows += part
@@ -315,17 +318,29 @@ def run_dong(ym=None, minutes=20, workers=4, force=False, root=None, src=None, t
             rows = list(csv.DictReader(f))
     units = dong_units(rows)
     errs, got = {}, {}
+    pp = os.path.join(root, f"part{tail}.json")      # 다 못 받은 날의 맞은 시군구만. 다음 실행이 이어받고, 다 맞으면 지운다
     if not key:
         errs["전체"] = "인증키 없음: DATA_GO_KR_KEY"
     elif not re.fullmatch(r"\d{6}", want) or not units or {r.get("statsYm") for r in units} != {want}:
         errs["전체"] = f"맞대 볼 시군구 표가 없거나 연월이 다름: {os.path.basename(p)} 기준연월 {want or '없음'}"
     else:
-        todo = units
+        part, silent = read_json(pp), []
+        if part.get("기준연월") == want and not force:
+            for u in units:   # 그 사이 시군구 값이 바뀌었으면 버리고 다시 묻는다
+                rr = (part.get("시군구") or {}).get(u["행정기관코드"])
+                if rr and all(sum(x[c] for x in rr) == num(u.get(k)) for c, k in (("총인구", "totNmprCnt"), ("남", "maleNmprCnt"), ("여", "femlNmprCnt"))):
+                    got[u["행정기관코드"]] = rr
+        todo = [u for u in units if u["행정기관코드"] not in got]
         for turn in (1, 2):   # 못 받거나 안 맞은 곳만 한 번 더
             def one(u):
+                before = errs.get(u["행정기관코드"], "").split("): ", 1)[-1]   # 못 물었으면 앞서 겪은 까닭을 남긴다
+                if len(silent) >= DEAD:
+                    return u, [], before or f"원천이 {DEAD}번 내리 답하지 않아 묻지 않음"
                 if time.monotonic() - t0 > minutes * 60:
-                    return u, [], "시간 예산이 다 되어 묻지 못함"
-                return (u, *fetch_dongs(u, want, key))
+                    return u, [], before or "시간 예산이 다 되어 묻지 못함"
+                rr, bad = fetch_dongs(u, want, key)
+                silent.append(1) if bad and not rr else silent.clear()
+                return u, rr, bad
             with cf.ThreadPoolExecutor(workers) as ex:
                 for u, rr, bad in ex.map(one, todo):
                     c = u["행정기관코드"]
@@ -340,6 +355,8 @@ def run_dong(ym=None, minutes=20, workers=4, force=False, root=None, src=None, t
     out = sorted((r for rr in got.values() for r in rr), key=lambda r: r["행정기관코드"])
     if not errs and len({r["행정기관코드"] for r in out}) != len(out):
         errs["전체"] = "시군구 사이에 같은 읍면동 코드가 있음"
+    if errs and got:
+        write_json(pp, {"설명": "아직 다 못 받은 달의 맞은 시군구. 표가 아니라 이어받기용이라 쓰지 않는다", "기준연월": want, "시군구": dict(sorted(got.items()))})
     if errs:
         tried = {"날": today, "기준연월": want, "맞은 시군구": len(got), "물을 시군구": len(units), "못 맞춘 수": len(errs), "까닭": [redact(x) for x in list(errs.values())[:30]]}
         write_json(mp, {**(old or dong_meta(want, today, [], units)), "마지막 시도": tried})
@@ -349,6 +366,8 @@ def run_dong(ym=None, minutes=20, workers=4, force=False, root=None, src=None, t
     with open(table + ".tmp", "w", encoding="utf-8-sig", newline="") as f:
         w = csv.DictWriter(f, fieldnames=DONG_COLS); w.writeheader(); w.writerows(out)
     os.replace(table + ".tmp", table)
+    if os.path.exists(pp):
+        os.remove(pp)
     write_json(mp, dong_meta(want, today, out, units))
     print(f"읍면동 인구: 성공 {want} · 시군구 {len(units)} · 읍면동 {len(out)} · 총인구 {sum(r['총인구'] for r in out)}(시군구 합과 같음)")
     return True
