@@ -117,6 +117,10 @@
   "small_library": {
    "공간 단위": "시군구"
   },
+  "small_library_report": {
+   "공간 단위": "시군구",
+   "연도 범위": "2010~2025"
+  },
   "library_points": {
    "공간 단위": "시설"
   },
