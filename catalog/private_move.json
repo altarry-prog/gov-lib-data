@@ -21,6 +21,7 @@
   "data/d4l_yearend",
   "data/d4l_kdc",
   "data/collection_policy_docs",
+  "data/gg_places",
   "data/clip",
   "data/bucheon_libspace",
   "data/library_points",
@@ -32,6 +33,7 @@
   "data/dg/15143184-2-getBsArt"
  ],
  "개인정보로 옮길 자료": {
+  "data/gg_places": "민간 어린이집·유치원·돌봄 기관(집에서 하는 가정어린이집 포함)의 이름과 주소",
   "data/dg/15056830-1-saddleHorseInfo": "말 소유자 이름",
   "data/dg/15061491-2-lectureListV3": "강사 이름",
   "data/dg/15107922-2-getWomanBbsList": "게시판 글 속 참가자·당첨자 이름과 메일",

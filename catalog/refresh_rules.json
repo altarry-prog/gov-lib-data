@@ -9,6 +9,7 @@
   {"폴더": "^kcisa-\\d+$", "워크플로": "kcisa", "주의": "큰 자료는 kcisa-big(매월 11일)"},
   {"폴더": "^localdata-", "워크플로": "localdata"},
   {"폴더": "^(access_facility|building|schoollib|sgis)$", "워크플로": "area-stats"},
+  {"폴더": "^gg_places$", "워크플로": "gg", "주의": "표는 비공개(from-public), 공개 쪽은 셈만"},
   {"폴더": "^library_points$", "워크플로": "area-stats", "주의": "새 주소만 물음. 표는 비공개(from-public), 공개 쪽은 셈만"},
   {"폴더": "^store_reading$", "워크플로": "area-stats", "주의": "매월 보되 원천(분기)의 수정일이 그대로면 받지 않음"},
   {"폴더": "^clip$", "워크플로": "clip-boards"},

@@ -120,7 +120,13 @@ def main(argv=None):
     r = sub.add_parser("run")
     r.add_argument("--only", default="")
     a = ap.parse_args(argv)
-    run(only=[x for x in a.only.split(",") if x] or None)
+    only = [x for x in a.only.split(",") if x]
+    with open(CAT, encoding="utf-8") as f:
+        known = {it["res"] for it in json.load(f)["목록"]}
+    if only and not known & set(only):   # 다른 단계의 이름(예: places)만 적은 실행: 요약의 날짜를 바꾸지 않고 끝낸다(2026-12-26)
+        print("문화 목록에 없는 이름이라 받지 않음:", ",".join(only))
+        return 0
+    run(only=only or None)
     return 0
 
 
