@@ -5,7 +5,7 @@
  "프로필 원천": "KOSIS e-지방지표·인구주택총조사·장래인구추계·지방자치단체외국인주민현황, 국가도서관통계, 주민등록 인구, 이 저장소와 culture-files·culture-standard 의 시군구 집계(칸마다 columns.csv 의 원천)",
  "정의": "catalog/region_profile.json",
  "만든 방법": "collectors/region_profile.py",
- "수집일": "2026-12-25",
+ "수집일": "2026-12-26",
  "기준일": "칸·줄마다 다름(기준일 칸)",
  "이용조건": "출처 표시(KOSIS 공유서비스, 작성기관 표시)",
  "프로필 이용조건": "출처 표시(칸마다 columns.csv 의 원천). KOSIS 밖은 이용조건이 제한 없음·출처 표시인 자료와 이미 공개로 둔 근거 숫자 표(data/indicators)만 썼다. 가공한 표임을 함께 적는다",

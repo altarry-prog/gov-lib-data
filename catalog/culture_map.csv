@@ -168,8 +168,9 @@
 데이터셋,gov-lib-data/data/kopis-venues,공연시설(KOPIS),A7,1
 데이터셋,gov-lib-data/data/kosis,KOSIS 문화 분야 통계표(찾은 낱말 80여 개는 data/kosis/tables.csv),,8
 데이터셋,gov-lib-data/data/law,도서관·독서·문화 법령 원문과 연혁(법제처 국가법령정보센터),B1 H4,1 3
-데이터셋,gov-lib-data/data/lib_tables,도서관·독서 파일데이터 한 틀 표(프로그램·추천과 인기 도서·이용 수·도서관 안의 방),B1 C1,2 7
+데이터셋,gov-lib-data/data/lib_tables,도서관·독서 파일데이터 한 틀 표(프로그램·추천과 인기 도서·이용 수·도서관 안의 방·건물 밖에서 빌리는 곳),B1 C1,2 7
 데이터셋,gov-lib-data/data/library_facility,공공도서관 건립·공간 지표(연면적·부지·서비스 면적·좌석·개관년도),B1,4 8
+데이터셋,gov-lib-data/data/library_panel,"공공도서관 해마다 표(시군구·시도·전국 집계, 2007~)",B1,1
 데이터셋,gov-lib-data/data/libsta,"국가도서관통계 공공도서관 통계(도서관별, 전국 시군구, 여러 해)",B1,8
 데이터셋,gov-lib-data/data/libsta_disabled,"국가도서관통계 장애인도서관 통계(도서관별, 전국 시군구, 여러 해)",B1,8
 데이터셋,gov-lib-data/data/libsta_ref,국가도서관통계시스템 자료실 글 목록(통계·평가·기타 자료실),B1,1 8
