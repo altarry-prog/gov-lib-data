@@ -2,29 +2,52 @@
  "mcst-report": {
   "본 키": [],
   "마지막 실패": {
-   "날짜": "2026-12-25",
+   "날짜": "2026-12-26",
    "오류": "Remote end closed connection without response"
   }
  },
  "slibrary-data": {
-  "본 키": [],
-  "마지막 실패": {
-   "날짜": "2026-12-25",
-   "오류": "<urlopen error timed out>"
-  }
+  "본 키": [
+   "https://www.mcst.go.kr/slibrary/helper/data/1317?type=&title=",
+   "https://www.mcst.go.kr/slibrary/helper/data/1299?type=&title=",
+   "https://www.mcst.go.kr/slibrary/helper/data/1298?type=&title=",
+   "https://www.mcst.go.kr/slibrary/helper/data/1297?type=&title=",
+   "https://www.mcst.go.kr/slibrary/helper/data/1281?type=&title=",
+   "https://www.mcst.go.kr/slibrary/helper/data/1279?type=&title=",
+   "https://www.mcst.go.kr/slibrary/helper/data/1278?type=&title=",
+   "https://www.mcst.go.kr/slibrary/helper/data/1277?type=&title=",
+   "https://www.mcst.go.kr/slibrary/helper/data/1258?type=&title=",
+   "https://www.mcst.go.kr/slibrary/helper/data/1257?type=&title="
+  ],
+  "마지막 확인": "2026-12-26"
  },
  "slibrary-notice": {
-  "본 키": [],
-  "마지막 실패": {
-   "날짜": "2026-12-25",
-   "오류": "<urlopen error timed out>"
-  }
+  "본 키": [
+   "https://www.mcst.go.kr/slibrary/helper/notice/5747?title=&notiType=",
+   "https://www.mcst.go.kr/slibrary/helper/notice/5789?title=&notiType=",
+   "https://www.mcst.go.kr/slibrary/helper/notice/5788?title=&notiType=",
+   "https://www.mcst.go.kr/slibrary/helper/notice/5787?title=&notiType=",
+   "https://www.mcst.go.kr/slibrary/helper/notice/5785?title=&notiType=",
+   "https://www.mcst.go.kr/slibrary/helper/notice/5784?title=&notiType=",
+   "https://www.mcst.go.kr/slibrary/helper/notice/5783?title=&notiType=",
+   "https://www.mcst.go.kr/slibrary/helper/notice/5782?title=&notiType=",
+   "https://www.mcst.go.kr/slibrary/helper/notice/5781?title=&notiType=",
+   "https://www.mcst.go.kr/slibrary/helper/notice/5779?title=&notiType="
+  ],
+  "마지막 확인": "2026-12-26"
  },
  "libsta": {
-  "본 키": [],
-  "마지막 실패": {
-   "날짜": "2026-12-25",
-   "오류": "<urlopen error timed out>"
-  }
+  "본 키": [
+   "https://www.mcst.go.kr/libsta/board/notice",
+   "https://www.mcst.go.kr/libsta/board/qa",
+   "https://www.mcst.go.kr/libsta/board/faq",
+   "https://www.mcst.go.kr/libsta/board/opinion",
+   "https://www.mcst.go.kr/libsta/board/statref",
+   "https://www.mcst.go.kr/libsta/board/evalref",
+   "https://www.mcst.go.kr/libsta/board/etcref",
+   "https://www.mcst.go.kr/libsta/board/statapi",
+   "https://www.mcst.go.kr/libsta/board/map"
+  ],
+  "마지막 확인": "2026-12-26"
  }
 }
