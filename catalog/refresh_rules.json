@@ -17,6 +17,7 @@
   {"폴더": "^d4l_region$", "워크플로": "d4l-region"},
   {"폴더": "^g2b_culture$", "워크플로": "g2b-culture"},
   {"폴더": "^gg$", "워크플로": "gg"},
+  {"폴더": "^gg_moving$", "워크플로": "gg", "주의": "매월 보되 원천 줄 수가 그대로면 받지 않음"},
   {"폴더": "^heritage(-events)?$", "워크플로": "heritage"},
   {"폴더": "^(jp-shakai-kyoiku-lib|uk-libraries-2016|uk-libraries-activity-2023-24|ca-ontario-2025|au-public-libraries-2023-24|au-public-libraries-2024-25|au-queensland-libraries-2010-2025|nl-library-members-2025|ca-quebec-libraries-2007-2025)$", "주기": "수시(손 수집)", "다음": false, "주의": "워크플로 없음. 해외 도서관 통계 원표를 손으로 받아 CSV로 바꿈"},
   {"폴더": "^intl$", "워크플로": "intl-stats"},
