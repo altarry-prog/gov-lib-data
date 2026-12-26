@@ -4,7 +4,7 @@
 
 왜: 유치원처럼 주소가 든 공개 목록이 없는 기관은 읍면동 협력 기관 표(collectors/dong_partners.py)에 넣지 못했고, 동네의 서점·학원·독서실이 해마다 어떻게 바뀌었는지 볼 자료가 없었다.
 원천: 전국사업체조사(국가데이터처) → SGIS 통계지리정보서비스 OpenAPI stats/company.json(키 SGIS_KEY·SGIS_SECRET). 업종·해·차수의 정의는 catalog/sgis_biz.json.
-- 읍면동: 시도(17)마다 low_search=2 로 묻는다. 원천은 지난 해 값도 지금 읍면동에 맞춰 준다.
+- 읍면동: 시도(17)마다 low_search=2 로, 시군구는 low_search=1 로 묻는다. 원천은 지난 해 값도 지금 읍면동에 맞춰 준다.
 - 맞대기: 응답에 함께 오는 시도 전체 수(all_corp_cnt)와 읍면동 합이 다르면 그 업종은 그 해에 싣지 않는다(빈칸).
 - 0 과 빈칸: 물음에는 답했는데 줄이 없는 읍면동은 사업체가 없는 것이라 0. 답을 못 받은 업종은 그 해 칸이 모두 빈칸이고 다음 실행에 다시 묻는다.
 - 원천이 알려 주지 않는 수(N/A)는 빈칸. 종사자 수는 사업체가 아주 적은 곳마다, 사업체 수는 사람이 거의 안 사는 몇 곳만 그렇다. 시군구 종사자 수는 원천의 시군구 값을 쓴다(읍면동을 더하면 알려 주지 않은 곳이 빠진다).
@@ -210,21 +210,23 @@ def got_items(rows, conf):
 def one_item(src, year, code, sidos, pool):
     """업종 하나, 한 해. ({읍면동코드: (이름, 사업체, 종사자)}, {시군구코드: (이름, 사업체, 종사자)})"""
     q = {"year": year, **({"class_code": code} if code else {})}
-    jobs = [pool.submit(lambda c=c: by_dong(src.ask(PATH, adm_cd=c, low_search=2, **q))) for c in sidos]
-    dongs = {}
-    err = None
-    for j in jobs:                      # 하나가 안 되면 업종 전체를 버리되, 돌고 있는 물음은 끝까지 거둔다
+
+    def sido(c):
+        d = by_dong(src.ask(PATH, adm_cd=c, low_search=2, **q))
+        g = {str(r.get("adm_cd") or ""): (str(r.get("adm_nm") or ""), num(r.get("corp_cnt")), num(r.get("tot_worker"))) for r in (src.ask(PATH, adm_cd=c, low_search=1, **q) if d else [])}
+        if any(len(k) != 5 for k in g):
+            raise NoAnswer("시군구 줄이 아님")
+        return d, g
+    dongs, sgg, err = {}, {}, None
+    for j in [pool.submit(sido, c) for c in sidos]:     # 하나가 안 되면 업종 전체를 버리되, 돌고 있는 물음은 끝까지 거둔다
         try:
-            dongs.update(j.result())
+            d, g = j.result()
+            dongs.update(d)
+            sgg.update(g)
         except NoAnswer as e:
             err = err or e
     if err:
         raise err
-    sgg = {}
-    for r in src.ask(PATH, low_search=2, **q):
-        cd = str(r.get("adm_cd") or "")
-        if len(cd) == 5:
-            sgg[cd] = (str(r.get("adm_nm") or ""), num(r.get("corp_cnt")), num(r.get("tot_worker")))
     add = {}
     for cd, v in dongs.items():
         add.setdefault(cd[:5], []).append(v[1])

@@ -44,15 +44,17 @@ class Site:
         d = self.data.get((y, c))
         if d is None:
             return json.dumps({"errCd": -100, "errMsg": "검색결과가 존재하지 않습니다"}).encode()
-        if a:
+        if a and q["low_search"] == "2":
             r = {k: v for k, v in d.items() if k.startswith(a)}
             whole = sum(1 if v[0] == "N/A" else v[0] for v in r.values()) + ((y, c, a) in self.wrong)
             out = [{"adm_cd": k, "adm_nm": DONG[k], "corp_cnt": str(v[0]), "tot_worker": str(v[1]), "all_corp_cnt": whole} for k, v in r.items()]
-        elif q["low_search"] == "1":
+        elif not a:
             out = [{"adm_cd": k, "adm_nm": v, "corp_cnt": "1", "tot_worker": "1"} for k, v in SIDO.items()]
         else:
             out = []
             for g, n in SGG.items():
+                if not g.startswith(a):
+                    continue
                 v = [x for k, x in d.items() if k.startswith(g)]
                 if v:       # 시군구 종사자 수는 읍면동이 가려져도 나온다
                     out.append({"adm_cd": g, "adm_nm": n, "corp_cnt": str(sum(1 if x[0] == "N/A" else x[0] for x in v)), "tot_worker": str(sum(7 if x[1] == "N/A" else x[1] for x in v))})
