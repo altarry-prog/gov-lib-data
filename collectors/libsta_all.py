@@ -303,6 +303,16 @@ def places(root=ROOT):
     return seen
 
 
+def last_totals(out):
+    """앞 실행 meta 의 연도·도마다 받은 관 수('합계' 는 뺀다). 없으면 빈 것."""
+    try:
+        with open(os.path.join(out, "meta.json"), encoding="utf-8") as f:
+            got = json.load(f).get("연도별 받은 관 수(시도 전체 기준)") or {}
+        return {str(y): {s: int(n) for s, n in v.items() if s != "합계"} for y, v in got.items()}
+    except (OSError, ValueError, AttributeError, TypeError):
+        return {}
+
+
 def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=print, kind="public"):
     today = today or dt.date.today()
     gubun, label, folder = KINDS[kind]
@@ -563,6 +573,16 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
         for s in sorted(cities):
             if len(cities[s]) >= 2 and not has_file(y, s) and (prov_open(y, s) or s in missing.get(y, ())):
                 lack.setdefault(y, []).append(s)
+    # 2026-12-27: 시도 전체를 묻다 한 도만 끊겨도 그 도가 합계에서 빠져 줄어든 것처럼 보였다(장애인도서관 2024년 31 → 21관, 서울 10관. 받은 파일은 그대로)
+    #   → 못 물은 도는 앞 실행의 수를 그대로 두고, 어느 도인지 meta 에 적는다. 위의 '전국 0관' 판단은 이번에 물은 것(totals)으로만 한다
+    shown, held = {y: dict(v) for y, v in totals.items()}, {}
+    for y, v in last_totals(out).items():
+        if not y.isdigit() or int(y) not in years or int(y) in gone:
+            continue
+        for s in sorted({a for a, _ in pl}):
+            if s in v and s not in shown.get(y, {}):
+                shown.setdefault(y, {})[s] = v[s]
+                held.setdefault(y, []).append(s)
     have_years = [y for y in years if y not in gone]
     basis = (f"{'·'.join(map(str, have_years))}년 실적" if have_years else "받은 해 없음") + "".join(
         [f"(빈 해 {'·'.join(map(str, gone))} — 원천 미제공)"] if gone else []) + "".join(
@@ -576,10 +596,12 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
             "빠진 도": {str(y): v for y, v in sorted(lack.items())},
             "원천이 안 주는 해": {"해": gone, "(연도,시군구)": gone_n,
                             "까닭": " / ".join(f"{y}년: 시군구·시도 전체 모두 {say[w].split()[-1] if w == '전국 0관' else say[w]}" for y, w in why.items()) + ". 원천 미제공으로 보임(미확인), 30일마다 다시 확인"} if gone else {}, "뺀 칸": "사람 이름·전화 등(culture_api.DROP)",
-            "연도별 받은 관 수(시도 전체 기준)": {y: {"합계": sum(v.values()), **v} for y, v in sorted(totals.items())},
+            "연도별 받은 관 수(시도 전체 기준)": {y: {"합계": sum(v.values()), **v} for y, v in sorted(shown.items())},
             "공표 관 수(대조용)": PUBLISHED if kind == "public" else {},
             "뺀 칸(더)": list(drop),
             "참고": f"시군구를 알 수 없는 도서관은 <시도>-{OTHER}.csv 에 있음"}
+    if held:
+        meta["앞 실행의 관 수를 그대로 둔 도"] = held
     if mixed:
         meta["이번에 뺀 이웃 시군구·겹친 줄"] = mixed
     if kind == "public":

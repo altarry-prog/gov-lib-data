@@ -184,7 +184,7 @@ class TestStandardDong(T.Base):
         out = os.path.join(self.t.name, "out")
         self.go(out, self.dongs())
         got = self.go(out, self.dongs(b"{}"))["senior-center"]
-        self.assertEqual(got["상태"], "실패")
+        self.assertEqual((got["상태"], got["건수"]), (S.KEPT, 3))
         self.assertIn("그대로 둠", got["비고"])
         self.assertEqual(len(D.read_csv(os.path.join(out, "senior-center", "latest.csv.gz"))), 3)
 

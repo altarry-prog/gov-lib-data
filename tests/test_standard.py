@@ -65,7 +65,7 @@ class TKeepFull(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             self.go(d, 5, "성공")
             got, n = self.go(d, 2, "일부")
-            self.assertEqual((got["상태"], n), ("실패", 5))
+            self.assertEqual((got["상태"], got["건수"], n), (st.KEPT, 5, 5))   # 표는 앞의 것이 그대로 있다. 못 받은 까닭은 비고에
             self.assertIn("5줄을 그대로 둠", got["비고"])
 
     def test_partial_written_when_nothing_better(self):
@@ -96,6 +96,51 @@ class TFull(unittest.TestCase):
         self.assertEqual((len(r["rows"]), r["status"]), (st.FULL, "일부"))
         self.assertIn("잘라서", r["note"])
         self.assertEqual(go(40000)["status"], "성공")
+
+
+class TUnreached(unittest.TestCase):
+    """포털에 안 닿는 실행기에 걸려도 앞서 받은 표가 요약에서 0종이 되지 않고, 두 시간을 헛기다리지 않는다(2026-12-27)."""
+    def go(self, d, slugs, dead, minutes=1):
+        pks = {s["pk"]: s["slug"] for s in json.load(open(st.CAT, encoding="utf-8"))["sets"]}
+        asked = []
+
+        def get(pk, log=print):
+            asked.append(pks[pk])
+            if pks[pk] in dead:
+                return {"rows": [], "total": None, "note": "파일 받기 칸 목록 실패: <urlopen error timed out>", "status": "실패", "how": "file"}
+            return {"rows": [{"FCLTY_NM": "가", "CTPRVN_NM": "경기도", "SIGNGU_NM": "부천시"}] * 3, "total": 3, "note": "", "status": "성공", "how": st.FILE_BASE}
+        old, key = st.fetch_file, os.environ.pop("DATA_GO_KR_KEY", None)
+        st.fetch_file = get
+        try:
+            return st.run(d, ",".join(slugs), log=lambda *a: None, minutes=minutes), asked
+        finally:
+            st.fetch_file = old
+            if key is not None:
+                os.environ["DATA_GO_KR_KEY"] = key
+
+    def setUp(self):
+        self.slugs = [s["slug"] for s in json.load(open(st.CAT, encoding="utf-8"))["sets"]][:6]
+
+    def test_nothing_received_fails_and_keeps_counts(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.go(d, self.slugs, ())
+            with self.assertRaises(st.Unreached):
+                self.go(d, self.slugs, self.slugs)
+            res = json.load(open(os.path.join(d, "_summary.json"), encoding="utf-8"))
+            self.assertEqual((res["이번에 받은 자료"], [v["건수"] for v in res["결과"].values()]), (0, [3] * 6))
+            self.assertTrue(all(v["상태"] == st.KEPT and "앞 표(" in v["비고"] for v in res["결과"].values()))
+            self.assertTrue(all(os.path.exists(os.path.join(d, s, "latest.csv.gz")) for s in self.slugs))
+
+    def test_stops_asking_after_three_in_a_row(self):
+        with tempfile.TemporaryDirectory() as d:
+            got, asked = self.go(d, self.slugs, self.slugs[1:])
+            self.assertEqual(asked, self.slugs[:1 + st.STALL_STOP])           # 하나는 받았으니 실패로 끝내지 않는다
+            self.assertEqual([got[s]["상태"] for s in self.slugs], ["성공"] + ["실패"] * 5)   # 받은 적 없는 자료는 그대로 '실패'
+
+    def test_scattered_timeouts_do_not_stop(self):
+        with tempfile.TemporaryDirectory() as d:
+            got, asked = self.go(d, self.slugs, self.slugs[::2])
+            self.assertEqual(len(asked), 6)
 
 
 class TTime(unittest.TestCase):
