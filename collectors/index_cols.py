@@ -31,8 +31,11 @@ FACILITY = re.compile(r"주소|소재지|^(시설|도서관|박물관|미술관|
 ITEMS = re.compile(r"문화유산\(|소장품|소장유물|소장자료|유물|추천도서|권장도서|읽을만한책|세종도서|새로들어온책|신간|희망도서|도서정보|도서 현황|_도서\(|전자책|출판물|보고서|정책연구|평가통계연구|논총|정책동향|보도자료|시정뉴스|저작물|사진|영상 정보|비디오물 등급분류|음원|구술|해설서|향토지|생물도감|사서의 책장|이미지")
 # 책·작품을 적은 칸(2026-12-27)과 문화데이터광장 공통 틀의 칸(글·작품·행사 한 건이 한 줄). 곳을 가리키는 칸이 없을 때만 본다
 ITEM_COL = re.compile(r"^(서명|도서명|책이름|청구기호|ISBN|작품명|collectionDb|localId|LOCAL_ID)$", re.I)
+# 곳을 가리키는 다른 이름의 칸과 글 목록의 칸(2026-12-28). 위의 것으로 못 정한 자료에만 본다
+PLACE_COL = re.compile(r"^(장소|위치|장소\s?명|(교육|강의|강습|행사|공연|전시|개최|대회|운영|이용)\s?장소|도서관|시설|센터|센터명|(시설|도서관)\s?구분|(사용|대관)\s?시설|업장명|공연장|전시실|체육관|경기장|경기장명|관명)$|도서관명$|시설명$")
+POST_COL = re.compile(r"^(제목|글제목|게시글?\s?제목|콘텐츠명|콘텐츠\s?제목|논문명|저자|파일명|질문|검색어|키워드|상품명|브랜드명)$")
 COUNTED = re.compile(r"통계 정보|통계정보|집계|건수|이용현황|대출현황")
-DONG = re.compile(r"읍면동|행정동|법정동|^동\s*명$|^dongNm$|admmCd|^emd", re.I)
+DONG = re.compile(r"읍면동|행정동|법정동|^동\s*명$|^dongNm$|admmCd|^emd|^[HB]JD_CDE?$", re.I)
 SGG = re.compile(r"시군구|시군\s*명|자치구|구군|^sgg|signgu|sigungu|^SIGUN_", re.I)
 SIDO = re.compile(r"^시도|^지역$|ctpv|^sido|^지역명$", re.I)
 
@@ -167,6 +170,10 @@ def space_unit(meta, cols, coded, fill="", title=""):
         return "시군구"
     if any(SIDO.search(c) for c in cols):
         return "시도·전국"
+    if any(PLACE_COL.search(c) for c in cols):
+        return "시설"
+    if len(cols) > 1 and any(POST_COL.search(c) for c in cols) and not COUNTED.search(str(title)):
+        return "해당 없음"
     if cols and (ITEMS.search(str(title)) or any(ITEM_COL.search(c) for c in cols)) and not COUNTED.search(str(title)):
         return "해당 없음"
     return "미확인"

@@ -345,6 +345,42 @@ class TPlaces(unittest.TestCase):
         self.assertEqual(tally["이름을 다시 읽어 코드를 붙인 줄"], 3)
         self.assertEqual(sum(un.values()), 2)
 
+    def test_glued_address(self):
+        # 2026-12-28: 띄어쓰기 없이 붙은 주소
+        p = U.Places(self.ROWS)
+        self.assertEqual(p("전북전주시완산구풍남문1길19-3", "(미상)")[:2], ("전북특별자치도", "전주시"))
+        self.assertEqual(p("전북특별자치도", "전주시덕진구")[:2], ("전북특별자치도", "전주시"))
+        self.assertEqual(p("부산광역시북구", "금곡동")[:2], ("부산광역시", "북구"))
+        self.assertEqual(p("광주광역시", "북구용봉로77")[:2], ("광주광역시", "북구"))
+        for a in (("전북특별자치도", "(미상)"), ("경기도", "여주시민회관"), ("부산시민공원", "부산광역시"), ("경남고등학교", "(미상)")):
+            self.assertIsNone(p(*a))
+
+    def gather_one(self, title, body):
+        with tempfile.TemporaryDirectory() as root:
+            w(os.path.join(root, "data/x/meta.json"), json.dumps({"자료": title, "수집일": "2026-12-01", "상태": "성공"}))
+            w(os.path.join(root, "data/x/by_sigungu.csv"), body)
+            tally = {}
+            long, _i, _u = U.gather([("gov-lib-data", os.path.join(root, "data"))], U.Codes(self.ROWS), "2026-12-28", fill={}, root=root, tally=tally, places=U.Places(self.ROWS))
+        return {(r["시도"], r["시군구"]): (r["시군구코드"], r["값"]) for r in long}, tally
+
+    def test_title_names_the_city(self):
+        # 2026-12-28: '전라남도 목포시_종교시설현황' 592곳 가운데 520곳이 동·길 이름만 와서 72곳으로 보였다
+        got, tally = self.gather_one("전북특별자치도 전주시_종교시설 현황", "시도,시군구,값\n전북특별자치도,전주시,2\n중화산동,12-3,1\n백제대로,77,3\n덕진구,가리내로,1\n전북특별자치도,효자동,4\n"
+                                     "북구,용봉동,5\n부산광역시,금곡동,6\n국립국악원,(미상),7\n1024,12동,9\n전북특별자치도,(미상),8\n")
+        self.assertEqual(got[("전북특별자치도", "전주시")], ("52110", "11"))
+        self.assertEqual({k for k, v in got.items() if not v[0]}, {("북구", "용봉동"), ("부산광역시", "금곡동"), ("국립국악원", "(미상)"), ("전북특별자치도", "(미상)")})
+        self.assertEqual(tally["자료 이름의 시군구로 코드를 붙인 줄"], 4)
+
+    def test_title_without_city_or_rate(self):
+        got, tally = self.gather_one("전북특별자치도_종교시설 현황", "시도,시군구,값\n중화산동,12-3,1\n")
+        self.assertEqual(got[("중화산동", "12-3")], ("", "1"))
+        got, _t = self.gather_one("경기도 여주시_이용률", "시도,시군구,항목,값\n대신면,1,이용률(%),40\n")
+        self.assertEqual(got[("대신면", "1")], ("", "40"))        # 한 동네의 비율은 시 값이 아니다
+
+    def test_title_merged_sido_stays_one_row(self):
+        got, _t = self.gather_one("전남광주통합특별시 북구_체육시설", "시도,시군구,값\n광주광역시,북구,12\n용봉동,1,3\n")
+        self.assertEqual(got, {("광주광역시", "북구"): ("12300", "15")})
+
 
 if __name__ == "__main__":
     unittest.main()
