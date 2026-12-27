@@ -108,6 +108,15 @@ class ScanTest(unittest.TestCase):
             self.assertIsNone(M.scan(p))
 
 
+class SheetLimitTest(unittest.TestCase):
+    def test_exact_sheet_limit_is_flagged(self):
+        # 2026-12-28: 1,048,575줄·65,535줄은 엑셀 한 장의 한도에서 머리글을 뺀 수
+        f = lambda n: M.notes({"상태": "성공", "건수": n}, {}, ["가", "나"], [], None, "", 2026)
+        self.assertEqual(f(1048575), ["엑셀 한도에서 잘림(어림, 1,048,575줄)"])
+        self.assertEqual(f(65535), ["엑셀 한도에서 잘림(어림, 65,535줄)"])
+        self.assertEqual(f(65534) + f(50000) + f(""), [])
+
+
 class EnrichTest(unittest.TestCase):
     def setUp(self):
         self.t = tempfile.TemporaryDirectory()

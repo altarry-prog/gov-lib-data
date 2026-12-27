@@ -127,6 +127,11 @@ ABSORBED = {("충청북도", "청원군"): ("충청북도", "청주시"), ("경�
 GWANGJU_GU = ("동구", "서구", "남구", "북구", "광산구")
 
 
+# 주소 뒤쪽 꼴: 읍면동리·길 이름이나 번지로 끝나거나 번지로 시작(2026-12-28)
+ADDRESS = re.compile(r"(읍|면|동|가|리|로|길)[\d\-~,.]*$|^\d|(로|길|동|리)\d")
+HOME = re.compile(r"^(\S+?(?:특별시|광역시|특별자치도|도))\s+(\S+?[시군구])(?:\s+\S+구)?_")
+
+
 class Places:
     """코드를 못 붙인 이름을 다시 읽는다(2026-12-27). 원천 주소에 시도가 없어 한 칸씩 밀린 것(시도 '전주시', 시군구 '완산구'), 옛 이름, 시 없이 적은 일반구.
     나라에 하나뿐인 이름만 쓰고, 여럿이면(고성군·서구) 그대로 둔다."""
@@ -141,6 +146,14 @@ class Places:
                 owners.setdefault(city, set()).add(r["시도"])
         self.owner = {n: next(iter(s)) for n, s in owners.items() if len(s) == 1}
         self.gu = {k: next(iter(s)) for k, s in gus.items() if len(s) == 1}
+        self.names = {}   # 시도 → 시군구 이름들(긴 것부터)
+        for n, ss in owners.items():
+            for x in ss:
+                self.names.setdefault(x, []).append(n)
+        for v in self.names.values():
+            v.sort(key=lambda n: (-len(n), n))
+        self.every = set(owners) | {gu for _s, gu in gus} | {old for _s, old in LEGACY} | {old for _s, old in RENAMED} | {old for _s, old in ABSORBED}
+        self.forms = sorted((f for f in set(SIDO_ALIAS) | SIDO_FULL if not norm_sido(f).startswith("세종")), key=lambda f: (-len(f), f))
 
     def __call__(self, sido, sgg):
         """(시도, 시군구, fold 에 넘길 원천 이름, 그곳의 일부분인가) 또는 None."""
@@ -154,7 +167,45 @@ class Places:
         if sido in self.owner and re.search(r"[시군구]$", sido) and not (sido == "광주시" and sgg in GWANGJU_GU):   # '광주시 북구' 는 경기도 광주시가 아니다
             part = sgg not in ("", "(미상)", sido)
             return self.owner[sido], sido, f"{sido} {sgg}" if part else sido, part
+        return self.glued(sido, sgg)
+
+    def glued(self, sido, sgg):
+        """띄어쓰기 없이 붙은 주소('전북완주군구이면덕천전원길232', 시군구 칸의 '강화군강화읍')에서 시도와 시군구를 읽는다(2026-12-28).
+        시도가 앞에 있고 그 시도의 시군구 이름이 바로 이어질 때만. 뒤에 남은 글이 주소 꼴이 아니면 읽지 않는다."""
+        tail = "" if sgg in ("", "(미상)", "(특정 불가)") else sgg
+        for form in self.forms:
+            if not sido.startswith(form):
+                continue
+            real = norm_sido(form)
+            rest = (sido[len(form):] + tail).replace(" ", "")
+            for n in self.names.get(MERGED.get(real, real), ()):
+                left = rest[len(n):]
+                if rest.startswith(n) and (not left or ADDRESS.search(left) or re.match(r"[가-힣]{1,3}구", left)):
+                    return real, n, f"{real} {rest}", bool(left)
         return None
+
+    def home(self, title):
+        """자료 이름이 '전라남도 목포시_종교시설현황' 꼴이면 (시도, 시군구). 시군구 하나가 자기 것을 올린 자료다."""
+        m = HOME.match(title or "")
+        if not m:
+            return None
+        sido = norm_sido(m[1])
+        sgg = norm_sgg(sido, m[2])
+        return (sido, sgg) if sgg in self.names.get(MERGED.get(sido, sido), ()) else None
+
+    def at_home(self, home, sido, sgg):
+        """시군구 하나가 올린 자료의 줄에 시도·시군구 없이 주소 뒤쪽만 온 것('문산읍', '문산역로')인가. 다른 곳 이름이 하나라도 보이면 아니다."""
+        if not re.match("[가-힣]", sido) or sido in SIDO_FULL and MERGED.get(sido, sido) != MERGED.get(home[0], home[0]):   # 숫자·영어로 시작하면 주소가 아닌 칸을 읽은 것일 수 있다
+            return False
+        for t in ([] if sido in SIDO_FULL else [sido]) + [sgg]:
+            t = t.replace(" ", "")
+            for f in (home[0], MERGED.get(home[0], home[0])):
+                t = t[len(f):] if t.startswith(f) else t
+            if t.startswith(home[1]) or self.gu.get((MERGED.get(home[0], home[0]), t)) == home[1]:   # '동안구' 는 안양시의 구
+                continue
+            if any(t.startswith(f) for f in SIDO_FULL) or any(t == n or (t.startswith(n) and ADDRESS.search(t[len(n):])) for n in self.every):
+                return False
+        return bool(ADDRESS.search(sgg) or (sido not in SIDO_FULL and ADDRESS.search(sido)))
 
 
 RULES_PATH = os.path.join(ROOT, "catalog", "field_rules.json")
@@ -510,7 +561,12 @@ def gather(sources, codes, today, refresh=None, now=None, fill=None, root=ROOT, 
                 rows = drop_gu(rows)
             item_col = fl.get("항목 칸", "")   # 2026-12-25: 항목 이름이 다른 칸(지표·종목)에 있는 자료
             block = []
-            for r in rows:
+            home = places.home(title) if places else None
+            if home:   # 광주·전남은 옛 시도 이름과 새 이름이 섞여 있다. 그 자료가 더 많이 쓴 이름에 붙여 한 줄이 되게
+                seen = [norm_sido(r.get("시도")) for r in rows]
+                seen = [x for x, r in zip(seen, rows) if x in SIDO_FULL and MERGED.get(x, x) == MERGED.get(home[0], home[0]) and norm_sgg(x, r.get("시군구")) == home[1]]
+                home = (max(sorted(set(seen)), key=seen.count) if seen else home[0], home[1])
+            for i, r in enumerate(rows):
                 sido = norm_sido(r.get("시도"))
                 sgg = norm_sgg(sido, r.get("시군구"))
                 if not sido or sido in ("(미상)",) or not r.get("값"):
@@ -518,13 +574,17 @@ def gather(sources, codes, today, refresh=None, now=None, fill=None, root=ROOT, 
                 code = codes.code(sido, sgg)
                 named = r.get("항목") or r.get(item_col)
                 again = places(sido, sgg) if places and not code else None
+                by_title = bool(home and not code and not again and places.at_home(home, sido, sgg))
+                if by_title:
+                    again = home + (f"{sido} {sgg} ({i})", True)
                 if again and again[3] and named and not additive(named, (r.get("단위") or "").strip()):   # 일부분의 비율·지수는 시 값이 아니다
                     again = None
                 if again:
                     sido, sgg = again[:2]
                     code = codes.code(sido, sgg)
                     if tally is not None:
-                        tally["이름을 다시 읽어 코드를 붙인 줄"] = tally.get("이름을 다시 읽어 코드를 붙인 줄", 0) + 1
+                        k = "자료 이름의 시군구로 코드를 붙인 줄" if by_title else "이름을 다시 읽어 코드를 붙인 줄"
+                        tally[k] = tally.get(k, 0) + 1
                 if not code and not re.match("[가-힣]", sido):   # 2026-12-25: 영어·중국어 주소, 번지, 누리집 주소가 시도 칸에 온 것. 지역이 아니라 싣지 않고 수만 적는다
                     unmatched[NOT_REGION] = unmatched.get(NOT_REGION, 0) + 1
                     continue

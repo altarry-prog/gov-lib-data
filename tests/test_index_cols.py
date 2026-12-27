@@ -97,6 +97,12 @@ class TUnitByTitle(unittest.TestCase):
         self.assertEqual(X.space_unit({}, ["BOOK_NM"], 0, "", "중앙도서관희망도서구입목록 조회"), "해당 없음")
         self.assertEqual(X.space_unit({}, [], 0, "", "소장유물"), "미확인")                       # 칸을 모르면 어림하지 않음
         self.assertEqual(X.space_unit({}, ["신청수"], 0, "", "소장품 관람 신청 집계"), "미확인")
+        # 2026-12-28: 곳을 가리키는 다른 이름의 칸, 글 목록
+        self.assertEqual(X.space_unit({}, ["강좌명", "교육장소"], 0), "시설")
+        self.assertEqual(X.space_unit({}, ["제목", "조회수", "등록일"], 0), "해당 없음")
+        self.assertEqual(X.space_unit({}, ["제목", "건수"], 0, "", "누리집 조회 집계"), "미확인")
+        self.assertEqual(X.space_unit({}, ["시도명", "장소"], 0), "시도·전국")          # 앞의 규칙이 먼저
+        self.assertEqual(X.space_unit({}, ["구분", "비고"], 0), "미확인")
         self.assertEqual(X.space_unit({}, ["시군구명", "제목"], 0, "", "소장유물"), "시군구")         # 곳을 가리키는 칸이 먼저
         self.assertEqual(X.space_unit({}, ["culName", "seq"], 0, "", "도서관정보목록조회"), "시설")
 
