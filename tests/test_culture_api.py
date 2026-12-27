@@ -262,6 +262,15 @@ class TScrub(unittest.TestCase):
         self.assertEqual(out["기간"], "1990-2000 2026-12-01")
 
 
+    def test_scrub_country_code_and_toll_free(self):
+        import culture_api as ca
+        for v in ("+82-41-000-0000", "+82-2-0000-0000", "+82-2- 0000-0000", "+82 2 0000 0000", "+82-(0)31-000-0000", "82-2-000-0000", "82)31-000-0000",
+                  "+82.10.0000.0000", "+82-000-0000", "080-000-0000", "080) 000-0000"):
+            self.assertEqual(ca.scrub(f"문의 {v} 까지"), "문의 [전화 지움] 까지", v)
+        for v in ("080-2026-0001", "1982-2000 2026-12-01", "총 82-3 권 1234-5678", "182-2-000-0000", "+82 (한국)", "82,000,1234원"):
+            self.assertEqual(ca.scrub(f"글 {v} 끝"), f"글 {v} 끝", v)
+
+
 class TScrubGz(unittest.TestCase):
     def test_scrub_public_gz_drops_owner_col(self):
         import gzip, csv, tempfile, os, subprocess, sys

@@ -253,6 +253,40 @@ def personal_sweep(d, pk, today, rules_path=None):
     return True
 
 
+RESCRUB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "catalog", "file_rescrub.txt")
+
+
+def rescrub(d, today):
+    """이미 공개된 표의 글 속 연락처를 지금 규칙(culture_api.scrub)으로 다시 지운다(2026-12-28). 줄 수와 칸은 그대로다. 표를 고쳤으면 True, 이 판으로 이미 봤으면 열지 않는다."""
+    mp = os.path.join(d, "meta.json")
+    if not os.path.exists(mp):
+        return False
+    with open(mp, encoding="utf-8") as f:
+        meta = json.load(f)
+    if str(meta.get("글 속 연락처 판") or "") >= ca.SCRUB_VER:
+        return False
+    names = ["latest.csv.gz"] + [x["파일"] for x in meta.get("표 목록") or [] if x.get("파일") and x["파일"] != "latest.csv.gz"]
+    csv.field_size_limit(10 ** 9)
+    changed = False
+    for name in names:
+        p = os.path.join(d, name)
+        if not os.path.exists(p):
+            continue
+        with gzip.open(p, "rt", encoding="utf-8-sig", newline="") as f:
+            rows = list(csv.reader(f))   # 칸 이름이 겹친 표도 그대로 두려고 이름으로 읽지 않는다
+        new = rows[:1] + [[ca.scrub(v) for v in r] for r in rows[1:]]
+        if new != rows:
+            with gzip.open(p, "wt", encoding="utf-8-sig", newline="") as f:
+                csv.writer(f).writerows(new)
+            changed = True
+    meta["글 속 연락처 판"] = ca.SCRUB_VER
+    if changed:
+        meta["개인정보 정리한 날"] = today
+    with open(mp, "w", encoding="utf-8") as f:
+        json.dump(meta, f, ensure_ascii=False, indent=1)
+    return changed
+
+
 def offload(d, pk, raw_dir, today, log=print):
     """정리본(latest.csv.gz 와 표/ 의 표)이 BIG 보다 크면 raw 로 옮겨(워크플로가 Release 에 올림) 본문에서 빼고 meta.json 에 위치를 적는다."""
     big = [n for n in ["latest.csv.gz"] + ([f"{O.SUB}/{x}" for x in sorted(os.listdir(os.path.join(d, O.SUB)))] if os.path.isdir(os.path.join(d, O.SUB)) else [])
@@ -673,7 +707,7 @@ def reopen(out, raw_dir, state, today, originals, minutes=25, max_n=600, log=pri
 
 
 def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=200, minutes=60, today=None, log=print, delay=1.0, refetch_path=REFETCH, extra_path=EXTRA,
-        originals=None, open_minutes=25):
+        originals=None, open_minutes=25, rescrub_path=RESCRUB):
     today = today or datetime.date.today().isoformat()
     get, post = once_more(get, delay * 4), once_more(post, delay * 4)
     live = rows is None
@@ -698,6 +732,14 @@ def run(out, raw_dir, key, get=R.http_get, post=R.http_post, rows=None, max_n=20
             log(f"::warning::개인정보 정리 실패 {x}: {type(e).__name__}")
     if swept:
         log(f"개인정보 규칙에 맞춰 공개 정리본을 고치거나 뺀 자료 {swept}개")
+    wiped = 0
+    for x in load_refetch(rescrub_path)[1]:
+        try:
+            wiped += rescrub(os.path.join(out, x), today)
+        except Exception as e:  # noqa: BLE001 — 한 자료 때문에 실행 전체가 멈추지 않게
+            log(f"::warning::글 속 연락처 다시 지우기 실패 {x}: {type(e).__name__}")
+    if wiped:
+        log(f"글 속 연락처를 다시 지운 공개 정리본 {wiped}개")
     def leaked(pk):   # 예전 판에서 남긴 칸 중 지금 기준으로 빼야 할 칸(사람 이름 등)이 있으면 다시 받는다
         mp = os.path.join(out, pk, "meta.json")
         if not os.path.exists(mp):
