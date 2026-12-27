@@ -119,6 +119,18 @@ class TFileBulk(unittest.TestCase):
             self.assertEqual(open(os.path.join(c, "latest.csv.gz"), "rb").read(), before)
             self.assertFalse(any(FB.personal_sweep(x, os.path.basename(x), "2026-12-24", rp) for x in (a, b, c)))   # 두 번째는 바뀔 것 없음
 
+    def test_rescrub_published_text(self):
+        """2026-12-28: 이미 공개된 표의 글 속 +82·080 전화를 다시 받지 않고 한 번만 지운다"""
+        with tempfile.TemporaryDirectory() as d:
+            a = folder(d, "1", ["곳", "글"], [{"곳": "가", "글": "Tel +82-41-000-" + "0000 끝"}, {"곳": "나", "글": "없음"}])
+            b = folder(d, "2", ["글"], [{"글": "전화 없음"}])
+            before = open(os.path.join(b, "latest.csv.gz"), "rb").read()
+            self.assertEqual([FB.rescrub(x, "2026-12-28") for x in (a, b, os.path.join(d, "없는 폴더"))], [True, False, False])
+            self.assertEqual(table(a), [{"곳": "가", "글": "Tel [전화 지움] 끝"}, {"곳": "나", "글": "없음"}])
+            self.assertEqual((meta(a)["건수"], meta(a)["남긴 칸"], meta(a)["개인정보 정리한 날"], "개인정보 정리한 날" in meta(b)), (2, ["곳", "글"], "2026-12-28", False))
+            self.assertEqual(open(os.path.join(b, "latest.csv.gz"), "rb").read(), before)
+            self.assertFalse(FB.rescrub(a, "2026-12-29"))   # 두 번째는 표를 열지 않음
+
     def test_run_withholds_and_keeps_raw(self):
         old = P._cache.get(P.RULES)
         P._cache[P.RULES] = {"자료": {"file_bulk": {"1001": {"통째로 비공개": "시험"}}}}
