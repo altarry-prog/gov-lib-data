@@ -204,7 +204,15 @@ def kept_rows(d, res):
 SET_SECONDS = 600   # 한 자료에 쓸 시간. 평소 24종을 모두 받는 데 11분이다
 
 
+STALLED = re.compile(r"timed out|timeout|Connection refused|unreachable", re.I)
+STALL_STOP = 3   # 이만큼 잇달아 포털에 닿지도 못하면 그 실행은 그만둔다(한 자료에 5~9분씩 기다린다)
+
+
 class SetTimeout(BaseException):   # 안쪽의 except Exception(다시 시도)이 삼키지 않게
+    pass
+
+
+class Unreached(Exception):
     pass
 
 
@@ -233,6 +241,23 @@ def last_day(d):
         return ""
 
 
+KEPT = "실패(앞선 정리본 유지)"   # kcisa 와 같은 말. progress.has_rows 가 받은 것으로 센다
+
+
+def before(out, s, why):
+    """이번에 못 받았지만 앞서 받은 표가 폴더에 그대로 있으면 요약에 그 표의 건수를 함께 적는다(실패는 실패로 보인다). 없으면 None.
+    2026-12-27: 포털에 안 닿는 실행기에 걸린 날 32종이 모두 '실패'로 적혀, 표 26종이 그대로 있는데도 진행판이 0종 0줄이 되었다."""
+    try:
+        with open(os.path.join(out, s["slug"], "meta.json"), encoding="utf-8") as f:
+            m = json.load(f)
+    except (OSError, ValueError):
+        return None
+    if not str(m.get("상태", "")).startswith(("성공", "일부")) or not m.get("건수"):
+        return None
+    return {"자료": s["name"], "상태": KEPT, "건수": m["건수"], "시군구수": m.get("시군구수"),
+            "비고": " / ".join(x for x in (f"앞 표({m.get('수집일') or '날짜 모름'}): {why}", m.get("비고")) if x)}
+
+
 def old_summary(out):
     try:
         with open(os.path.join(out, "_summary.json"), encoding="utf-8") as f:
@@ -259,16 +284,21 @@ def run(out, only=None, log=print, raw=None, minutes=0, dongs=None):
         sets = [s for s in sets if s["slug"] in only.split(",") or s["pk"] in only.split(",")]
     today = ca.TODAY.isoformat()
     summary = {s["slug"]: None for s in sets}   # 요약의 차례는 목록 그대로
-    t0, dongs = time.time(), dongs or Dongs()
+    t0, dongs, stalled, fresh = time.time(), dongs or Dongs(), 0, 0
     for s in sorted(sets, key=lambda s: last_day(os.path.join(out, s["slug"]))):
         if minutes and time.time() - t0 > minutes * 60:
             res = {"rows": [], "status": "실패", "note": "시간이 다 되어 다음 실행에 받음. 앞서 받은 표는 그대로"}
+        elif stalled >= STALL_STOP:   # 2026-12-27: 두 시간 내내 한 종도 못 받고 '성공'으로 끝남. 다음 실행은 다른 실행기라 거의 된다
+            res = {"rows": [], "status": "실패", "note": "이 실행기에서는 포털에 안 닿아 그만둠. 다음 실행에 받음"}
         else:
             try:
                 with set_limit(SET_SECONDS if minutes else 0):
                     res = receive(s, key, log)
             except SetTimeout:
                 res = {"rows": [], "status": "실패", "note": f"{SET_SECONDS}초 넘게 걸려 건너뜀. 앞서 받은 표는 그대로"}
+            stalled = stalled + 1 if not res["rows"] and res["status"] == "실패" and STALLED.search(res["note"]) else 0
+            if stalled == STALL_STOP:
+                log(f"::warning::잇달아 {stalled}종 접속 시간 초과 — 이 실행기에서는 포털에 안 닿음, 나머지는 다음 실행")
         if s.get("행정동") and res["rows"]:
             try:
                 res = {**res, "rows": dongs.attach(res["rows"])}
@@ -277,15 +307,22 @@ def run(out, only=None, log=print, raw=None, minutes=0, dongs=None):
         old = kept_rows(os.path.join(out, s["slug"]), res)
         if old:
             m = {"자료": s["name"], "상태": "실패", "비고": f"{len(res['rows'])}줄만 받아 앞서 받은 {old}줄을 그대로 둠. {res['note']}".strip()}
+        elif res["rows"]:
+            m = write(s, res, out, today, raw)
+            fresh += 1
         else:
-            m = write(s, res, out, today, raw) if res["rows"] else {"자료": s["name"], "상태": res["status"], "비고": res["note"]}
+            m = {"자료": s["name"], "상태": res["status"], "비고": res["note"]}
+        if m["상태"] == "실패":
+            m = before(out, s, m["비고"]) or m
         summary[s["slug"]] = {k: m.get(k) for k in ("자료", "상태", "건수", "시군구수", "비고")}
         log(f"{s['slug']}: {m.get('상태')} {m.get('건수', '')} {m.get('비고', '')}")
     os.makedirs(out, exist_ok=True)
     if only:   # 골라 받은 실행이 나머지 자료를 요약에서 지우지 않게(2026-12-26: 두 종만 받자 진행판이 24종 → 2종)
         summary = {**old_summary(out), **summary}
-    json.dump({"수집일": today, "결과": summary}, open(os.path.join(out, "_summary.json"), "w", encoding="utf-8"),
+    json.dump({"수집일": today, "이번에 받은 자료": fresh, "결과": summary}, open(os.path.join(out, "_summary.json"), "w", encoding="utf-8"),
               ensure_ascii=False, indent=2)
+    if stalled >= STALL_STOP and not fresh:   # 한 종도 못 받았으면 '성공'으로 끝내지 않는다(점검이 보고 다시 부르게)
+        raise Unreached("이 실행기에서는 포털에 안 닿아 한 종도 못 받음. 앞서 받은 표는 그대로, 다시 부르면 됨")
     return summary
 
 
@@ -296,4 +333,7 @@ if __name__ == "__main__":
     ap.add_argument("--raw", help="개인정보 때문에 덜 공개하는 자료의 온전한 표를 둘 폴더(비공개 Release 로 올림)")
     ap.add_argument("--minutes", type=float, default=0, help="이 시간이 지나면 새 자료를 시작하지 않는다(0 은 제한 없음)")
     a = ap.parse_args()
-    run(a.out, a.only, raw=a.raw, minutes=a.minutes)
+    try:
+        run(a.out, a.only, raw=a.raw, minutes=a.minutes)
+    except Unreached as e:
+        sys.exit(f"::error::{e}")

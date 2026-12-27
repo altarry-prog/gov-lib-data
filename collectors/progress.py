@@ -432,8 +432,9 @@ def build(get_text=http_text, today=None):
         res = st.get("결과") or {}
         ok, tot = sumrows(res)
         gone = {k: v for k, v in res.items() if v.get("상태") == "원천 없음" or k in GONE_STANDARD}   # 2026-12-03: 원천이 0건·화면 없음은 받을 것에서 뺌
+        held = sum(str(v.get("상태", "")).startswith("실패") for v in ok.values())   # 2026-12-27: 끊긴 날에도 앞서 받은 표는 센다
         rows.append(item("standard", len(ok), len(res) - len(gone), "표준데이터",
-                         f"{tot:,}줄 · 수집일 {st.get('수집일', '')}" + (f" · 원천 없음(셈에서 뺌): {', '.join(str(v.get('자료', k)).replace('표준데이터', '') for k, v in gone.items())}" if gone else "")))
+                         f"{tot:,}줄 · 수집일 {st.get('수집일', '')}" + (f" · 이번에 못 받아 앞 표를 둔 것 {held}종" if held else "") + (f" · 원천 없음(셈에서 뺌): {', '.join(str(v.get('자료', k)).replace('표준데이터', '') for k, v in gone.items())}" if gone else "")))
     except Exception:  # noqa: BLE001
         pass
     m = jload("data/_check/culture_api.json")
@@ -461,7 +462,7 @@ def build(get_text=http_text, today=None):
         extra["kcisa-big"] = f"문화데이터광장 큰 목록 {len(ok)}종 {sum(int(v.get('건수') or 0) for v in ok):,}줄 — " + topics([v.get("자료", "") for v in ok])
     try:
         res = (st or {}).get("결과") or {}
-        ok = [v for v in res.values() if str(v.get("상태", "")).startswith(("성공", "일부"))]
+        ok = [v for v in res.values() if has_rows(v)]
         extra["standard"] = f"전국 표준데이터 {len(ok)}종 {sum(int(v.get('건수') or 0) for v in ok):,}줄(culture-standard) — " + topics([v.get("자료", "") for v in ok])
     except AttributeError:
         pass

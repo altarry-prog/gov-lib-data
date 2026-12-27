@@ -334,6 +334,32 @@ class TEmptyYear(unittest.TestCase):
         self.assertIn("시도 전체 0관", m["상태"])
         self.assertTrue(n1 > 0 and n2 == 0 and n3 > 0)      # 다음 날은 안 묻고, 30일 지나면 다시 묻는다
 
+    def test_province_cut_keeps_last_count(self):
+        """2026-12-27: 서울 하나가 끊기자 2024년 합계가 31 → 21관으로 줄어든 것처럼 보였다."""
+        import tempfile, datetime as _d
+        import libsta_all as L
+        cut = []
+
+        def get(name, params):
+            if params["region"] in cut and not params["city"]:
+                raise OSError("Remote end closed connection without response")
+            return {"result": {"list": [{"도서관일련번호": params["region"] + params["city"]}] if params["page"] == 1 else []}}
+        slept, L.time.sleep = L.time.sleep, lambda *a: None
+        key = "연도별 받은 관 수(시도 전체 기준)"
+        try:
+            with tempfile.TemporaryDirectory() as d:
+                go = lambda day: L.run([2023], root=d, get=get, today=_d.date(2026, 12, day), log=lambda *a: None, kind="disabled")
+                a = go(1)
+                cut.append("인천")
+                b = go(2)
+                c = go(3)      # 이틀 이어서 끊겨도 남는다
+        finally:
+            L.time.sleep = slept
+        self.assertGreater(a[key]["2023"]["인천"], 0)
+        self.assertEqual((a[key], a[key]), (b[key], c[key]))
+        self.assertEqual((b["앞 실행의 관 수를 그대로 둔 도"], "앞 실행의 관 수를 그대로 둔 도" in a), ({"2023": ["인천"]}, False))
+        self.assertTrue(any("인천 (시도 전체)" in f for f in b["실패"]))
+
     def test_one_province_error_keeps_year_open(self):
         (m, _, _), = self._run(fail="인천")                   # 망 오류가 하나라도 있으면 0관으로 닫지 않는다(끝까지는 간다)
         self.assertEqual(m["원천이 안 주는 해"], {})
