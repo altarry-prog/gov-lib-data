@@ -36,8 +36,8 @@ class TApiFill(unittest.TestCase):
     """포털 파일 받기가 5만 건에서 잘리는 자료(경로당)는 표준 API 로 채운다."""
     S = {"pk": "15114136", "tn": "tn_x"}
 
-    def go(self, api):
-        cut = {"rows": [{"FLCT_NM": "가"}] * 5, "total": 5, "note": "잘림", "status": "일부"}
+    def go(self, api, cut=None):
+        cut = cut or {"rows": [{"FLCT_NM": "가"}] * 5, "total": 5, "note": "잘림", "status": "일부"}
         old = st.fetch_file, st.fetch
         self.addCleanup(lambda: (setattr(st, "fetch_file", old[0]), setattr(st, "fetch", old[1])))
         st.fetch_file, st.fetch = (lambda pk, log: cut), (lambda tn, key, log, seconds: api)
@@ -50,6 +50,11 @@ class TApiFill(unittest.TestCase):
         r = self.go({"rows": [], "total": None, "note": "1쪽에서 끊김: HTTP Error 403", "status": "실패"})
         self.assertEqual((len(r["rows"]), r["status"]), (5, "일부"))
         self.assertIn("403", r["note"])
+
+    def test_both_down_says_both_reasons(self):
+        r = self.go({"rows": [], "total": None, "note": "원천 응답 30: 등록 안 됨", "status": "실패"}, {"rows": [], "total": None, "note": "timed out", "status": "실패"})
+        self.assertEqual((r["rows"], r["status"]), ([], "실패"))
+        self.assertTrue("timed out" in r["note"] and "30" in r["note"])
 
     def test_same_names_and_time_limit(self):
         page = {"response": {"header": {"resultCode": "00"}, "body": {"totalCount": "9", "items": [{"FLCT_NM": "가", "instt_nm": "부천시", "fstvlNm": "나"}]}}}
