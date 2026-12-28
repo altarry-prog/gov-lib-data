@@ -126,6 +126,23 @@ def write_csv(path, cols, rows):
         w.writerows(rows)
 
 
+MOVED = {("경북", "군위군"): "대구"}   # 다른 시도로 옮겨 간 곳: 원천이 옛 시도와 새 시도에 같은 것을 두 번 싣는다(2026-12-28)
+
+
+def listed_again(rows):
+    """옛 시도 줄 가운데 새 시도에도 같은 종목·이름으로 실린 줄(목록에는 두고 시군구 수에서만 뺀다)."""
+    key = lambda r: (r.get("ccsiName", ""), r.get("ccmaName", ""), re.sub(r"\s", "", r.get("ccbaMnm1", "")))  # noqa: E731
+    new = collections.Counter((r.get("ccbaCtcdNm", ""),) + key(r) for r in rows if (r.get("ccbaCtcdNm", ""), r.get("ccsiName", "")) not in MOVED)
+    out = []
+    for r in rows:
+        to = MOVED.get((r.get("ccbaCtcdNm", ""), r.get("ccsiName", "")))
+        k = (to,) + key(r)
+        if to and new[k] > 0:
+            new[k] -= 1
+            out.append(r)
+    return out
+
+
 def months_from(today, n):
     y, m, out = today.year, today.month, []
     for _ in range(n):
@@ -151,10 +168,13 @@ def run(root=".", get=http_get, months=3, max_pages=400, today=None, log=print, 
         os.remove(rp)
     write_csv(os.path.join(d, "list.csv"), [k for _, k in LIST_KEEP], [[clean(r.get(s, "")) for s, _ in LIST_KEEP] for r in rows])
     cnt = collections.Counter((r.get("ccbaCtcdNm", ""), r.get("ccsiName", ""), r.get("ccmaName", "")) for r in rows)
+    again = listed_again(rows)
+    cnt -= collections.Counter((r.get("ccbaCtcdNm", ""), r.get("ccsiName", ""), r.get("ccmaName", "")) for r in again)
     write_csv(os.path.join(d, "by_sigungu.csv"), ["시도", "시군구", "종목", "값"], [[a, b, c, n] for (a, b, c), n in sorted(cnt.items())])
     partial = bool(nxt) or (total is not None and len(rows) < total)
     meta = {"자료": "국가유산청 국가유산 목록", "원천": LIST, "안내": GUIDE, "수집일": today.isoformat(), "이용조건": LICENSE,
-            "건수": len(rows), "원천전체건수": total, "상태": "일부" if partial and rows else ("성공" if rows else "실패"), "비고": note, "다음 쪽": nxt}
+            "건수": len(rows), "원천전체건수": total, "상태": "일부" if partial and rows else ("성공" if rows else "실패"), "비고": note, "다음 쪽": nxt,
+            "시군구 수에서 뺀 줄(옛 시도에 한 번 더 실림)": len(again)}
     with open(os.path.join(d, "meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=1)
     ev, notes = fetch_events(months_from(today, months), get=get, delay=delay, log=log, wait=10 if delay else 0)

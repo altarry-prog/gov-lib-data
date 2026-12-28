@@ -37,6 +37,12 @@ class THeritage(unittest.TestCase):
             for m in (m1, m2):
                 self.assertTrue(m["원천"] and m["수집일"] and m["이용조건"])
 
+    def test_moved_county_counted_once(self):
+        row = lambda sido, sgg, name, kind="시도기념물": {"ccbaCtcdNm": sido, "ccsiName": sgg, "ccbaMnm1": name, "ccmaName": kind}  # noqa: E731
+        rows = [row("경북", "군위군", "화산산성"), row("대구", "군위군", "화산 산성"), row("경북", "군위군", "옛 목록에만"), row("경북", "군위군", "화산산성", "사적"),
+                row("경북", "울릉군", "같은 이름"), row("경북", "울릉군", "같은 이름")]
+        self.assertEqual(h.listed_again(rows), rows[:1])
+
     def test_page_cap_is_partial(self):
         with tempfile.TemporaryDirectory() as d:
             m1, _ = h.run(root=d, get=self.get, months=1, max_pages=1, today=dt.date(2026, 11, 29), log=lambda *a: None, delay=0)
