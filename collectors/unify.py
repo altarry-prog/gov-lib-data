@@ -561,6 +561,8 @@ def gather(sources, codes, today, refresh=None, now=None, fill=None, root=ROOT, 
                 spots.append((index[-1], m, d, repo == "gov-lib-data" and keep_out(repo, folder, m, private, conf)))
             if not has_bs or name == "population" or in_bundle:
                 continue
+            if fl.get("한 표에서 빼기"):   # 2026-12-29: 통계표의 줄 수처럼 뜻이 없는 값
+                continue
             if re.search(r"제\s*[34]\s*유형|변경\s*금지", str(lic or "")):   # 2026-12-07 H27: 변경금지 자료는 합친 표(2차 저작물)에 넣지 않는다
                 continue
             secret = keep_out(repo, folder, m, private, conf)

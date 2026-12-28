@@ -380,6 +380,16 @@ class TPlaces(unittest.TestCase):
         got, _t = self.gather_one("경기도 여주시_이용률", "시도,시군구,항목,값\n대신면,1,이용률(%),40\n")
         self.assertEqual(got[("대신면", "1")], ("", "40"))        # 한 동네의 비율은 시 값이 아니다
 
+    def test_meaningless_counts_left_out(self):
+        # 2026-12-29: 통계표의 줄 수는 한 표에 싣지 않되 색인에는 남는다
+        with tempfile.TemporaryDirectory() as root:
+            for n in ("1", "2"):
+                w(os.path.join(root, f"data/{n}/meta.json"), json.dumps({"자료": "치매현황", "수집일": "2026-12-01", "상태": "성공"}))
+                w(os.path.join(root, f"data/{n}/by_sigungu.csv"), "시도,시군구,값\n경기도,여주시,240\n")
+            long, index, _u = U.gather([("culture-files", os.path.join(root, "data"))], U.Codes(self.ROWS), "2026-12-29", fill={"1": {"한 표에서 빼기": "줄 수"}}, root=root, places=U.Places(self.ROWS))
+        self.assertEqual([r["자료id"] for r in long], ["2"])
+        self.assertEqual([(r["폴더"], r["코드 붙은 줄"]) for r in index], [("data/1", 0), ("data/2", 1)])
+
     def test_wrong_sido_is_fixed_and_joined(self):
         # 2026-12-29: 시군구 이름으로 코드는 붙었는데 시도 칸이 오타거나 시군구 이름인 줄이 따로 한 줄로 남던 것
         got, tally = self.gather_one("평생교육시설 목록", "시도,시군구,값\n전북특별자치도,전주시,7\n전북특별차치도,전주시,3\n경개도,여주시,2\n기타,전주시,4\n북구,북구,5\n")
