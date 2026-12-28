@@ -1,4 +1,4 @@
-import csv, io, json, os, sys, tarfile, tempfile, unittest
+import csv, gzip, io, json, os, sys, tarfile, tempfile, unittest
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "collectors"))
 import region_profile as R
 import unify as U
@@ -236,6 +236,70 @@ class TProfile(Base):
         d = [float(r["거리"]) for r in near if r["범위"] == "모든 시군구"]
         self.assertEqual(d, sorted(d))
         self.assertEqual({r["닮은 시군구"] for r in near if r["범위"] == "같은 종류"} - {"광명시", "평택시", "안산시", "동두천시"}, set())
+
+
+class TTwice(unittest.TestCase):
+    """옛 이름(광주광역시·전라남도, 경북 군위군)과 새 이름에 같은 줄이 두 번 실린 표준데이터를 한 번만 센다."""
+    PLACES = [("전남광주통합특별시", "광산구", "12330"), ("전남광주통합특별시", "목포시", "12110"), ("대구광역시", "군위군", "27720"), ("경기도", "부천시", "41190")]
+
+    def setUp(self):
+        self.t = tempfile.TemporaryDirectory(); self.addCleanup(self.t.cleanup)
+        self.root = self.t.name
+        self.codes = U.Codes([{"시도": a, "시군구": b, "시군구코드": c} for a, b, c in self.PLACES])
+        self.us = {c: {"시도": a, "시군구": b, "시군구코드": c, "구분": R.kind(b), "든 코드": c} for a, b, c in self.PLACES}
+        self.parks = [("광주광역시 광산구 월계동 1", "첫째공원"), ("광주광역시 광산구 월계동 2", "어린이공원"), ("광주광역시 광산구 월계동 3 (옆)", "어린이공원"), ("광주광역시 광산구 옛길 9", "옛 줄에만"),
+                      ("전남광주통합특별시 광산구 월계동 1", "첫째"), ("전남광주통합특별시 광산구 월계동 3", "어린이공원"), ("전남광주통합특별시 광산구 새길 7", "새 줄에만"),
+                      ("경상북도 군위군 군위읍 1", "군위공원"), ("대구광역시 군위군 군위읍 1", "군위공원"), ("전남광주통합특별시 목포시 1", "목포공원"),
+                      ("경기도 부천시 상동 1", "같은공원"), ("경기도 부천시 상동 1", "같은공원")]
+        n = {}
+        for a, _ in self.parks:
+            n[tuple(a.split()[:2])] = n.get(tuple(a.split()[:2]), 0) + 1
+        put(os.path.join(self.root, "data/unified/by_sigungu.csv"), [{"저장소": "culture-standard", "자료id": "city-park", "자료": "공원", "시도": a, "시군구": b, "시군구코드": self.codes.code(a, b), "항목": "개수", "값": v,
+                                                                     "기준일": "", "수집일": "2026-12-28", "원천": "u"} for (a, b), v in n.items()])
+
+    def raw(self):
+        p = os.path.join(self.root, "std/data/city-park"); os.makedirs(p)
+        with gzip.open(os.path.join(p, "latest.csv.gz"), "wt", encoding="utf-8-sig", newline="") as f:
+            w = csv.writer(f); w.writerow(["PARK_NM", "LNMADR", "RDNMADR"]); w.writerows([b, a, ""] for a, b in self.parks)
+        return os.path.join(self.root, "std")
+
+    def count(self, std):
+        d = R.Data(self.root, self.codes, self.us, {}, std)
+        return d.get("한표|culture-standard|city-park|*")[0], d.once["city-park"]
+
+    def test_raw_rows(self):
+        v, note = self.count(self.raw())
+        self.assertEqual(v, {"12330": 5, "27720": 1, "12110": 1, "41190": 2})   # 광산구 4+3 에서 겹친 둘을 뺌. 부천처럼 이름이 하나인 곳은 그대로
+        self.assertEqual((note["뺀 시군구"], note["뺀 줄"]), (2, 3))
+
+    def test_two_uploaders_under_one_name(self):
+        """광주시 목록을 옛 기관 이름과 새 기관 이름으로 한 번씩 올렸고 주소는 둘 다 옛 이름, 구가 새 주소로 또 올린 경우."""
+        row = lambda who, sd, n: {"INSTT_NM": who, "PARK_NM": "가", "LNMADR": f"{sd} 광산구 월계동 {n}"}  # noqa: E731
+        rows = [row(w, "광주광역시", n) for w in ("광주광역시", "전남광주통합특별시") for n in (1, 2, 2)] + [row("전남광주통합특별시 광산구", "전남광주통합특별시", n) for n in (2, 3)]
+        self.assertEqual(R.twice(rows, "city-park", self.codes), {"12330": 4})   # 여덟 줄 → 1·2·2·3 네 곳
+
+    def test_missing_or_broken_raw_uses_larger_name(self):
+        """원표를 못 받았거나 깨져도 끝까지 가고, 두 배로 세지 않는다."""
+        std = self.raw()
+        p = os.path.join(std, "data/city-park/latest.csv.gz")
+        whole = open(p, "rb").read()
+        for b in (whole[:len(whole) // 2], b"not gzip"):
+            open(p, "wb").write(b)
+            self.assertEqual(self.count(std)[0], {"12330": 4, "27720": 1, "12110": 1, "41190": 2})
+        v, note = self.count(os.path.join(self.root, "없음"))
+        self.assertEqual(v["12330"], 4)
+        self.assertIn("큰 쪽", note["방법"])
+
+    def test_no_address_is_not_the_same(self):
+        self.assertEqual(R.same_keys({"PARK_NM": "어린이공원", "LNMADR": "", "RDNMADR": "전남광주통합특별시 광산구"}, "city-park"), [])
+        self.assertEqual(R.same_keys({"PARK_NM": "가", "LNMADR": "광주광역시 광산구 월계동"}, "city-park"), [])   # 번지가 없으면 모름
+        self.assertEqual(R.same_keys({"FLCT_NM": "", "LCTN_ROAD_NM_ADDR": "광주광역시 광산구 길 1"}, "lifelong-facility"), [])
+        self.assertEqual(R.twice([{"PARK_NM": "가", "LNMADR": "광주광역시 광산구"}, {"PARK_NM": "가", "LNMADR": "전남광주통합특별시 광산구"}], "city-park", self.codes), {})
+
+    def test_every_standard_column_has_keys(self):
+        conf = json.load(open(os.path.join(HERE, "catalog/region_profile.json"), encoding="utf-8"))
+        used = {c[k].split("|")[2] for c in conf["칸"] for k in ("있는 값", "위", "아래") if c.get(k, "").startswith("한표|culture-standard")}
+        self.assertEqual(used, set(R.SAME))
 
 
 class TConfig(unittest.TestCase):

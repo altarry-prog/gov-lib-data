@@ -2,7 +2,7 @@
 
   python3 collectors/region_profile.py --need            # KOSIS 원본을 새로 받아야 하면 0, 아니면 1 로 끝남
   python3 collectors/region_profile.py --tar <묶음>       # 1) KOSIS 표를 한 틀로 편다(비공개 Release 의 data_kosis.tar.gz 를 그대로 읽음)
-  python3 collectors/region_profile.py                    # 2) 시군구 한 줄 프로필, 3) 닮은 시군구
+  python3 collectors/region_profile.py [--standard ../culture-standard]   # 2) 시군구 한 줄 프로필, 3) 닮은 시군구
 
 정의는 catalog/region_profile.json 하나에서 정한다(칸 이름·뜻·위아래 값·주의). 망 요청은 하지 않는다.
 결과(data/region_profile/):
@@ -18,6 +18,7 @@ import argparse
 import csv
 import datetime as dt
 import glob
+import gzip
 import hashlib
 import io
 import json
@@ -27,8 +28,10 @@ import re
 import statistics
 import sys
 import tarfile
+import zlib
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import culture_api as ca  # noqa: E402  표준데이터 줄의 지역 읽기
 import indicators as I  # noqa: E402  인천 묶음 이름
 import unify as U  # noqa: E402  시군구 코드·이름 맞추기
 
@@ -39,6 +42,75 @@ SIDO = set(U.SIDO_ALIAS.values()) | set(U.MERGED)
 RENAMED = {("인천광역시", "남구"): "미추홀구", ("경기도", "여주군"): "여주시", ("충청남도", "당진군"): "당진시",
            ("부산광역시", "진구"): "부산진구", ("경상남도", "통합창원시"): "창원시", ("충청북도", "통합청주시"): "청주시"}   # 이름만 바뀐 곳·표에 따라 달리 적는 곳
 NOT_PLACE = {"전국", "합계", "계", "소계", "동부", "읍부", "면부"}
+
+
+# 표준데이터에서 같은 줄로 볼 칸(2026-12-28). 첫 묶음은 모두 같아야 하고, 둘째 묶음(주소)은 하나라도 같으면 된다. 주소가 없는 줄은 같다고 보지 않는다
+SAME = {"lifelong-facility": (("FLCT_NM",), ("LCTN_ROAD_NM_ADDR", "LCTN_LOTNO_ADDR")), "city-park": ((), ("RDNMADR", "LNMADR")),   # 공원은 이름을 줄여 다시 올린 곳이 많아(신촌공원 → 신촌) 번지가 같으면 같은 공원으로 본다
+        "heat-shelter": (("SHLTR_NM",), ("RDNMADR", "LNMADR")), "festival": (("FSTVL_NM", "FSTVL_START_DATE"), ()),
+        "lifelong-lecture": (("LCTRE_NM", "EDC_START_DAY", "EDC_START_TIME", "OPER_DAY", "EDC_PLACE"), ())}
+
+
+def old_name(sido, sgg):
+    """합쳐지거나 옮겨 가기 전의 이름인가(광주광역시·전라남도, 경상북도 군위군). 새 이름으로 다시 올리고 옛 줄을 지우지 않은 자료가 있다."""
+    return U.norm_sido(sido) in U.MERGED or (U.norm_sido(sido), sgg) == ("경상북도", "군위군")
+
+
+def squash(s):
+    return re.sub(r"[\s()·\-,.\[\]]", "", s or "")
+
+
+def same_keys(r, did):
+    """줄 하나를 알아보는 열쇠들. 하나라도 같으면 같은 줄이다."""
+    must, addr = SAME[did]
+    if must and not squash(r.get(must[0])):
+        return []
+    base = tuple(squash(r.get(c)) for c in must)
+    if not addr:
+        return [base]
+    out = []
+    for c in addr:   # 시도·시군구를 떼고 괄호 앞까지
+        a = squash(" ".join((r.get(c) or "").split()[2:]).split("(")[0])
+        if a and (must or re.search(r"\d", a)):   # 주소만으로 볼 때는 번지까지 있어야 한다
+            out.append(base + (c, a))
+    return out
+
+
+def moved_place(sido, sgg):
+    """이름이 바뀌어 두 번 올린 자료가 있을 수 있는 곳(광주·전남 전체와 군위군)."""
+    return U.norm_sido(sido) in set(U.MERGED) | set(U.MERGED.values()) or sgg == "군위군"
+
+
+def twice(rows, did, codes):
+    """{시군구코드: 겹쳐 실린 줄 수}. 옛 이름·새 이름, 올린 기관(광주광역시와 전남광주통합특별시가 같은 목록을 따로 올림)이 다른 묶음끼리만 견주고,
+    한 묶음 안에서 되풀이되는 줄은 그대로 센다. 이름이 바뀐 곳(광주·전남, 군위군) 밖은 보지 않는다."""
+    sets = {}
+    for r in rows:
+        sd, sg = ca.region_of(r)
+        sd = U.norm_sido(sd)
+        sg = U.norm_sgg(sd, sg)
+        c = codes.code(sd, sg) if moved_place(sd, sg) else ""
+        if c:
+            sets.setdefault(c, {}).setdefault((old_name(sd, sg), squash(r.get("INSTT_NM"))), []).append(r)
+    out = {}
+    for c, groups in sets.items():
+        at, n, cut = {}, 0, 0   # 지금까지 센 줄의 열쇠 → 번호
+        for g in sorted(groups, key=lambda g: (g[0], g[1])):   # 새 이름으로 올린 것부터
+            used, new = set(), []
+            for r in groups[g]:
+                keys = same_keys(r, did)
+                i = next((i for k in keys for i in at.get(k, ()) if i not in used), None)
+                if i is None:
+                    i, n = n, n + 1
+                else:
+                    cut += 1
+                used.add(i)
+                new += [(k, i) for k in keys]
+            for k, i in new:
+                if i not in at.setdefault(k, []):
+                    at[k].append(i)
+        if cut:
+            out[c] = cut
+    return out
 
 
 def num(x):
@@ -301,8 +373,9 @@ def units(code_rows):
 class Data:
     """칸 정의의 '갈래|자료|항목' 글을 {코드: 값} 으로 읽는다. 값과 함께 기준(언제)과 원천을 돌려준다."""
 
-    def __init__(self, root, codes, us, group):
+    def __init__(self, root, codes, us, group, standard=""):
         self.root, self.codes, self.units, self.group, self.memo = root, codes, us, group, {}
+        self.standard, self.once = standard, {}   # 원표가 있는 곳(culture-standard), 두 번 실린 줄을 뺀 기록
         self.named = {(I.sido(u["시도"]), u["시군구"]): c for c, u in us.items()}
         self.long = {n: {} for n in ("", " 5년전")}
         for n, f in (("", "by_sigungu.csv"), (" 5년전", "by_sigungu_before.csv")):
@@ -436,16 +509,35 @@ class Data:
             for r in read_csv(os.path.join(self.root, "data", "unified", "by_sigungu.csv")):
                 if r["저장소"] != "gov-lib-data" and r["시군구코드"]:
                     self.wide.setdefault((r["저장소"], r["자료id"]), []).append(r)
-        out, basis, src = {}, set(), (f"{repo} {rid}", "")
+        out, basis, src, names = {}, set(), (f"{repo} {rid}", ""), {}
         for r in self.wide.get((repo, rid), []):
             v = num(r["값"])
             if v is None or item not in ("*", r["항목"]):
                 continue
             c = self.group.get(r["시군구코드"], r["시군구코드"])
             out[c] = out.get(c, 0) + v
+            if repo == "culture-standard":
+                names.setdefault(r["시군구코드"], {}).setdefault(old_name(r["시도"], r["시군구"]), []).append(v)
             basis.add(r["기준일"] or f"수집 {r['수집일']}")
             src = (f"{r['자료']} → {repo} data/{rid}", r["원천"])
+        if repo == "culture-standard" and rid in SAME:
+            self._한번만(rid, out, {c: {k: sum(v) for k, v in x.items()} for c, x in names.items() if len(x) == 2})
         return out, " · ".join(sorted(basis)), src
+
+    def _한번만(self, did, out, two):
+        """이름이 바뀐 곳에서 겹쳐 실린 줄을 한 번만 센다(2026-12-28: 광주·전남 평생교육시설 23곳이 모두 두 배였음). 원표를 못 읽으면 옛 이름과 새 이름 가운데 큰 쪽을 쓴다."""
+        try:
+            with gzip.open(os.path.join(self.standard, "data", did, "latest.csv.gz"), "rt", encoding="utf-8-sig", newline="") as f:
+                cut, how = twice(csv.DictReader(f), did, self.codes), "원표에서 같은 줄을 뺌"
+        except (OSError, EOFError, KeyError, UnicodeDecodeError, csv.Error, zlib.error):
+            cut, how = {c: min(x.values()) for c, x in two.items()}, "원표를 못 읽어 옛 이름과 새 이름 가운데 큰 쪽(어림)"
+        done = {}
+        for c, n in cut.items():
+            g = self.group.get(c, c)
+            if out.get(g, 0) > n:
+                out[g] -= n
+                done[c] = n
+        self.once[did] = {"방법": how, "뺀 시군구": len(done), "뺀 줄": int(sum(done.values()))}
 
     def _학교(self, rest, spec):
         """학교알리미 학교도서관 공시(초·중·고). 학교마다 한 줄이라 시군구로 더한다."""
@@ -574,10 +666,10 @@ def formula(s, data):
     return ("원천이 낸 값" if (have or top).startswith("KOSIS") else "원천이 낸 값" if top.startswith("인구") else "우리가 셈함" if "가운데값" in top else "우리가 세거나 더한 수"), ""
 
 
-def build(root, conf, log=print):
+def build(root, conf, log=print, standard=""):
     code_rows = U.build_codes(root)
     us, group = units(code_rows)
-    data = Data(root, U.Codes(code_rows), us, group)
+    data = Data(root, U.Codes(code_rows), us, group, standard)
     specs = list(conf["칸"])
     ready, wait = waiting(conf, data)
     specs += ready
@@ -603,7 +695,8 @@ def build(root, conf, log=print):
         desc.append({"칸": name, "분류": s["분류"], "단위": s["단위"], "뜻": s["뜻"], "셈": how, "분모": base, "기준일": basis, "원천": " / ".join(x[0] for x in srcs),
                      "원천 주소": " / ".join(dict.fromkeys(x[1] for x in srcs if x[1])), "견주기": s["견주기"], "덮는 시군구 수": len(main),
                      "값 있는 일반구 수": len(vals) - len(main), "아래 25%": cell(q[0], s["자리"]), "가운데값": cell(q[1], s["자리"]), "위 25%": cell(q[2], s["자리"]), "주의": s.get("주의", "")})
-    return us, list(rows.values()), desc, raw, {"빈 칸": empty, "기다리는 칸": wait, "낸 값과 다시 셈한 값이 다른 시군구 수(낸 값을 씀)": differ}
+    return us, list(rows.values()), desc, raw, {"빈 칸": empty, "기다리는 칸": wait, "낸 값과 다시 셈한 값이 다른 시군구 수(낸 값을 씀)": differ,
+                                                "이름이 바뀐 곳에서 겹쳐 실린 줄": data.once}
 
 
 # ── 3) 닮은 시군구 ──
@@ -645,10 +738,10 @@ def peers(us, raw, conf):
     return out
 
 
-def run(root=ROOT, conf=None, today=None, log=print):
+def run(root=ROOT, conf=None, today=None, log=print, standard=""):
     conf = conf or read_json(os.path.join(root, "catalog", "region_profile.json"))
     d = out_dir(root)
-    us, rows, desc, raw, note = build(root, conf, log)
+    us, rows, desc, raw, note = build(root, conf, log, standard)
     if not us or len(note["빈 칸"]) * 2 > len(desc):   # 밑자료가 통째로 없는 날에는 앞선 표를 지키고 끝낸다
         log(f"::warning::채운 칸이 너무 적어 쓰지 않음(빈 칸 {len(note['빈 칸'])}/{len(desc)})")
         return {}
@@ -678,6 +771,7 @@ def run(root=ROOT, conf=None, today=None, log=print):
             "profile.csv 의 '구분'이 일반구인 줄은 시 줄 안에 든 구다(부천시 원미구 등). 더하거나 순위를 매길 때 뺀다. 값이 시 단위로만 나오는 칸은 구 줄이 비어 있다",
             "인천은 2026년 개편 앞의 통계가 옛 구로만 있어 제물포구·영종구를 '중구·동구' 한 줄로, 서해구·검단구를 '서구' 한 줄로 묶었다. 든 코드 칸에 지금 코드를 모두 적었다",
             "by_sigungu.csv 의 시군구 이름은 원천이 적은 이름이고, 옛 인천 구의 코드는 unify 와 같이 큰 쪽(제물포구·서해구)에 붙였다",
+            "표준데이터를 센 칸은 이름이 바뀐 광주·전남과 군위군에서 옛 이름·새 이름이나 두 기관으로 겹쳐 올린 줄을 한 번만 센다(뺀 수와 방법은 '이름이 바뀐 곳에서 겹쳐 실린 줄')",
             "peers.csv 의 거리는 다섯 칸(인구, 70세 이상, 0~19세, 재정자립도, 3년 증감률)만 본 것이다. 도서관 형편이 닮았다는 뜻이 아니라 견주기 좋은 배경이라는 뜻이다",
             "기준 해가 칸마다 다르다. 두 칸을 나누거나 빼기 전에 columns.csv 의 기준일을 본다. 함께 움직인다고 까닭은 아니다"],
         "KOSIS": k}
@@ -690,8 +784,9 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--need", action="store_true", help="KOSIS 원본을 새로 받아야 하면 0 으로 끝남")
     ap.add_argument("--tar", help="data_kosis.tar.gz 길(이 표만 펴고 끝남)")
+    ap.add_argument("--standard", default=os.path.join(ROOT, "..", "culture-standard"), help="표준데이터 원표가 있는 폴더(두 번 실린 줄을 가림)")
     a = ap.parse_args()
     CONF = read_json(os.path.join(ROOT, "catalog", "region_profile.json"))
     if a.need:
         sys.exit(0 if need(ROOT, CONF) else 1)
-    run_kosis(a.tar, conf=CONF) if a.tar else run(conf=CONF)
+    run_kosis(a.tar, conf=CONF) if a.tar else run(conf=CONF, standard=a.standard)
