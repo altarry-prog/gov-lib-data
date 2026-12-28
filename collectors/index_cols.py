@@ -34,6 +34,10 @@ ITEM_COL = re.compile(r"^(서명|도서명|책이름|청구기호|ISBN|작품명
 # 곳을 가리키는 다른 이름의 칸과 글 목록의 칸(2026-12-28). 위의 것으로 못 정한 자료에만 본다
 PLACE_COL = re.compile(r"^(장소|위치|장소\s?명|(교육|강의|강습|행사|공연|전시|개최|대회|운영|이용)\s?장소|도서관|시설|센터|센터명|(시설|도서관)\s?구분|(사용|대관)\s?시설|업장명|공연장|전시실|체육관|경기장|경기장명|관명)$|도서관명$|시설명$")
 POST_COL = re.compile(r"^(제목|글제목|게시글?\s?제목|콘텐츠명|콘텐츠\s?제목|논문명|저자|파일명|질문|검색어|키워드|상품명|브랜드명)$")
+# 띄어 쓴 칸 이름('시 설 명'·'소 재 지')과 위에서 못 읽은 이름의 칸(2026-12-29). 앞의 규칙으로 모두 못 정한 자료에만, 띄어쓰기를 없앤 이름으로 본다
+SGG_LATE = re.compile(r"^(시군|시군별|군구|군구명|군구별|소재군구|지자체명)$")
+PLACE_LATE = re.compile(r"^(장소명칭|(모임|상세|대관|강좌|상영|촬영|설치)장소|설치위치|(주요)?관광지명|관광지점명|영업장명|개방시설명|베뉴이름|상점가명|시장명|매장명|건물명|시설물명|공원명|사찰명|문화원명|수목원명|식당명|화장실명|도서관이름|역명)$")
+POST_LATE = re.compile(r"^((게시물|책|영화|문서|컨텐츠|수록도서|해제|동영상|공지사항|기록물철|전시|작품)제목|제목명|게시글명|게시물명|간행물명|잡지명|영화명|유물명|에셋명|구분설명)$")
 COUNTED = re.compile(r"통계 정보|통계정보|집계|건수|이용현황|대출현황")
 DONG = re.compile(r"읍면동|행정동|법정동|^동\s*명$|^dongNm$|admmCd|^emd|^[HB]JD_CDE?$", re.I)
 SGG = re.compile(r"시군구|시군\s*명|자치구|구군|^sgg|signgu|sigungu|^SIGUN_", re.I)
@@ -175,6 +179,12 @@ def space_unit(meta, cols, coded, fill="", title=""):
     if len(cols) > 1 and any(POST_COL.search(c) for c in cols) and not COUNTED.search(str(title)):
         return "해당 없음"
     if cols and (ITEMS.search(str(title)) or any(ITEM_COL.search(c) for c in cols)) and not COUNTED.search(str(title)):
+        return "해당 없음"
+    tight = [re.sub(r"\s+", "", c) for c in cols]
+    for rule, unit in ((FACILITY, "시설"), (DONG, "읍면동"), (SGG, "시군구"), (SGG_LATE, "시군구"), (SIDO, "시도·전국"), (PLACE_COL, "시설"), (PLACE_LATE, "시설")):
+        if any(rule.search(c) for c in tight):
+            return unit
+    if len(cols) > 1 and any(POST_COL.search(c) or ITEM_COL.search(c) or POST_LATE.search(c) for c in tight) and not COUNTED.search(str(title)):
         return "해당 없음"
     return "미확인"
 

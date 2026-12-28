@@ -116,6 +116,16 @@ class SheetLimitTest(unittest.TestCase):
         self.assertEqual(f(65535), ["엑셀 한도에서 잘림(어림, 65,535줄)"])
         self.assertEqual(f(65534) + f(50000) + f(""), [])
 
+    def test_rest_of_sheet_in_other_table(self):
+        # 2026-12-29: 나머지가 둘째 표로 받아져 있으면 잘린 것이 아니라 건수가 가장 큰 표의 것
+        f = lambda ts: M.notes({"상태": "성공", "건수": 1048575}, {"표 목록": ts}, ["가", "나"], [], None, "", 2026)
+        big, rest = {"파일": "latest.csv.gz", "줄": 1048575}, {"파일": "표/01_나머지.csv.gz", "줄": 253423}
+        self.assertEqual(f([big, rest]), ["건수는 가장 큰 표만(1,048,575줄. 표 2개, 모두 1,301,998줄)"])
+        cut = ["엑셀 한도에서 잘림(어림, 1,048,575줄)"]
+        self.assertEqual(f([big]), cut)
+        self.assertEqual(f([big, {"줄": 3, "까닭": "표지"}]), cut)      # 싣지 않은 것은 세지 않음
+        self.assertEqual(f(None), cut)
+
 
 class EnrichTest(unittest.TestCase):
     def setUp(self):

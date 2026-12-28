@@ -45,7 +45,7 @@ class TNotRegion(unittest.TestCase):
             w(os.path.join(root, "data/eat/meta.json"), json.dumps({"자료": "식당", "상태": "성공"}))
             U.run(root, today="2026-12-25", log=lambda *a: None)
             rows, un = (list(csv.DictReader(open(os.path.join(root, "data/unified", n), encoding="utf-8-sig"))) for n in ("by_sigungu.csv", "unmatched.csv"))
-            self.assertEqual([r["시군구"] for r in rows if r["자료id"] == "eat"], ["목포시", "없는군", "목포시"])   # 시도에 군더더기가 붙어도 코드가 맞으면 둔다
+            self.assertEqual([(r["시군구"], r["값"]) for r in rows if r["자료id"] == "eat"], [("목포시", "5"), ("없는군", "1")])   # 시도에 군더더기가 붙어도 코드가 맞으면 버리지 않고 더한다(2026-12-29)
             self.assertEqual({(u["시도"], u["줄 수"]) for u in un}, {(U.NOT_REGION[0], "3"), ("강원특별자치도", "1")})
 
 
@@ -174,6 +174,9 @@ class TFieldRules(unittest.TestCase):
         self.assertEqual(U.field_of("경상남도 거제시_불법주정차단속정보 15087238"), ["문화 밖·기타"])
         self.assertEqual(U.field_of("한국문화정보원_문화산업(문화데이터광장 id 665) kcisa-665"), ["콘텐츠·산업"])
         self.assertNotIn("국가유산·기록", U.field_of("국가평생교육진흥원_학점은행제 교재사용기관정보"))
+        self.assertEqual(U.field_of("충청북도_아키비움_충북도지 목록 15154898"), ["국가유산·기록"])               # 2026-12-29
+        self.assertEqual(U.field_of("강원특별자치도_강원상품권 15033669"), ["문화 밖·기타"])
+        self.assertEqual(U.field_of("인천광역시_인천데이터포털_공공시설개방정보 15175276"), ["문화시설·공간"])
 
 
 class TCountFill(unittest.TestCase):
@@ -376,6 +379,27 @@ class TPlaces(unittest.TestCase):
         self.assertEqual(got[("중화산동", "12-3")], ("", "1"))
         got, _t = self.gather_one("경기도 여주시_이용률", "시도,시군구,항목,값\n대신면,1,이용률(%),40\n")
         self.assertEqual(got[("대신면", "1")], ("", "40"))        # 한 동네의 비율은 시 값이 아니다
+
+    def test_meaningless_counts_left_out(self):
+        # 2026-12-29: 통계표의 줄 수는 한 표에 싣지 않되 색인에는 남는다
+        with tempfile.TemporaryDirectory() as root:
+            for n in ("1", "2"):
+                w(os.path.join(root, f"data/{n}/meta.json"), json.dumps({"자료": "치매현황", "수집일": "2026-12-01", "상태": "성공"}))
+                w(os.path.join(root, f"data/{n}/by_sigungu.csv"), "시도,시군구,값\n경기도,여주시,240\n")
+            long, index, _u = U.gather([("culture-files", os.path.join(root, "data"))], U.Codes(self.ROWS), "2026-12-29", fill={"1": {"한 표에서 빼기": "줄 수"}}, root=root, places=U.Places(self.ROWS))
+        self.assertEqual([r["자료id"] for r in long], ["2"])
+        self.assertEqual([(r["폴더"], r["코드 붙은 줄"]) for r in index], [("data/1", 0), ("data/2", 1)])
+
+    def test_wrong_sido_is_fixed_and_joined(self):
+        # 2026-12-29: 시군구 이름으로 코드는 붙었는데 시도 칸이 오타거나 시군구 이름인 줄이 따로 한 줄로 남던 것
+        got, tally = self.gather_one("평생교육시설 목록", "시도,시군구,값\n전북특별자치도,전주시,7\n전북특별차치도,전주시,3\n경개도,여주시,2\n기타,전주시,4\n북구,북구,5\n")
+        self.assertEqual(got[("전북특별자치도", "전주시")], ("52110", "10"))
+        self.assertEqual(got[("경기도", "여주시")], ("41670", "2"))
+        self.assertEqual(got[("기타", "전주시")], ("52110", "4"))         # 원천이 '기타'로 나눈 것은 그대로
+        self.assertEqual(got[("북구", "북구")][0], "")                     # 여러 곳에 있는 이름은 짐작하지 않는다
+        self.assertEqual(tally["시도 이름을 바로잡은 줄"], 2)
+        got, _t = self.gather_one("이용률", "시도,시군구,항목,값\n전북특별자치도,전주시,이용률(%),40\n전북특별차치도,전주시,이용률(%),30\n")
+        self.assertEqual(len(got), 2)                                       # 비율은 더할 수 없어 그대로
 
     def test_title_merged_sido_stays_one_row(self):
         got, _t = self.gather_one("전남광주통합특별시 북구_체육시설", "시도,시군구,값\n광주광역시,북구,12\n용봉동,1,3\n")
