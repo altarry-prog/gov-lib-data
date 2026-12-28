@@ -35,9 +35,12 @@ def get_json(url, timeout=60):  # noqa: D401
     raise last
 
 
-def fetch(tn, key, get=get_json, size=1000, max_pages=500, log=print):
-    rows, total, note = [], None, ""
+def fetch(tn, key, get=get_json, size=1000, max_pages=500, log=print, seconds=0):
+    rows, total, note, t0 = [], None, "", time.time()
     for page in range(1, max_pages + 1):
+        if seconds and time.time() - t0 > seconds:   # 느린 날 자료 하나의 시간(SET_SECONDS)을 넘겨 파일로 받은 것까지 잃지 않게
+            note = f"{page}쪽에서 시간이 다 됨"
+            break
         q = urllib.parse.urlencode({"serviceKey": key, "type": "json", "pageNo": page, "numOfRows": size})
         try:
             d = get(f"{BASE}{tn}?{q}")
@@ -59,7 +62,7 @@ def fetch(tn, key, get=get_json, size=1000, max_pages=500, log=print):
                 total = int(body.get("totalCount"))
             except (TypeError, ValueError):
                 total = None
-        rows += items
+        rows += [{k.upper() if "_" in k else k: v for k, v in r.items()} for r in items]   # instt_code 처럼 작은 글자로 오는 칸을 파일 받기와 같은 이름으로
         if not items or (total is not None and len(rows) >= total) or len(items) < size:
             break
         time.sleep(0.2)
@@ -68,7 +71,7 @@ def fetch(tn, key, get=get_json, size=1000, max_pages=500, log=print):
 
 
 FILE_BASE = "https://www.data.go.kr/download/"
-FULL = 50000   # 2026-12-26: 경로당(15114136)이 원천 전체 건수까지 꼭 50,000 이고 끝 기관(거제시)이 7줄 → 포털이 여기서 자르는 것으로 보임(미확인)
+FULL = 50000   # 포털 화면 안내(2026-12-28 봄): "그리드 형태의 데이터는 다운로드 건수가 5만 건으로 제한되며, 전체 데이터가 필요한 경우 API를 활용" → 넘는 자료는 catalog/standard_sets.json 에 tn 을 적어 API 로 받는다
 
 
 def fetch_file(pk, get=get_json, per=10000, log=print):
@@ -102,7 +105,7 @@ def fetch_file(pk, get=get_json, per=10000, log=print):
             break
         time.sleep(0.5)
     if not note and total == len(rows) == FULL:
-        note = f"원천 전체 건수가 꼭 {FULL:,}이라 포털이 잘라서 준 것일 수 있음(미확인). 빠진 기관이 있을 수 있어 시군구 개수를 전체로 보지 않기"
+        note = f"포털 파일 받기가 {FULL:,}건에서 잘림(포털 안내). 빠진 기관이 있어 시군구 개수를 전체로 보지 않기"
     status = "실패" if not rows else ("일부" if note or (total and len(rows) < total) else "성공")
     return {"rows": rows, "total": total, "note": note, "status": status, "how": f"{FILE_BASE}standard.json?publicDataPk={pk}"}
 
@@ -201,6 +204,7 @@ def kept_rows(d, res):
     return old if old > len(res["rows"]) else 0
 
 
+API_SECONDS = 300   # 파일 받기가 모자랄 때 표준 API 에 쓸 시간(1,000줄씩)
 SET_SECONDS = 600   # 한 자료에 쓸 시간. 평소 24종을 모두 받는 데 11분이다
 
 
@@ -269,9 +273,11 @@ def old_summary(out):
 def receive(s, key, log):
     res = fetch_file(s["pk"], log=log)          # 먼저 키 없는 파일 받기(표준 API 는 2026-11-29 전부 시간 초과)
     if res["status"] != "성공" and key and s.get("tn"):
-        api = fetch(s["tn"], key, log=log)
+        api = fetch(s["tn"], key, log=log, seconds=API_SECONDS)
         if len(api["rows"]) > len(res["rows"]):
             res = api
+        elif res["rows"]:   # 파일로 받은 것을 쓰되, API 로 왜 못 채웠는지 남긴다(활용신청 전이면 여기에 보인다)
+            res = {**res, "note": f"{res['note']} / API 로도 못 채움: {api['note'] or str(len(api['rows'])) + '줄'}"}
     return res
 
 

@@ -3,6 +3,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "collectors"))
 import standard as st  # noqa: E402
 
 
+QUIET = lambda *a, **k: None  # noqa: E731
+
+
 class TestStandard(unittest.TestCase):
     def test_fetch_and_write_drops_phone_coords(self):
         rows = [{"lbrryNm": "가도서관", "ctprvnNm": "경기도", "signguNm": "부천시", "phoneNumber": "032-000", "latitude": "37.5",
@@ -27,6 +30,37 @@ class TestStandard(unittest.TestCase):
         sets = json.load(open(st.CAT, encoding="utf-8"))["sets"]
         self.assertTrue(all((not s["tn"] or s["tn"].startswith("tn_pubr_")) and s["repo"] and s["pk"].isdigit() for s in sets))   # tn 은 키 없는 다운로드가 실패할 때만 씀(새로 넣은 것은 비워 둠)
         self.assertEqual(len({s["slug"] for s in sets}), len(sets))
+
+
+class TApiFill(unittest.TestCase):
+    """포털 파일 받기가 5만 건에서 잘리는 자료(경로당)는 표준 API 로 채운다."""
+    S = {"pk": "15114136", "tn": "tn_x"}
+
+    def go(self, api):
+        cut = {"rows": [{"FLCT_NM": "가"}] * 5, "total": 5, "note": "잘림", "status": "일부"}
+        old = st.fetch_file, st.fetch
+        self.addCleanup(lambda: (setattr(st, "fetch_file", old[0]), setattr(st, "fetch", old[1])))
+        st.fetch_file, st.fetch = (lambda pk, log: cut), (lambda tn, key, log, seconds: api)
+        return st.receive(self.S, "K", QUIET)
+
+    def test_longer_api_wins(self):
+        self.assertEqual(len(self.go({"rows": [{}] * 9, "total": 9, "note": "", "status": "성공"})["rows"]), 9)
+
+    def test_api_down_keeps_file_rows_and_says_why(self):
+        r = self.go({"rows": [], "total": None, "note": "1쪽에서 끊김: HTTP Error 403", "status": "실패"})
+        self.assertEqual((len(r["rows"]), r["status"]), (5, "일부"))
+        self.assertIn("403", r["note"])
+
+    def test_same_names_and_time_limit(self):
+        page = {"response": {"header": {"resultCode": "00"}, "body": {"totalCount": "9", "items": [{"FLCT_NM": "가", "instt_nm": "부천시", "fstvlNm": "나"}]}}}
+        r = st.fetch("t", "K", get=lambda u: page, size=1, max_pages=2, log=QUIET)
+        self.assertEqual(sorted(r["rows"][0]), ["FLCT_NM", "INSTT_NM", "fstvlNm"])
+        r = st.fetch("t", "K", get=lambda u: page, size=1, log=QUIET, seconds=-1)
+        self.assertEqual((r["rows"], r["note"]), ([], "1쪽에서 시간이 다 됨"))
+
+    def test_catalog(self):
+        s = next(x for x in json.load(open(st.CAT, encoding="utf-8"))["sets"] if x["slug"] == "senior-center")
+        self.assertTrue(s["tn"])
 
 
 if __name__ == "__main__":
@@ -81,7 +115,7 @@ class TKeepFull(unittest.TestCase):
 
 class TFull(unittest.TestCase):
     def test_exactly_full_is_partial(self):
-        """포털이 꼭 5만 줄에서 자른 것으로 보이는 자료는 '성공'이라 하지 않는다(2026-12-26 경로당)."""
+        """포털이 꼭 5만 줄에서 자르는 자료는 '성공'이라 하지 않는다(2026-12-26 경로당)."""
         def go(n):
             def get(url, timeout=0):
                 if "columList" in url:
@@ -94,7 +128,7 @@ class TFull(unittest.TestCase):
                 st.time.sleep = old
         r = go(st.FULL)
         self.assertEqual((len(r["rows"]), r["status"]), (st.FULL, "일부"))
-        self.assertIn("잘라서", r["note"])
+        self.assertIn("잘림", r["note"])
         self.assertEqual(go(40000)["status"], "성공")
 
 

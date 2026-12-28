@@ -303,7 +303,7 @@
    "pk": "15114136",
    "slug": "senior-center",
    "name": "전국마을회관및경로당표준데이터",
-   "tn": "",
+   "tn": "tn_pubr_public_vill_hall_sen_cent_api",
    "kind": "context",
    "repo": "altarry-prog/culture-standard",
    "src": "https://www.data.go.kr/data/15114136/standard.do",
