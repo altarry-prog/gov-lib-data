@@ -115,9 +115,18 @@ class Codes:
         for r in rows:
             names.setdefault(r["시군구"], set()).add(r["시군구코드"])
         self.unique = {n: next(iter(c)) for n, c in names.items() if len(c) == 1}
+        self.sido = {r["시군구코드"]: r["시도"] for r in rows}
 
     def code(self, sido, sgg):
         return self.by.get((sido, sgg)) or self.by.get((MERGED.get(sido), sgg)) or self.unique.get(sgg, "")
+
+
+def right_sido(codes, code, sgg, rows):
+    """시군구 이름이 나라에 하나뿐이라 코드는 붙었는데 시도 칸이 시도 이름이 아닌 줄('경개도 포천시', '금정구 금정구')의 바른 시도(2026-12-29).
+    광주·전남은 옛 이름과 새 이름이 섞여 있어, 그 자료가 같은 시군구에 더 많이 쓴 쪽으로 맞춘다."""
+    real = codes.sido[code]
+    seen = [s for s, g in ((norm_sido(r.get("시도")), r.get("시군구")) for r in rows) if s in SIDO_FULL and MERGED.get(s, s) == real and norm_sgg(s, g) == sgg]
+    return max(sorted(set(seen)), key=seen.count) if seen else real
 
 
 # 이름만 바뀐 곳과, 다른 시에 합쳐진 곳(2026-12-27). 코드를 못 붙였을 때만 본다
@@ -585,6 +594,10 @@ def gather(sources, codes, today, refresh=None, now=None, fill=None, root=ROOT, 
                     if tally is not None:
                         k = "자료 이름의 시군구로 코드를 붙인 줄" if by_title else "이름을 다시 읽어 코드를 붙인 줄"
                         tally[k] = tally.get(k, 0) + 1
+                elif places and code and sido not in SIDO_FULL and sido != "기타" and (not named or additive(named, (r.get("단위") or "").strip())):   # '기타' 는 오타가 아니라 원천이 따로 나눈 것
+                    sido = right_sido(codes, code, sgg, rows)
+                    if tally is not None:
+                        tally["시도 이름을 바로잡은 줄"] = tally.get("시도 이름을 바로잡은 줄", 0) + 1
                 if not code and not re.match("[가-힣]", sido):   # 2026-12-25: 영어·중국어 주소, 번지, 누리집 주소가 시도 칸에 온 것. 지역이 아니라 싣지 않고 수만 적는다
                     unmatched[NOT_REGION] = unmatched.get(NOT_REGION, 0) + 1
                     continue

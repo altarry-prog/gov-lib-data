@@ -106,6 +106,15 @@ class TUnitByTitle(unittest.TestCase):
         self.assertEqual(X.space_unit({}, ["시군구명", "제목"], 0, "", "소장유물"), "시군구")         # 곳을 가리키는 칸이 먼저
         self.assertEqual(X.space_unit({}, ["culName", "seq"], 0, "", "도서관정보목록조회"), "시설")
 
+    def test_space_unit_spaced_names(self):
+        # 2026-12-29: 띄어 쓴 칸 이름과 앞의 규칙이 못 읽던 이름
+        for cols, want in ((["명 칭", "소 재 지"], "시설"), (["시 설 명", "객실수"], "시설"), (["연번", "시군", "축 제 명"], "시군구"), (["군구별", "요트장"], "시군구"),
+                           (["장소명칭", "장소상세정보"], "시설"), (["관광지명", "유료여부"], "시설"), (["대 회 명", "장 소"], "시설"), (["연번", "간행물명", "출판사"], "해당 없음"),
+                           (["영화 제목", "등급"], "해당 없음"), (["번호", "게시물제목"], "해당 없음"), (["시군 수", "예산"], "미확인"), (["지역축제명", "예산"], "미확인")):
+            self.assertEqual(X.space_unit({}, cols, 0), want, cols)
+        self.assertEqual(X.space_unit({}, ["영화제목", "건수"], 0, "", "영화 조회 집계"), "미확인")
+        self.assertEqual(X.space_unit({}, ["제목", "소 재 지"], 0), "해당 없음")      # 앞의 규칙이 정한 자료는 바뀌지 않음
+
 
 class TTasks(unittest.TestCase):
     IDX = [{"저장소": "gov-lib-data", "폴더": "data/a", "건수": 7, "상태": "성공"}, {"저장소": "gov-lib-data", "폴더": "data/b", "건수": "", "상태": "완료"}]
