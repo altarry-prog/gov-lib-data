@@ -67,6 +67,35 @@ class T(unittest.TestCase):
             self.assertEqual(m["상태"], "일부")
             self.assertTrue(os.path.exists(os.path.join(d, "history.csv")))
 
+    def table(self, d, n):
+        with open(os.path.join(d, n), encoding="utf-8-sig", newline="") as f:
+            return list(csv.DictReader(f))
+
+    def test_source_down_keeps_what_we_had_and_stops_asking(self):
+        """2026-12-28: 법제처가 통째로 안 닿은 날 앞서 받은 줄을 지우지 않고, 몇 번 만에 그만 묻는다"""
+        quiet, day = (lambda *a: None), dt.date(2026, 12, 28)
+        laws = ["도서관법"] + [f"없는법{i}" for i in range(9)]
+        with tempfile.TemporaryDirectory() as d:
+            L.run(out=d, key="K", get=fake(), laws=laws, log=quiet, today=dt.date(2026, 12, 1))
+            hist = [r["MST"] for r in self.table(d, "history.csv")]
+            calls = []
+
+            def dead(u):
+                calls.append(u)
+                raise OSError("timed out")
+            m = L.run(out=d, key="K", get=dead, laws=laws, log=quiet, today=day)
+            self.assertEqual(len(calls), L.DOWN * 3)   # 법령 셋, 세 번씩만
+            self.assertEqual((m["상태"], m["앞서 받은 것 유지"], len(m["건너뜀"])), ("일부", ["도서관법"], len(laws)))
+            self.assertEqual([r["MST"] for r in self.table(d, "history.csv")], hist)
+            self.assertEqual([(r["MST"], r["구분"]) for r in self.table(d, "index.csv")], [("222", "현행")])   # 그 사이 시행된 판이 현행
+
+    def test_time_budget(self):
+        ticks = iter(range(0, 10 ** 6, L.BUDGET))
+        with tempfile.TemporaryDirectory() as d:
+            m = L.run(out=d, key="K", get=fake(), laws=["도서관법", "없는법", "없는법2"], log=lambda *a: None, today=dt.date(2026, 12, 1), clock=lambda: next(ticks))
+            self.assertEqual(len(self.table(d, "history.csv")), 3)
+            self.assertTrue(m["건너뜀"][-1].startswith("없는법2: 시간 예산"), m["건너뜀"])
+
 
 if __name__ == "__main__":
     unittest.main()
