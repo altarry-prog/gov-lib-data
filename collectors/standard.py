@@ -276,7 +276,7 @@ def receive(s, key, log):
         api = fetch(s["tn"], key, log=log, seconds=API_SECONDS)
         if len(api["rows"]) > len(res["rows"]):
             res = api
-        elif res["rows"]:   # 파일로 받은 것을 쓰되, API 로 왜 못 채웠는지 남긴다(활용신청 전이면 여기에 보인다)
+        else:   # 파일 받기 결과를 쓰되(하나도 못 받았어도), API 로 왜 못 채웠는지 남긴다(활용신청 전이면 여기에 보인다)
             res = {**res, "note": f"{res['note']} / API 로도 못 채움: {api['note'] or str(len(api['rows'])) + '줄'}"}
     return res
 
