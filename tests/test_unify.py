@@ -177,6 +177,11 @@ class TFieldRules(unittest.TestCase):
         self.assertEqual(U.field_of("충청북도_아키비움_충북도지 목록 15154898"), ["국가유산·기록"])               # 2026-12-29
         self.assertEqual(U.field_of("강원특별자치도_강원상품권 15033669"), ["문화 밖·기타"])
         self.assertEqual(U.field_of("인천광역시_인천데이터포털_공공시설개방정보 15175276"), ["문화시설·공간"])
+        # 2026-12-30: '학교회계'의 '교회', '나라장터'의 '장터'를 종교·관광으로 잡지 않음
+        self.assertEqual(U.field_of("학교알리미 학생수·방과후학교·학교회계(학교마다) schoolinfo"), ["평생학습·인문", "대상 인구·지역 기초"])
+        self.assertEqual(U.field_of("나라장터 용역 과업지시서·제안요청서 원문 g2b_docs"), ["재정·정책"])
+        self.assertEqual(U.field_of("어느시_교회 현황"), ["종교·국어"])
+        self.assertEqual(U.field_of("어느군_오일장터 현황"), ["생활문화·축제·관광"])
 
 
 class TCountFill(unittest.TestCase):

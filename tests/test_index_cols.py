@@ -115,6 +115,14 @@ class TUnitByTitle(unittest.TestCase):
         self.assertEqual(X.space_unit({}, ["영화제목", "건수"], 0, "", "영화 조회 집계"), "미확인")
         self.assertEqual(X.space_unit({}, ["제목", "소 재 지"], 0), "해당 없음")      # 앞의 규칙이 정한 자료는 바뀌지 않음
 
+    def test_space_unit_events(self):
+        # 2026-12-30: 강좌·행사 한 건이 한 줄인 목록. 어디서 하는지 적은 칸이 있으면 시설
+        for cols, want in ((["강좌명", "교육시작일", "정원"], "해당 없음"), (["연번", "대 회 명", "개최시기"], "해당 없음"), (["corsNm", "sn"], "해당 없음"),
+                           (["강좌명", "운영도서관", "정원"], "시설"), (["EVENT_NM", "EVENT_PLACE"], "시설"), (["corsNm", "corsPlcNm"], "시설"),
+                           (["강좌명"], "미확인"), (["교육명칭수", "인원"], "미확인"), (["행사명", "시도명"], "시도·전국")):
+            self.assertEqual(X.space_unit({}, cols, 0), want, cols)
+        self.assertEqual(X.space_unit({}, ["강좌명", "인원"], 0, "", "강좌 신청 집계"), "미확인")
+
 
 class TTasks(unittest.TestCase):
     IDX = [{"저장소": "gov-lib-data", "폴더": "data/a", "건수": 7, "상태": "성공"}, {"저장소": "gov-lib-data", "폴더": "data/b", "건수": "", "상태": "완료"}]
