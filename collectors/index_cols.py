@@ -38,6 +38,9 @@ POST_COL = re.compile(r"^(제목|글제목|게시글?\s?제목|콘텐츠명|콘�
 SGG_LATE = re.compile(r"^(시군|시군별|군구|군구명|군구별|소재군구|지자체명)$")
 PLACE_LATE = re.compile(r"^(장소명칭|(모임|상세|대관|강좌|상영|촬영|설치)장소|설치위치|(주요)?관광지명|관광지점명|영업장명|개방시설명|베뉴이름|상점가명|시장명|매장명|건물명|시설물명|공원명|사찰명|문화원명|수목원명|식당명|화장실명|도서관이름|역명)$")
 POST_LATE = re.compile(r"^((게시물|책|영화|문서|컨텐츠|수록도서|해제|동영상|공지사항|기록물철|전시|작품)제목|제목명|게시글명|게시물명|간행물명|잡지명|영화명|유물명|에셋명|구분설명)$")
+# 강좌·행사·대회·전시처럼 한 건이 한 줄인 목록(2026-12-30). 위의 규칙으로 모두 못 정한 자료에만 본다. 어디서 하는지 적은 칸이 있으면 그것이 먼저
+PLACE_EVENT = re.compile(r"^((운영|주관|개최|소장|담당)도서관|(평생)?교육기관명?|작은도서관이름|정거장명|사업장|영업장|장소\(지역\)|(impl|edc|event|evnt|pfm)_?place(name)?|place|cors_?plc_?nm|librnm)$", re.I)
+EVENT_COL = re.compile(r"^((강좌|강의|강습|프로그램|교육|교육과정|과정|행사|축제|대회|공연|전시|전시회|동아리|동호회|코스)명|(cors|lctre|event|evnt|edu_?crse)_?nm)$", re.I)
 COUNTED = re.compile(r"통계 정보|통계정보|집계|건수|이용현황|대출현황")
 DONG = re.compile(r"읍면동|행정동|법정동|^동\s*명$|^dongNm$|admmCd|^emd|^[HB]JD_CDE?$", re.I)
 SGG = re.compile(r"시군구|시군\s*명|자치구|구군|^sgg|signgu|sigungu|^SIGUN_", re.I)
@@ -181,10 +184,12 @@ def space_unit(meta, cols, coded, fill="", title=""):
     if cols and (ITEMS.search(str(title)) or any(ITEM_COL.search(c) for c in cols)) and not COUNTED.search(str(title)):
         return "해당 없음"
     tight = [re.sub(r"\s+", "", c) for c in cols]
-    for rule, unit in ((FACILITY, "시설"), (DONG, "읍면동"), (SGG, "시군구"), (SGG_LATE, "시군구"), (SIDO, "시도·전국"), (PLACE_COL, "시설"), (PLACE_LATE, "시설")):
+    for rule, unit in ((FACILITY, "시설"), (DONG, "읍면동"), (SGG, "시군구"), (SGG_LATE, "시군구"), (SIDO, "시도·전국"), (PLACE_COL, "시설"), (PLACE_LATE, "시설"), (PLACE_EVENT, "시설")):
         if any(rule.search(c) for c in tight):
             return unit
     if len(cols) > 1 and any(POST_COL.search(c) or ITEM_COL.search(c) or POST_LATE.search(c) for c in tight) and not COUNTED.search(str(title)):
+        return "해당 없음"
+    if len(cols) > 1 and any(EVENT_COL.search(c) for c in tight) and not COUNTED.search(str(title)):
         return "해당 없음"
     return "미확인"
 
