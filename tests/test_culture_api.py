@@ -271,6 +271,14 @@ class TScrub(unittest.TestCase):
         for v in ("080-2026-0001", "1982-2000 2026-12-01", "총 82-3 권 1234-5678", "182-2-000-0000", "+82 (한국)", "82,000,1234원", "+82-2-1330 (한국어)", "점수 + 82 2026년"):
             self.assertEqual(ca.scrub(f"글 {v} 끝"), f"글 {v} 끝", v)
 
+    def test_scrub_spaced_dash(self):
+        """2026-12-29: 줄표 앞뒤를 띄운 국내 전화(코리아넷 행사 정보에 남은 꼴)"""
+        import culture_api as ca
+        for v in ("02) 0000 \u2013 0000", "02) 0000 - 0000", "032 - 000 - 0000", "(02) 000\u20130000", "010 \u2014 0000 \u2014 0000", "02-0000&ndash;0000"):
+            self.assertEqual(ca.scrub(f"Tel: {v} 끝"), "Tel: [전화 지움] 끝", v)
+        for v in ("0.02 1990 \u2013 2000", "02 1990 \u2013 2000", "2026-02-01 - 2026-03-01", "2026.02.10 \u2013 2026.03.01", "102 - 000 - 0000", "10:02 000 \u2013 00"):
+            self.assertEqual(ca.scrub(f"글 {v} 끝"), f"글 {v} 끝", v)
+
 
 class TScrubGz(unittest.TestCase):
     def test_scrub_public_gz_drops_owner_col(self):
