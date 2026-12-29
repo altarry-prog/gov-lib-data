@@ -8,7 +8,7 @@
 - 계약      15129427  https://apis.data.go.kr/1230000/ao/CntrctInfoService/getCntrctInfoListServcPPSSrch
 - 공사 계약 15129427  https://apis.data.go.kr/1230000/ao/CntrctInfoService/getCntrctInfoListCnstwkPPSSrch (낱말 '도서관'만, 이름에 리모델링·증축·건립·공사 등)
 검색: 문화 낱말(도서관·박물관·문화시설 …)로 한 달씩 찾고, 이름에 계획·연구·조사·타당성·용역·설계·컨설팅이 든 것만 남긴다.
-저장: data/g2b_culture/<종류>.csv(최근 두 해)와 <종류>-<연도>.csv(그 전 해마다, 공고번호 기준 중복 없음), meta.json, _state.json. 담당자·전화·이메일·대표자 칸은 저장하지 않는다.
+저장: data/g2b_culture/<종류>.csv(최근 두 해. 계약·공사 계약은 올해만)와 <종류>-<연도>.csv(그 전 해마다, 공고번호 기준 중복 없음), meta.json, _state.json. 담당자·전화·이메일·대표자 칸은 저장하지 않는다.
 하루 호출 한도는 종류마다 따로(LIMITS: bid·result·contract 운영계정 10만, prespec 개발계정 1천, 2026-12-07). 남으면 다음 실행이 이어 받는다.
 사용: python3 collectors/g2b_culture.py run [--since 2016-01] [--calls 900] [--minutes 50]
 """
@@ -172,7 +172,10 @@ def split(a, b):
 
 # 2026-12-08: contract.csv 하나가 105MB 가 되어 GitHub 이 push 를 거절(파일 하나 100MB), 그 뒤 실행이 받은 것을 모두 잃었다
 # → <종류>.csv 는 최근 두 해(와 연도를 모르는 줄)만, 그 전 해는 <종류>-<연도>.csv 로 나눈다.
-YEAR_FIELD = {"bid": "bidNtceDt", "prespec": "rgstDt", "result": "opengDt", "contract": "cntrctCnclsDate"}
+YEAR_FIELD = {"bid": "bidNtceDt", "prespec": "rgstDt", "result": "opengDt", "contract": "cntrctCnclsDate", "works": "cntrctCnclsDate"}
+# 2026-12-29: 날마다 통째로 다시 쓰는 contract.csv(49MB)·works.csv(47MB)가 저장소를 하루 약 14MB 늘렸다 → 이 둘은 올해만 <종류>.csv 에 두고 지난해부터 따로(바뀐 줄이 없으면 git 도 안 늚).
+# bid·prespec·result 는 최근 두 해 그대로: 브리핑(gov-ax-lab bucheon_extra)이 bid.csv 하나에서 최근 60일을 읽어 1월에 지난해 것이 필요하다.
+KEEP_YEARS = {"contract": 1, "works": 1}
 
 
 def kind_files(out, k):
@@ -184,7 +187,7 @@ def write_kind(out, k, rows, today):
     parts = {f"{k}.csv": []}
     for r in sorted(rows.values(), key=lambda r: r["_id"]):
         m = re.match(r"(?:19|20)\d\d", str(r.get(YEAR_FIELD.get(k, ""), "") or ""))
-        old = m and int(m.group(0)) < today.year - 1
+        old = m and int(m.group(0)) <= today.year - KEEP_YEARS.get(k, 2)
         parts.setdefault(f"{k}-{m.group(0)}.csv" if old else f"{k}.csv", []).append(r)
     for name, part in parts.items():
         with open(os.path.join(out, name), "w", encoding="utf-8-sig", newline="") as f:
