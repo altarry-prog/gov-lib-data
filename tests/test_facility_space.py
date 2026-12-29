@@ -42,6 +42,15 @@ class T(unittest.TestCase):
         self.assertEqual([got["아산시", "생활문화센터 수"], got["아산시", "생활문화센터 연면적 합(㎡)"]], ["1", ""])
         self.assertEqual(got["부천시", "생활문화센터 연면적 합(㎡)"], "120.5")
 
+    def test_one_name_per_code(self):
+        """2026-12-29: 코드표에 없는 곳은 같은 코드에서 절반 넘게 쓰인 이름으로(신안문화원은 목포에 있음). 반반이면 그대로 둔다"""
+        row = lambda c, g, s="전라남도": {"시군구코드": c, "시도": s, "시군구": g}
+        rows = [row("46910", "신안군"), row("46910", "신안군"), row("46910", "목포시"), row("46110", "목포시"), row("46000", ""), row("11110", "딴이름", "서울특별시"),
+                row("28110", "중구", "인천광역시"), row("28110", "중구", "광주광역시")]
+        self.assertEqual(S.one_name(rows, {"11110": ("서울특별시", "종로구")}), 1)
+        self.assertEqual([r["시군구"] for r in rows], ["신안군", "신안군", "신안군", "목포시", "", "딴이름", "중구", "중구"])
+        self.assertEqual([r["시도"] for r in rows[-2:]], ["인천광역시", "광주광역시"])
+
     def test_metro_foundation_is_sido_row(self):
         """2026-12-25: 시도 코드(…000)로 온 광역 문화재단이 있는 곳의 시군구(춘천시·수원시) 줄로 섞이지 않는다"""
         with tempfile.TemporaryDirectory() as d:

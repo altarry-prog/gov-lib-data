@@ -13,6 +13,7 @@ import json
 import os
 import re
 import sys
+from collections import Counter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -42,6 +43,25 @@ def num(v):
     except ValueError:
         return ""
     return int(f) if f.is_integer() else round(f, 2)
+
+
+def one_name(rows, codes):
+    """코드표에 없는 코드는 주소로 이름을 붙이므로, 다른 시에 있는 건물이 한 코드에 두 이름을 만든다(2026-12-29: 신안문화원은 목포에 있어 46910 이 '목포시').
+    코드는 관할이라 그대로 두고, 이름은 같은 코드에서 절반 넘게 쓰인 것으로 맞춘다. 고친 시설 수를 돌려준다."""
+    by = {}
+    for r in rows:
+        if r["시군구코드"] not in codes and len(r["시군구코드"]) == 5 and r["시군구"]:
+            by.setdefault(r["시군구코드"], Counter())[(r["시도"], r["시군구"])] += 1
+    n = 0
+    for r in rows:
+        c = by.get(r["시군구코드"])
+        if not c or not r["시군구"]:
+            continue
+        (name, k), = c.most_common(1)
+        if k * 2 > sum(c.values()) and (r["시도"], r["시군구"]) != name:
+            r["시도"], r["시군구"] = name
+            n += 1
+    return n
 
 
 def run(root=ROOT, today=None, log=print):
@@ -76,6 +96,7 @@ def run(root=ROOT, today=None, log=print):
         used[kind] = n - sum(r["시설종류"] == METRO.get(kind) for r in rows)
         if used[kind] < n:
             used[METRO[kind]] = n - used[kind]
+    renamed = one_name(rows, codes)
     out = os.path.join(root, OUT)
     os.makedirs(out, exist_ok=True)
     with open(os.path.join(out, "facilities.csv"), "w", encoding="utf-8-sig", newline="") as f:
@@ -98,7 +119,7 @@ def run(root=ROOT, today=None, log=print):
     meta = {"자료": "문화기반시설 건립·공간 지표(연면적·부지·직원·이용자)", "세분화 칸": sorted({v[1] + "-4" for v in KINDS.values()}),
             "원천": "문화체육관광부 전국 문화기반시설 총람(공공데이터포털 API, data/chongram-* 로 받은 것)",
             "원천주소": "https://www.mcst.go.kr/kor/s_policy/dept/deptView.jsp?pDataCD=0406000000", "수집일": today,
-            "시설종류별 수": used, "연면적을 안 적은 시설 수": {k: v for k, v in noarea.items() if v}, "없는 폴더": missing, "기준일": "총람 기준연도(crtrYr, 시설마다)",
+            "시설종류별 수": used, "연면적을 안 적은 시설 수": {k: v for k, v in noarea.items() if v}, "관할 이름으로 맞춘 시설 수": renamed, "없는 폴더": missing, "기준일": "총람 기준연도(crtrYr, 시설마다)",
             "이용조건": "공공데이터포털 문화기반시설 총람(각 원천 화면의 이용허락범위)", "뺀 칸": "도로명 주소·홈페이지(위치는 시군구까지)",
             "주의": "총람 칸 뜻은 API 칸 이름으로 판단(fcar 연면적, siar 부지 면적). 기관마다 입력 단위 차이가 있을 수 있어 이상치 확인 필요. 연면적 0 은 안 적은 것으로 보고 비웠고, 연면적 합은 적은 시설만 더한 것(한 곳도 안 적었으면 빈칸)",
             "상태": "일부" if missing else "완료"}
