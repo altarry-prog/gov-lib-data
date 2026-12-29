@@ -228,9 +228,23 @@ class TYearFiles(unittest.TestCase):
             for _ in range(2):   # 두 번째는 나눈 파일에서 다시 읽음
                 m = G.run(since=(2026, 1), get=broken, out=d, today=dt.date(2026, 1, 20), log=lambda *a: None, wait=0)
                 self.assertEqual(m["건수"]["contract"], 5)
-                self.assertEqual((ids("contract.csv"), ids("contract-2016.csv"), ids("contract-2024.csv")), (["B", "C", "D"], ["A"], ["E"]))
+                self.assertEqual((ids("contract.csv"), ids("contract-2016.csv"), ids("contract-2024.csv"), ids("contract-2025.csv")), (["C", "D"], ["A"], ["E"], ["B"]))
             m = G.run(since=(2026, 12), get=broken, out=d, today=dt.date(2027, 1, 5), log=lambda *a: None, wait=0)
-            self.assertEqual((ids("contract.csv"), ids("contract-2025.csv"), m["건수"]["contract"]), (["C", "D"], ["B"], 5))
+            self.assertEqual((ids("contract.csv"), ids("contract-2026.csv"), ids("contract-2025.csv"), m["건수"]["contract"]), (["D"], ["C"], ["B"], 5))
+
+    def test_works_by_year_and_bid_keeps_two(self):
+        """2026-12-29: 공사 계약도 해마다 나눈다. 입찰은 최근 두 해를 한 파일에(1월에도 최근 60일을 읽을 수 있게). 바뀐 줄이 없으면 지난해 파일은 글자 하나 안 바뀐다"""
+        with tempfile.TemporaryDirectory() as d:
+            ids = lambda n: [r["_id"] for r in csv.DictReader(open(os.path.join(d, n), encoding="utf-8-sig"))]
+            for k, f in (("works", "cntrctCnclsDate"), ("bid", "bidNtceDt")):
+                rows = {i: {"_id": i, f: y} for i, y in (("1", "2024-05-01"), ("2", "2025-05-01"), ("3", "2026-05-01"))}
+                G.write_kind(d, k, rows, dt.date(2026, 12, 29))
+                before = {p: open(p, "rb").read() for p in G.kind_files(d, k)}
+                rows["4"] = {"_id": "4", f: "2026-12-28"}
+                G.write_kind(d, k, rows, dt.date(2026, 12, 29))
+                self.assertEqual([os.path.basename(p) for p in G.kind_files(d, k) if open(p, "rb").read() != before[p]], [f"{k}.csv"])
+            self.assertEqual((ids("works.csv"), ids("works-2025.csv"), ids("works-2024.csv")), (["3", "4"], ["2"], ["1"]))
+            self.assertEqual((ids("bid.csv"), ids("bid-2024.csv")), (["2", "3", "4"], ["1"]))
 
 
 class TWorks(unittest.TestCase):
