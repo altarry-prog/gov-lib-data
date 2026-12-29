@@ -17,6 +17,7 @@
   {"폴더": "^collection_policy(_docs)?$", "워크플로": "collection-policy"},
   {"폴더": "^d4l_kdc$", "워크플로": "d4l-kdc"},
   {"폴더": "^d4l_region$", "워크플로": "d4l-region"},
+  {"폴더": "^schoolinfo$", "워크플로": "schoolinfo", "주의": "원천은 최근 3년만 줌. 다 받은 해는 다시 묻지 않음"},
   {"폴더": "^g2b_culture$", "워크플로": "g2b-culture"},
   {"폴더": "^g2b_docs$", "손 실행 워크플로": "g2b-docs", "주기": "수시(손 실행)", "다음": false, "주의": "catalog/g2b_docs.json 에 공고를 더했을 때만 손으로 돌림"},
   {"폴더": "^gg$", "워크플로": "gg"},
