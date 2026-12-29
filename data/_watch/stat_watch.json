@@ -2,7 +2,7 @@
  "mcst-report": {
   "본 키": [],
   "마지막 실패": {
-   "날짜": "2026-12-28",
+   "날짜": "2026-12-29",
    "오류": "Remote end closed connection without response"
   }
  },
@@ -19,7 +19,11 @@
    "https://www.mcst.go.kr/slibrary/helper/data/1258?type=&title=",
    "https://www.mcst.go.kr/slibrary/helper/data/1257?type=&title="
   ],
-  "마지막 확인": "2026-12-28"
+  "마지막 확인": "2026-12-28",
+  "마지막 실패": {
+   "날짜": "2026-12-29",
+   "오류": "<urlopen error timed out>"
+  }
  },
  "slibrary-notice": {
   "본 키": [
@@ -34,7 +38,11 @@
    "https://www.mcst.go.kr/slibrary/helper/notice/5781?title=&notiType=",
    "https://www.mcst.go.kr/slibrary/helper/notice/5779?title=&notiType="
   ],
-  "마지막 확인": "2026-12-28"
+  "마지막 확인": "2026-12-28",
+  "마지막 실패": {
+   "날짜": "2026-12-29",
+   "오류": "<urlopen error timed out>"
+  }
  },
  "libsta": {
   "본 키": [
@@ -48,6 +56,10 @@
    "https://www.mcst.go.kr/libsta/board/statapi",
    "https://www.mcst.go.kr/libsta/board/map"
   ],
-  "마지막 확인": "2026-12-28"
+  "마지막 확인": "2026-12-28",
+  "마지막 실패": {
+   "날짜": "2026-12-29",
+   "오류": "<urlopen error timed out>"
+  }
  }
 }
