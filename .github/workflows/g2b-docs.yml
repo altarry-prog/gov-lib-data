@@ -1,0 +1,43 @@
+name: g2b-docs
+# 나라장터 용역의 과업지시서·제안요청서 원문을 골라 둔 공고(catalog/g2b_docs.json)만 받는다. collectors/g2b_docs.py.
+# 예약 없음: 목록에 줄을 더했을 때 한 번 돌린다. 결과는 비공개 culture-research Release from-public(data_g2b_docs.tar.gz), 여기에는 meta 만.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: { group: "${{ github.workflow }}", cancel-in-progress: false }
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: 시험
+        run: python3 -m unittest discover -s tests
+      - name: 글자 추출 도구
+        run: |
+          sudo apt-get update -qq >/dev/null || true
+          sudo apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-kor >/dev/null
+          pip install -q olefile
+      - name: 앞서 받은 것 되돌리기(이어받기)
+        continue-on-error: true
+        env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}" }
+        run: bash collectors/move_private.sh restore data/g2b_docs
+      - name: 수집
+        timeout-minutes: 25
+        run: python3 -u collectors/g2b_docs.py --minutes 15
+      - name: 비공개로 옮기기
+        continue-on-error: true
+        env: { GH_TOKEN: "${{ secrets.DATA_REPOS_TOKEN }}" }
+        run: bash collectors/move_private.sh data/g2b_docs
+      - name: 반영(비공개로 옮겨진 뒤 meta 만)
+        run: |
+          git config user.name "gov-lib-data bot"
+          git config user.email "actions@users.noreply.github.com"
+          grep -q '비공개로 옮김' data/g2b_docs/meta.json 2>/dev/null && [ ! -e data/g2b_docs/files ] && git add -A data/g2b_docs
+          git diff --cached --quiet && { echo "올릴 것 없음"; exit 0; }
+          git commit -qm "g2b-docs: $(date +%F) 과업지시서·제안요청서 원문(비공개) meta"
+          for i in 1 2 3 4 5; do git pull --rebase --autostash -q && git push -q && exit 0; sleep $((i*10)); done
+          echo "::error::올리지 못함"; exit 1
