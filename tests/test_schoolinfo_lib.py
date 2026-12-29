@@ -60,6 +60,22 @@ class SggFallback(unittest.TestCase):
             self.assertEqual(m["상태"], "일부")
             self.assertTrue(any("시간 다 됨" in x for x in m["건너뜀"]))
 
+    def test_refresh_counts_bundles_for_the_chain(self):
+        """2026-12-29: 다시 받는 묶음은 '줄 수' 칸 수가 안 늘어 이어 달리기가 9묶음을 남기고 멈췄다 → 이번에 받은 묶음을 따로 적는다."""
+        with tempfile.TemporaryDirectory() as d:
+            go = lambda day, budget, step: S.run(out=d, key="K", get=lambda u: json.dumps({"resultCode": "success", "list": [{"SCHUL_CODE": "1", "SCHUL_NM": "가"}]}).encode(),
+                                                 today=day, log=lambda *a: None, wait=0, sgg={}, budget=budget, clock=lambda c=iter(range(0, 10 ** 7, step)): next(c))
+            first = go(dt.date(2026, 11, 1), 10 ** 9, 1)
+            self.assertEqual((first["이번에 받은 묶음"], first["시간 다 됨"]), (45, False))
+            part = go(dt.date(2026, 12, 29), 1000, 100)
+            self.assertTrue(part["시간 다 됨"])
+            self.assertEqual(len(part["줄 수"]), 45)
+            self.assertTrue(0 < part["이번에 받은 묶음"] < 30)
+            rest = go(dt.date(2026, 12, 29), 10 ** 9, 1)
+            self.assertEqual(part["이번에 받은 묶음"] + rest["이번에 받은 묶음"], 30)      # 지난해·올해 묶음만 다시 받음
+            again = go(dt.date(2026, 12, 29), 10 ** 9, 1)
+            self.assertEqual((again["이번에 받은 묶음"], again["시간 다 됨"], again["상태"]), (0, False, "완료"))
+
     def test_sgg_list_file(self):
         sg = S.load_sgg()
         self.assertIn("41", sg)

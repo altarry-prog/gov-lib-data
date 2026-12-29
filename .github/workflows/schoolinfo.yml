@@ -20,6 +20,7 @@ jobs:
       - name: 시험
         run: python3 -m unittest discover -s tests
       - name: 학교도서관 현황의 빈 곳 채우기
+        id: lib
         timeout-minutes: 30
         continue-on-error: true
         env: { SCHOOLINFO_KEY: "${{ secrets.SCHOOLINFO_KEY }}" }
@@ -40,7 +41,8 @@ jobs:
           echo "::error::받은 것을 올리지 못함"; exit 1
       - name: 남았으면 바로 다음 실행(이번에 받은 것이 있을 때만)
         if: ${{ success() }}
-        env: { GH_TOKEN: "${{ github.token }}" }
+        env: { GH_TOKEN: "${{ github.token }}", LIB_OK: "${{ steps.lib.outcome }}" }   # 단계가 끊기면 meta 는 앞 실행 것이라 믿지 않는다
         run: |
           read LEFT DONE < <(python3 -c "import json;m=json.load(open('data/schoolinfo/meta.json'));print(m.get('남은 묶음',0),m.get('이번에 받은 묶음',0))" 2>/dev/null || echo "0 0")
-          if [ "${LEFT:-0}" -gt 0 ] && [ "${DONE:-0}" -gt 0 ]; then echo "남은 묶음 $LEFT → 다음 실행"; gh workflow run schoolinfo.yml --ref main -R "${{ github.repository }}"; else echo "이어 달리기 안 함(남은 $LEFT, 받은 $DONE)"; fi
+          LIB=$(python3 -c "import json;m=json.load(open('data/schoollib/meta.json'));print(int(bool(m.get('시간 다 됨')) and (m.get('이번에 받은 묶음') or 0) > 0))" 2>/dev/null || echo 0)   # 2026-12-29: 학교도서관 9묶음이 남았는데 여기서 안 봐 멈췄다
+          if { [ "${LEFT:-0}" -gt 0 ] && [ "${DONE:-0}" -gt 0 ]; } || { [ "$LIB_OK" = success ] && [ "$LIB" = 1 ]; }; then echo "남은 묶음 $LEFT, 학교도서관 남음 $LIB → 다음 실행"; gh workflow run schoolinfo.yml --ref main -R "${{ github.repository }}"; else echo "이어 달리기 안 함(남은 $LEFT, 받은 $DONE)"; fi
