@@ -1,0 +1,46 @@
+name: schoolinfo
+# 학교알리미 학생수·방과후학교·동아리·시설 개방·학교회계(최근 3년, 학교마다). collectors/schoolinfo_more.py. 매월 24일 + 수동.
+# 원천이 최근 3년만 주므로 오래된 해부터 받는다. 처음에는 두세 번 이어 달린다(성공했고 이번에 하나라도 받았을 때만).
+# 앞에서 학교도서관 현황(schoolinfo_lib)도 한 번 본다: 2024 초등·중학교에 빠진 광주·전남을 채우기(다 있으면 바로 지나감).
+on:
+  schedule: [{ cron: "41 20 23 * *" }]   # 매월 24일 05:41(한국 시각)
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency: { group: "${{ github.workflow }}", cancel-in-progress: false }
+jobs:
+  school:
+    runs-on: ubuntu-latest
+    timeout-minutes: 170
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: 시험
+        run: python3 -m unittest discover -s tests
+      - name: 학교도서관 현황의 빈 곳 채우기
+        timeout-minutes: 30
+        continue-on-error: true
+        env: { SCHOOLINFO_KEY: "${{ secrets.SCHOOLINFO_KEY }}" }
+        run: python3 -u collectors/schoolinfo_lib.py run
+      - name: 수집
+        timeout-minutes: 120
+        env: { SCHOOLINFO_KEY: "${{ secrets.SCHOOLINFO_KEY }}" }
+        run: python3 -u collectors/schoolinfo_more.py --minutes 95
+      - name: 반영
+        if: ${{ !cancelled() }}
+        run: |
+          git config user.name "gov-lib-data bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/schoollib; [ ! -d data/schoolinfo ] || git add data/schoolinfo
+          git diff --cached --quiet && exit 0
+          git commit -qm "schoolinfo: $(date +%F) 학교알리미 학생수·방과후·동아리·시설 개방·회계"
+          for i in 1 2 3 4 5; do git pull --rebase --autostash -q && git push -q && exit 0; sleep $((i*10)); done
+          echo "::error::받은 것을 올리지 못함"; exit 1
+      - name: 남았으면 바로 다음 실행(이번에 받은 것이 있을 때만)
+        if: ${{ success() }}
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          read LEFT DONE < <(python3 -c "import json;m=json.load(open('data/schoolinfo/meta.json'));print(m.get('남은 묶음',0),m.get('이번에 받은 묶음',0))" 2>/dev/null || echo "0 0")
+          if [ "${LEFT:-0}" -gt 0 ] && [ "${DONE:-0}" -gt 0 ]; then echo "남은 묶음 $LEFT → 다음 실행"; gh workflow run schoolinfo.yml --ref main -R "${{ github.repository }}"; else echo "이어 달리기 안 함(남은 $LEFT, 받은 $DONE)"; fi

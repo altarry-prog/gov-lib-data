@@ -99,6 +99,23 @@ def fetch_sido(get, key, wait, sggs, **q):
     return rows, notes, msg
 
 
+def holes(p, kn):
+    """이미 받은 파일에 한 곳도 없는 시도(초·중·고만. 특수·각종은 없는 시도가 있을 수 있다).
+    2026-12-29: 2024 초등·중학교 여섯 파일에 광주·전남(조회 코드 12)이 통째로 없음 — 옛 코드로 받은 뒤 지난 해라 다시 안 받았다. 원천은 최근 3년만 주므로 해가 바뀌면 못 채운다."""
+    if kn not in ("초등", "중학교", "고등학교"):
+        return []
+    with open(p, encoding="utf-8-sig", newline="") as f:
+        d = csv.DictReader(f)
+        if "시도코드_조회" not in (d.fieldnames or []):
+            return []
+        have = {x["시도코드_조회"] for x in d}
+    return [v for k, v in SIDOS.items() if k not in have]
+
+
+def days_since(d, today):
+    return (today - dt.date.fromisoformat(d)).days if d else 10 ** 6
+
+
 def run(out=OUT, key=None, get=http_get, today=None, log=print, wait=3, sgg=None, budget=BUDGET, clock=time.monotonic):
     key = key or os.environ.get("SCHOOLINFO_KEY", "")
     today = today or dt.date.today()
@@ -114,7 +131,7 @@ def run(out=OUT, key=None, get=http_get, today=None, log=print, wait=3, sgg=None
         _om = json.load(open(os.path.join(out, "meta.json"), encoding="utf-8"))
         got_on = {**{k: _om.get("수집일", "2000-01-01") for k in (_om.get("줄 수") or {})}, **(_om.get("받은 날") or {})}
     except (OSError, ValueError):
-        got_on = {}
+        _om, got_on = {}, {}
     stamp = {}
     for y in range(today.year - 2, today.year + 1):
         for kc, kn in KINDS.items():
@@ -122,7 +139,8 @@ def run(out=OUT, key=None, get=http_get, today=None, log=print, wait=3, sgg=None
                 p = os.path.join(out, str(y), f"{kn}_{dn}.csv")
                 gk = f"{y} {kn} {dn}"
                 recent = gk in got_on and (today - dt.date.fromisoformat(got_on[gk])).days < 25
-                if os.path.exists(p) and (y < today.year - 1 or recent):   # 2026-12-03: 올해·지난해 묶음을 매번 다시 받느라 20분 안에 못 넘어가던 것 → 25일 안에 받은 것은 건너뜀
+                again = os.path.exists(p) and y < today.year - 1 and days_since((_om.get("받은 날") or {}).get(gk), today) >= 25 and holes(p, kn)
+                if os.path.exists(p) and not again and (y < today.year - 1 or recent):   # 2026-12-03: 올해·지난해 묶음을 매번 다시 받느라 20분 안에 못 넘어가던 것 → 25일 안에 받은 것은 건너뜀
                     continue
                 if clock() - start > budget:
                     out_of_time = True
@@ -146,6 +164,13 @@ def run(out=OUT, key=None, get=http_get, today=None, log=print, wait=3, sgg=None
                     time.sleep(0.3 if wait else 0)
                 if not rows or part and os.path.exists(p) and y < today.year:
                     continue   # 다 못 받은 지난해 묶음은 예전 파일을 덮지 않는다
+                if again:
+                    with open(p, encoding="utf-8-sig", newline="") as f:
+                        had = len({x.get("SCHUL_CODE") for x in csv.DictReader(f)})
+                    if len({r.get("SCHUL_CODE") for r in rows}) < had:
+                        skipped.append(f"{gk}: 다시 받은 학교가 앞 파일보다 적어 앞 파일을 둠")
+                        continue
+                    log(f"{gk}: {', '.join(again)} 이 없어 다시 받음 — 학교 {had:,} → {len({r.get('SCHUL_CODE') for r in rows}):,}")
                 cols = []
                 for r in rows:
                     cols += [k for k in r if k not in cols and not DROP.search(k)]
