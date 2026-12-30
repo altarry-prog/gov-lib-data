@@ -2,7 +2,7 @@
 culture-files,data/15000484,4,시설 이름 / 주소 / 기준일,업종 | 업소명 | 주소 | 데이터기준일자
 culture-files,data/15000684,6,주소 / 기준일,구분 | 명 칭 | 관리자(관리단체) | 소재지 | 소재지(도로명) | 데이터기준일자
 culture-files,data/15000735,7,책 제목 / 저자·출판사 / 기준일,연번 | 서명 | 저자 | 발행자 | 발행년 | 구분 | 데이터기준일자
-culture-files,data/15000788,8,기준일,번호 | 학교명 | 시설종류 | 학교위치(지번) | 학교위치(도로명) | 설치년도 | 비고 | 데이터기준일자
+culture-files,data/15000788,8,시설 이름 / 기준일,번호 | 학교명 | 시설종류 | 학교위치(지번) | 학교위치(도로명) | 설치년도 | 비고 | 데이터기준일자
 culture-files,data/15000903,8,면적 / 시설 이름 / 주소 / 기준일,관리주체 | 시설명 | 위치 | 위치(도로명) | 시설면적 | 단위 | 참고 | 데이터기준일자
 culture-files,data/15001338,23,요금 / 강좌·프로그램 / 주소 / 기준일 / 날짜,강좌명 | 교육시작일자 | 교육종료일자 | 교육시작시각 | 교육종료시각 | 강좌내용 | 교육대상구분 | 교육방법구분 | 운영요일 | 교육장소 | 강좌정원수 | 수강료 | 교육장도로명주소 | 운영기관명 | 접수시작일자 | 접수종료일자 | 접수방법구분 | 선정방법구분 | 홈페이지주소 | 직업능력개발훈련비지원강좌여부 | 학점은행제평가(학점)인정여부 | 평생학습계좌제평가인정여부 | 데이터기준일자
 culture-files,data/15001487,11,요금 / 강좌·프로그램,연번 | 분야 | 대상 | 강좌명 | 반 | 요일 | 시간 | 시간2 | 정원 | 수강료 | 할인율
@@ -1554,7 +1554,7 @@ culture-files,data/15070478,49,시설 이름 / 주소 / 지역 부호 / 날짜,�
 culture-files,data/15070633,6,행사·공연 / 날짜,연번 | 행사명 | 일시 | 장소 | 대상 | 내용
 culture-files,data/15070753,3,,검색어 | 검색횟수 | 업데이트일
 culture-files,data/15070799,6,날짜,분류 | 시즌명 | 영문명 | 내용 | 시즌 기간 | 시즌종료일
-culture-files,data/15070852,3,,일련번호 | 상태 | 학교명
+culture-files,data/15070852,3,시설 이름,일련번호 | 상태 | 학교명
 culture-files,data/15070879,8,면적 / 시설 이름 / 주소 / 기준일,시설명 | 공원명 | 위치 | 면수 | 시설면적 | 총 면적 | 관리기관 | 데이터기준일자
 culture-files,data/15070982,5,시설 이름 / 주소,순번 | 센터명 | 주소 | 운영기관 | 비고
 culture-files,data/15071029,8,시설 이름 / 주소,번호 | 시_도 | 시설명 | 소재지 | 홈페이지 | 장애인스포츠강좌 바우처시설 | 반다비시설 | 운영기관
@@ -2107,7 +2107,7 @@ culture-files,data/15081311,5,시설 이름 / 주소 / 기준일,연번 | 상호
 culture-files,data/15081312,9,시설 이름 / 기준일,연번 | 군구명 | 등록구분 | 레저기구유형 | 등록대수(대) | 상호 | 사업장 위치 | 사업기간 | 데이터기준일
 culture-files,data/15081315,9,면적 / 시설 이름,구분 | 경기장명 | 부지 면적 | 건물 연면적 | 경기장 면 적 | 수용인원(명) | 설립년도 | 비고(관람석) | 비고
 culture-files,data/15081316,7,면적 / 시설 이름 / 주소,수탁기관 | 시설명 | 세부시설명 | 위치 | 부지면적 | 건물 연면적 | 경기장 면적
-culture-files,data/15081317,8,,구분 | 지원형태 | 지원년도 | 지원학교수 | 국비지원액(백만원단위) | 시비지원액(백만원단위) | 교육청지원(백만원단위) | 학교명
+culture-files,data/15081317,8,시설 이름,구분 | 지원형태 | 지원년도 | 지원학교수 | 국비지원액(백만원단위) | 시비지원액(백만원단위) | 교육청지원(백만원단위) | 학교명
 culture-files,data/15081318,10,면적 / 시설 이름 / 주소 / 날짜,업소명 | 소재지 | 면 적 | 홀수(홀) | 업종세분 | 보험가입여부 | 지도자배치(명)1급 | 지도자배치(명)2급 | 지도자배치(명)3급 | 등록일
 culture-files,data/15081383,7,시설 이름 / 날짜,번호 | 구분 | 시설분류 | 체육시설명 | 작성경로 | 안전등급 | 점검일자
 culture-files,data/15081384,11,면적 / 예산·사업비 / 시설 이름 / 시군구,시군구 | 시설명 | 소유기관 | 관리주체 | 부지면적 | 바닥재료 | 중앙길이 | 1_3루 길이 | 면적 | 준공연도 | 건설사업비(백만원)
@@ -3223,7 +3223,7 @@ culture-files,data/15106708,4,요금 / 시설 이름,시설명 | 분류 | 가격
 culture-files,data/15106709,11,시설 이름,시설명 | 분류 | 방제목 | 인원수 | 성수기_일반 금액 | 성수기_영천시 전입자 금액 | 비수기_일반 금액 | 비수기_영천시민 금액 | 비수기_장애인 금액 | 비수기_국가보훈대상자 금액 | 비수기_다자녀가정 금액
 culture-files,data/15106710,8,시설 이름,시설명 | 분류 | 방제목 | 인원수 | 성수기_평일 금액 | 성수기_주말 금액 | 비수기_평일 금액 | 비수기_주말 금액
 culture-files,data/15106712,12,시설 이름,시설명 | 분류 | 방제목 | 인원수 | 성수기_평일_일반 금액 | 성수기_평일_영천시민 금액 | 성수기_주말_일반 금액 | 성수기_주말_영천시민 금액 | 비수기_평일_일반 금액 | 비수기_평일_영천시민 금액 | 비수기_주말_일반 금액 | 비수기_주말_영천시민 금액
-culture-files,data/15106714,13,장서 수,시도교육청 | 교육지원청 | 지역 | 정보공시 학교코드 | 학교명 | 학교급코드 | 설립구분 | 제외여부 | 도서자료 | 비도서자료수 | 합계 | 전체학생수 | 1인당장서수
+culture-files,data/15106714,13,장서 수 / 시설 이름,시도교육청 | 교육지원청 | 지역 | 정보공시 학교코드 | 학교명 | 학교급코드 | 설립구분 | 제외여부 | 도서자료 | 비도서자료수 | 합계 | 전체학생수 | 1인당장서수
 culture-files,data/15106730,11,강좌·프로그램 / 날짜,구분 | 강좌명 | 강의실 | 교육시작일자 | 교육종료일자 | 교육시작시간 | 교육종료시간 | 운영요일 | 교육횟수 | 교육인원 | 교육대상
 culture-files,data/15106734,5,면적 / 시설 이름 / 주소 / 기준일,시설명 | 소재지 주소 | 면적(제곱미터) | 경기장규격 | 데이터기준일자
 culture-files,data/15106826,5,시설 이름 / 주소 / 기준일,시설명 | 주소(위치) | 시설내역 | 설치대수 | 데이터기준일자
@@ -4253,7 +4253,7 @@ culture-files,data/15125303,5,,구분 | 할인율 | 대상자 | 필요서류 | �
 culture-files,data/15125431,10,요금 / 주소 / 기준일 / 운영 시간,관광명소명 | 도로명주소 | 지번주소 | 운영여부 | 운영시작시간 | 운영종료시간 | 이용요금 | 편의시설 | 홈페이지 | 데이터기준일자
 culture-files,data/15125538,4,,연번 | 구분 | 감면율 | 행정안전부 서비스연동
 culture-files,data/15125651,4,날짜,제목 | 내용 | 조회수 | 등록일자
-culture-files,data/15125652,9,도서관 이름 / 주소 / 기준일 / 운영 시간,연번 | 학교명 | 도서관명 | 도로명주소 | 개방시작시간(학기중) | 개방종료시간(학기중) | 개방시작시간(방학중) | 개방종료시간(방학중) | 데이터기준일
+culture-files,data/15125652,9,도서관 이름 / 시설 이름 / 주소 / 기준일 / 운영 시간,연번 | 학교명 | 도서관명 | 도로명주소 | 개방시작시간(학기중) | 개방종료시간(학기중) | 개방시작시간(방학중) | 개방종료시간(방학중) | 데이터기준일
 culture-files,data/15125670,11,연도,구분 | 1950년 이전 | 1951-1960년 | 1961-1970년 | 1971-1980년 | 1981-1990년 | 1991-2000년 | 2001-2010년 | 2011-2020년 | 2020년 이후 | 미상
 culture-files,data/15125729,2,강좌·프로그램,연번 | 과목명
 culture-files,data/15125834,3,날짜,년월일 | 문화체육관광 생산지수 | 전체 생산지수
@@ -5487,7 +5487,7 @@ culture-files,data/15152918,10,시설 이름 / 날짜 / 쉬는 날,파일 | 지�
 culture-files,data/15152925,4,,레코드키 | 등록번호 | 가격 | 제목
 culture-files,data/15152933,5,저자·출판사,도서번호 | 제목 | 저자 | 출판사 | 출판년도
 culture-files,data/15152940,4,,센터 | 코드 | 명칭 | 사용구분
-culture-files,data/15152957,12,장서 수,고유번호 | 지역 | 학교급 | 학교명 | 대분류 | 소분류 | 악기명 | 그외악기명 | 구입연도 | 악기상태 | 보유수량 | 사용유무
+culture-files,data/15152957,12,장서 수 / 시설 이름,고유번호 | 지역 | 학교급 | 학교명 | 대분류 | 소분류 | 악기명 | 그외악기명 | 구입연도 | 악기상태 | 보유수량 | 사용유무
 culture-files,data/15152985,13,좌석 수 / 면적 / 시설 이름 / 주소 / 기준일,공연장명 | 소재지도로명주소 | 객석수 | 영업상태 | 공공공연장여부 | 민간공연장여부 | 직영여부 | 수탁여부 | 건축면적(제곱미터) | 무대면적(제곱미터) | 구동식기구수 | 고정식기구수 | 데이터기준일자
 culture-files,data/15152991,5,도서관 이름 / 날짜 / 달마다,레코드키 | 도서관명 | 월 | 일 | 공휴일이름
 culture-files,data/15152993,7,면적 / 시설 이름 / 주소,연번 | 기관 | 공원종류 | 공원명 | 상세주소 | 공원면적(m) | 최초시설결정일
@@ -6115,7 +6115,7 @@ culture-files,data/15167332,12,요금 / 기준일 / 날짜 / 연도,인덱스 | 
 culture-files,data/15167338,6,날짜,리스트번호 | 제목 | 썸네일 문자 | 작성일자 | 수정일자 | 삭제일자
 culture-files,data/15167372,4,주소,사이트명 | 유형 | 상위메뉴실제이동주소 | 메뉴경로
 culture-files,data/15167382,6,시설 이름 / 주소,시설 종류 | 소관 | 기관명 | 시설 유형 | 우편번호 | 도로명주소
-culture-files,data/15167422,10,날짜,학교명 | 학교급 | 지역 | 활동구분 | 참가인원 | 시작일 | 종료일 | 주요행선지 | 1인 부담금 범주화 | 만족도
+culture-files,data/15167422,10,시설 이름 / 날짜,학교명 | 학교급 | 지역 | 활동구분 | 참가인원 | 시작일 | 종료일 | 주요행선지 | 1인 부담금 범주화 | 만족도
 culture-files,data/15167428,6,시설 이름 / 주소 / 시군구,연번 | 시군구 | 시설명 | 주소 | 홈페이지 주소 | 정렬번호
 culture-files,data/15167436,6,날짜,교육 및 체험 수강 상세 유일값 | 교육 및 체험 유일값 | 교육 및 체험 수강 상세 이름 | 교육 및 체험 수강 상세 시작 날짜 | 교육 및 체험 수강 상세 종료 날짜 | 사용여부
 culture-files,data/15167454,4,시설 이름 / 시군구,연번 | 시설명 | 시군구 | 정렬번호
@@ -7363,7 +7363,8 @@ gov-lib-data,data/research/pimac,8,,pub_no | 분류 | 유형 | 분야(세분화)
 gov-lib-data,data/research/si,6,날짜,게시번호 | 등록일 | 주제 | 제목 | 고른 까닭 | 원천주소
 gov-lib-data,data/research/uri,6,,원천번호 | 발행시기 | 구분 | 제목 | 꼬리표 | 원천주소
 gov-lib-data,data/school_zones,76,도서관 이름 / 도서관 부호 / 면적 / 시군구 / 읍면동 / 지역 부호 / 좌표 / 기준일,표 | 칸 | 분류 | 단위 | 뜻 | 셈 | 기준일 | 원천 | 원천 주소 | 이용조건 | 값 있는 곳 수 | 빈칸 수 | 0인 곳 수 | 가운데값 | 부천 값 있는 곳 수 | 주의 | 도서관 | 도서관코드 | 시도 | 시군구 | 시군구코드 | 읍면동 | 행정기관코드 | 든 통학구역 학구ID | 든 통학구역 | 든 통학구역 구분 | 든 통학구역 학교 | 바로 옆 통학구역 학구ID | 바로 옆 통학구역 | 바로 옆 통학구역 거리(km) | 바로 옆 통학구역 학교 | 가까운 초등학교 | 가까운 초등학교 거리(km) | 1km 안 초등학교 수(곳) | 1km 안 초등학교 | 1km 안 초등학교 학생 수(명) | 2km 안 초등학교 수(곳) | 2km 안 초등학교 | 2km 안 초등학교 학생 수(명) | 빈칸 까닭 | 학교ID | 학교 | 설립 | 본교·분교 | 학생 수(명) | 통학구역 학구ID | 공동통학구역 수(곳) | 공동통학구역 학구ID | 구역 안 공공도서관 수(관) | 구역 안 공공도서관 | 가까운 공공도서관 1 | 거리 1(km) | 가까운 공공도서관 2 | 거리 2(km) | 가까운 공공도서관 3 | 거리 3(km) | 1km 안 공공도서관 수(관) | 2km 안 공공도서관 수(관) | 학구ID | 통학구역 | 구분 | 공동 종류 | 교육지원청 | 학교 수(곳) | 면적(㎢) | 대표점 위도(도) | 대표점 경도(도) | 대표점에서 가까운 공공도서관 | 대표점에서 거리(km) | 학교에서 가까운 공공도서관 | 학교에서 거리(km) | 학교 학생 수(명) | 겹치는 읍면동 | 겹치는 읍면동 코드 | 읍면동 경계 밖(%) | 구역 고친 날
-gov-lib-data,data/schoollib,42,대출 권수 / 장서 수 / 직원 수 / 지역 부호,BKRUM_FGR | LBRRY_CRQFC_RET_STAFF_FGR | FOND_SC_CODE | LBRRY_CRQFC_UN_RET_STAFF_FGR | SCHUL_KND_SC_CODE | ADRCD_NM | JU_ORG_NM | ATPT_OFCDC_ORG_NM | JU_ORG_CODE | PBAN_EXCP_YN | PRTI_LBRRY_OPER_CST | SCHUL_CODE | LBRRY_FGR | ATPT_OFCDC_ORG_CODE | LCTN_SC_CODE | ADRCD_CD | BNHH_YN | SCHUL_NM | PBAN_EXCP_RSN | PRTI_DTA_PHS_CST | 시군구코드_조회 | 시도코드_조회 | HS_KND_SC_NM | SCHUL_CRSE_SC_VALUE | SCHUL_CRSE_SC_VALUE_NM | DATA1 | LBRRY_LN_DTA_FGR | LYR_ALL_STDNT_FGR | LBRRY_LEND_STDNT_FGR | NN_BOS_DTA_FGR | GNRL_BOKS_FGR | RATIO | PBAN_YR_ALL_STDNT_FGR | SUMCNT | LYR_LBRRY_BDG_EXCUT_AMT | LBRRY_TEACH_FGR | LYR_LBRRY_OPE | LBRRY_TEACH_TOTAL | LBRRY_VOL_FGR | DATA3 | DATA2 | ANUL_INCRS_DTA_FGR
+gov-lib-data,data/schoolinfo,128,시설 이름 / 지역 부호,ADRCD_CD | ADRCD_NM | SCHUL_CODE | SCHUL_NM | ATPT_OFCDC_ORG_NM | BNHH_YN | COL_1 | COL_11 | COL_3 | COL_5 | COL_7 | COL_9 | FOND_SC_CODE | HS_KND_SC_NM | JU_ORG_NM | PBAN_EXCP_RSN | PBAN_EXCP_YN | SCHUL_CRSE_SC_VALUE | SCHUL_CRSE_SC_VALUE_NM | SCHUL_KND_SC_CODE | 시군구코드_조회 | COL_10 | COL_12 | COL_13 | COL_14 | COL_15 | COL_16 | COL_17 | COL_18 | COL_2 | COL_4 | COL_6 | COL_8 | COL_C1 | COL_C10 | COL_C11 | COL_C12 | COL_C13 | COL_C14 | COL_C15 | COL_C16 | COL_C17 | COL_C18 | COL_C2 | COL_C3 | COL_C4 | COL_C5 | COL_C6 | COL_C7 | COL_C8 | COL_C9 | COL_S1 | COL_S10 | COL_S11 | COL_S12 | COL_S13 | COL_S14 | COL_S15 | COL_S16 | COL_S17 | COL_S18 | COL_S2 | COL_S3 | COL_S4 | COL_S5 | COL_S6 | COL_S7 | COL_S8 | COL_S9 | COL_SUM_1 | COL_SUM_2 | COL_SUM_3 | COL_SUM_4 | COL_SUM_C1 | COL_SUM_C2 | COL_SUM_C3 | COL_SUM_C4 | COL_SUM_S1 | COL_SUM_S2 | COL_SUM_S3 | COL_SUM_S4 | DGHT_CRSE_SC_CODE | TEACH_CAL | TEACH_CNT | AMT1 | AMT2 | AMT3 | AMT4 | AMT5 | AMT6 | FAS_DTN_SC_CODE | PBAN_REV_EX_SC_CODE | AMT7 | AMT8 | YESAN_PER_HEAD | CCCLU_ACT_BDG_SPORT_AMT | CCH_TCR_FGR | CREAT_EXPER_ACT_BDG_SPORT_AMT | CREAT_EXPER_ACT_CCCLU_FGR | CREAT_EXPER_ACT_CCH_TCR_FGR | CREAT_EXPER_ACT_EXTRLLECTR_FGR | CREAT_EXPER_ACT_STDNT_FGR | STDNT_SLCTL_CCCLU_FGR | STDNT_SLCTL_FGR | VOL_AWA_EXTRL_LECTR_FGR | ASL_BNFR_BRDN_AMT | ASL_BNFR_BRDN_EXCL_AMT | ASL_CURR_PGM_FGR | ASL_CURR_REG_STDNT_FGR | ASL_LINK_ECC_OPER_CCCLA_FGR | ASL_LINK_ECC_PTPT_STDNT_FGR | ASL_PTPT_STDNT_FGR | ASL_SPABL_APTD_PGM_FGR | ASL_SPABL_APTD_REG_STDNT_FGR | ECC_BNFR_BRDN_AMT | ECC_BNFR_BRDN_EXCL_AMT | ECC_DINNR_OPER_CCCLA_FGR | ECC_DINNR_PTPT_STDNT_FGR | ECC_PM_OPER_CCCLA_FGR | ECC_PM_PTPT_STDNT_FGR | SPCLY_ADY_CCCCL_FGR | SPCLY_ADY_PTPT_STDNT_FGR | SPCLY_CCCCL_PTPT_STDNT_FGR | SUM_ASL_PGM_FGR | SUM_ASL_REG_STDNT_FGR | COL_C_SUM | COL_SUM | COL_S_SUM
+gov-lib-data,data/schoollib,34,대출 권수 / 장서 수 / 직원 수 / 시설 이름 / 지역 부호,BKRUM_FGR | LBRRY_CRQFC_RET_STAFF_FGR | FOND_SC_CODE | LBRRY_CRQFC_UN_RET_STAFF_FGR | SCHUL_KND_SC_CODE | ADRCD_NM | JU_ORG_NM | ATPT_OFCDC_ORG_NM | JU_ORG_CODE | PBAN_EXCP_YN | PRTI_LBRRY_OPER_CST | SCHUL_CODE | LBRRY_FGR | ATPT_OFCDC_ORG_CODE | LCTN_SC_CODE | ADRCD_CD | BNHH_YN | SCHUL_NM | PBAN_EXCP_RSN | PRTI_DTA_PHS_CST | 시군구코드_조회 | 시도코드_조회 | HS_KND_SC_NM | SCHUL_CRSE_SC_VALUE | SCHUL_CRSE_SC_VALUE_NM | DATA1 | LBRRY_LN_DTA_FGR | LYR_ALL_STDNT_FGR | LBRRY_LEND_STDNT_FGR | NN_BOS_DTA_FGR | GNRL_BOKS_FGR | RATIO | PBAN_YR_ALL_STDNT_FGR | SUMCNT
 gov-lib-data,data/seoul-libraries,9,도서관 부호 / 주소 / 날짜,ADRES | CODE_VALUE | FDRM_CLOSE_DATE | GU_CODE | HMPG_URL | LBRRY_NAME | LBRRY_SEQ_NO | LBRRY_SE_NAME | OP_TIME
 gov-lib-data,data/sgis,10,인구 / 시군구 / 지역 부호 / 연도,연도 | 시도코드 | 시도 | 시군구코드 | 시군구 | 행정구역코드 | 행정구역명 | 인구 | 가구 | 평균가구원수
 gov-lib-data,data/sgis_biz,85,저자·출판사 / 직원 수 / 시군구 / 읍면동 / 지역 부호 / 연도,연도 | 시도 | 시군구 | 모든 업종 사업체 수(곳) | 모든 업종 종사자 수(명) | 서점 사업체 수(곳) | 서점 종사자 수(명) | 문구점 사업체 수(곳) | 문구점 종사자 수(명) | 책 대여점 사업체 수(곳) | 책 대여점 종사자 수(명) | 도서관·기록보존소 사업체 수(곳) | 도서관·기록보존소 종사자 수(명) | 독서실 사업체 수(곳) | 독서실 종사자 수(명) | 유치원 사업체 수(곳) | 유치원 종사자 수(명) | 어린이집 사업체 수(곳) | 어린이집 종사자 수(명) | 교과 학원 사업체 수(곳) | 교과 학원 종사자 수(명) | 방문 학습 사업체 수(곳) | 방문 학습 종사자 수(명) | 외국어 학원 사업체 수(곳) | 외국어 학원 종사자 수(명) | 음악 학원 사업체 수(곳) | 음악 학원 종사자 수(명) | 미술 학원 사업체 수(곳) | 미술 학원 종사자 수(명) | 태권도·무술 사업체 수(곳) | 태권도·무술 종사자 수(명) | 스포츠 교육 사업체 수(곳) | 스포츠 교육 종사자 수(명) | 컴퓨터 학원 사업체 수(곳) | 컴퓨터 학원 종사자 수(명) | 사회교육시설 사업체 수(곳) | 사회교육시설 종사자 수(명) | 청소년 수련시설 사업체 수(곳) | 청소년 수련시설 종사자 수(명) | 공연시설 사업체 수(곳) | 공연시설 종사자 수(명) | 공연단체 사업체 수(곳) | 공연단체 종사자 수(명) | 자영 예술가 사업체 수(곳) | 자영 예술가 종사자 수(명) | 박물관 사업체 수(곳) | 박물관 종사자 수(명) | 영화관 사업체 수(곳) | 영화관 종사자 수(명) | 예술품 가게 사업체 수(곳) | 예술품 가게 종사자 수(명) | 서적 출판사 사업체 수(곳) | 서적 출판사 종사자 수(명) | 인쇄소 사업체 수(곳) | 인쇄소 종사자 수(명) | 게임 개발사 사업체 수(곳) | 게임 개발사 종사자 수(명) | 커피 전문점 사업체 수(곳) | 커피 전문점 종사자 수(명) | 피시방 사업체 수(곳) | 피시방 종사자 수(명) | 노래연습장 사업체 수(곳) | 노래연습장 종사자 수(명) | 전자 게임장 사업체 수(곳) | 전자 게임장 종사자 수(명) | 종합 체육시설 사업체 수(곳) | 종합 체육시설 종사자 수(명) | 여행사 사업체 수(곳) | 여행사 종사자 수(명) | 복지관 등 사업체 수(곳) | 복지관 등 종사자 수(명) | 노인 요양시설 사업체 수(곳) | 노인 요양시설 종사자 수(명) | 칸 | 갈래 | 뜻 | 산업분류코드 | 기준 | 전국 합 | 빈칸 수 | 0인 곳 수 | 주의 | 읍면동 | 행정기관코드 | SGIS코드

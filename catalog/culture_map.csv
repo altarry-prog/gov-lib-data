@@ -285,6 +285,7 @@
 데이터셋,gov-lib-data/data/research/uri,울산연구원 연구보고서 목록(문화 분야 정책연구),,1 3
 데이터셋,gov-lib-data/data/research,공개된 정책연구용역 목록(공공데이터포털에 기관이 올린 연구용역 현황·연구보고서 자료),,1 3
 데이터셋,gov-lib-data/data/school_zones,초등학교 통학구역과 공공도서관(구역·학교·도서관마다),B1,1
+데이터셋,gov-lib-data/data/schoolinfo,학교알리미 학생수·방과후학교·동아리·시설 개방·학교회계(학교마다),,1
 데이터셋,gov-lib-data/data/schoollib,"학교알리미 학교도서관 현황(자료보유·운영·이용, 2024~2026)",B1 B2,1 2 5
 데이터셋,gov-lib-data/data/schoollib-teachers,시군구별 공립 초중고 사서교사 배치(2026년 공시),B1 B2,5
 데이터셋,gov-lib-data/data/seoul-libraries,서울시 공공도서관,B1,1
