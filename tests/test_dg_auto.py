@@ -139,6 +139,74 @@ class Causes(unittest.TestCase):
             self.assertEqual(s["기능별 상태"], {"제외": 1})
 
 
+class UnreachedRunner(unittest.TestCase):
+    """2026-12-30: 포털에 안 닿는 실행기에 걸린 조각이 받아 둔 기능 28개를 '실패'로 적고 100분을 썼다"""
+    PKS = ["1", "2", "3", "4", "5"]
+
+    def go(self, d, get, prev=None, day=30):
+        import urllib.error  # noqa: F401
+        from unittest import mock
+        os.makedirs(os.path.join(d, "specs"), exist_ok=True)
+        os.makedirs(os.path.join(d, "out"), exist_ok=True)
+        for pk in self.PKS:
+            sp = {"pk": pk, "기능": [{"주소": f"https://apis.data.go.kr/B{pk}/svc/getList", "요청": [{"이름": n, "구분": "필수"} for n in ("serviceKey", "pageNo", "numOfRows")]}]}
+            json.dump(sp, open(os.path.join(d, "specs", f"{pk}.json"), "w"))
+        json.dump({"목록": [{"pk": pk} for pk in self.PKS]}, open(os.path.join(d, "cat.json"), "w"))
+        if prev is not None:
+            json.dump(prev, open(os.path.join(d, "out", "_state.json"), "w"))
+        logs = []
+        with mock.patch.dict(os.environ, {"DATA_GO_KR_KEY": "K"}), mock.patch("time.sleep"):
+            s = D.run(out=os.path.join(d, "out"), specs=os.path.join(d, "specs"), cat=os.path.join(d, "cat.json"), get=get,
+                      log=lambda *a: logs.append(" ".join(map(str, a))), today=dt.date(2026, 12, day), licenses="", retry={})
+        return s, json.load(open(os.path.join(d, "out", "_state.json"))), "\n".join(logs)
+
+    @staticmethod
+    def dead(url):
+        import urllib.error
+        raise urllib.error.URLError("timed out")
+
+    @staticmethod
+    def good(url):
+        return json.dumps({"response": {"body": {"items": {"item": [{"nm": "가"}]}, "totalCount": 1}}})
+
+    def old(self, state="성공"):
+        return {f"{pk}-1-getList": {"상태": state, "건수": 7, "수집일": "2026-11-20", "이름": pk, "비고": ""} for pk in self.PKS}
+
+    def test_stops_and_keeps_earlier_state(self):
+        with tempfile.TemporaryDirectory() as d:
+            asked = set()
+
+            def get(url):
+                asked.add(url.split("/")[3])
+                self.dead(url)
+            s, st, log = self.go(d, get, self.old())
+            self.assertEqual(asked, {"B1", "B2", "B3"})   # 나머지는 묻지 않는다
+            self.assertEqual({v["상태"] for v in st.values()}, {"성공"})
+            self.assertEqual((st["1-1-getList"]["수집일"], st["1-1-getList"]["건수"]), ("2026-11-20", 7))
+            self.assertIn("포털에 안 닿음", log)
+            self.assertFalse(s["남음"])                    # 끝없이 이어 달리지 않는다
+            _, st, _ = self.go(d, self.good, day=31)       # 다음 실행이 닿으면 모두 받고 표시도 지워진다
+            self.assertEqual({(v["상태"], v.get("안 닿음")) for v in st.values()}, {("성공", None)})
+
+    def test_dead_apis_do_not_block_forever(self):
+        with tempfile.TemporaryDirectory() as d:
+            def get(url):
+                return self.good(url) if url.split("/")[3] in ("B4", "B5") else self.dead(url)
+            prev = self.old()
+            for day in range(26, 31):
+                _, st, _ = self.go(d, get, prev, day)
+                prev = None
+            self.assertEqual([st[f"{pk}-1-getList"]["상태"] for pk in self.PKS], ["실패"] * 3 + ["성공"] * 2)
+
+    def test_reached_once_records_failures(self):
+        with tempfile.TemporaryDirectory() as d:
+            def get(url):
+                return self.good(url) if "/B1/" in url else self.dead(url)
+            _, st, log = self.go(d, get, self.old())
+            self.assertEqual([st[f"{pk}-1-getList"]["상태"] for pk in self.PKS], ["성공"] + ["실패"] * 4)
+            self.assertNotIn("포털에 안 닿음", log)
+
+
 class Shards(unittest.TestCase):
     def test_two_shards_then_merge(self):
         with tempfile.TemporaryDirectory() as d:

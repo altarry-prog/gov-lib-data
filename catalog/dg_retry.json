@@ -75,6 +75,47 @@
     "15138930-6-performingplace",
     "15138930-7-artgallery"
    ]
+  },
+  {
+   "이름": "2026-12-30 안 닿는 실행기",
+   "까닭": "12-30 실행 52672755340 의 조각 2·3 이 apis.data.go.kr 에 안 닿아 '실패'로 적힌 기능. 같은 시각 조각 0·1 은 닿았다. 받아 둔 표는 폴더에 그대로 있다",
+   "기능": [
+    "15000467-1-eventDataListJson",
+    "15006969-2-getfestv",
+    "15034022-1-getTblClthrtStusInfo",
+    "15062532-1-gyeongnamartcenterList",
+    "15062542-1-gyeongnammuseumList",
+    "15063738-1-getBusanCultureExhibitDetail",
+    "15063754-1-getBusanCulturePerformPlace",
+    "15078113-1-getCollectionList",
+    "15078219-1-getWomenIndependeceActivistList",
+    "15088653-1-getLibraryInfo",
+    "15094080-1-archAssetsSection",
+    "15094303-1-recodeTextList",
+    "15094313-1-soundTextList",
+    "15094319-1-performanceFdList",
+    "15094322-1-educationFdList",
+    "15094324-1-soundFdList",
+    "15094326-1-collectionFdList",
+    "15094344-1-recodeVideoList",
+    "15097292-1-getLibebook",
+    "15097861-1-getCltrhrtg",
+    "15107189-2-getLocalFestivaSafeAccidentRegion",
+    "15107192-2-getYearlyLocalFestivaSafeAccident",
+    "15107866-2-todz-api-reserve-tour-i",
+    "15108518-2-getExgrInfoList",
+    "15108518-3-getExgrVrImgInfoList",
+    "15109399-2-getFestivalStatus",
+    "15109402-2-getGongYeon",
+    "15109412-2-getExhibitionStatus",
+    "15110416-2-getSmallLibraryBook",
+    "15110543-2-getPublicationList",
+    "15117630-2-getOworldSafari",
+    "15126482-2-getLectureList",
+    "15138930-5-detail",
+    "15151365-2-areaTouDivList",
+    "15151365-4-areaIntlDivList"
+   ]
   }
  ]
 }
