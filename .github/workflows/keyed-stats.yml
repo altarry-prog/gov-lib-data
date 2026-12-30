@@ -11,7 +11,7 @@ concurrency: { group: "${{ github.workflow }}", cancel-in-progress: false }   # 
 jobs:
   stats:
     runs-on: ubuntu-latest
-    timeout-minutes: 130
+    timeout-minutes: 200   # 아래 단계 한도를 모두 더해도 안 넘게(넘으면 취소되어 그 실행의 결과를 모두 잃음)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,8 +25,8 @@ jobs:
       - name: 국회 문화 법률안(하루 한 번)
         env: { ASSEMBLY_KEY: "${{ secrets.ASSEMBLY_KEY }}" }
         run: |
-          if [ "$(python3 -c "import json;print(json.load(open('data/assembly/meta.json'))['수집일'])" 2>/dev/null)" = "$(date -u +%F)" ]; then echo "오늘 받음"; else python3 -u collectors/assembly_bills.py || echo "::warning::국회 실패"; fi
-          python3 -u collectors/assembly_reports.py || echo "::warning::국회 보고서 목록 실패"
+          if [ "$(python3 -c "import json;print(json.load(open('data/assembly/meta.json'))['수집일'])" 2>/dev/null)" = "$(date -u +%F)" ]; then echo "오늘 받음"; else timeout 1500 python3 -u collectors/assembly_bills.py || echo "::warning::국회 실패"; fi
+          timeout 600 python3 -u collectors/assembly_reports.py || echo "::warning::국회 보고서 목록 실패"
       - name: 국회예산정책처 보고서 목록(하루 한 번)
         env: { NABO_KEY: "${{ secrets.NABO_KEY }}" }
         run: |
@@ -36,7 +36,7 @@ jobs:
         run: python3 -u collectors/kobis_area.py --minutes 25 || echo "::warning::KOBIS 실패"
       - name: KOSIS 문화 통계표(이어받기, 70분)
         env: { KOSIS_KEY: "${{ secrets.KOSIS_KEY }}" }
-        run: python3 -u collectors/kosis_culture.py --minutes 70 || echo "::warning::KOSIS 실패"
+        run: timeout 5100 python3 -u collectors/kosis_culture.py --minutes 70 || echo "::warning::KOSIS 실패"
       - name: KOSIS 표는 비공개로 옮기기(culture-research Release from-public, 공개 쪽엔 meta·tables.csv·_state 만)
         if: ${{ !cancelled() }}
         continue-on-error: true
