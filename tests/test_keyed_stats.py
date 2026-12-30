@@ -1,4 +1,4 @@
-import datetime as dt, json, os, sys, tempfile, unittest, urllib.parse
+import datetime as dt, json, os, shutil, sys, tempfile, unittest, urllib.error, urllib.parse
 from unittest import mock
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "collectors"))
 import assembly_bills as A, kobis_area as K, kosis_culture as S
@@ -227,6 +227,76 @@ class TKosis(unittest.TestCase):
             self.assertTrue(os.path.exists(os.path.join(d, "tables", "101_T1.csv")))
             m = S.run(out=d, key="K", get=self.get, today=dt.date(2026, 12, 1), log=lambda *a: None)
             self.assertEqual(m["이번에 받은 표"], 0)      # 30일 안에는 다시 안 받음
+
+
+class TKosisUnreached(unittest.TestCase):
+    """2026-12-31: 안 닿는 실행기에 걸린 실행이 표마다 5분씩 기다리다 시간 한도로 취소됨"""
+
+    def setUp(self):
+        self.d = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.d)
+        for m in (mock.patch.object(S.time, "sleep"), mock.patch.multiple(S, FIXED=[], REGION=[])):
+            m.start()
+            self.addCleanup(m.stop)
+        word = "/".join(S.WORDS)
+        self.ids = ["A", "B", "C", "D"]
+        S.save(self.p("tables.csv"), [{"기관코드": "1", "표ID": t, "표이름": t, "찾은 낱말": word} for t in self.ids], ["기관코드", "표ID", "표이름", "찾은 낱말"])
+        S.save(self.p("_state.csv"), [{"기관코드": "1", "표ID": t, "표이름": t, "받은날": "2026-11-30", "줄": 7, "상태": "성공", "비고": "앞"} for t in self.ids], S.STATE_COLS)
+        self.found("2026-12-20")
+        self.asked = []
+
+    def p(self, n):
+        return os.path.join(self.d, n)
+
+    def found(self, day):
+        with open(self.p("_found.json"), "w") as f:
+            json.dump({"찾은날": day}, f)
+
+    def state(self):
+        return {r["표ID"]: r for r in S.load(self.p("_state.csv"))}
+
+    def go(self, down=(), slow=(), day=31):
+        def get(u):
+            x = q(u)
+            t = x.get("tblId", "찾기")
+            self.asked.append(t)
+            if t in down or (t in slow and "statisticsParameterData" in u):
+                raise urllib.error.URLError("timed out")
+            if x.get("type") == "PRD":
+                return json.dumps([{"PRD_SE": "년"}]).encode()
+            if x.get("type") == "ITM":
+                return b'[{"OBJ_ID_SN": "1", "ITM_NM": "a\\b \\ c\\\\d"}]'     # 역슬래시를 그대로 보내는 표
+            return json.dumps([{"PRD_DE": "2025", "DT": "1"}]).encode()
+        return S.run(out=self.d, key="K", get=get, today=dt.date(2026, 12, day), log=lambda *a: None)
+
+    def test_stops_and_keeps(self):
+        m = self.go(down=("B", "C", "D"))
+        self.assertEqual(self.asked.count("B"), 6)                # 두 물음(세 번씩)에서 그만둠
+        self.assertNotIn("C", self.asked)
+        self.assertEqual((m["이번에 받은 표"], m["받은 표"], m["실패 표"]), (1, 4, 0))
+        self.assertIn("안 닿음", m["멈춘 까닭"])
+        self.assertEqual((self.state()["A"]["받은날"], self.state()["B"]["받은날"]), ("2026-12-31", "2026-11-30"))
+
+    def test_slow_table_does_not_stop_the_rest(self):
+        m = self.go(slow=("A", "B", "C"), day=28)
+        self.assertEqual(m["이번에 받은 표"], 0)                    # 아직 30일 안
+        self.found("2026-12-31")
+        m = self.go(slow=("A", "B", "C"))
+        self.assertEqual((m["이번에 받은 표"], m["받은 표"], m["멈춘 까닭"]), (1, 4, ""))
+        self.assertEqual((self.state()["A"]["상태"], self.state()["A"]["줄"], self.state()["A"]["다시볼날"]), ("성공", "7", "2027-01-03"))
+        self.asked.clear()
+        self.go()                                                 # 미룬 날 전에는 다시 묻지 않는다
+        self.assertEqual(self.asked, [])
+
+    def test_search_down_changes_nothing(self):
+        self.found("2026-11-20")
+        before = {n: open(self.p(n), "rb").read() for n in ("tables.csv", "_state.csv", "_found.json")}
+        self.assertIsNone(self.go(down=("찾기",)))
+        self.assertEqual(before, {n: open(self.p(n), "rb").read() for n in before})
+        self.assertEqual(len(self.asked), 6)
+
+    def test_parse(self):
+        self.assertEqual(S.parse(b'{"a": "x\\y \\"z\\" \\u00e9 c\\\\d"}')["a"], 'x\\y "z" \u00e9 c\\d')
 
 
 if __name__ == "__main__":

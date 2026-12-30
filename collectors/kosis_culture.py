@@ -6,7 +6,7 @@
 3) 골라 넣는 표: 문화 낱말은 없지만 도서관이 찾아갈 사람 수를 보는 시군구 표(FIXED, REGION).
 이미 받은 표는 30일 안에는 다시 받지 않는다(data/kosis/_state.csv). 시간이 다 되면 멈추고 다음 실행이 이어 받는다.
 """
-import argparse, csv, datetime as dt, json, os, re, time, urllib.parse, urllib.request  # noqa: E401
+import argparse, csv, datetime as dt, json, os, re, time, urllib.error, urllib.parse, urllib.request  # noqa: E401
 
 BASE = "https://kosis.kr/openapi/"
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "kosis")
@@ -67,13 +67,55 @@ def http_get(u, timeout=90):
         return r.read()
 
 
+class Unreached(Exception):
+    """원천에 잇따라 안 닿음. 이 실행기에서는 더 물어도 소용없다."""
+
+
+REACH = 6   # 가벼운 물음(찾기·표 정보)이 잇따라 이만큼 안 닿으면(두 물음 × 세 번) 그만둔다
+AGAIN = 3   # 앞서 받은 표를 이번에 망 때문에 못 받았으면 며칠 뒤 다시 묻나
+
+
+def watch_reach(get, limit=REACH):
+    """잇따라 안 닿으면 Unreached 를 낸다. 값 묻기는 표가 커서 늦는 것일 수 있어 세지 않는다.
+    2026-12-31: 안 닿는 실행기에서 표마다 5분씩 기다리다 작업 시간 한도(130분)에 걸려 그 실행의 결과를 모두 잃음."""
+    miss = [0]
+
+    def go(u, *a, **k):
+        try:
+            out = get(u, *a, **k)
+        except urllib.error.HTTPError:   # 오류 답이라도 왔으면 닿은 것
+            miss[0] = 0
+            raise
+        except OSError as e:             # 시간 초과·끊김(URLError 포함)
+            miss[0] += "statisticsParameterData" not in u
+            if miss[0] >= limit:
+                raise Unreached(str(e)[:80]) from e
+            raise
+        miss[0] = 0
+        return out
+    return go
+
+
+ESC = re.compile(r'\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4})|\\')
+
+
+def parse(raw):
+    """JSON 읽기. KOSIS 가 분류 이름 속 역슬래시를 그대로 보내는 표가 있어(Invalid \\escape, 12개 표) 그때만 고쳐서 읽는다."""
+    t = raw.decode("utf-8", "replace")
+    try:
+        return json.loads(t)
+    except ValueError:
+        return json.loads(ESC.sub(lambda m: m[0] if len(m[0]) > 1 else "\\\\", t), strict=False)
+
+
 def call(get, path, key, **q):
     u = BASE + path + "?" + urllib.parse.urlencode({"method": "getList", "apiKey": key, "format": "json", "jsonVD": "Y"} | q)
     last = ""
     for i in range(3):
         try:
-            d = json.loads(get(u).decode("utf-8", "replace"))
-            return d
+            return parse(get(u))
+        except Unreached:
+            raise
         except Exception as e:  # noqa: BLE001
             last = str(e).replace(key, "***") if key else str(e)
             time.sleep(3 * (i + 1))
@@ -164,6 +206,7 @@ def fetch_table(get, key, org, tbl, log=print):
     return [], f"주기 {se}({code}), 분류 {depth}단 → {last}"
 
 
+STATE_COLS = ["기관코드", "표ID", "표이름", "받은날", "줄", "상태", "비고", "다시볼날"]
 KEEP = ["PRD_DE", "PRD_SE", "C1", "C1_NM", "C2", "C2_NM", "C3", "C3_NM", "C4", "C4_NM", "ITM_ID", "ITM_NM", "UNIT_NM", "DT", "LST_CHN_DE"]
 
 
@@ -186,7 +229,16 @@ def save(p, rows, cols):
 def run(out=OUT, key=None, get=http_get, minutes=60, today=None, log=print, refind_days=30):
     key = key or os.environ.get("KOSIS_KEY", "")
     today = today or dt.date.today()
+    get, t0 = watch_reach(get), time.time()   # 시간 예산은 표 찾기까지 더해 센다
     os.makedirs(os.path.join(out, "tables"), exist_ok=True)
+    try:
+        return _run(out, key, get, minutes, today, log, refind_days, t0)
+    except Unreached as e:   # 표를 찾다가 안 닿음 → 앞서 적어 둔 것을 하나도 바꾸지 않는다
+        log(f"::warning::KOSIS 에 안 닿아 그만둠(앞 결과 그대로): {e}")
+        return None
+
+
+def _run(out, key, get, minutes, today, log, refind_days, t0):
     tp = os.path.join(out, "tables.csv")
     tables = load(tp)
     cols = ["기관코드", "기관", "표ID", "표이름", "통계명", "주제", "찾은 낱말"]
@@ -204,7 +256,6 @@ def run(out=OUT, key=None, get=http_get, minutes=60, today=None, log=print, refi
             stale = True
         if stale:
             new_words = list(WORDS)
-            json.dump({"찾은날": today.isoformat()}, open(fp, "w", encoding="utf-8"), ensure_ascii=False)
         if new_words:
             have = {(t["기관코드"], t["표ID"]) for t in tables}
             add = [t for t in find_tables(get, key, words=new_words, log=log) if (t["기관코드"], t["표ID"]) not in have]
@@ -212,6 +263,9 @@ def run(out=OUT, key=None, get=http_get, minutes=60, today=None, log=print, refi
                 tables += add
                 save(tp, tables, cols)
                 log(f"  새 낱말로 표 {len(add)}개 더함")
+        if stale:   # 다 찾은 뒤에 적는다(안 닿아 못 찾은 날을 '찾은날'로 적으면 30일 동안 다시 안 찾음)
+            with open(fp, "w", encoding="utf-8") as f:
+                json.dump({"찾은날": today.isoformat()}, f, ensure_ascii=False)
     have = {(t["기관코드"], t["표ID"]) for t in tables}   # 골라 넣는 표: 아직 없는 것만 묻고, 못 찾은 지표는 다음 실행에 다시 찾는다
     add = [dict(t) for t in FIXED if (t["기관코드"], t["표ID"]) not in have]
     add += [t for t in find_region(get, key, region_left(tables), log=log) if (t["기관코드"], t["표ID"]) not in have]
@@ -224,30 +278,41 @@ def run(out=OUT, key=None, get=http_get, minutes=60, today=None, log=print, refi
         log("::warning::못 찾은 e-지방지표:", ", ".join(missing))
     sp = os.path.join(out, "_state.csv")
     state = {(r["기관코드"], r["표ID"]): r for r in load(sp)}
-    t0 = time.time()
-    done_now = 0
+    done_now, stop = 0, ""
     for t in tables:
         k = (t["기관코드"], t["표ID"])
         s = state.get(k)
         if s and s.get("받은날") and (today - dt.date.fromisoformat(s["받은날"])).days < refind_days \
                 and (k[1] not in LONG or s["받은날"] == today.isoformat() or whole(s.get("비고") or "")):  # 다시 받을 때 아님(긴 기간으로 아직 못 받은 표는 하루 한 번 다시)
             continue
+        if s and (s.get("다시볼날") or "") > today.isoformat():
+            continue
         if time.time() - t0 > minutes * 60:
             break
-        rows, note = fetch_table(get, key, *k, log=log)
+        try:
+            rows, note = fetch_table(get, key, *k, log=log)
+        except Unreached as e:   # 받은 것까지만 적고 끝낸다. 이 표의 앞 기록은 그대로
+            stop = f"KOSIS 에 안 닿음: {e}"
+            log(f"::warning::{stop} → 여기까지 받은 {done_now}개만 적음")
+            break
+        if not rows and "net:" in note and s and s.get("상태") == "성공":   # 받아 둔 표를 망 문제로 '실패'라 적지 않는다(파일은 그대로 있음)
+            s["다시볼날"] = (today + dt.timedelta(days=AGAIN)).isoformat()
+            continue
         if rows:
             save(os.path.join(out, "tables", f"{k[0]}_{k[1]}.csv"), rows, [c for c in KEEP if any(c in r for r in rows)])
         state[k] = {"기관코드": k[0], "표ID": k[1], "표이름": t["표이름"], "받은날": today.isoformat(), "줄": len(rows), "상태": "성공" if rows else "실패", "비고": note}
         done_now += 1
+        if done_now % 50 == 0:   # 중간에 멈춰도 받은 것을 다시 묻지 않게
+            save(sp, list(state.values()), STATE_COLS)
         time.sleep(0.3)
-    save(sp, list(state.values()), ["기관코드", "표ID", "표이름", "받은날", "줄", "상태", "비고"])
+    save(sp, list(state.values()), STATE_COLS)
     left = sum(1 for t in tables if (t["기관코드"], t["표ID"]) not in state)
     ok = sum(1 for s in state.values() if s["상태"] == "성공")
     meta = {"자료": "KOSIS 문화 분야 통계표(찾은 낱말: " + ", ".join(WORDS) + ")", "원천": "https://kosis.kr/openapi/",
             "호출": [BASE + "statisticsSearch.do", BASE + "Param/statisticsParameterData.do"], "수집일": today.isoformat(),
             "기준일": "표마다 최근 10개 시점(셀이 많으면 3·1개, 인구감소지역 생활인구는 45개월까지)", "이용조건": "KOSIS 공유서비스 이용약관(출처: 통계청 KOSIS, 작성기관 표시)",
             "골라 넣은 표": [t["표이름"] for t in tables if t.get("찾은 낱말") in ["골라 넣음", *REGION]], "못 찾은 e-지방지표": missing,
-            "상태": "일부" if left or missing else "성공", "통계표": len(tables), "받은 표": ok, "실패 표": len(state) - ok, "남은 표": left, "이번에 받은 표": done_now}
+            "상태": "일부" if left or missing else "성공", "통계표": len(tables), "받은 표": ok, "실패 표": len(state) - ok, "남은 표": left, "이번에 받은 표": done_now, "멈춘 까닭": stop}
     json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     log(f"KOSIS 표 {len(tables)} 중 받음 {ok}, 실패 {len(state) - ok}, 남음 {left}")
     return meta
