@@ -150,6 +150,18 @@ class T(unittest.TestCase):
         out, _ = R.normalize([["2024년 정책연구과제 현황", ""], ["연번", "과제명"], ["1", "도서관 이용 연구"]], "가", "3")   # 위에 붙은 자료 제목
         self.assertEqual([r["과제명"] for r in out], ["도서관 이용 연구"])
 
+    def test_named_title_columns(self):
+        """2026-12-30: 과제명 칸 이름이 넓은 말('자료명'·'연구보고서')인 자료. 제목 줄이 있는데 자료 줄로 세거나 이름 칸을 읽지 않는다"""
+        t = [["자료번호", "자료명", "발행기관", "발행일", "연구내용발췌"], ["B1", "스타트업 성장 방안 연구과제", "중기연", "2025-12-12", "연구 과제의 배경"]]
+        out, used = R.normalize(t, "중기연", "15177202")
+        self.assertEqual([(r["과제명"], r["연도"]) for r in out], [("스타트업 성장 방안 연구과제", "2025")])
+        self.assertNotIn("제목 줄", used)
+        out, _ = R.normalize([["연구보고서", "주관연구기관", "책임연구자"], ["국가시험 개선 연구", "가나대", "홍길동"]], "국시원", "15042312")
+        self.assertEqual([(r["과제명"], r["수행기관"]) for r in out], [("국가시험 개선 연구", "가나대")])
+        self.assertNotIn("홍길동", str(out))
+        self.assertEqual(R.normalize([["번호", "서명"], ["1", "어느 책 이름"]], "중기연", "15177202")[0], [])   # 원천이 칸 이름을 바꾸면 지어내지 않는다
+        self.assertFalse(set(R.TITLE_COLS) & set(R.NOT_RESEARCH))
+
     def test_year_column_is_not_org_or_number(self):
         """'발행기관명'·'발행번호'를 연도로 고르지 않고, 이름이 맞아도 비어 있는 칸은 건너뛴다. 번호 칸뿐이면 번호 칸이라도"""
         for cols, row, want in ((["제목", "발행기관명", "발행년도"], ["가나다 연구", "질병관리청", "2023"], "2023"),

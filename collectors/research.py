@@ -46,7 +46,12 @@ YEAR_NOT = re.compile(PERSON.pattern + r"|기관", re.I)   # 2026-12-25: '발행
 NOT_RESEARCH = {
     "15134775": "뉴스·법령·통계·해외 글이 섞인 자료 모음(2만 2천여 줄)이라 과제 목록이 아님",
     "15176396": "공모 공고의 첨부 파일 목록이라 과제 목록이 아님",
+    "15176392": "공모마다 신청·협약 건수를 센 통계라 과제 목록이 아님(과제명은 원천이 뺌)",
+    "15177198": "15177202 와 같은 보고서 목록(자료번호 60개 가운데 58개가 같음)이고 발행일이 없어, 발행일이 있는 15177202 만 씀",
 }
+# 과제명 칸의 이름이 '자료명'·'연구보고서'처럼 넓은 말이라 규칙으로는 못 고르는 자료: 원천 파일의 머리글을 보고 그 칸을 정해 둔다.
+# 2026-12-30: 15177202 는 '제목 줄 없음'으로 보였지만 첫 줄이 제목 줄이었다(자료 줄의 글이 먼저 걸림)
+TITLE_COLS = {"15177202": "자료명", "15042312": "연구보고서", "15044293": "연구보고서", "15074866": "보고서"}
 # 제목 줄이 없는 파일의 칸 이름(원천 화면의 칸 설명). 칸 수가 맞을 때만 쓴다
 KNOWN_COLS = {   # https://www.data.go.kr/data/15151160/fileData.do (2026-12-25 봄)
     "15151160": ["구분", "제목(서명)", "참여자", "펴낸 곳", "발행일(펴낸 때)", "주요 내용", "자료조회", "저작권 유형", "저작권 유형 설명", "등록일시"],
@@ -226,7 +231,9 @@ def normalize(table, org, pk):
     """표 → 공통 칸. 사람 이름·전화 칸은 아예 읽지 않는다."""
     if not table:
         return [], {}
-    h = header_index(table)
+    named = TITLE_COLS.get(pk)
+    at = next((i for i, q in enumerate(table[:10]) if named and named in [(c or "").strip() for c in q]), None)
+    h = header_index(table) if at is None else at
     note = {}
     if h is None:   # 제목 줄 없음: 첫 줄도 자료다. 원천 화면에서 본 칸 이름이 있으면 그것으로, 없으면 과제명처럼 보이는 칸만 읽는다
         width, known = max(len(r) for r in table[:50]), KNOWN_COLS.get(pk)
@@ -243,7 +250,7 @@ def normalize(table, org, pk):
         h = -1
     else:
         cols = [c.strip() for c in table[h]]
-    it = title_col(cols)
+    it = title_col(cols) if at is None else cols.index(named)
     if it is None:
         return [], {"제목칸": None, "칸": cols[:12], **note}
     iy = year_col(cols, table[h + 1:])
