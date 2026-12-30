@@ -284,6 +284,12 @@ def merge(out=OUT, cat=CAT, today=None):
     return summarize(state, load_catalog(cat), out, today or dt.date.today(), stopped=more)
 
 
+# 2026-12-30: 네 조각 가운데 둘이 apis.data.go.kr 에 안 닿는 실행기에 걸려, 기능마다 6분씩 100분을 기다리며 37개를 '원천 서버 오류'로 적었다.
+# 같은 시각 다른 두 조각은 모두 닿았다. 원천이 아니라 실행기 탓이므로 그만두고, 받아 둔 기능은 앞 상태로 되돌려 다음 실행(다른 실행기)이 받게 한다.
+PORTAL = "https://apis.data.go.kr/"
+STALLED = re.compile(r"timed out|timeout|Connection refused|unreachable", re.I)
+STALL_STOP = 3   # 서로 다른 API 이만큼이 잇달아 안 닿고 그 실행에서 닿은 적도 없으면 그만둔다
+STALL_KEEP = 3   # 되돌리기는 기능마다 이만큼까지. 넘으면 실패로 적는다(정말 닫힌 API 가 조각 앞을 계속 막지 않게)
 FAIL_RETRY_DAYS = 3   # 2026-12-01: 실패한 기능은 며칠 뒤에만 다시(매번 시간 초과를 기다리며 앞을 막지 않게)
 
 
@@ -479,6 +485,17 @@ def fresh(rec, today, again="", every=REFRESH_DAYS):
         return False
 
 
+def put_back(state, streak):
+    """안 닿는 실행기에서 '실패'로 적은 것 가운데 앞서 받아 둔 기능을 앞 상태로 되돌린다. 되돌린 수를 준다."""
+    n = 0
+    for key, _, before in streak:
+        tried = int((before or {}).get("안 닿음") or 0) + 1
+        if before and str(before.get("상태", "")).startswith(("성공", "일부")) and tried <= STALL_KEEP:
+            state[key] = dict(before, **{"안 닿음": tried})
+            n += 1
+    return n
+
+
 def run(only=None, minutes=90, max_pages=PAGES, out=OUT, specs=SPECS, cat=CAT, get=ca.http_get, log=print, today=None, shard=None, licenses=None, retry=None):
     """shard=(i, n): 목록의 i번째 몫(순번 % n == i)만 맡는다. 결과 폴더는 API 마다 달라 서로 부딪히지 않는다."""
     today = today or dt.date.today()
@@ -512,6 +529,7 @@ def run(only=None, minutes=90, max_pages=PAGES, out=OUT, specs=SPECS, cat=CAT, g
     sweep(state, out, today.isoformat(), mine, log)
     again = load_retry() if retry is None else retry
     t0, done = time.time(), 0
+    reached, streak = False, []   # 이 실행기가 포털에 닿은 적이 있나, 잇달아 안 닿은 (기능, pk, 앞 상태)
     for item in items:
         pk = str(item["pk"])
         if item.get("제외"):   # 문화 정책과 관계없는 API(발전소·교통 시설 등) — 승인은 받았지만 받지 않는다
@@ -580,6 +598,7 @@ def run(only=None, minutes=90, max_pages=PAGES, out=OUT, specs=SPECS, cat=CAT, g
             if res.get("상태") in ("성공", "일부") and res.get("rows"):
                 ca.save(job, res, root=out, today=today.isoformat())
                 apply_license(folder, lic.get(pk, ""))
+            before_rec = state.get(job["id"])
             state[job["id"]] = {"상태": res.get("상태"), "건수": len(res.get("rows", []) or []), "수집일": today.isoformat(),
                                 "이름": job["name"], "비고": str(res.get("비고", ""))[:200]}
             if batch:
@@ -588,6 +607,15 @@ def run(only=None, minutes=90, max_pages=PAGES, out=OUT, specs=SPECS, cat=CAT, g
                 state[job["id"]]["원인"] = cause(res.get("비고"))
             done += 1
             log(f"{job['id']} {res.get('상태')} {len(res.get('rows', []) or [])}")
+            if str(job["url"]).startswith(PORTAL):
+                if res.get("상태") == "실패" and STALLED.search(str(res.get("비고"))):
+                    streak.append((job["id"], pk, before_rec))
+                else:
+                    reached, streak = True, []
+                if not reached and len({p for _, p, _ in streak}) >= STALL_STOP:
+                    log(f"::warning::서로 다른 API {STALL_STOP}개가 잇달아 접속 시간 초과 — 이 실행기에서는 포털에 안 닿음. "
+                        f"앞 상태로 되돌린 기능 {put_back(state, streak)}개, 나머지는 다음 실행")
+                    return finish(False)   # '남음'으로 하면 포털이 정말 멈춘 날 끝없이 이어 달린다 → 6시간 뒤 예약에 맡긴다
             save()
     return finish(False)
 
