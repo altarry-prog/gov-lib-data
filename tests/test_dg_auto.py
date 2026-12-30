@@ -55,6 +55,57 @@ class TestDgAuto(unittest.TestCase):
                     self.assertNotIn("TESTKEY123", open(os.path.join(root, fn), encoding="utf-8-sig").read())
 
 
+class PageCap(unittest.TestCase):
+    """2026-12-30: 50쪽 한도에서 잘린 큰 API 는 catalog 의 '쪽 한도'만큼, 다 받은 뒤에는 '다시 받는 날'까지 쉰다"""
+    SP = {"pk": "1", "기능": [{"주소": "https://apis.data.go.kr/B1/svc/getList", "요청": [{"이름": n, "구분": "필수"} for n in ("serviceKey", "pageNo", "numOfRows")]}]}
+
+    def go(self, d, item, day, total=60, broken=0, **kw):
+        os.makedirs(os.path.join(d, "specs"), exist_ok=True)
+        with open(os.path.join(d, "specs", "1.json"), "w") as f:
+            json.dump(self.SP, f)
+        with open(os.path.join(d, "cat.json"), "w") as f:
+            json.dump({"목록": [{"pk": "1", "이름": "책", **item}]}, f)
+        asked = []
+
+        def get(url):
+            n = int(url.split("pageNo=")[1].split("&")[0])
+            asked.append(n)
+            if n == broken:
+                raise OSError("timed out")
+            # 쪽마다 1,000줄을 다 채우는 XML 원천(전체 건수가 기본 한도 50,000을 넘으면 스스로 늘리지 않는다)
+            body = "".join(f"<item><t>{n}-{i}</t><y>2024</y></item>" for i in range(1000)) if n <= total else ""
+            return f"<response><body><items>{body}</items><totalCount>{total * 1000}</totalCount></body></response>"
+        slept, D.ca.time.sleep = D.ca.time.sleep, lambda *_: None
+        os.environ["DATA_GO_KR_KEY"] = "K"
+        try:
+            D.run(out=os.path.join(d, "out"), specs=os.path.join(d, "specs"), cat=os.path.join(d, "cat.json"), get=get, log=lambda *a: None,
+                  today=day, licenses=os.path.join(d, "none"), retry={}, **kw)
+        finally:
+            D.ca.time.sleep = slept
+            del os.environ["DATA_GO_KR_KEY"]
+        with open(os.path.join(d, "out", "_state.json")) as f:
+            return asked, json.load(f)["1-1-getList"]
+
+    def test_cap_and_rest(self):
+        day = dt.date(2026, 12, 30)
+        with tempfile.TemporaryDirectory() as d:
+            asked, st = self.go(d, {}, day)
+            self.assertEqual((len(asked), st["상태"], st["건수"]), (50, "일부", 50000))
+            big = {"쪽 한도": 100, "다시 받는 날": 180}
+            asked, st = self.go(d, big, day, max_pages=2)         # 시험용으로 줄인 한도는 그대로 듣는다
+            self.assertEqual(len(asked), 2)
+            asked, st = self.go(d, big, day, broken=55)           # 중간에 끊겨도 받은 것까지 남기고 끝난다
+            self.assertEqual((st["상태"], st["건수"]), ("일부", 54000))
+            asked, st = self.go(d, big, day)
+            self.assertEqual((st["상태"], st["건수"]), ("성공", 60000))
+            self.assertEqual(self.go(d, big, day + dt.timedelta(days=179))[0], [])
+            self.assertTrue(self.go(d, big, day + dt.timedelta(days=180))[0])
+
+    def test_catalog_values(self):
+        got = {x["pk"]: (x.get("쪽 한도"), x.get("다시 받는 날")) for x in D.load_catalog() if x.get("쪽 한도")}
+        self.assertEqual(got, {"15133276": (200, 180), "15127680": (100, None)})
+
+
 class Causes(unittest.TestCase):
     def test_cause(self):
         self.assertEqual(D.cause('빈 응답: {"errMsg": "HTTP_ERROR"}'), "원천 서버 오류")
