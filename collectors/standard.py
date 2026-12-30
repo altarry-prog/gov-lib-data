@@ -153,6 +153,12 @@ class Dongs:
         return [{**r, "행정기관코드": self.code(r)} for r in rows]
 
 
+def write_gz(path, text):
+    """내용이 같으면 파일도 같게(압축 머리글에 시각을 넣지 않음). 2026-12-30: 시각이 달라 원천이 그대로인 날에도 표 26종(9.5MB)이 새 파일로 쌓였다."""
+    with open(path, "wb") as f, gzip.GzipFile(filename="", fileobj=f, mode="wb", mtime=0) as g:
+        g.write(text.encode("utf-8-sig"))
+
+
 def write(s, res, out, today, raw=None):
     d = os.path.join(out, s["slug"])
     os.makedirs(d, exist_ok=True)
@@ -170,8 +176,7 @@ def write(s, res, out, today, raw=None):
     w = csv.DictWriter(buf, fieldnames=cols); w.writeheader(); w.writerows(clean)
     lp = os.path.join(d, "latest.csv.gz")
     if not why:
-        with gzip.open(lp, "wt", encoding="utf-8-sig", newline="") as f:
-            f.write(buf.getvalue())
+        write_gz(lp, buf.getvalue())
     elif os.path.exists(lp):
         os.remove(lp)
     counts = {}
