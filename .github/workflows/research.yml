@@ -31,7 +31,7 @@ jobs:
           # 2026-12-06: 이어 달리기마다 목록 세 단계(연구용역 29분·회의록 28분·프리즘 11분)를 다시 돌아 실행 시간의 60%를 썼다.
           D=$(python3 -c "import json;print(json.load(open('data/research/prism.meta.json')).get('수집일',''))" 2>/dev/null || true)
           if [ "$D" = "$(date -u +%F)" ]; then echo "lists=done" >> "$GITHUB_OUTPUT"; echo "회의록·프리즘·LIMAC 목록은 오늘($D, UTC) 받음"; fi
-          # 12-30: 실행기가 포털에 안 닿아 연구용역 표를 하나도 못 받은 날도 '오늘 받음'으로 넘어갔다 → 하나라도 새로 받은 날만 넘어간다
+          # 위 날짜는 프리즘 것이라, 연구용역 표를 하나도 새로 못 받은 날(12-30 첫 실행: 0개)도 프리즘만 되면 '오늘 받음'이 된다 → 따로 본다
           P=$(python3 -c "import json;m=json.load(open('data/research/meta.json'));print(m.get('수집일','') if m.get('받은 자료') else '')" 2>/dev/null || true)
           if [ "$P" = "$(date -u +%F)" ]; then echo "portal=done" >> "$GITHUB_OUTPUT"; echo "연구용역 목록은 오늘($P, UTC) 받음"; fi
       - name: 공공데이터포털 기관별 연구용역 목록
