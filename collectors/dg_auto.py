@@ -59,6 +59,7 @@ def apply_license(folder, lic):
     return bool(gone)
 KEY = "DATA_GO_KR_KEY"
 REFRESH_DAYS = 30
+PAGES = 50   # 한 기능에서 받는 쪽 수의 기본 한도(한 쪽 1,000줄)
 
 KEYP = {"servicekey", "service_key", "authkey", "apikey"}
 PAGING = [("pageNo", "numOfRows"), ("page", "perPage"), ("pageIndex", "pageUnit"), ("page_no", "num_of_rows"), ("startPage", "pageSize"),
@@ -463,12 +464,12 @@ SETTLED = re.compile(r"같은 쪽 반복|전체 건수보다 적음|앞선 것�
 CUT = re.compile(r"끊김|한도|건너뛴|원천 오류|해석 실패")
 
 
-def fresh(rec, today, again=""):
-    """아직 다시 받을 때가 아닌가. again: 이 기능을 한 번 다시 받으라는 묶음 이름."""
+def fresh(rec, today, again="", every=REFRESH_DAYS):
+    """아직 다시 받을 때가 아닌가. again: 이 기능을 한 번 다시 받으라는 묶음 이름. every: 다 받은 것을 며칠 뒤 다시 받나(catalog '다시 받는 날')."""
     if not rec or (again and rec.get("다시") != again):
         return False
     st, note = str(rec.get("상태", "")), str(rec.get("비고", ""))
-    days = REFRESH_DAYS if st.startswith("성공") else FAIL_RETRY_DAYS if st == "실패" or (
+    days = every if st.startswith("성공") else FAIL_RETRY_DAYS if st == "실패" or (
         st.startswith("일부") and SETTLED.search(note) and not CUT.search(note)) else None
     if days is None:
         return False
@@ -478,7 +479,7 @@ def fresh(rec, today, again=""):
         return False
 
 
-def run(only=None, minutes=90, max_pages=50, out=OUT, specs=SPECS, cat=CAT, get=ca.http_get, log=print, today=None, shard=None, licenses=None, retry=None):
+def run(only=None, minutes=90, max_pages=PAGES, out=OUT, specs=SPECS, cat=CAT, get=ca.http_get, log=print, today=None, shard=None, licenses=None, retry=None):
     """shard=(i, n): 목록의 i번째 몫(순번 % n == i)만 맡는다. 결과 폴더는 API 마다 달라 서로 부딪히지 않는다."""
     today = today or dt.date.today()
     all_items = load_catalog(cat)
@@ -533,9 +534,11 @@ def run(only=None, minutes=90, max_pages=50, out=OUT, specs=SPECS, cat=CAT, get=
             if fixed:
                 setup = dict(setup, params=dict(setup["params"], **fixed))
                 need = [n for n in need if n not in fixed]
-            job = job_for(item, op, i, setup, max_pages)
+            # 2026-12-30: 전북도청도서관 도서(150,873건)·외국인 공연추천(61,471건)이 50쪽 한도에서 잘려 실행마다 같은 5만 줄을 다시 받았다
+            #   → 큰 것이 확인된 API 만 catalog 에 '쪽 한도'를 적는다. 줄이는 --max-pages(시험용)는 그대로 듣는다
+            job = job_for(item, op, i, setup, int(item.get("쪽 한도") or max_pages) if max_pages >= PAGES else max_pages)
             batch = again.get(job["id"], "")
-            if fresh(state.get(job["id"]), today, batch):
+            if fresh(state.get(job["id"]), today, batch, int(item.get("다시 받는 날") or REFRESH_DAYS)):
                 continue
             if time.time() - t0 > minutes * 60:
                 return finish(True)
@@ -618,7 +621,7 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run")
     r.add_argument("--minutes", type=int, default=90)
-    r.add_argument("--max-pages", type=int, default=50)
+    r.add_argument("--max-pages", type=int, default=PAGES)
     r.add_argument("--only", default="")
     r.add_argument("--shard", default="", help="i/n — n개로 나눠 돌릴 때 i번째 몫(0부터)")
     sub.add_parser("missing-specs")
