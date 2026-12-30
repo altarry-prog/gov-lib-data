@@ -22,6 +22,19 @@ class TestStandard(unittest.TestCase):
             self.assertIn("phoneNumber", m["버린칸"])
             self.assertEqual(m["시군구수"], 1)
 
+    def test_same_rows_same_file(self):
+        """원천이 그대로면 표 파일도 바이트까지 같다(다르면 날마다 저장소가 9.5MB씩 큰다)"""
+        res = {"rows": [{"lbrryNm": "가도서관", "ctprvnNm": "경기도", "signguNm": "부천시"}], "status": "성공", "total": 1, "note": ""}
+        s = {"slug": "lbrry", "name": "도서관", "pk": "1", "src": "s", "tn": "tn_x"}
+        with tempfile.TemporaryDirectory() as d:
+            got = []
+            for now, day in ((1_798_000_000, "2026-12-29"), (1_798_090_000, "2026-12-30")):
+                with mock.patch("time.time", return_value=now):
+                    st.write(s, res, d, day)
+                with open(os.path.join(d, "lbrry", "latest.csv.gz"), "rb") as f:
+                    got.append(f.read())
+            self.assertEqual(got[0], got[1])
+
     def test_error_header(self):
         res = st.fetch("tn_x", "K", get=lambda u: {"response": {"header": {"resultCode": "30", "resultMsg": "SERVICE KEY IS NOT REGISTERED"}}})
         self.assertEqual(res["status"], "실패")
