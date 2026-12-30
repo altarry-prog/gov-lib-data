@@ -1,4 +1,5 @@
-import gzip, json, os, sys, tempfile, unittest
+import contextlib, gzip, io, json, os, sys, tempfile, unittest
+from unittest import mock
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "collectors"))
 import standard as st  # noqa: E402
 
@@ -169,6 +170,24 @@ class TUnreached(unittest.TestCase):
             self.assertEqual((res["이번에 받은 자료"], [v["건수"] for v in res["결과"].values()]), (0, [3] * 6))
             self.assertTrue(all(v["상태"] == st.KEPT and "앞 표(" in v["비고"] for v in res["결과"].values()))
             self.assertTrue(all(os.path.exists(os.path.join(d, s, "latest.csv.gz")) for s in self.slugs))
+
+    def test_other_runner_gets_one_more_try(self):
+        """2026-12-30: 안 닿은 실행기는 끝남 값 75 로 알리고, 워크플로는 새 실행기에서 한 번만 더 받는다(그 밖의 실패는 다시 하지 않음)"""
+        def run(*a, **k):
+            raise st.Unreached("안 닿음")
+        with mock.patch.object(st, "run", run), contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(st.main(["--out", "x"]), st.UNREACHED)
+        self.assertIn("::error::안 닿음", out.getvalue())
+        with mock.patch.object(st, "run", lambda *a, **k: {}):
+            self.assertEqual(st.main(["--out", "x"]), 0)
+        root, wf = os.path.join(os.path.dirname(st.__file__), ".."), {}
+        for n in ("standard.yml", "standard-run.yml"):
+            with open(os.path.join(root, ".github", "workflows", n), encoding="utf-8") as f:
+                wf[n] = f.read()
+        self.assertIn(f'[ "$rc" = {st.UNREACHED} ] && [ "$LAST" != true ]', wf["standard-run.yml"])
+        self.assertEqual(wf["standard-run.yml"].count("if: ${{ steps.get.outputs.again != 'true' }}"), 3)   # 못 받은 실행기는 아무것도 올리지 않는다
+        self.assertEqual((wf["standard.yml"].count("last: false"), wf["standard.yml"].count("last: true")), (1, 1))
+        self.assertIn("if: ${{ needs.collect.outputs.again == 'true' }}", wf["standard.yml"])
 
     def test_stops_asking_after_three_in_a_row(self):
         with tempfile.TemporaryDirectory() as d:

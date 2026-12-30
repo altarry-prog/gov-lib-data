@@ -209,6 +209,7 @@ SET_SECONDS = 600   # 한 자료에 쓸 시간. 평소 24종을 모두 받는 �
 
 
 STALLED = re.compile(r"timed out|timeout|Connection refused|unreachable", re.I)
+UNREACHED = 75   # 포털에 안 닿아 한 종도 못 받았을 때의 끝남 값(standard-run.yml 이 본다)
 STALL_STOP = 3   # 이만큼 잇달아 포털에 닿지도 못하면 그 실행은 그만둔다(한 자료에 5~9분씩 기다린다)
 
 
@@ -332,14 +333,20 @@ def run(out, only=None, log=print, raw=None, minutes=0, dongs=None):
     return summary
 
 
-if __name__ == "__main__":
+def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     ap.add_argument("--only")
     ap.add_argument("--raw", help="개인정보 때문에 덜 공개하는 자료의 온전한 표를 둘 폴더(비공개 Release 로 올림)")
     ap.add_argument("--minutes", type=float, default=0, help="이 시간이 지나면 새 자료를 시작하지 않는다(0 은 제한 없음)")
-    a = ap.parse_args()
+    a = ap.parse_args(argv)
     try:
         run(a.out, a.only, raw=a.raw, minutes=a.minutes)
-    except Unreached as e:
-        sys.exit(f"::error::{e}")
+    except Unreached as e:   # 워크플로가 이 값을 보고 다른 실행기에서 한 번 더 받는다
+        print(f"::error::{e}")
+        return UNREACHED
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
