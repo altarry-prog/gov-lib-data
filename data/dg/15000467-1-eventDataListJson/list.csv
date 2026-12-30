@@ -1,4 +1,14 @@
 ﻿beginDt,beginTm,chargeInfo,contents,dataStnDt,endDt,endTm,eventSeq,eventTm,hit,homepageAdd,hotYn,managementCd,managementCdNm,notRecommandationPoint,opmtnInstt,placeCd,placeCdNm,placeDetail,prpleHoldYn,recommendationPoint,recommendationYn,targetCd,targetCdNm,themeCd,themeCdNm,title
+2027-01-24,1700,,,2026-12-28 00:00:00,2027-01-24,1825,14678,,,,N,C0426,대전예술의전당,0,,C0205001,대전예술의전당,대전예술의전당 아트홀,N,0,N,C0309,8세 이상,C0101,공연,(생활예술의 날) 누리봄영챔버오케스트라 제12회 정기연주회
+2027-01-23,1700,,,2026-12-28 00:00:00,2027-01-23,1900,14677,,,,N,C0426,대전예술의전당,0,,C0205001,대전예술의전당,대전예술의전당 아트홀,N,0,N,C0309,8세 이상,C0101,공연,월드 애니메이션 OST 콘서트
+2027-01-17,1700,,,2026-12-28 00:00:00,2027-01-17,1830,14676,,,,N,C0426,대전예술의전당,0,,C0205001,대전예술의전당,대전예술의전당 앙상블홀,N,0,N,C0309,8세 이상,C0101,공연,"Brahms The Whole(브람스 그 온전한 음악) 
+브람스 바이올린 소나타 전곡 연주회"
+2027-01-16,1700,,,2026-12-28 00:00:00,2027-01-16,1830,14675,,,,N,C0426,대전예술의전당,0,,C0205001,대전예술의전당,대전예술의전당 앙상블홀,N,0,N,C0309,8세 이상,C0101,공연,"眞, 아름다워라 [繼 1 : 시작된 울림]"
+2027-01-15,1930,,,2026-12-28 00:00:00,2027-01-15,2110,14674,,,,N,C0426,대전예술의전당,0,,C0205001,대전예술의전당,대전예술의전당 아트홀,N,0,N,C0309,8세 이상,C0101,공연,"(생활예술의 날) 대전MBC예술단 신년음악회 
+2027 NEW YEAR GALA"
+2027-01-09,1700,,,2026-12-28 00:00:00,2027-01-09,1810,14673,,,,N,C0426,대전예술의전당,0,,C0205001,대전예술의전당,대전예술의전당 앙상블홀,N,0,N,C0309,8세 이상,C0101,공연,"샌드아트와 가곡으로 만나는 문학콘서트
+ [황순원의 별, 그리움이 빛이 되다]"
+2027-01-09,1400,,,2026-12-28 00:00:00,2027-01-09,1600,14672,,,,N,C0426,대전예술의전당,0,,C0205001,대전예술의전당,대전예술의전당 아트홀,N,0,N,C0309,8세 이상,C0101,공연,지브리 & 디즈니 영화음악 오케스트라 콘서트
 2026-12-31,1930,,,2026-11-23 00:00:00,2026-12-31,2120,14671,,,,N,C0426,대전예술의전당,0,,C0205001,대전예술의전당,대전예술의전당 아트홀,N,0,N,C0309,8세 이상,C0101,공연,"2026 조수미 콘서트-대전
  [조수미 세계무대 데뷔 40주년 기념공연, CONTINUUM-대전]"
 2026-12-30,1930,,,2026-11-23 00:00:00,2026-12-30,2110,14670,,,,N,C0426,대전예술의전당,0,,C0205001,대전예술의전당,대전예술의전당 아트홀,N,0,N,C0309,8세 이상,C0101,공연,낭만주의 거장 [차이코프스키 & 라흐마니노프] - 대전
@@ -11626,7 +11636,7 @@ Fast Track&gt;</span></p>
 2016-11-23,0000,,"<p>다카하시 와타루의 가을 힐링 여행 </p>
 <p>11:00 시청 20층 하늘마당 </p>",2016-11-01 00:00:00,2016-11-23,0000,10570,,4,,N,choice,,0,,C0207009,대전시청 하늘마당(20층),,N,0,Y,C0306,전체,C0101,공연,다카하시와타루의가을힐링여행
 2016-11-22,0000,,"<p>은여울 사진 예술가회</p>
-<p>서구문화원 갤러리 1층</p>",2016-11-01 00:00:00,2016-11-28,0000,10569,,3,,N,choice,,0,,C0206076,서구문화원,,N,0,N,C0306,전체,C0102,전시,은여울 사진 예술가회
+<p>서구문화원 갤러리 1층</p>",2016-11-01 00:00:00,2016-11-28,0000,10569,,4,,N,choice,,0,,C0206076,서구문화원,,N,0,N,C0306,전체,C0102,전시,은여울 사진 예술가회
 2016-11-22,0000,,"<p>풍경사진 동우회 사진 展</p>
 <p>서구문화원 갤러리 </p>",2016-11-01 00:00:00,2016-11-28,0000,10568,,2,,N,choice,,0,,C0206076,서구문화원,,N,0,N,C0306,전체,C0101,공연,풍경사진 동우회 사진 展
 2016-11-22,0000,,"<p>제 9회 전국 장애학생 음악 콩쿠르 갈라콘서트</p>
@@ -12815,7 +12825,7 @@ Fast Track&gt;</span></p>
 <p><span style=""font-size: 12pt;"">● 공연장소 : 대전서구문화원 공연장(6층)</span></p>
 <p><span style=""font-size: 12pt;"">● 관람등급 : 만 7세이상 관람가</span></p>
 <p><span style=""font-size: 12pt;"">● 티켓가격 : 전석 5만원</span></p>
-<p><span style=""font-size: 12pt;"">● 예매&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;: 인터파크 [전화 지움]</span></p>
+<p><span style=""font-size: 12pt;"">● 예매&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;: 인터파크 1544-1555</span></p>
 <p><span style=""font-size: 12pt;"">● 문의&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; : [전화 지움] / [전화 지움]&nbsp;</span></p>",2016-04-29 00:00:00,2016-05-01,0000,10050,,,,N,choice,,0,,C0206076,서구문화원,,N,0,N,C0309,8세 이상,C0101,공연,"뮤지컬""어머니의 꽃, 어머니의 칼"""
 2016-05-28,1500,,"<p>■ 테마 : 공연</p>
 <p>■ 장소 : 계족산 숲속음악회장</p>
@@ -13173,7 +13183,7 @@ Fast Track&gt;</span></p>
 <p class=""0"" style=""font-size: 9pt;""><span style=""letter-spacing: 0pt; font-family: 맑은 고딕; font-size: 9pt;"">| </span><span style=""font-family: 맑은 고딕; font-size: 9pt;"">주최 </span><span style=""letter-spacing: 0pt; font-family: 맑은 고딕; font-size: 9pt;"">| (</span><span style=""font-family: 맑은 고딕; font-size: 9pt;"">사</span><span style=""letter-spacing: 0pt; font-family: 맑은 고딕; font-size: 9pt;"">)</span><span style=""font-family: 맑은 고딕; font-size: 9pt;"">한국음악협회 대전광역시지회</span></p>
 <p class=""0"" style=""font-size: 9pt;""><span style=""letter-spacing: 0pt; font-family: 맑은 고딕; font-size: 9pt;"">| </span><span style=""font-family: 맑은 고딕; font-size: 9pt;"">주관 </span><span style=""letter-spacing: 0pt; font-family: 맑은 고딕; font-size: 9pt;"">| </span><span style=""font-family: 맑은 고딕; font-size: 9pt;"">순수예술기획</span></p>
 <p class=""0"" style=""font-size: 9pt;""><span style=""letter-spacing: 0pt; font-family: 맑은 고딕; font-size: 9pt;"">| </span><span style=""font-family: 맑은 고딕; font-size: 9pt;"">후원 </span><span style=""letter-spacing: 0pt; font-family: 맑은 고딕; font-size: 9pt;"">| (</span><span style=""font-family: 맑은 고딕; font-size: 9pt;"">재</span><span style=""letter-spacing: 0pt; font-family: 맑은 고딕; font-size: 9pt;"">)</span><span style=""font-family: 맑은 고딕; font-size: 9pt;"">대전문화재단</span><span style=""letter-spacing: 0pt; font-family: 맑은 고딕; font-size: 9pt;"">, </span><span style=""font-family: 맑은 고딕; font-size: 9pt;"">한국문화예술위원회</span><span style=""letter-spacing: 0pt; font-family: 맑은 고딕; font-size: 9pt;"">, </span><span style=""font-family: 맑은 고딕; font-size: 9pt;"">맥키스컴퍼니</span><span style=""letter-spacing: 0pt; font-family: 맑은 고딕; font-size: 9pt;"">, </span><span style=""font-family: 맑은 고딕; font-size: 9pt;"">리가폰 파리</span></p>
-<p class=""0"" style=""letter-spacing: 0pt; font-size: 9pt;""><span style=""letter-spacing: 0pt; font-family: 맑은 고딕; font-size: 9pt;"">| </span><span style=""font-family: 맑은 고딕; font-size: 9pt;"">예매 </span><span style=""letter-spacing: 0pt; font-family: 맑은 고딕; font-size: 9pt;"">| </span><span style=""font-family: 맑은 고딕; font-size: 9pt;"">대전예술의전당 </span><span style=""letter-spacing: 0pt; font-family: 맑은 고딕; font-size: 9pt;"">www.djac.or.kr, </span><span style=""font-family: 맑은 고딕; font-size: 9pt;"">인터파크 티켓 </span><span style=""letter-spacing: 0pt; font-family: 맑은 고딕; font-size: 9pt;"">ticket.interpark.com [전화 지움]</span></p>
+<p class=""0"" style=""letter-spacing: 0pt; font-size: 9pt;""><span style=""letter-spacing: 0pt; font-family: 맑은 고딕; font-size: 9pt;"">| </span><span style=""font-family: 맑은 고딕; font-size: 9pt;"">예매 </span><span style=""letter-spacing: 0pt; font-family: 맑은 고딕; font-size: 9pt;"">| </span><span style=""font-family: 맑은 고딕; font-size: 9pt;"">대전예술의전당 </span><span style=""letter-spacing: 0pt; font-family: 맑은 고딕; font-size: 9pt;"">www.djac.or.kr, </span><span style=""font-family: 맑은 고딕; font-size: 9pt;"">인터파크 티켓 </span><span style=""letter-spacing: 0pt; font-family: 맑은 고딕; font-size: 9pt;"">ticket.interpark.com 1544-1556</span></p>
 <p class=""0"" style=""letter-spacing: 0pt; font-size: 9pt;""><span style=""font-family: 맑은 고딕; font-size: 9pt;"">아르스노바 </span><span style=""letter-spacing: 0pt; font-family: 맑은 고딕; font-size: 9pt;"">www.arsnova.co.kr [전화 지움]</span></p>
 <p class=""0"" style=""letter-spacing: 0pt; font-size: 9pt;""><span style=""letter-spacing: 0pt; font-family: 맑은 고딕; font-size: 9pt;"">| </span><span style=""font-family: 맑은 고딕; font-size: 9pt;"">티켓 </span><span style=""letter-spacing: 0pt; font-family: 맑은 고딕; font-size: 9pt;"">| </span><span style=""font-family: 맑은 고딕; font-size: 9pt;"">전석 </span><span style=""letter-spacing: 0pt; font-family: 맑은 고딕; font-size: 9pt;"">1</span><span style=""font-family: 맑은 고딕; font-size: 9pt;"">만원 </span><span style=""letter-spacing: 0pt; font-family: 맑은 고딕; font-size: 9pt;"">(*</span><span style=""font-family: 맑은 고딕; font-size: 9pt;"">초등학생 이상 입장 가능</span><span style=""letter-spacing: 0pt; font-family: 맑은 고딕; font-size: 9pt;"">)</span></p>
 <p class=""0""><span style=""letter-spacing: 0pt; font-family: 맑은 고딕; font-size: 9pt;"">| </span><span style=""font-family: 맑은 고딕; font-size: 9pt;"">문의 </span><span style=""letter-spacing: 0pt; font-family: 맑은 고딕; font-size: 9pt;"">| [전화 지움]</span></p>
@@ -18089,7 +18099,7 @@ C석-10,000원 </dd>
         | 후원 | 중리아이빅실용음악학원, 관저명품실용음악학원, 상아치과 <br />
         새손병원, 모던실용음악학원, 화생방 방재 연구소, 군인공제회 C&amp;C <br />
         | 예매 | 대전문화예술의전당 www.djac.or.kr <br />
-        인터파크 티켓 ticket.interpark.com [전화 지움] <br />
+        인터파크 티켓 ticket.interpark.com 1544-1556 <br />
         아르스노바 www.arsnova.co.kr [전화 지움] <br />
         | 티켓 | R석 3만원, S석 2만원(*미취학 아동 입장 불가) <br />
         | 문의 | [전화 지움] 
@@ -18179,7 +18189,7 @@ C석-10,000원 </dd>
         <br />
         티켓| 화이트데이 이벤트석 13만원, VIP 11만원, R석 8만원, S석 5만원, A석 3만원<br />
         주최| 정밀기획<br />
-        예매·문의| [전화 지움], 인터파크 www.interpark.com [전화 지움]<br />
+        예매·문의| [전화 지움], 인터파크 www.interpark.com 1544-1555<br />
         조기예매할인(1.13 ~ 24까지) : 대전예당 유료회원 30%, 일반회원 20%(1인 4매)<br />
         예당 유료회원 할인(1. 25 이후): 20%(법인50매, 골드4매),10%(블루2매)<br />
         </p>
@@ -18317,7 +18327,7 @@ C석-10,000원 </dd>
         | 주관 | 순수예술기획<br />
         | 후원 | 침례신학대학교 피아노과, 낭만피아노학회<br />
         | 예매 | 대전문화예술의전당 <a href=""http://www.djac.or.kr"">www.djac.or.kr</a><br />
-        인터파크 티켓 ticket.interpark.com [전화 지움]<br />
+        인터파크 티켓 ticket.interpark.com 1544-1555<br />
         아르스노바 <a href=""http://www.arsnova.co.kr"">www.arsnova.co.kr</a> [전화 지움]<br />
         | 티켓 | 전석 1만원 (*초등학생 이상 입장 가능)<br />
         | 문의 | [전화 지움]</p>
@@ -21606,7 +21616,7 @@ C석-10,000원 </dd>
         <span style=""FONT-SIZE: 12pt"">&nbsp;? 관 람 료 : R석10,000원/ S석5,000원</span><br />
         <span style=""FONT-SIZE: 12pt"">&nbsp;? 공연문의 : 대전시립합창단 [전화 지움]~6</span><br />
         <span style=""FONT-SIZE: 12pt"">&nbsp;※ 8세 이상 입장 가능합니다.</span><br />
-        <span style=""FONT-SIZE: 12pt"">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ▶ 콜센터 [전화 지움](인터파크), [전화 지움](합창단 홈페이지)</span><br />
+        <span style=""FONT-SIZE: 12pt"">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ▶ 콜센터 1544-1555(인터파크), [전화 지움](합창단 홈페이지)</span><br />
         <span style=""FONT-SIZE: 12pt"">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; ▶ 대전시립합창단http://djpc.artdj.kr 대전문화예술의전당</span> <a href=""http://www.djac.or.kr""><span style=""FONT-SIZE: 12pt"">www.djac.or.kr</span></a><br />
         </p>
          
@@ -24812,7 +24822,7 @@ C석-10,000원 </dd>
 
                                                                                     <td valign=""center"" width=""130"" height=""55"">
                                                                                         <p align=""center""><font face=""돋움"" size=""2"">전당 홈페이지</font></p>
-                                                                                        <p align=""center""><font face=""돋움"" size=""2"">전당 콜센터 [전화 지움]</font></p>
+                                                                                        <p align=""center""><font face=""돋움"" size=""2"">전당 콜센터 1544-1556</font></p>
                                                                                     </td>
 
                                                                                     <td valign=""center"" width=""46"" height=""55"">
@@ -24989,7 +24999,7 @@ C석-10,000원 </dd>
         대전시립교향악단 챔버뮤직 시리즈1
         2010.3.25(목) 19:30 대전문화예술의전당 앙상블
         Tickets 전석 1만원
-        예매 : 대전시립교향악단 dpo.artdj.kr 인터파크 [전화 지움]"" hspace=""1"" src=""http://cfile230.uf.daum.net/image/136B2B034B7E2E700AFF3D"" width=""700"" vspace=""1"" border=""0"" actualwidth=""700"" isset=""true"" /></p>
+        예매 : 대전시립교향악단 dpo.artdj.kr 인터파크 1544-1556"" hspace=""1"" src=""http://cfile230.uf.daum.net/image/136B2B034B7E2E700AFF3D"" width=""700"" vspace=""1"" border=""0"" actualwidth=""700"" isset=""true"" /></p>
         <p>&nbsp;&nbsp;</p>
         <div class=""view"" style=""FONT-SIZE: 9pt; FONT-FAMILY: 7481_9"" align=""center"">&nbsp; <a href=""http://dpo.artdj.kr/booking/concertBDGView.mf?tableName=basic&amp;idx=85&amp;sub=3"" target=""_blank""><img id=""2008621D4A41D5EFB2DDE6"" src=""http://cfile207.uf.daum.net/image/2008621D4A41D5EFB2DDE6"" width=""174"" border=""0"" /></a>&nbsp;&nbsp; <a href=""http://www.djac.or.kr/performance/performance_view.html?code=1259901889"" target=""_blank""><img id=""1908621D4A41D5EFB15BA1"" src=""http://cfile238.uf.daum.net/image/1908621D4A41D5EFB15BA1"" width=""174"" border=""0"" /></a>&nbsp;&nbsp;</div>
         <p>&nbsp;</p>
@@ -25052,7 +25062,7 @@ C석-10,000원 </dd>
         주최 : 대전광역시, 대전 MBC 주관 : 대전시립교향악단
         입장권 R석 30,000원 S석 20,000원 A석 10,000 B석 5,000원
         문의 [전화 지움]~7
-        공연예매 : 대전시립교향악단 dpo.artdj.kr [전화 지움] 대전문화예술의전당 www.djac.or.kr 인터파크 [전화 지움] ticketLink [전화 지움]"" hspace=""1"" src=""http://cfile214.uf.daum.net/image/2052D7054B9F2C4626BBC7"" width=""700"" vspace=""1"" border=""0"" actualwidth=""700"" /></p>
+        공연예매 : 대전시립교향악단 dpo.artdj.kr [전화 지움] 대전문화예술의전당 www.djac.or.kr 인터파크 1544-1555 ticketLink [전화 지움]"" hspace=""1"" src=""http://cfile214.uf.daum.net/image/2052D7054B9F2C4626BBC7"" width=""700"" vspace=""1"" border=""0"" actualwidth=""700"" /></p>
         <p style=""TEXT-ALIGN: center"">&nbsp;</p>
         <p style=""TEXT-ALIGN: center""><img class=""txc-image"" style=""CLEAR: none; FLOAT: none"" hspace=""1"" src=""http://cfile213.uf.daum.net/image/1152D7054B9F2C4627E4A6"" width=""700"" vspace=""1"" border=""0"" actualwidth=""700"" /></p>
         <p style=""TEXT-ALIGN: center"">&nbsp;</p>
@@ -26804,7 +26814,7 @@ C석-10,000원 </dd>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">｜관람등급｜ 7세 이상</span></p>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">｜공연시간｜ 약 100분(휴식시간 포함)</span></p>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">｜입 장 권｜ VIP석-7만원&nbsp; R석-5만원&nbsp; S석-3만원&nbsp; A석-2만원</span></p>
-        <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">｜예 매 처｜ 대전문화예술의전당 [전화 지움](인터파크), 티켓링크([전화 지움])</span></p>
+        <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">｜예 매 처｜ 대전문화예술의전당 1544-1556(인터파크), 티켓링크([전화 지움])</span></p>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;옥션티켓([전화 지움]), 아르스노바([전화 지움]), 홈티켓([전화 지움])</span></p>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">｜공연문의｜ [전화 지움]</span></p>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt""><br />
@@ -27403,7 +27413,7 @@ C석-10,000원 </dd>
                         <p><font size=""2"" face=""돋움"">■&nbsp; <strong>팜플렛 이벤트</strong> :</font> <font size=""2"" face=""돋움"">사과를 가져오는 관객에게 팜플렛을 무료로 드립니다.</font></p>
                         <p>&nbsp;</p>
                         <p><font size=""2"" face=""돋움""><strong>☞ 예매방법</strong></font></p>
-                        <p><font size=""2"" face=""돋움"">- 콜센터 인터파크([전화 지움]), 노바아트([전화 지움])에 전화예매 후 공연당일 티켓을 수령할때 확인</font></p>
+                        <p><font size=""2"" face=""돋움"">- 콜센터 인터파크(1544-1556), 노바아트([전화 지움])에 전화예매 후 공연당일 티켓을 수령할때 확인</font></p>
                         <p><font size=""2"" face=""돋움"">&nbsp; (미확인 시 정상가 구매)</font></p>
                         <p><font size=""2"" face=""돋움"">- 고객서비스센터 방문 예매시 적용</font></p>
                     </td>
@@ -27798,7 +27808,7 @@ C석-10,000원 </dd>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">｜출&nbsp;&nbsp;&nbsp; 연｜&nbsp; Sop/한예진, 최자영, Ten/최승원, Bar/길경호, Bar/양진원, Bass/김대엽,</span></p>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Bar/이병민, Piano_강수영</span></p>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">｜입 장 권｜&nbsp; R석-5만원&nbsp; S석-3만원</span></p>
-        <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">｜예 매 처｜&nbsp; 대전문화예술의전당, 인터파크([전화 지움]), 티켓링크([전화 지움])</span></p>
+        <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">｜예 매 처｜&nbsp; 대전문화예술의전당, 인터파크(1544-1556), 티켓링크([전화 지움])</span></p>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;아르스노바([전화 지움]), 홈티켓([전화 지움])</span></p>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">｜공연문의｜&nbsp; [전화 지움]</span></p>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt"">&nbsp;</p>
@@ -28816,7 +28826,7 @@ C석-10,000원 </dd>
         <table border=""0"" cellspacing=""1"" cellpadding=""4"" width=""100%"" bgcolor=""#dddddd"">
             <tbody>
                 <tr>
-                    <td bgcolor=""#ffffff"" height=""30"" width=""20%"" align=""middle"">브람스&nbsp;([전화 지움])&nbsp;&nbsp;<br />
+                    <td bgcolor=""#ffffff"" height=""30"" width=""20%"" align=""middle"">브람스&nbsp;(1833-1897)&nbsp;&nbsp;<br />
                     Johannes&nbsp;Brahms</td>
                     <td bgcolor=""#ffffff"" width=""60%"">단악장&nbsp;소나타&nbsp;c단조<br />
                     Sonata&nbsp;Movement&nbsp;(Sonatensatz),&nbsp;&nbsp;Op.&nbsp;Posth</td>
@@ -28826,7 +28836,7 @@ C석-10,000원 </dd>
                 </tr>
 
                 <tr>
-                    <td bgcolor=""#ffffff"" height=""30"" width=""20%"" align=""middle"">브람스&nbsp;([전화 지움])<br />
+                    <td bgcolor=""#ffffff"" height=""30"" width=""20%"" align=""middle"">브람스&nbsp;(1833-1897)<br />
                     Johannes&nbsp;Brahms</td>
                     <td bgcolor=""#ffffff"" width=""60%"">바이올린&nbsp;소나타&nbsp;3번&nbsp;d단조&nbsp;&nbsp;Op.108<br />
                     &nbsp;Violin&nbsp;&nbsp;Sonata&nbsp;No.&nbsp;3&nbsp;in&nbsp;d&nbsp;minor&nbsp;&nbsp;Op.108<br />
@@ -30366,7 +30376,7 @@ C석-10,000원 </dd>
                         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">｜관람등급｜&nbsp; 8세 이상 (초등학생이상)</span></p>
                         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">｜공연시간｜&nbsp; 약 90분</span></p>
                         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">｜입 장&nbsp; 권｜&nbsp; 전석 1만원</span></p>
-                        <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">｜예 매&nbsp; 처｜&nbsp; 대전문화예술의전당 [전화 지움](인터파크), 티켓링크([전화 지움])</span></p>
+                        <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">｜예 매&nbsp; 처｜&nbsp; 대전문화예술의전당 1544-1556(인터파크), 티켓링크([전화 지움])</span></p>
                         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;옥션티켓([전화 지움]), 노바아트([전화 지움]), 홈티켓([전화 지움])</span></p>
                         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">｜공연문의｜&nbsp; [전화 지움]</span></p>
                     </td>
@@ -30632,7 +30642,7 @@ C석-10,000원 </dd>
                         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">｜관람등급｜&nbsp; 8세 이상 (초등학생이상)</span></p>
                         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">｜공연시간｜&nbsp; 약 90분</span></p>
                         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">｜입 장 권｜&nbsp; 전석 1만원</span></p>
-                        <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">｜예 매 처｜&nbsp; 대전문화예술의전당 [전화 지움](인터파크), 티켓링크([전화 지움])</span></p>
+                        <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">｜예 매 처｜&nbsp; 대전문화예술의전당 1544-1556(인터파크), 티켓링크([전화 지움])</span></p>
                         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 옥션티켓([전화 지움]), 노바아트([전화 지움]), 홈티켓([전화 지움])</span></p>
                         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">｜공연문의｜&nbsp; [전화 지움]</span></p>
                         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt"">&nbsp;</p>
@@ -30835,7 +30845,7 @@ C석-10,000원 </dd>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">｜공연시간｜&nbsp; 약 90분(휴식시간 포함)</span></p>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">｜출&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;연｜&nbsp; 안나비도비치</span></p>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">｜입 장 권｜&nbsp; R석- 3만&nbsp; S석- 2만원</span></p>
-        <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">｜예 매 처｜&nbsp; 대전문화예술의전당, 인터파크([전화 지움]), 티켓링크([전화 지움])</span></p>
+        <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">｜예 매 처｜&nbsp; 대전문화예술의전당, 인터파크(1544-1555), 티켓링크([전화 지움])</span></p>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;&nbsp;노바아트([전화 지움]), 홈티켓([전화 지움])</span></p>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">｜공연문의｜&nbsp; [전화 지움]</span></p>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt"">&nbsp;</p>
@@ -31420,7 +31430,7 @@ C석-10,000원 </dd>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 9pt"">｜출&nbsp;&nbsp;&nbsp; &nbsp;연｜멘토오케스트라(지휘. 손석봉), Violin 김사란</span></p>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 9pt"">｜문&nbsp;&nbsp;&nbsp; &nbsp;의｜멘토기획([전화 지움])</span></p>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 9pt"">｜입 장 권｜R석-30,000원, S석 20,000원, A석 10,000원</span></p>
-        <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 9pt"">｜예 매 처｜대전문화예술의전당[전화 지움](인터파크), 티켓링크([전화 지움])</span></p>
+        <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 9pt"">｜예 매 처｜대전문화예술의전당1544-1556(인터파크), 티켓링크([전화 지움])</span></p>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 9pt"">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 옥션티켓([전화 지움]), 노바아트([전화 지움]), 홈티켓([전화 지움])</span></p>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt"">&nbsp;</p>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><strong>프로그램소개</strong></p>
@@ -32636,7 +32646,7 @@ C석-10,000원 </dd>
 
                 <tr>
                     <td bgcolor=""#ffffff"" height=""30"" width=""20%"" align=""middle"">Johann&nbsp;Sebastian&nbsp;Bach<br />
-                    &nbsp;([전화 지움])</td>
+                    &nbsp;(1685-1750)</td>
                     <td bgcolor=""#ffffff"" width=""60%"">Partita&nbsp;No.&nbsp;3&nbsp;in&nbsp;E&nbsp;major&nbsp;for&nbsp;Violin,&nbsp;BWV&nbsp;1006<br />
                     III.&nbsp;Gavotte&nbsp;en&nbsp;rondeaux</td>
                     <td bgcolor=""#ffffff"" width=""20%"" align=""middle"">Orchestrated&nbsp;by&nbsp;<br />
@@ -32654,7 +32664,7 @@ C석-10,000원 </dd>
 
                 <tr>
                     <td bgcolor=""#ffffff"" height=""30"" width=""20%"" align=""middle"">Gustav&nbsp;Holst<br />
-                    ([전화 지움])</td>
+                    (1874-1934)</td>
                     <td bgcolor=""#ffffff"" width=""60%"">""The&nbsp;Planets""&nbsp;for&nbsp;2&nbsp;Piano&nbsp;&amp;&nbsp;String&nbsp;ochestra<br />
                     (with&nbsp;2&nbsp;Timpani&nbsp;&amp;&nbsp;percussions)<br />
                     I.&nbsp;Mars,&nbsp;the&nbsp;Bringer&nbsp;of&nbsp;War<br />
@@ -40384,7 +40394,7 @@ C석-10,000원 </dd>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 130%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 13pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">? 공연시간&nbsp; 약 90분(휴식시간 포함)</span></p>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 130%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 13pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">? 출&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;연&nbsp;&nbsp; Soprano. 이연자, Piano. 박혁숙, Trumpet.이석재, 대전엘렉톤앙상블</span></p>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 130%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 13pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">? 입&nbsp; 장 권&nbsp;&nbsp; R석-5만원, S석-3만원</span></p>
-        <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 130%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 13pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">? 예&nbsp; 매 처&nbsp;&nbsp; 대전문화예술의전당, 인터파크([전화 지움]), 티켓링크([전화 지움])</span></p>
+        <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 130%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 13pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">? 예&nbsp; 매 처&nbsp;&nbsp; 대전문화예술의전당, 인터파크(1544-1556), 티켓링크([전화 지움])</span></p>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 130%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 13pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp; &nbsp;아르스노바([전화 지움]), 홈티켓([전화 지움])</span></p>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 130%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 13pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">? 공연문의&nbsp;&nbsp; [전화 지움]</span></p>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 130%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt"">&nbsp;</p>
@@ -40723,7 +40733,7 @@ C석-10,000원 </dd>
     </body>
 </html>
 
-",2015-07-06 00:00:00,2009-10-09,    ,6297,,324,,N,C0445,기타,0,,C0206048,,,N,0,N,C0306,전체,C0102,전시,제14회 가은서회전
+",2015-07-06 00:00:00,2009-10-09,    ,6297,,325,,N,C0445,기타,0,,C0206048,,,N,0,N,C0306,전체,C0102,전시,제14회 가은서회전
 2009-10-05,    ,,"<html>
     <head>
         <meta content=""text/html; charset=utf-8"" http-equiv=""Content-Type"" />
@@ -40821,7 +40831,7 @@ C석-10,000원 </dd>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt; FONT-WEIGHT: bold"">?</span> <span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">출&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 연&nbsp; &nbsp;KCO String Quartet (Vn.1 임재홍, Vn.2 안지윤, Va.윤진원, V.C정재윤)</span></p>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt; FONT-WEIGHT: bold"">?</span> <span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">문&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;의&nbsp; &nbsp;멘토기획([전화 지움])</span></p>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt; FONT-WEIGHT: bold"">?</span> <span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">입 장 권&nbsp; &nbsp;R석-20,000원, S석 10,000원</span></p>
-        <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt; FONT-WEIGHT: bold"">?</span> <span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">예 매 처&nbsp;&nbsp; 대전문화예술의전당, 인터파크([전화 지움]), 티켓링크([전화 지움])</span></p>
+        <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt; FONT-WEIGHT: bold"">?</span> <span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">예 매 처&nbsp;&nbsp; 대전문화예술의전당, 인터파크(1544-1555), 티켓링크([전화 지움])</span></p>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #333333; FONT-SIZE: 10pt"">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; &nbsp;노바아트([전화 지움]),&nbsp; 옥션티켓([전화 지움]), 홈티켓([전화 지움])</span></p>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt"">&nbsp;</p>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #333333; FONT-SIZE: 10pt""><strong>프로그램소개</strong></p>
@@ -41904,7 +41914,7 @@ C석-10,000원 </dd>
 
                                 <tr>
                                     <td bgcolor=""#ffffff"" height=""30"" width=""20%"" align=""middle"">A.&nbsp;L.&nbsp;Dvorak<br />
-                                    ([전화 지움])</td>
+                                    (1841-1904)</td>
                                     <td bgcolor=""#ffffff"" width=""60%"">Biblische&nbsp;Lieder&nbsp;&nbsp;op&nbsp;.99&nbsp;&nbsp;Nr.1~10&nbsp;(Nach&nbsp;Psalmentexten)<br />
                                     10&nbsp;개의&nbsp;연가곡</td>
                                 </tr>
@@ -42587,7 +42597,7 @@ C석-10,000원 </dd>
         </strong><span style=""FONT-FAMILY: 돋움 체"">Gioacchino Rossini(1792~1868) / Una voce poco fa from Opera 'Il Barbiere Di Seviglia'</span><br />
         </span></span></p>
         <p><span style=""FONT-FAMILY: 돋움체""><span style=""FONT-FAMILY: 돋움체""><span style=""FONT-FAMILY: 돋움체"">♬</span> <strong><span style=""FONT-FAMILY: 돋움체"">브람스 / 교향곡 제3번 F장조, 작품90, 3악 장</span><br />
-        </strong><span style=""FONT-FAMILY: 돋움체"">Johannes Brahms ([전화 지움]) / Symphony No.3 in F Major, Op.90/Ⅲ. Poco Allegretto</span><br />
+        </strong><span style=""FONT-FAMILY: 돋움체"">Johannes Brahms (1833-1897) / Symphony No.3 in F Major, Op.90/Ⅲ. Poco Allegretto</span><br />
         </span></span></p>
         <p><span style=""FONT-FAMILY: 돋움체""><span style=""FONT-FAMILY: 돋움체""><span style=""FONT-FAMILY: 돋움체"">♬</span> <strong><span style=""FONT-FAMILY: 돋움체"">멘델스존 / 교향곡 제3번 a단조, 작품56 ' 스코틀랜드' 4악장</span><br />
         </strong> <span style=""FONT-FAMILY: 돋움 체"">Felix Mendelssohn(1809~1847) / Symphony No.3 in a minor, Op.56 'Scottish'/Ⅳ.Allegro vivacissimo</span><br />
@@ -42836,7 +42846,7 @@ C석-10,000원 </dd>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; LETTER-SPACING: -1pt; COLOR: #808080; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: -1pt; COLOR: #808080; FONT-SIZE: 10pt"">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;찬조출연_극동방송 어린이합창단&lt;지휘/임권묵&gt;</span></p>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 160%; TEXT-INDENT: 0pt; MARGIN: 0pt 0pt 0pt 35pt; FONT-FAMILY: '돋움'; COLOR: #808080; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 16pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #808080; FONT-SIZE: 10pt"">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;특별출연_Ten.민경환, 박영범, 서필&nbsp; Bar.조병주, 유승문&nbsp; Bass.황인봉</span></p>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 130%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #808080; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 13pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #808080; FONT-SIZE: 10pt; FONT-WEIGHT: bold"">｜입 장 권｜</span> <span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 13pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #808080; FONT-SIZE: 10pt"">R석-3만원, S석-2만원, A석-1만원</span></p>
-        <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 130%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #808080; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 13pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #808080; FONT-SIZE: 10pt; FONT-WEIGHT: bold"">｜예 매 처｜&nbsp;</span><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 13pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #808080; FONT-SIZE: 10pt"">대전문화예술의전당,</span> <span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 13pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #808080; FONT-SIZE: 10pt; FONT-WEIGHT: bold""></span><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 13pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #808080; FONT-SIZE: 10pt"">인터파크([전화 지움]), 아르스노바([전화 지움])</span></p>
+        <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 130%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #808080; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 13pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #808080; FONT-SIZE: 10pt; FONT-WEIGHT: bold"">｜예 매 처｜&nbsp;</span><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 13pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #808080; FONT-SIZE: 10pt"">대전문화예술의전당,</span> <span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 13pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #808080; FONT-SIZE: 10pt; FONT-WEIGHT: bold""></span><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 13pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #808080; FONT-SIZE: 10pt"">인터파크(1544-1556), 아르스노바([전화 지움])</span></p>
         <p style=""TEXT-ALIGN: justify; LINE-HEIGHT: 130%; TEXT-INDENT: 0pt; MARGIN: 0pt; FONT-FAMILY: '돋움'; COLOR: #808080; FONT-SIZE: 10pt""><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 13pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #808080; FONT-SIZE: 10pt; FONT-WEIGHT: bold"">｜공연문의｜</span><span style=""TEXT-ALIGN: justify; LINE-HEIGHT: 13pt; FONT-FAMILY: '돋움'; LETTER-SPACING: 0pt; COLOR: #808080; FONT-SIZE: 10pt"">&nbsp;[전화 지움]</span></p>
          
     </body>
@@ -45304,7 +45314,7 @@ C석-10,000원 </dd>
 <p style=""margin-left: 15.7pt"" class=""바탕글""><font style=""background-color: #e1e1e1"" color=""#c84205"" face=""돋움"">거장의 손에 의해 표출되는 첼로 협주곡의 가장 대표적 명곡과<br />
 4관 편성의 그랜드 오케스트라가 표출하는 장엄함과 낭만적 프로그램의 조화!</font></p>
 <p style=""margin-left: 15.7pt"" class=""바탕글""><font style=""background-color: #e1e1e1"" color=""#c84205"" face=""돋움"">○ 구스타프 홀스트/ 행성들 <br />
-Gustav, Holst([전화 지움]) / The Planets</font></p>
+Gustav, Holst(1874-1934) / The Planets</font></p>
 <p style=""margin-left: 15.7pt"" class=""바탕글""><font style=""background-color: #e1e1e1"" color=""#c84205"" face=""돋움"">Ⅰ. Mars, the Bringer of War. Allegro (화성, 전쟁의 신)<br />
 Ⅳ. Jupiter. the Bringer of Jollity. Allegro giocoso (목성, 쾌락의 신)</font></p>
 <p style=""margin-left: 15.7pt"" class=""바탕글""><font style=""background-color: #e1e1e1"" color=""#c84205"" face=""돋움"">○ 에두아르드 랄로/ 첼로 협주곡 D단조 <br />
