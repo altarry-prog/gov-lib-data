@@ -90,6 +90,14 @@ class TCount(unittest.TestCase):
         self.assertEqual([X.count_at(m, k) for k in ("결과/*/줄", "건수/글", ["건수/글", "건수/표"], "받은 (주,지역)")], [7, 10, 12, 5])
         self.assertEqual([X.count_at(m, k) for k in ("없음", "결과/*", "결과/*/없음", ["건수/글", "건수/없음"], "건수")], [""] * 5)
 
+    def test_count_is_rows_not_sources(self):
+        """2026-12-31: 회의록 안건의 건수가 '받은 원천 파일 수'라, 원천 몇 곳이 하루 안 열리면 자료가 준 것처럼 보였음(116 → 110, 표는 4,609줄 그대로)."""
+        fill = U.load_fill()   # 실제 규칙 파일. 자료 파일은 읽지 않음(수집 도중 값이 어긋나도 워크플로 시험이 서지 않게)
+        at = lambda name, m: X.count_at(m, fill[name]["건수 칸"])
+        self.assertEqual(at("council_minutes", {"찾은 자료": 228, "받은 자료": 110, "앞서 받은 자료": 8, "문화 안건": 4609}), 4609)
+        self.assertEqual(at("agency_reports", {"원천": {"kpipa": {"건수": 163, "첨부있음": 161}, "kcti": {"건수": 1468}}}), 1631)
+        self.assertEqual(at("collection_policy", {"장서 조문": 17945, "문서": 26, "받은 문서": 21}), 17966)
+
 
 class TUnitByTitle(unittest.TestCase):
     def test_item_lists(self):
