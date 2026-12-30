@@ -11,7 +11,7 @@ on:
 permissions:
   contents: read
 concurrency: { group: standard, cancel-in-progress: false }
-# 2026-12-30: 실행기에 따라 data.go.kr 에 아예 안 닿는 날이 잦다(12-29·12-30 예약이 연달아 실패, 다시 부르면 성공).
+# 2026-12-30: 실행기에 따라 data.go.kr 에 아예 안 닿는 날이 잦다(12-29·12-30 예약 실패. 12-29 는 아홉 시간 뒤 성공, 12-30 은 25분 뒤 다른 실행기에서도 실패 → 늘 풀리는 것은 아니고 한 번 더 해 보는 것).
 # 실행기는 작업마다 새로 받으므로, 첫 작업이 '포털에 안 닿음'으로 끝나면 두 번째 작업이 다른 실행기에서 한 번 더 받는다. 하는 일은 standard-run.yml 하나에만 둔다.
 jobs:
   collect:
