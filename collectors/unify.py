@@ -136,6 +136,11 @@ ABSORBED = {("충청북도", "청원군"): ("충청북도", "청주시"), ("경�
 GWANGJU_GU = ("동구", "서구", "남구", "북구", "광산구")
 
 
+# 제주의 읍·면. 이름이 나라에 하나뿐이고 어느 시인지 정해져 있다(2027-01-01)
+JEJU = {**dict.fromkeys(("한림읍", "애월읍", "구좌읍", "조천읍", "한경면", "추자면", "우도면"), "제주시"),
+        **dict.fromkeys(("대정읍", "남원읍", "성산읍", "안덕면", "표선면"), "서귀포시")}
+
+
 # 주소 뒤쪽 꼴: 읍면동리·길 이름이나 번지로 끝나거나 번지로 시작(2026-12-28)
 ADDRESS = re.compile(r"(읍|면|동|가|리|로|길)[\d\-~,.]*$|^\d|(로|길|동|리)\d")
 HOME = re.compile(r"^(\S+?(?:특별시|광역시|특별자치도|도))\s+(\S+?[시군구])(?:\s+\S+구)?_")
@@ -176,7 +181,25 @@ class Places:
         if sido in self.owner and re.search(r"[시군구]$", sido) and not (sido == "광주시" and sgg in GWANGJU_GU):   # '광주시 북구' 는 경기도 광주시가 아니다
             part = sgg not in ("", "(미상)", sido)
             return self.owner[sido], sido, f"{sido} {sgg}" if part else sido, part
-        return self.glued(sido, sgg)
+        return self.short(sido, sgg) or self.glued(sido, sgg)
+
+    def short(self, sido, sgg):
+        """줄여 적은 이름(2027-01-01): '경상북도 포항'·'강원특별자치도 강원고성군'(그 시도에 맞는 이름이 하나뿐일 때), 제주의 읍·면, 시도 없이 '군산 옥서면'."""
+        names = self.names.get(MERGED.get(sido, sido), ())
+        if not names:   # 시도 칸에 시군구 이름이 '시·군' 없이 온 것. 뒤가 주소이거나 그 시의 구일 때만('경주 봉황대' 는 그대로)
+            real = [n for n in self.owner if n[:-1] == sido and n[-1] in "시군"] if len(sido) > 1 and sido not in SIDO_ALIAS else []
+            if len(real) == 1 and (ADDRESS.search(sgg) or self.gu.get((self.owner[real[0]], sgg)) == real[0]):
+                return self.owner[real[0]], real[0], f"{sido} {sgg}", True
+            return None
+        if sido == "제주특별자치도" and sgg in JEJU:
+            return sido, JEJU[sgg], sgg, True
+        real = [n for n in names if len(sgg) > 1 and n[:-1] == sgg]
+        if len(real) == 1:
+            return sido, real[0], sgg, False
+        for form in self.forms:
+            if sgg.startswith(form) and MERGED.get(norm_sido(form), norm_sido(form)) == MERGED.get(sido, sido) and sgg[len(form):] in names:
+                return sido, sgg[len(form):], sgg, False
+        return None
 
     def glued(self, sido, sgg):
         """띄어쓰기 없이 붙은 주소('전북완주군구이면덕천전원길232', 시군구 칸의 '강화군강화읍')에서 시도와 시군구를 읽는다(2026-12-28).
@@ -560,6 +583,8 @@ def gather(sources, codes, today, refresh=None, now=None, fill=None, root=ROOT, 
             if spots is not None:
                 spots.append((index[-1], m, d, repo == "gov-lib-data" and keep_out(repo, folder, m, private, conf)))
             if not has_bs or name == "population" or in_bundle:
+                continue
+            if M.SYNTHETIC.search(str(title)):   # 2027-01-01: 진짜 값을 닮게 지어낸 자료. 국립민속박물관 어린이박물관 교육정보_합성데이터(15168418)가 부천 85명처럼 실려 있었다
                 continue
             if fl.get("한 표에서 빼기"):   # 2026-12-29: 통계표의 줄 수처럼 뜻이 없는 값
                 continue

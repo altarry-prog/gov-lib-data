@@ -127,6 +127,15 @@ class SheetLimitTest(unittest.TestCase):
         self.assertEqual(f(None), cut)
 
 
+class SyntheticTest(unittest.TestCase):
+    def test_named_synthetic_is_flagged(self):
+        # 2027-01-01: 진짜 값을 닮게 지어낸 자료가 표시 없이 색인에 있었다(이름에 적힌 것 마흔셋)
+        f = lambda t: M.notes({"상태": "성공", "건수": 9, "자료": t}, {}, ["가", "나"], [], None, "", 2027)
+        for t in ("한국전력공사_도서관 이용자 대출 내역(합성데이터)", "국가유산진흥원_유적분류 부분합성데이터", "공단_스포츠강좌이용권 이용실적(합성)"):
+            self.assertEqual(f(t), ["합성데이터(실제 값 아님)"])
+        self.assertEqual(f("원격수업의 현장 적합성 연구") + f("종합성과 현황") + f(None), [])
+
+
 class EnrichTest(unittest.TestCase):
     def setUp(self):
         self.t = tempfile.TemporaryDirectory()
