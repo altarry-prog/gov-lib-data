@@ -7435,25 +7435,25 @@ gov-lib-data,dg/15088653-1-getLibraryInfo,4,도서관 이름 / 주소,library_ad
 gov-lib-data,dg/15089147-1-getDaecheonBeachInfo01,8,날짜,CTGRY | IMG_LIST | INST_NM | KYWD_LIST | OWNR_NM | PUBLIC_TYPE | REG_YMD | TTL
 gov-lib-data,dg/15089148-1-getMudFestivalInfo01,8,날짜,CTGRY | IMG_LIST | INST_NM | KYWD_LIST | OWNR_NM | PUBLIC_TYPE | REG_YMD | TTL
 gov-lib-data,dg/15094080-1-archAssetsSection,16,,detailDepth | detailInfo | detailName | detailNavigation | detailNo | detailNoOrder | detailSortOrder | majorDepth | majorSortOrder | navigation | parentDetailNo | parentSectionNo | sectionCode | sectionName | sectionNo | sectionNoOrder
-gov-lib-data,dg/15094303-1-recodeTextList,16,,cclname | copyrightname | ib_createname | ib_year | items | keyword | nihcCttCdNm | nihcItmNm | numOfRows | pageNo | pageUrl | resultCode | resultMsg | thumbUrl | totalCount | totalPage
-gov-lib-data,dg/15094313-1-soundTextList,19,날짜,cclname | copyrightname | createdate | createname | description | durationtime | ib_division_codename | ib_division_typename | items | nihcCttCdNm | nihcItmNm | numOfRows | pageNo | pageUrl | resultCode | resultMsg | thumbUrl | totalCount | totalPage
-gov-lib-data,dg/15094314-1-recordFdList,11,날짜,items | nihcFdNm | nihcTrApDt | nihcTrNm | numOfRows | pageNo | resultCode | resultMsg | totalCount | totalPage | url
-gov-lib-data,dg/15094315-1-gusulFdList,11,날짜,items | nihcFdNm | nihcTrApDt | nihcTrNm | numOfRows | pageNo | resultCode | resultMsg | totalCount | totalPage | url
-gov-lib-data,dg/15094316-1-16mmFdList,11,날짜,items | nihcFdNm | nihcTrApDt | nihcTrNm | numOfRows | pageNo | resultCode | resultMsg | totalCount | totalPage | url
-gov-lib-data,dg/15094317-1-researchFdList,10,날짜,items | nihcFdNm | nihcFdRsDt | numOfRows | pageNo | resultCode | resultMsg | totalCount | totalPage | url
-gov-lib-data,dg/15094319-1-performanceFdList,10,날짜,items | nihcFdNm | nihcFdRsDt | numOfRows | pageNo | resultCode | resultMsg | totalCount | totalPage | url
-gov-lib-data,dg/15094321-1-exhibitFdList,10,날짜,items | nihcFdNm | nihcFdRsDt | numOfRows | pageNo | resultCode | resultMsg | totalCount | totalPage | url
-gov-lib-data,dg/15094322-1-educationFdList,10,날짜,items | nihcFdNm | nihcFdRsDt | numOfRows | pageNo | resultCode | resultMsg | totalCount | totalPage | url
-gov-lib-data,dg/15094324-1-soundFdList,10,날짜,items | nihcFdNm | nihcFdRsDt | numOfRows | pageNo | resultCode | resultMsg | totalCount | totalPage | url
-gov-lib-data,dg/15094326-1-collectionFdList,5,날짜,nihcFdNm | nihcFdRsDt | resultCode | resultMsg | url
-gov-lib-data,dg/15094331-1-tdcFdList,24,,adrname | image | items | ntcrSj | nttCn | nttCn2 | nttCn3 | nttCn4 | nttCn5 | nttCn6 | nttCn7 | nttCn8 | nttid | numOfRows | pageNo | resultCode | resultMsg | searchAdrcode | searchNtcrId | searchNttCn9 | searchNttSj | totalCount | totalPage | url
+gov-lib-data,dg/15094303-1-recodeTextList,9,,cclname | copyrightname | ib_createname | ib_year | keyword | nihcCttCdNm | nihcItmNm | pageUrl | thumbUrl
+gov-lib-data,dg/15094313-1-soundTextList,12,날짜,cclname | copyrightname | createdate | createname | description | durationtime | ib_division_codename | ib_division_typename | nihcCttCdNm | nihcItmNm | pageUrl | thumbUrl
+gov-lib-data,dg/15094314-1-recordFdList,4,날짜,nihcFdNm | nihcTrApDt | nihcTrNm | url
+gov-lib-data,dg/15094315-1-gusulFdList,4,날짜,nihcFdNm | nihcTrApDt | nihcTrNm | url
+gov-lib-data,dg/15094316-1-16mmFdList,4,날짜,nihcFdNm | nihcTrApDt | nihcTrNm | url
+gov-lib-data,dg/15094317-1-researchFdList,3,날짜,nihcFdNm | nihcFdRsDt | url
+gov-lib-data,dg/15094319-1-performanceFdList,3,날짜,nihcFdNm | nihcFdRsDt | url
+gov-lib-data,dg/15094321-1-exhibitFdList,3,날짜,nihcFdNm | nihcFdRsDt | url
+gov-lib-data,dg/15094322-1-educationFdList,3,날짜,nihcFdNm | nihcFdRsDt | url
+gov-lib-data,dg/15094324-1-soundFdList,3,날짜,nihcFdNm | nihcFdRsDt | url
+gov-lib-data,dg/15094326-1-collectionFdList,3,날짜,nihcFdNm | nihcFdRsDt | url
+gov-lib-data,dg/15094331-1-tdcFdList,13,,adrname | image | ntcrSj | nttCn | nttCn2 | nttCn3 | nttCn4 | nttCn5 | nttCn6 | nttCn7 | nttCn8 | nttid | url
 gov-lib-data,dg/15094340-1-wshopFdList,10,,adrname | ntcrSj | nttCn | nttCn2 | nttCn3 | nttCn4 | nttCn5 | nttCn6 | nttCn7 | url
 gov-lib-data,dg/15094342-2-recordImageList,6,,org | resultCode | resultMsg | role | site | url
-gov-lib-data,dg/15094344-1-recodeVideoList,22,날짜,cclname | content_location | copyrightname | createdate | createname | description | divisioncodename | divisiontypename | durationtime | items | keyword | nihcCttCdNm | nihcItmNm | numOfRows | pageNo | pageUrl | resultCode | resultMsg | thumbUrl | totalCount | totalPage | videoinfo
+gov-lib-data,dg/15094344-1-recodeVideoList,15,날짜,cclname | content_location | copyrightname | createdate | createname | description | divisioncodename | divisiontypename | durationtime | keyword | nihcCttCdNm | nihcItmNm | pageUrl | thumbUrl | videoinfo
 gov-lib-data,dg/15094818-1-getVariousFestivalsInfo,8,날짜,CTGRY | IMG_LIST | INST_NM | KYWD_LIST | OWNR_NM | PUBLIC_TYPE | REG_YMD | TTL
 gov-lib-data,dg/15094819-1-getVariousContestInfo,8,날짜,CTGRY | IMG_LIST | INST_NM | KYWD_LIST | OWNR_NM | PUBLIC_TYPE | REG_YMD | TTL
 gov-lib-data,dg/15095470-1-getCulturalInfo,8,날짜,CTGRY | IMG_LIST | INST_NM | KYWD_LIST | OWNR_NM | PUBLIC_TYPE | REG_YMD | TTL
-gov-lib-data,dg/15095590-1-getUljuCulturalHeritageInfo,8,주소,address | cardDrctCd | geom | heritageNumber | name | pnu | remarks | seq
+gov-lib-data,dg/15095590-1-getUljuCulturalHeritageInfo,7,주소,address | cardDrctCd | heritageNumber | name | pnu | remarks | seq
 gov-lib-data,dg/15095970-2-getPblcSclptrSts-v2,10,날짜,ERC_DE | FRM | LC | MANAGE_DEPT | NM | RESCUE | SE | SN | STNDRD | WRITR
 gov-lib-data,dg/15095974-2-getLbryPrdclLst-v2,5,도서관 이름,FDRM_PBLICTN_NM | ISU_CYCLE | ISU_OFFIC | LBRRY_NM | SN
 gov-lib-data,dg/15095994-2-getPublicWorksSts-v2,5,,KND | OPN_TY | ORIGIN | SJ | SN
@@ -7473,8 +7473,8 @@ gov-lib-data,dg/15097224-1-getLibnewbk,12,대출 권수,aut_nm | bk_nm | bk_rsvt
 gov-lib-data,dg/15097234-1-getCrltsInfo,7,날짜,apntdt | appn_no | asort | crlts_nm | knd | locplc | sn
 gov-lib-data,dg/15097292-1-getLibebook,11,날짜,aut_nm | avlbl_envrmt | cn_intro | ebk_nm | gnr | loan_avlbl_yn | no | pblsh_ymd | pblshr | rsvt_noppl | srvc_form
 gov-lib-data,dg/15097861-1-getCltrhrtg,6,주소 / 날짜,addr | cltr_hrtg_nm | cltr_hrtg_type | dsgn_nm | dsgn_ymd | no
-gov-lib-data,dg/15098014-1-getUlsanexhandmusList,10,주소 / 날짜,addtCn | cn | data | hmpgAddr | intr | lotnoAddr | mdfcnDt | roadNmAddr | title | unqId
-gov-lib-data,dg/15098030-1-getUlsanfestivalList,20,주소 / 시군구 / 날짜,addtCn | cn | data | dvsn1 | dvsn1Nm | dvsn2 | dvsn2Nm | fstvlBgngYmd | fstvlEndYmd | hmpgAddr | intr | lotnoAddr | mdfcnDt | plc | refDept | roadNmAddr | sgg | sggNm | title | unqId
+gov-lib-data,dg/15098014-1-getUlsanexhandmusList,9,주소 / 날짜,addtCn | cn | hmpgAddr | intr | lotnoAddr | mdfcnDt | roadNmAddr | title | unqId
+gov-lib-data,dg/15098030-1-getUlsanfestivalList,19,주소 / 시군구 / 날짜,addtCn | cn | dvsn1 | dvsn1Nm | dvsn2 | dvsn2Nm | fstvlBgngYmd | fstvlEndYmd | hmpgAddr | intr | lotnoAddr | mdfcnDt | plc | refDept | roadNmAddr | sgg | sggNm | title | unqId
 gov-lib-data,dg/15098368-1-sj-00000280,21,좌석 수 / 면적 / 주소 / 기준일 / 운영 시간,bldgAr | closeDe | crtrYmd | dataCoIslnds | dataCoNonIslnds | dataCoPblictn | hldyOperBgngTm | hldyOperEndTm | hmpg | loanPsbltyDaycnt | loanPsbltyVlmCo | nm | operInstNm | plotAr | prslSeatCo | roadNmAddr | satOperBgngTm | satOperEndTm | tySe | wkdayOperBgngTm | wkdayOperEndTm
 gov-lib-data,dg/15098378-1-sj-00000360,12,주소 / 기준일 / 날짜,addr | auspcInst | bgngYmd | cn | crtrYmd | endYmd | hmpg | nm | place | roadNmAddr | sprvsnInst | suprtInst
 gov-lib-data,dg/15098379-1-sj-00000370,20,주소 / 기준일 / 운영 시간,addr | closeDe | crtrYmd | cvntl | hldyViewngBgngTm | hldyViewngEndTm | hmpg | intrcn | mngInstNm | nm | operInstNm | roadNmAddr | se | trnsportGuidance | viewngChrgeAdult | viewngChrgeChild | viewngChrgeEtc | viewngChrgeYngbgs | wkdayViewngBgngTm | wkdayViewngEndTm
