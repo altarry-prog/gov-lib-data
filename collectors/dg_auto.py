@@ -468,14 +468,23 @@ def load_retry(path=RETRY):
 # 원천이 더 주지 않아 '일부'인 것(끊긴 것이 아님)은 실행마다(6시간) 다시 부르지 않고 실패처럼 며칠 뒤에
 SETTLED = re.compile(r"같은 쪽 반복|전체 건수보다 적음|앞선 것보다 적음")
 CUT = re.compile(r"끊김|한도|건너뛴|원천 오류|해석 실패")
+CAPPED = re.compile(r"^페이지 한도 (\d+)쪽 도달")
 
 
-def fresh(rec, today, again="", every=REFRESH_DAYS):
-    """아직 다시 받을 때가 아닌가. again: 이 기능을 한 번 다시 받으라는 묶음 이름. every: 다 받은 것을 며칠 뒤 다시 받나(catalog '다시 받는 날')."""
+def capped(note, cap):
+    """정해 둔 쪽 한도까지 다 받아 '일부'인가. 다시 불러도 같은 쪽만 온다. 그 뒤 catalog '쪽 한도'를 늘렸으면 아니다."""
+    m = CAPPED.match(note)
+    return bool(m and cap and int(m[1]) >= cap and not re.search(r"끊김|건너뛴", note))
+
+
+def fresh(rec, today, again="", every=REFRESH_DAYS, cap=None):
+    """아직 다시 받을 때가 아닌가. again: 이 기능을 한 번 다시 받으라는 묶음 이름. every: 다 받은 것을 며칠 뒤 다시 받나(catalog '다시 받는 날').
+    cap: 지금 쪽 한도. 2027-01-01: 한도에서 잘린 둘(무형유산 사진·비디오물 등급분류)이 6시간마다 같은 50쪽을 다시 받다가,
+    한 번 끊기면 '실패'로 적혀 받은 API 수가 오르내렸다 → 한도까지 받은 것은 다 받은 것처럼 쉰다"""
     if not rec or (again and rec.get("다시") != again):
         return False
     st, note = str(rec.get("상태", "")), str(rec.get("비고", ""))
-    days = every if st.startswith("성공") else FAIL_RETRY_DAYS if st == "실패" or (
+    days = every if st.startswith("성공") or (st.startswith("일부") and capped(note, cap)) else FAIL_RETRY_DAYS if st == "실패" or (
         st.startswith("일부") and SETTLED.search(note) and not CUT.search(note)) else None
     if days is None:
         return False
@@ -556,7 +565,7 @@ def run(only=None, minutes=90, max_pages=PAGES, out=OUT, specs=SPECS, cat=CAT, g
             #   → 큰 것이 확인된 API 만 catalog 에 '쪽 한도'를 적는다. 줄이는 --max-pages(시험용)는 그대로 듣는다
             job = job_for(item, op, i, setup, int(item.get("쪽 한도") or max_pages) if max_pages >= PAGES else max_pages)
             batch = again.get(job["id"], "")
-            if fresh(state.get(job["id"]), today, batch, int(item.get("다시 받는 날") or REFRESH_DAYS)):
+            if fresh(state.get(job["id"]), today, batch, int(item.get("다시 받는 날") or REFRESH_DAYS), job["max_pages"] if max_pages >= PAGES else None):
                 continue
             if time.time() - t0 > minutes * 60:
                 return finish(True)

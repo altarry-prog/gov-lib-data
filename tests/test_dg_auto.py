@@ -101,6 +101,18 @@ class PageCap(unittest.TestCase):
             self.assertEqual(self.go(d, big, day + dt.timedelta(days=179))[0], [])
             self.assertTrue(self.go(d, big, day + dt.timedelta(days=180))[0])
 
+    def test_capped_rests(self):
+        """2027-01-01: 한도까지 받은 '일부'를 6시간마다 다시 받지 않는다. 끊긴 것, 한도를 늘린 것은 바로 다시"""
+        day = dt.date(2027, 1, 1)
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(self.go(d, {}, day)[1]["상태"], "일부")
+            self.assertEqual(self.go(d, {}, day + dt.timedelta(days=29))[0], [])
+            self.assertEqual(len(self.go(d, {}, day + dt.timedelta(days=30), broken=26)[0]), 26)
+            self.assertEqual(len(self.go(d, {}, day + dt.timedelta(days=30))[0]), 50)        # 끊긴 것은 바로 다시
+            self.assertEqual(self.go(d, {"쪽 한도": 100}, day + dt.timedelta(days=30))[1]["상태"], "성공")   # 한도를 늘리면 바로 다시
+        self.assertFalse(D.capped("페이지 한도 50쪽 도달 / 건너뛴 쪽 3", 50))
+        self.assertFalse(D.capped("3쪽에서 시간 한도로 멈춤", 50))
+
     def test_catalog_values(self):
         got = {x["pk"]: (x.get("쪽 한도"), x.get("다시 받는 날")) for x in D.load_catalog() if x.get("쪽 한도")}
         self.assertEqual(got, {"15133276": (200, 180), "15127680": (100, None)})
