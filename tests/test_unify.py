@@ -363,6 +363,26 @@ class TPlaces(unittest.TestCase):
         for a in (("전북특별자치도", "(미상)"), ("경기도", "여주시민회관"), ("부산시민공원", "부산광역시"), ("경남고등학교", "(미상)")):
             self.assertIsNone(p(*a))
 
+    def test_short_names(self):
+        # 2027-01-01: '시·군·구'를 뺀 이름, 시도를 붙여 적은 이름, 제주의 읍·면
+        p = U.Places(self.ROWS + [{"시도": "제주특별자치도", "시군구": n, "시군구코드": c} for n, c in (("제주시", "50110"), ("서귀포시", "50130"))])
+        self.assertEqual(p("전북특별자치도", "전주"), ("전북특별자치도", "전주시", "전주", False))
+        self.assertEqual(p("경기도", "광주")[:2], ("경기도", "광주시"))
+        self.assertEqual(p("강원특별자치도", "강원고성군")[:2], ("강원특별자치도", "고성군"))
+        self.assertEqual(p("광주광역시", "광주북구")[:2], ("광주광역시", "북구"))
+        self.assertEqual(p("제주특별자치도", "애월읍"), ("제주특별자치도", "제주시", "애월읍", True))
+        self.assertEqual(p("제주특별자치도", "성산읍")[1], "서귀포시")
+        self.assertEqual(p("전주", "덕진구")[:2], ("전북특별자치도", "전주시"))
+        self.assertEqual(p("여주", "대신면")[:2], ("경기도", "여주시"))
+        for a in (("전주", "봉황대"), ("고성", "고성읍"), ("광주", "태전동"), ("경상남도", "강원고성군"), ("부산광역시", "북"), ("제주특별자치도", "건입동")):
+            self.assertIsNone(p(*a))
+
+    def test_synthetic_left_out(self):
+        # 2027-01-01: 지어낸 값은 한 표에 싣지 않는다
+        body = "시도,시군구,값\n경기도,여주시,85\n"
+        self.assertEqual(self.gather_one("박물관_교육정보_합성데이터", body)[0], {})
+        self.assertEqual(len(self.gather_one("박물관_교육정보", body)[0]), 1)
+
     def gather_one(self, title, body):
         with tempfile.TemporaryDirectory() as root:
             w(os.path.join(root, "data/x/meta.json"), json.dumps({"자료": title, "수집일": "2026-12-01", "상태": "성공"}))
