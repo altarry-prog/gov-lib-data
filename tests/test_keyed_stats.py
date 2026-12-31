@@ -186,6 +186,8 @@ class TKosisPicked(unittest.TestCase):
                 get, asked = self.go(bad=("재정자주도",))
                 m = run(get, 25)
                 self.assertEqual((m["상태"], m["못 찾은 e-지방지표"]), ("일부", ["재정자주도"]))
+                self.assertEqual(list(m["원천이 대신 준 표"]), ["재정자주도"])
+                self.assertIn("timed out", m["원천이 대신 준 표"]["재정자주도"][0])
                 self.assertEqual((m["통계표"], m["받은 표"]), (1 + 1 + len(S.REGION) - 1, 1 + 1 + len(S.REGION) - 1))
                 self.assertTrue(os.path.exists(os.path.join(d, "tables", "117_DT_11761_N009.csv")))
                 self.assertEqual({o for _, o in asked}, {"101"})
@@ -195,6 +197,16 @@ class TKosisPicked(unittest.TestCase):
                 self.assertEqual(len(m["골라 넣은 표"]), 1 + len(S.REGION))
         finally:
             S.time.sleep = s
+
+    @mock.patch.object(S.time, "sleep")
+    def test_near_names_are_kept_when_not_found(self, _):
+        """이름이 달라 못 찾으면 원천이 준 이름을 남긴다. 표는 더하지 않는다"""
+        a = {"ORG_ID": "101", "TBL_ID": "A", "TBL_NM": "시군구 출생", "STAT_NM": "인구동향조사"}
+        got = [a, {**a, "TBL_ID": "B", "TBL_NM": "출생아 수 및 증감(시도)", "STAT_NM": "e-지방지표"}, {**a, "ORG_ID": "619"}]
+        for d, want in ((got, ["B 출생아 수 및 증감(시도) [e-지방지표]", "A 시군구 출생 [인구동향조사]"]), ([got[2]], ["기관 101 표 없음(답 1줄)"])):
+            near = {}
+            self.assertEqual(S.find_region(lambda u, d=d, **k: json.dumps(d).encode(), "K", ["출생아수"], log=lambda *_: None, near=near), [])
+            self.assertEqual(near, {"출생아수": want})
 
     def test_table_name(self):
         self.assertTrue(S.is_region("유아 천명당 보육시설수", "유아 천명당 보육시설수(시도/시/군/구)", "e-지방지표"))
