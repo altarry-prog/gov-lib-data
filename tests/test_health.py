@@ -46,6 +46,21 @@ class THealth(unittest.TestCase):
         self.assertTrue(need and "성공이 없음" in need[0], need)
         self.assertEqual(H.judge([run(5, None, status="in_progress"), run(29, "failure"), run(80)], DAILY, NOW)[1], [])   # 도는 중이면 기다린다
 
+    def test_success_but_unreached(self):
+        """성공으로 끝났어도 원천에 안 닿았다는 경고가 두 번 이어지면 알린다. 한 번은 적기만, 못 읽으면 모른다고 한다"""
+        def get(bad, dead=()):
+            def go(path):
+                k = int(path.split("/")[-2 if "annot" in path else 3])
+                if k in dead:
+                    raise OSError("timed out")
+                return [{"message": "Node.js 20 is deprecated"}, *([{"message": "이 실행기에서는 포털에 안 닿음"}] if k in bad else [])] if "annot" in path else {"jobs": [{"id": k}]}
+            return go
+        runs = [run(1, None, status="in_progress", i=9), run(5, i=1), run(20, "failure", i=8), run(29, i=2), run(53, i=3)]
+        for bad, dead, want in (((1, 2, 3), (), 2), ((1,), (), 1), ((2,), (), 0), ((1,), (2,), 1)):
+            self.assertEqual(H.unreached(runs, get(bad, dead))["번"], want)
+        self.assertIsNone(H.unreached(runs, get((), (1,))))
+        self.assertEqual(H.unreached([], get(()))["번"], 0)
+
     def test_compare(self):
         at = lambda h: round((NOW - dt.timedelta(hours=h)).timestamp())
         a = {"가": {"받음": 100, "전체": 200}, "나": {"받음": 200, "전체": 200}}

@@ -1,6 +1,7 @@
 """수집 건강 점검 한 장(H44, 2026-12-29): docs/health.json. 하루 두 번 손으로 세던 것을 progress 워크플로가 대신 적는다.
 
 - 예약이 있는 워크플로마다: 마지막 결과, 마지막 성공에서 지난 시간, 이어진 실패 수(시간 한도 취소도 실패. 시작도 못 하고 밀린 취소는 따로), 예약 빠짐
+- 성공으로 끝났지만 원천에 안 닿은 실행(그 실행의 경고 글에서 읽음). 날마다 도는 워크플로만, 두 번 이어지면 '판단 필요'
 - 저장소: 크기와 이레 동안 는 양, 시군구 한 표의 줄 수·코드 붙은 비율(앞 판과 견줌), 손으로 꺼진 워크플로
 - 받은 수(docs/progress.json)가 하루 전·이레 전보다 줄었는지, 남았는데 그대로인지
 - 맨 위 '판단 필요': 사람이나 세션이 볼 것만 한 줄씩. 일부러 쉬는 것은 catalog/health_rest.json 에 까닭과 다시 볼 날을 적는다.
@@ -26,6 +27,7 @@ LATE = 24            # 예약이 이만큼(시간) 늦으면 빠진 것으로 �
 OVERDUE = 48         # 마지막 성공이 예정에서 이만큼 지나면
 BIG_KB = 900_000     # 저장소 크기 선(1GB 아래)
 DROP = 0.05
+UNREACHED = re.compile(r"안 닿|접속 시간 초과")   # 수집기가 '이 실행기에서는 원천에 안 닿음'으로 남기는 경고(dg_auto·file_bulk·standard·kosis_culture)
 
 
 def api(path, tries=3):
@@ -136,6 +138,24 @@ def judge(runs, crons, now, pushed_out=lambda r: False):
     return row, need
 
 
+def unreached(runs, get):
+    """성공으로 끝난 실행이 원천에 안 닿았다고 경고했으면 새것부터 세어 {"번", "시각", "글"}. 못 읽으면 None(모르는 것을 정상이라 하지 않는다).
+    2026-12-30: dg-auto·research 가 새로 받은 것 없이 '성공'으로 끝나 이 점검이 못 잡았다."""
+    n, first, text = 0, "", ""
+    for r in [r for r in runs if r.get("status") == "completed" and r.get("conclusion") == "success"][:2]:
+        try:
+            notes = [str(a.get("message") or "") for j in get(f"/actions/runs/{r['id']}/jobs?per_page=30")["jobs"]
+                     for a in get(f"/check-runs/{j['id']}/annotations?per_page=50")]
+        except Exception:  # noqa: BLE001
+            return None if n == 0 else {"번": n, "시각": first, "글": text}
+        hit = next((x for x in notes if UNREACHED.search(x)), "")
+        if not hit:
+            break
+        n += 1
+        first, text = first or kst(when(r["created_at"])), text or hit[:120]
+    return {"번": n, "시각": first, "글": text}
+
+
 def day_back(hist, now, days):
     """days 일 앞의 가장 가까운 기록(그 앞 것 가운데 가장 새것)."""
     lim = (now - dt.timedelta(days=days)).timestamp()
@@ -191,7 +211,8 @@ def build(root=ROOT, get=api, now=None, old=None, log=print):
     wfs = workflows(os.path.join(root, ".github", "workflows"))
     states = {os.path.basename(w["path"]): w["state"] for w in get("/actions/workflows?per_page=100")["workflows"]}
     size = get("")["size"]
-    rows, need, miss = [], [], []
+    rows, need, miss, blind = [], [], [], []
+    daily = {k for k, w in wfs.items() if any(c.split()[2:] == ["*"] * 3 for c in w["cron"])}
 
     def pushed_out(r):
         try:
@@ -207,6 +228,14 @@ def build(root=ROOT, get=api, now=None, old=None, log=print):
             log(f"못 읽음 {name}: {type(e).__name__}")
             continue
         row, bad = judge(runs, w["cron"], now, (lambda r: True) if w["끊김"] else pushed_out)
+        if name in daily and row["마지막 결과"] == "성공":
+            u = unreached(runs, get)
+            if u is None:
+                blind.append(name)
+            elif u["번"]:
+                row["성공인데 안 닿음"] = u
+                if u["번"] >= 2:
+                    bad.append(f"성공으로 끝났지만 {u['번']}번 이어서 원천에 안 닿음({u['글'][:60]})")
         rows.append({"워크플로": name, **row})
         need += [f"{name}: {x}" for x in bad]
     if rows and len(miss) > len(rows):
@@ -215,10 +244,10 @@ def build(root=ROOT, get=api, now=None, old=None, log=print):
     need += [f"{x}: 워크플로가 꺼져 있음" for x in off]
     n = numbers(root, size)
     hist = [h for h in old.get("기록", []) if h["때"] > (now - dt.timedelta(days=9)).timestamp()]
-    more, grow = compare(n, hist, now, {k for k, w in wfs.items() if any(c.split()[2:] == ["*"] * 3 for c in w["cron"])})
+    more, grow = compare(n, hist, now, daily)
     keep, rest = resting(need + more, (jload(os.path.join(root, "catalog", "health_rest.json"), {}) or {}).get("쉬는 중", []), now.astimezone(KST).date().isoformat())
     return {"설명": "수집 건강 점검. '판단 필요'만 보면 된다. 만드는 법과 칸 뜻은 collectors/health.py", "갱신": kst(now), "판단 필요": keep or ["없음"], "쉬는 중": rest,
-            "못 읽은 워크플로": miss, "저장소": {"크기KB": size, "하루 동안 는 양": grow["하루"], "이레 동안 는 양": grow["이레"], "시군구 한 표": n["한 표"], "꺼진 워크플로": off},
+            "못 읽은 워크플로": miss, "경고를 못 읽은 워크플로": blind, "저장소": {"크기KB": size, "하루 동안 는 양": grow["하루"], "이레 동안 는 양": grow["이레"], "시군구 한 표": n["한 표"], "꺼진 워크플로": off},
             "워크플로": rows, "기록": hist + [{"때": round(now.timestamp()), **n}]}
 
 
