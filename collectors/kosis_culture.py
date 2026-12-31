@@ -289,7 +289,8 @@ def _run(out, key, get, minutes, today, log, refind_days, t0):
     sp = os.path.join(out, "_state.csv")
     state = {(r["기관코드"], r["표ID"]): r for r in load(sp)}
     done_now, stop = 0, ""
-    for t in tables:
+    # 한 번도 안 받은 표부터(2026-12-31): 목록 맨 끝에 더한 새 표가, 30일이 지나 다시 받을 표 수천 개 뒤에 서서 70분짜리 실행을 거듭해도 차례가 안 왔다
+    for t in sorted(tables, key=lambda t: (t["기관코드"], t["표ID"]) in state):
         k = (t["기관코드"], t["표ID"])
         s = state.get(k)
         if s and s.get("받은날") and (today - dt.date.fromisoformat(s["받은날"])).days < refind_days \
@@ -318,13 +319,14 @@ def _run(out, key, get, minutes, today, log, refind_days, t0):
     save(sp, list(state.values()), STATE_COLS)
     left = sum(1 for t in tables if (t["기관코드"], t["표ID"]) not in state)
     ok = sum(1 for s in state.values() if s["상태"] == "성공")
+    old = sum(1 for s in state.values() if s.get("받은날") and (today - dt.date.fromisoformat(s["받은날"])).days >= refind_days)
     meta = {"자료": "KOSIS 문화 분야 통계표(찾은 낱말: " + ", ".join(WORDS) + ")", "원천": "https://kosis.kr/openapi/",
             "호출": [BASE + "statisticsSearch.do", BASE + "Param/statisticsParameterData.do"], "수집일": today.isoformat(),
             "기준일": "표마다 최근 10개 시점(셀이 많으면 3·1개, 인구감소지역 생활인구는 45개월까지)", "이용조건": "KOSIS 공유서비스 이용약관(출처: 통계청 KOSIS, 작성기관 표시)",
             "골라 넣은 표": [t["표이름"] for t in tables if t.get("찾은 낱말") in ["골라 넣음", *REGION]], "못 찾은 e-지방지표": missing, "원천이 대신 준 표": near,
-            "상태": "일부" if left or missing else "성공", "통계표": len(tables), "받은 표": ok, "실패 표": len(state) - ok, "남은 표": left, "이번에 받은 표": done_now, "멈춘 까닭": stop}
+            "상태": "일부" if left or missing else "성공", "통계표": len(tables), "받은 표": ok, "실패 표": len(state) - ok, "남은 표": left, "다시 받을 때가 지난 표": old, "이번에 받은 표": done_now, "멈춘 까닭": stop}
     json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    log(f"KOSIS 표 {len(tables)} 중 받음 {ok}, 실패 {len(state) - ok}, 남음 {left}")
+    log(f"KOSIS 표 {len(tables)} 중 받음 {ok}, 실패 {len(state) - ok}, 남음 {left}, 다시 받을 때가 지난 표 {old}")
     return meta
 
 
