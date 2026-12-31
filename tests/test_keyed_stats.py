@@ -300,6 +300,16 @@ class TKosisUnreached(unittest.TestCase):
         self.go()                                                 # 미룬 날 전에는 다시 묻지 않는다
         self.assertEqual(self.asked, [])
 
+    def test_new_table_goes_before_old_ones(self):
+        """2026-12-31: 목록 끝에 더한 표가 다시 받을 표들 뒤에 밀려 시간 안에 못 받음"""
+        rows = S.load(self.p("_state.csv"))
+        S.save(self.p("_state.csv"), [r for r in rows if r["표ID"] != "D"], S.STATE_COLS)
+        m = self.go()
+        self.assertEqual([t for i, t in enumerate(self.asked) if t not in self.asked[:i]], ["D", "A", "B", "C"])
+        self.assertEqual((m["남은 표"], m["다시 받을 때가 지난 표"]), (0, 0))
+        m = self.go(down=("A", "B", "C", "D"), day=31)
+        self.assertEqual(m["다시 받을 때가 지난 표"], 0)
+
     def test_search_down_changes_nothing(self):
         self.found("2026-11-20")
         before = {n: open(self.p(n), "rb").read() for n in ("tables.csv", "_state.csv", "_found.json")}
