@@ -34,8 +34,11 @@ FIXED = [{"기관코드": "117", "기관": "보건복지부", "표ID": "DT_11761
 # 표 번호를 모르는 것은 e-지방지표(기관 101)의 지표 이름으로 찾아, 그 지표의 표만 더한다(지역마다 따로 낸 같은 이름의 표 수백 개가 섞이지 않게).
 # 이름은 KOSIS 의 e-지방지표 목록(https://kosis.kr/visual/eRegionIndex/index.do, 2026-12-25 봄)에 적힌 그대로다.
 REGION = ["등록장애인수", "독거노인가구비율", "출생아수", "유아 천명당 보육시설수", "유치원 원아수", "초등학교 학생수", "인구 천명당 사설학원수",
-          "거주지내 통근 취업자", "타지역 통근 취업자", "인구 천명당 외국인수", "다문화 혼인건수", "국민 기초생활보장 수급자수", "사회적 관계망", "재정자주도"]
+          "거주지내 통근 취업자", "타지역 통근 취업자", "인구 천명당 외국인수", "다문화 혼인건수", "국민 기초생활보장 수급자수", "사회적 관계망", "재정자주도",
+          # 2026-12-31 수집-요청(H21): 지자체 공무원 수. e-지방지표에는 '정원'이 없고 '현원'(실제 일하는 사람 수)만 있다
+          "지방자치단체 공무원 현원", "인구 천명당 지방자치단체 공무원 현원"]
 REGION_ORG, REGION_STAT = "101", "e-지방지표"
+NEAR = 8   # 못 찾은 지표마다 적어 둘 비슷한 표 이름 수
 
 
 def is_region(name, title, stat):
@@ -43,13 +46,19 @@ def is_region(name, title, stat):
     return stat == REGION_STAT and re.sub(r"\s", "", re.split(r"[(:]", title or "")[0]) == re.sub(r"\s", "", name)
 
 
-def find_region(get, key, names, log=print):
+def find_region(get, key, names, log=print, near=None):
+    """near(dict)를 주면, 맞는 표가 없던 지표마다 원천이 대신 준 표 이름을 적는다. 이름이 어떻게 다른지 봐야 고칠 수 있다(2026-12-31: 일곱이 엿새째 까닭 없이 '못 찾음')."""
     out = {}
     for w in names:
         d = call(get, "statisticsSearch.do", key, searchNm=w, orgId=REGION_ORG, resultCount=500, startCount=1)
         if isinstance(d, dict):
             log("찾기 실패", w, d.get("errMsg", ""))
+            if near is not None:
+                near[w] = [f"찾기 실패: {d.get('errMsg', '')}"[:120]]
             continue
+        if near is not None and not any(r.get("ORG_ID") == REGION_ORG and is_region(w, r.get("TBL_NM"), r.get("STAT_NM")) for r in d):
+            same = sorted((r for r in d if r.get("ORG_ID") == REGION_ORG), key=lambda r: r.get("STAT_NM") != REGION_STAT)   # e-지방지표부터
+            near[w] = [f"{r.get('TBL_ID', '')} {r.get('TBL_NM', '')} [{r.get('STAT_NM', '')}]" for r in same[:NEAR]] or [f"기관 {REGION_ORG} 표 없음(답 {len(d)}줄)"]
         for r in d:
             if r.get("ORG_ID") == REGION_ORG and r.get("TBL_ID") and is_region(w, r.get("TBL_NM"), r.get("STAT_NM")):
                 out[r["TBL_ID"]] = {"기관코드": REGION_ORG, "기관": r.get("ORG_NM", ""), "표ID": r["TBL_ID"], "표이름": r["TBL_NM"],
@@ -266,9 +275,10 @@ def _run(out, key, get, minutes, today, log, refind_days, t0):
         if stale:   # 다 찾은 뒤에 적는다(안 닿아 못 찾은 날을 '찾은날'로 적으면 30일 동안 다시 안 찾음)
             with open(fp, "w", encoding="utf-8") as f:
                 json.dump({"찾은날": today.isoformat()}, f, ensure_ascii=False)
+    near = {}
     have = {(t["기관코드"], t["표ID"]) for t in tables}   # 골라 넣는 표: 아직 없는 것만 묻고, 못 찾은 지표는 다음 실행에 다시 찾는다
     add = [dict(t) for t in FIXED if (t["기관코드"], t["표ID"]) not in have]
-    add += [t for t in find_region(get, key, region_left(tables), log=log) if (t["기관코드"], t["표ID"]) not in have]
+    add += [t for t in find_region(get, key, region_left(tables), log=log, near=near) if (t["기관코드"], t["표ID"]) not in have]
     if add:
         tables += add
         save(tp, tables, cols)
@@ -311,7 +321,7 @@ def _run(out, key, get, minutes, today, log, refind_days, t0):
     meta = {"자료": "KOSIS 문화 분야 통계표(찾은 낱말: " + ", ".join(WORDS) + ")", "원천": "https://kosis.kr/openapi/",
             "호출": [BASE + "statisticsSearch.do", BASE + "Param/statisticsParameterData.do"], "수집일": today.isoformat(),
             "기준일": "표마다 최근 10개 시점(셀이 많으면 3·1개, 인구감소지역 생활인구는 45개월까지)", "이용조건": "KOSIS 공유서비스 이용약관(출처: 통계청 KOSIS, 작성기관 표시)",
-            "골라 넣은 표": [t["표이름"] for t in tables if t.get("찾은 낱말") in ["골라 넣음", *REGION]], "못 찾은 e-지방지표": missing,
+            "골라 넣은 표": [t["표이름"] for t in tables if t.get("찾은 낱말") in ["골라 넣음", *REGION]], "못 찾은 e-지방지표": missing, "원천이 대신 준 표": near,
             "상태": "일부" if left or missing else "성공", "통계표": len(tables), "받은 표": ok, "실패 표": len(state) - ok, "남은 표": left, "이번에 받은 표": done_now, "멈춘 까닭": stop}
     json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     log(f"KOSIS 표 {len(tables)} 중 받음 {ok}, 실패 {len(state) - ok}, 남음 {left}")
