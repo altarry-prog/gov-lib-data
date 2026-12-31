@@ -74,6 +74,18 @@ class T(unittest.TestCase):
         st = json.load(open(os.path.join(self.out, "stat_watch.json"), encoding="utf-8"))
         self.assertIn("timed out", st["down"]["마지막 실패"]["오류"])
 
+    def test_repeated_failure_warns_so_health_sees_it(self):
+        import health
+        json.dump({"watch": [{**w, "이름": w["id"]} for w in CAT["watch"]]}, open(self.cat, "w", encoding="utf-8"), ensure_ascii=False)
+        said = []
+        for i, posts in enumerate(([1], [], [], [1], [])):
+            said.append([])
+            S.run(get=page(["R1"], posts), cat=self.cat, out=self.out, today=f"2026-12-2{i}", log=said[-1].append)
+        warn = [[x for x in day if x.startswith("::warning::")] for day in said]
+        self.assertEqual([len(x) for x in warn], [0, 0, 1, 1, 1])     # 세 번째부터. 가운데 살아난 게시판은 다시 센다
+        self.assertIn("down", warn[2][0])
+        self.assertTrue(health.UNREACHED.search(warn[2][0]))
+
     def test_empty_list_is_failure_not_reset(self):
         self.run_(["R1"], [1], "2026-12-16")
         r = self.run_([], [1], "2026-12-17")

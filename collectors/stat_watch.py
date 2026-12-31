@@ -21,6 +21,7 @@ import web_boards as W  # noqa: E402
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 CAT = os.path.join(ROOT, "catalog", "stat_watch.json")
 OUT = os.path.join(ROOT, "data", "_watch")
+STREAK = 3   # 이만큼 이어서 실패하면 경고를 남긴다. 건강 점검(health.py)이 경고의 '안 닿음'을 읽는다
 KEEP = 300   # 감시마다 기억하는 키 수(오래된 것부터 버림)
 
 
@@ -49,6 +50,16 @@ def run(only=None, get=None, cat=CAT, out=OUT, today=None, log=print):
     except (OSError, ValueError):
         state = {}
     new_rows, dispatch, summary = [], {}, {}
+
+    def fail(w, st, why, msg):
+        """2026-12-31: 문화셈터 감시가 12-19부터 날마다 실패했는데 실행은 '성공'이라 아무도 몰랐음 → 이어진 실패를 세어 경고한다"""
+        st["마지막 실패"] = {"날짜": today, "오류": msg}
+        st["이어진 실패"] = st.get("이어진 실패", 0) + 1
+        summary[w["id"]] = why
+        log(f"{w['id']}: {why} {msg[:120]}")
+        if st["이어진 실패"] >= STREAK:
+            log(f"::warning::{w['id']}({w.get('이름', '')[:20]}) {st['이어진 실패']}번 이어서 안 닿음: {msg[:80]}")
+
     for w in watches:
         if only and w["id"] not in only:
             continue
@@ -56,14 +67,10 @@ def run(only=None, get=None, cat=CAT, out=OUT, today=None, log=print):
         try:
             items = items_of(w, get)
         except Exception as e:  # noqa: BLE001 — 한 감시 실패로 멈추지 않는다
-            st["마지막 실패"] = {"날짜": today, "오류": str(e)[:160]}
-            summary[w["id"]] = "실패"
-            log(f"{w['id']}: 실패 {str(e)[:120]}")
+            fail(w, st, "실패", str(e)[:160])
             continue
         if not items:
-            st["마지막 실패"] = {"날짜": today, "오류": "목록 0건(주소·글 모양이 바뀌었는지 확인)"}
-            summary[w["id"]] = "빈 목록"
-            log(f"{w['id']}: 빈 목록")
+            fail(w, st, "빈 목록", "목록 0건(주소·글 모양이 바뀌었는지 확인)")
             continue
         seen = set(st["본 키"])
         first = not st["본 키"]
@@ -76,6 +83,7 @@ def run(only=None, get=None, cat=CAT, out=OUT, today=None, log=print):
         st["본 키"] = ([x["키"] for x in fresh] + st["본 키"])[:KEEP]
         st["마지막 확인"] = today
         st.pop("마지막 실패", None)
+        st.pop("이어진 실패", None)
         summary[w["id"]] = "처음(본 것으로 적음)" if first else f"새 {len(fresh)}"
         log(f"{w['id']}: {summary[w['id']]} / 목록 {len(items)}")
     with open(sp, "w", encoding="utf-8") as f:
