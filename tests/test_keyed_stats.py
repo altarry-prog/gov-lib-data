@@ -267,13 +267,15 @@ class TKosisUnreached(unittest.TestCase):
     def state(self):
         return {r["표ID"]: r for r in S.load(self.p("_state.csv"))}
 
-    def go(self, down=(), slow=(), day=31):
+    def go(self, down=(), slow=(), day=31, gone=()):
         def get(u):
             x = q(u)
             t = x.get("tblId", "찾기")
             self.asked.append(t)
             if t in down or (t in slow and "statisticsParameterData" in u):
                 raise urllib.error.URLError("timed out")
+            if t in gone:
+                return json.dumps({"err": "30", "errMsg": "데이터가 존재하지 않습니다."}).encode()
             if x.get("type") == "PRD":
                 return json.dumps([{"PRD_SE": "년"}]).encode()
             if x.get("type") == "ITM":
@@ -309,6 +311,23 @@ class TKosisUnreached(unittest.TestCase):
         self.assertEqual((m["남은 표"], m["다시 받을 때가 지난 표"]), (0, 0))
         m = self.go(down=("A", "B", "C", "D"), day=31)
         self.assertEqual(m["다시 받을 때가 지난 표"], 0)
+
+    def test_table_gone_from_source_is_kept(self):
+        """2027-01-01: 원천이 내린 표를 '실패'·0줄로 적어, 받아 둔 표가 '받은 표'에서 빠졌다"""
+        os.makedirs(self.p("tables"))
+        for t in ("B", "C"):
+            S.save(self.p(f"tables/1_{t}.csv"), [{"PRD_DE": "2023", "DT": "1"}] * 3, ["PRD_DE", "DT"])
+        rows = S.load(self.p("_state.csv"))
+        lost = {"상태": "실패", "줄": 0, "비고": "표 정보: 30:데이터가 존재하지 않습니다.", "받은날": "2026-12-20"}
+        S.save(self.p("_state.csv"), [dict(r, **lost) if r["표ID"] in "CD" else r for r in rows], S.STATE_COLS)
+        m = self.go(gone=("B",))
+        st = self.state()
+        self.assertEqual((m["받은 표"], m["실패 표"], m["원천에서 사라진 표"]), (3, 1, 2))
+        self.assertEqual((st["B"]["상태"], st["B"]["줄"], st["B"]["비고"]), ("성공", "7", "원천에서 사라짐(2026-12-31 확인), 앞서 받은 표를 둠 / 앞"))
+        self.assertEqual((st["C"]["상태"], st["C"]["줄"], st["C"]["받은날"]), ("성공", "3", "2026-12-20"))   # 이미 '실패'로 적힌 것도 되돌림
+        self.assertEqual((st["D"]["상태"], st["D"]["줄"]), ("실패", "0"))                                  # 받은 적 없는 표는 그대로 실패
+        self.asked.clear()
+        self.assertEqual((self.go(gone=("B",))["원천에서 사라진 표"], self.asked), (2, []))              # 30일 안에는 다시 묻지 않는다
 
     def test_search_down_changes_nothing(self):
         self.found("2026-11-20")
