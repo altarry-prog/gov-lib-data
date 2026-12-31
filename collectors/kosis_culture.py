@@ -235,6 +235,33 @@ def save(p, rows, cols):
         w.writerows(rows)
 
 
+GONE = "표 정보: 30:"   # KOSIS 오류 30 = 데이터가 존재하지 않습니다
+WITHDRAWN = "원천에서 사라짐"
+
+
+def withdrawn(note, day):
+    """'원천에서 사라짐(날짜 확인), 앞서 받은 표를 둠 / 앞 비고'. 처음 안 날을 지킨다"""
+    note = str(note or "")
+    if note.startswith(WITHDRAWN):
+        return note
+    return f"{WITHDRAWN}({day.isoformat()} 확인), 앞서 받은 표를 둠" + (f" / {note}" if note and GONE not in note else "")
+
+
+def healed(out, k):
+    """받아 둔 표 파일의 줄 수. 없으면 0"""
+    return len(load(os.path.join(out, "tables", f"{k[0]}_{k[1]}.csv")))
+
+
+def heal(out, state, today):
+    """2027-01-01: 해양관광 표 다섯이 원천에서 사라지자 받아 둔 표가 있는데도 '실패'·0줄로 적혔다 → 파일이 남아 있으면 되돌린다. 되돌린 수를 준다"""
+    n = 0
+    for k, s in state.items():
+        if s.get("상태") == "실패" and GONE in str(s.get("비고")) and (rows := healed(out, k)):
+            s.update({"상태": "성공", "줄": rows, "비고": withdrawn(s.get("비고"), today)})
+            n += 1
+    return n
+
+
 def run(out=OUT, key=None, get=http_get, minutes=60, today=None, log=print, refind_days=30):
     key = key or os.environ.get("KOSIS_KEY", "")
     today = today or dt.date.today()
@@ -288,6 +315,8 @@ def _run(out, key, get, minutes, today, log, refind_days, t0):
         log("::warning::못 찾은 e-지방지표:", ", ".join(missing))
     sp = os.path.join(out, "_state.csv")
     state = {(r["기관코드"], r["표ID"]): r for r in load(sp)}
+    if n := heal(out, state, today):
+        log(f"  원천에서 사라졌지만 받아 둔 표 {n}개를 '성공'으로 되돌림")
     done_now, stop = 0, ""
     # 한 번도 안 받은 표부터(2026-12-31): 목록 맨 끝에 더한 새 표가, 30일이 지나 다시 받을 표 수천 개 뒤에 서서 70분짜리 실행을 거듭해도 차례가 안 왔다
     for t in sorted(tables, key=lambda t: (t["기관코드"], t["표ID"]) in state):
@@ -309,6 +338,10 @@ def _run(out, key, get, minutes, today, log, refind_days, t0):
         if not rows and "net:" in note and s and s.get("상태") == "성공":   # 받아 둔 표를 망 문제로 '실패'라 적지 않는다(파일은 그대로 있음)
             s["다시볼날"] = (today + dt.timedelta(days=AGAIN)).isoformat()
             continue
+        if not rows and GONE in note and s and s.get("상태") == "성공":   # 원천이 표를 내림. 받아 둔 표는 그대로 있으니 '실패'·0줄로 적지 않는다
+            s.update({"받은날": today.isoformat(), "비고": withdrawn(s.get("비고"), today), "다시볼날": ""})
+            done_now += 1
+            continue
         if rows:
             save(os.path.join(out, "tables", f"{k[0]}_{k[1]}.csv"), rows, [c for c in KEEP if any(c in r for r in rows)])
         state[k] = {"기관코드": k[0], "표ID": k[1], "표이름": t["표이름"], "받은날": today.isoformat(), "줄": len(rows), "상태": "성공" if rows else "실패", "비고": note}
@@ -324,7 +357,7 @@ def _run(out, key, get, minutes, today, log, refind_days, t0):
             "호출": [BASE + "statisticsSearch.do", BASE + "Param/statisticsParameterData.do"], "수집일": today.isoformat(),
             "기준일": "표마다 최근 10개 시점(셀이 많으면 3·1개, 인구감소지역 생활인구는 45개월까지)", "이용조건": "KOSIS 공유서비스 이용약관(출처: 통계청 KOSIS, 작성기관 표시)",
             "골라 넣은 표": [t["표이름"] for t in tables if t.get("찾은 낱말") in ["골라 넣음", *REGION]], "못 찾은 e-지방지표": missing, "원천이 대신 준 표": near,
-            "상태": "일부" if left or missing else "성공", "통계표": len(tables), "받은 표": ok, "실패 표": len(state) - ok, "남은 표": left, "다시 받을 때가 지난 표": old, "이번에 받은 표": done_now, "멈춘 까닭": stop}
+            "상태": "일부" if left or missing else "성공", "통계표": len(tables), "받은 표": ok, "실패 표": len(state) - ok, "원천에서 사라진 표": sum(1 for s in state.values() if str(s.get("비고")).startswith(WITHDRAWN)), "남은 표": left, "다시 받을 때가 지난 표": old, "이번에 받은 표": done_now, "멈춘 까닭": stop}
     json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     log(f"KOSIS 표 {len(tables)} 중 받음 {ok}, 실패 {len(state) - ok}, 남음 {left}, 다시 받을 때가 지난 표 {old}")
     return meta
