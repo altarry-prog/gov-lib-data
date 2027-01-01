@@ -86,6 +86,12 @@ def population(root, year=None):
     return out, ym
 
 
+def repeated(one, values):
+    """'두 번 더해진 값' 한 줄과 그 시군구 관마다의 값 → 뺄 관의 자리. 원표가 적어 둔 모양과 다르면 아무것도 빼지 않는다."""
+    hit = {i for i, v in enumerate(values) if v in one["되풀이한 값"]}
+    return hit if one["전체"] in values and len(hit) == one["되풀이한 관 수"] else set()
+
+
 def run(root=ROOT, defs=DEF, today=None, log=print, year=None, latest=True):
     """year: 결과표 연도(없으면 가장 최근). latest=True 면 by_sigungu.csv·rank_경기.csv 도 쓴다. 해마다 by_sigungu_<연도>.csv·rank_경기_<연도>.csv."""
     today = today or dt.date.today().isoformat()
@@ -115,6 +121,19 @@ def run(root=ROOT, defs=DEF, today=None, log=print, year=None, latest=True):
                 a[c] = a.get(c, 0) + x
             else:
                 a["#빈:" + str(c)] = a.get("#빈:" + str(c), 0) + 1   # 값이 빈 도서관 수(합계가 작게 나올 수 있음을 알림)
+    minus, fixed = {}, []   # 2027-01-01: 한 관이 전체를, 나머지 관이 나눈 값을 또 적은 곳은 나눈 값을 뺀다
+    for one in spec.get("두 번 더해진 값", {}).get("줄", []):
+        ind = next((i for i in spec["지표"] if i["id"] == one["지표id"]), None)
+        if one["해"] != year or not ind or not has(ind["분자"]):
+            continue
+        k = (one["시도"], one["시군구"])
+        vals = [sum(num(r.get(col(c))) or 0 for c in ind["분자"]) for r in rows if (sido(r.get("지역")), (r.get("시군구") or "").strip()) == k]
+        hit = repeated(one, vals)
+        if hit:
+            minus[k, ind["id"]] = sum(vals[i] for i in hit)
+            fixed.append({"시도": k[0], "시군구": k[1], "지표": ind["이름"], "뺀 값": minus[k, ind["id"]], "뺀 관": len(hit)})
+        elif vals:
+            log(f"::warning::두 번 더해진 값 {' '.join(k)} {year} {ind['이름']}: 원표 모양이 달라져 빼지 않음(catalog/indicators.json 확인)")
     long, unmatched = [], []
     for (sd, sg), a in sorted(agg.items()):
         p = pop.get((sd, sg))
@@ -127,6 +146,9 @@ def run(root=ROOT, defs=DEF, today=None, log=print, year=None, latest=True):
                 numer = base.get(ind["분자"], base.get(ind["분자"].lstrip("@")))
             else:
                 numer = sum(base.get(col(c), 0) for c in ind["분자"]) if has(ind["분자"]) else None
+            cut = minus.get(((sd, sg), ind["id"]), 0)
+            if numer is not None:
+                numer -= cut
             denom_key = ind.get("분모")
             if denom_key is None:
                 denom = 1
@@ -146,10 +168,10 @@ def run(root=ROOT, defs=DEF, today=None, log=print, year=None, latest=True):
                          "분자": "" if numer is None else round(numer, 2), "분모": "" if denom in (None,) else round(denom, 2) if denom_key else "",
                          "기준": f"국가도서관통계 {year}년 결과표" + (f" · 주민등록 인구 {ym}" if denom_key == "인구" or str(ind["분자"]).startswith("@인구") else ""),
                          "값 빠진 관": max([a.get("#빈:" + col(c), 0) for c in ind["분자"]] or [0]) if isinstance(ind["분자"], list) else 0,
-                         "상태": "" if ok else "계산 안 됨"})
+                         "상태": "" if ok else "계산 안 됨", "비고": f"한 관에 적힌 전체를 다른 관이 나눠 또 적은 {cut:,.0f}을 뺌" if cut else ""})
     out = os.path.join(root, "data", "indicators")
     os.makedirs(out, exist_ok=True)
-    fields = ["시도", "시군구", "지표id", "지표", "값", "단위", "분자", "분모", "기준", "값 빠진 관", "상태"]
+    fields = ["시도", "시군구", "지표id", "지표", "값", "단위", "분자", "분모", "기준", "값 빠진 관", "상태", "비고"]
     for name in ([f"by_sigungu_{year}.csv"] + (["by_sigungu.csv"] if latest else [])):
         with open(os.path.join(out, name), "w", encoding="utf-8-sig", newline="") as f:
             w = csv.DictWriter(f, fieldnames=fields)
@@ -179,6 +201,8 @@ def run(root=ROOT, defs=DEF, today=None, log=print, year=None, latest=True):
             "이용조건": "국가도서관통계 공개 통계(출처: 국립중앙도서관)·주민등록 인구 통계(출처: 행정안전부)",
             "주의": "범위는 공공도서관 결과표(작은도서관·학교도서관 제외). 결과표의 결산은 그 해 결산, 인구는 기준 연월 값이라 해가 다를 수 있음. 인과로 읽지 않는다", "상태": "완료"}
     meta["계산 안 된 지표"] = sorted({x["지표id"] for x in long if x["상태"]})
+    if fixed:
+        meta["두 번 더해져 뺀 값"] = fixed
     if not str(ym).startswith(str(year)):
         meta["주의"] += f". 인구는 {ym} 한 시점으로 나눔(결과표 {year}년 연말 인구가 아직 없음)"
     json.dump(meta, open(os.path.join(out, "meta.json" if latest else f"meta_{year}.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)

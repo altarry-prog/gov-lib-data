@@ -55,6 +55,40 @@ class TYear(unittest.TestCase):
             self.assertFalse(os.path.exists(os.path.join(d, "data", "indicators", "by_sigungu.csv")))
 
 
+class TTwice(unittest.TestCase):
+    def build(self, last):
+        with tempfile.TemporaryDirectory() as d:
+            t = os.path.join(d, "data", "libsta_ref", "tables"); os.makedirs(t)
+            buf = io.StringIO(); w = csv.writer(buf); w.writerow(["도서관명", "지역", "시군구", "전자자료_어린이_합계", "전자자료_청소년_합계", "전자자료_성인_합계"])
+            w.writerow(["큰 관", "서울", "관악구", "0", "0", "115227"]); w.writerow(["남의 관", "서울", "구로구", "0", "0", "23042"])
+            for i, v in enumerate([23042, 23042, 23042, last]):
+                w.writerow([f"관{i}", "서울", "관악구", "0", "0", v])
+            with gzip.open(os.path.join(t, "2024_원자료_분석용.csv.gz"), "wt", encoding="utf-8-sig") as f:
+                f.write(buf.getvalue())
+            os.makedirs(os.path.join(d, "data", "population"))
+            with open(os.path.join(d, "data", "population", "by_sigungu.csv"), "w", encoding="utf-8-sig", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=["시도", "시군구", "총인구"]); w.writeheader()
+                w.writerow({"시도": "서울특별시", "시군구": "관악구", "총인구": "477812"}); w.writerow({"시도": "서울특별시", "시군구": "구로구", "총인구": "1000"})
+            said = []
+            m = I.run(root=d, defs=I.DEF, today="2027-01-01", log=said.append, year="2024", latest=False)
+            with open(os.path.join(d, "data", "indicators", "by_sigungu_2024.csv"), encoding="utf-8-sig") as f:
+                return {r["시군구"]: r for r in csv.DictReader(f) if r["지표id"] == "e_use_pc"}, m, said
+
+    def test_share_written_again_is_dropped(self):
+        """한 관이 구 전체를, 나머지가 나눈 값을 또 적은 곳: 나눈 값을 뺀다. 값이 같아도 다른 구의 관은 그대로."""
+        r, m, _ = self.build(23042)
+        self.assertEqual((r["관악구"]["분자"], r["관악구"]["값"], r["구로구"]["분자"]), ("115227.0", "0.24", "23042.0"))
+        self.assertIn("92,168", r["관악구"]["비고"])
+        self.assertEqual(m["두 번 더해져 뺀 값"][0]["뺀 관"], 4)
+
+    def test_corrected_source_is_left_alone(self):
+        """원표가 바로잡혀 모양이 달라지면 빼지 않고 알린다."""
+        r, m, said = self.build(5)
+        self.assertEqual(r["관악구"]["분자"], str(115227.0 + 23042 * 3 + 5))
+        self.assertNotIn("두 번 더해져 뺀 값", m)
+        self.assertTrue(any("관악구" in x and x.startswith("::warning::") for x in said))
+
+
 class TPopYear(unittest.TestCase):
     def test_year_end_population_used(self):
         with tempfile.TemporaryDirectory() as d:
