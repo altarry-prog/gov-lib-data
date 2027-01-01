@@ -116,6 +116,14 @@
     "15151365-2-areaTouDivList",
     "15151365-4-areaIntlDivList"
    ]
+  },
+  {
+   "이름": "2027-01-02 CDATA",
+   "까닭": "JSON 값마다 '<![CDATA[…]]>' 껍데기가 글자로 남아 금액·연도를 숫자로 읽을 수 없던 표 둘",
+   "기능": [
+    "15156853-3-T-OPD-ASBS-UNITY",
+    "15107875-2-TODZ-API-EDCN-CLASS-NEW-I"
+   ]
   }
  ]
 }

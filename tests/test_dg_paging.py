@@ -293,7 +293,8 @@ class Catalog(unittest.TestCase):
             sp = None if it.get("제외") else D.load_spec(it["pk"])
             for i, op in enumerate(D.operations(sp) if sp else []):
                 setup, need = D.plan(op)
-                ok[D.job_for(it, op, i, setup, 1)["id"]] = need
+                need = [n for n in need if n not in (it.get("고정 변수") or {})]   # run 과 같은 차례: catalog 의 고정 값, 남은 것이 연도 하나면 해마다 부른다
+                ok[D.job_for(it, op, i, setup, 1)["id"]] = [] if len(need) == 1 and D.YEARP.fullmatch(need[0]) else need
         off = {str(x["pk"]) for x in D.load_catalog() if x.get("제외")}   # 나중에 제외로 바뀐 API 는 어차피 부르지 않는다
         for k in D.load_retry():
             if k.split("-")[0] not in off:

@@ -10,9 +10,11 @@
 """
 import gzip
 import argparse
+import contextlib
 import csv
 import functools
 import datetime as dt
+import io
 import json
 import os
 import re
@@ -250,6 +252,17 @@ def xml_total(text):
     return None
 
 
+CDATA = re.compile(r"<!\[CDATA\[(.*?)\]\]>", re.S)
+
+
+def bare(row):
+    """JSON 값 안에 글자로 남은 '<![CDATA[…]]>' 껍데기를 벗긴다(2027-01-02: 국고보조금 78,220줄의 금액·연도가
+    숫자로 읽히지 않았다). XML 은 읽을 때 저절로 벗겨진다."""
+    if not isinstance(row, dict) or not any(isinstance(v, str) and "<![CDATA[" in v for v in row.values()):
+        return row
+    return {k: CDATA.sub(r"\1", v).strip() if isinstance(v, str) else v for k, v in row.items()}
+
+
 def real_rows(items):
     """[{"item": {...}}] 처럼 한 겹 싸인 줄은 풀고, 쪽 전체가 빈 줄이면 자료 없음([])으로 본다."""
     out = []
@@ -262,6 +275,7 @@ def real_rows(items):
                 out += [x for x in v if isinstance(x, dict)]
                 continue
         out.append(it)
+    out = [bare(x) for x in out]
     return out if any(filled_keys(x) for x in out) else []
 
 
@@ -689,6 +703,14 @@ def run_job(job, get=http_get, max_pages=None, log=print):
             "url": best["url"], "비고": note, "전체건수": best["total"], "시도": tried, "다음쪽": best["next"], "건너뜀": best["skipped"]}
 
 
+@contextlib.contextmanager
+def gz_text(path):
+    """압축 글 파일 쓰기. 만든 시각을 넣지 않아 내용이 같으면 파일도 같다(2027-01-02: 같은 표를 다시 받아도 저장소가 압축 파일만큼 커지던 것)."""
+    with open(path, "wb") as raw, gzip.GzipFile(filename="", fileobj=raw, mode="wb", mtime=0) as z, \
+            io.TextIOWrapper(z, encoding="utf-8-sig", newline="") as f:
+        yield f
+
+
 RESUME_FILE = "_resume.json"   # '_' 로 시작해 비공개로 옮길 때도 공개 쪽에 남는다(collectors/private_move.py prune)
 
 
@@ -951,7 +973,7 @@ def save(job, res, root=ROOT, today=None):
         #             그래서 평문 크기를 먼저 재고 GZIP_BYTES(기본 40MB)를 넘어도 압축한다.
         big = len(cleaned) > 100000 or _csv_bytes(cleaned, cols) > GZIP_BYTES
         name = "list.csv.gz" if big else "list.csv"
-        opener = (lambda p: gzip.open(p, "wt", encoding="utf-8-sig", newline="")) if big else (lambda p: open(p, "w", encoding="utf-8-sig", newline=""))
+        opener = gz_text if big else (lambda p: open(p, "w", encoding="utf-8-sig", newline=""))
         with opener(os.path.join(out, name)) as f:
             w = csv.DictWriter(f, fieldnames=cols)
             w.writeheader()

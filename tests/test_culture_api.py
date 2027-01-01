@@ -16,6 +16,32 @@ class T(unittest.TestCase):
             self.assertEqual(meta["마지막 실패"]["날짜"], "2026-12-01")
             self.assertIn("부천시", open(os.path.join(d, "x", "by_sigungu.csv"), encoding="utf-8-sig").read())
 
+    def test_cdata_shell_removed(self):
+        # 2027-01-02: 국고보조금 JSON 은 값마다 '<![CDATA[…]]>' 가 글자로 남아 금액이 숫자로 읽히지 않았다
+        w = lambda v: f"<![CDATA[{v}]]>"
+        page = {"response": {"body": {"items": [{"NM": w("가 사업\n둘째 줄"), "GOVSUBY": w("25000000"), "ETC": w(""), "EA": 3, "PLAIN": "a < b"},
+                                                {"NM": w("나") + " " + w("다"), "GOVSUBY": w("0"), "ETC": None, "EA": 4, "PLAIN": ""}], "totalCount": 2}}}
+        job = {"id": "x", "name": "x", "kind": "facility", "key": "K1", "src": "s", "url": ["https://a.example/x"]}
+        with mock.patch.dict(os.environ, {"K1": "k"}), mock.patch.object(ca.time, "sleep"):
+            r = ca.run_job(job, get=lambda u: json.dumps(page, ensure_ascii=False), log=lambda *a: None)
+        self.assertEqual((r["상태"], len(r["rows"])), ("성공", 2))
+        self.assertEqual(r["rows"][0], {"NM": "가 사업\n둘째 줄", "GOVSUBY": "25000000", "ETC": "", "EA": 3, "PLAIN": "a < b"})
+        self.assertEqual(r["rows"][1]["NM"], "나 다")
+        self.assertEqual(ca.real_rows([{"a": w(""), "b": w(" ")}]), [])   # 껍데기만 있는 줄은 빈 줄
+
+    def test_gz_same_rows_same_file(self):
+        # 2027-01-02: 압축 파일에 만든 시각이 들어가, 같은 표를 다시 받아도 저장소가 압축 파일만큼 커졌다
+        job = {"id": "x", "name": "x", "kind": "facility", "key": "NOPE", "src": "s"}
+        rows = [{"이름": f"t{i}", "글": "가" * 300} for i in range(20)]
+        got = []
+        with mock.patch.object(ca, "GZIP_BYTES", 2000), tempfile.TemporaryDirectory() as d:
+            for now in (1_800_000_000, 1_900_000_000):
+                with mock.patch("time.time", return_value=now):
+                    ca.save(job, {"상태": "성공", "rows": rows}, root=d, today="2027-01-02")
+                got.append(open(os.path.join(d, "x", "list.csv.gz"), "rb").read())
+            self.assertEqual(len(ca.load_rows(os.path.join(d, "x"))), 20)
+        self.assertEqual(got[0], got[1])
+
     def test_wide_rows_compressed_by_size(self):
         # 2026-12-03: 줄 수는 적어도 칸이 길어 100MB 를 넘던 kcisa-580 — 크기로 재서 압축한다
         import gzip, tempfile, os
