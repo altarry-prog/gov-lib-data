@@ -3,7 +3,7 @@
 catalog/stat_watch.json 의 감시마다 목록 첫 쪽(목록 API 또는 게시판)만 받아, 앞서 본 글과 견준다.
 - 새 글 → data/_watch/stat_watch_new.csv 맨 끝에 한 줄(감시·날짜·제목·키), '부를 워크플로'가 있으면 data/_watch/_dispatch.json 에 적는다
   (워크플로가 gh 로 부른다. 같은 워크플로는 한 번만).
-- 처음 보는 감시는 지금 있는 글을 '본 것'으로만 적는다(부르지 않음).
+- 처음 보는 감시는 지금 있는 글을 '본 것'으로만 적는다(부르지 않음). '처음 기준일'이 적힌 감시는 처음에도 그날부터 올라온 글을 새 글로 본다.
 - 감시 하나가 실패해도(망 오류·주소 바뀜) 다음 감시로 간다. 실패는 상태 파일에 '마지막 실패'로.
 - 글 본문·개인 이름·연락처는 저장하지 않는다(제목·날짜·주소만).
 사용: python3 collectors/stat_watch.py [--only id1,id2]
@@ -72,6 +72,9 @@ def run(only=None, get=None, cat=CAT, out=OUT, today=None, log=print):
         if not items:
             fail(w, st, "빈 목록", "목록 0건(주소·글 모양이 바뀌었는지 확인)")
             continue
+        since = w.get("처음 기준일")
+        if not st["본 키"] and since:   # 2027-01-01: 문화셈터가 12-19부터 막혀 '본 키'가 빈 채라, 풀리는 날 그사이 새 보고서를 놓칠 뻔함. 날짜를 모르는 글은 본 것으로 둔다
+            st["본 키"] = [x["키"] for x in items if x["날짜"] < since]
         seen = set(st["본 키"])
         first = not st["본 키"]
         fresh = [x for x in items if x["키"] not in seen]

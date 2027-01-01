@@ -86,6 +86,20 @@ class T(unittest.TestCase):
         self.assertIn("down", warn[2][0])
         self.assertTrue(health.UNREACHED.search(warn[2][0]))
 
+    def test_first_contact_finds_posts_since_last_collection(self):
+        """오래 막혀 있다가 처음 닿은 날: 마지막으로 다 받은 날부터 올라온 글은 새 글이다."""
+        w = dict(CAT["watch"][0], **{"처음 기준일": "2026-12-16"})
+        json.dump({"watch": [CAT["watch"][2], w]}, open(self.cat, "w", encoding="utf-8"), ensure_ascii=False)
+
+        def get(u):
+            if "x.test" not in u:
+                raise OSError("timed out")
+            return json.dumps([{"reportId": k, "title": k, "createDate": d} for k, d in (("R3", "2026-12-22 10:00"), ("R2", "2026-12-15"), ("R0", ""))])
+        go = lambda: S.run(get=get, cat=self.cat, out=self.out, today="2027-01-02", log=lambda *a: None)  # noqa: E731
+        r = go()
+        self.assertEqual((r["새 글"], r["부를 것"], r["요약"]["down"]), (1, {"mcst-reports.yml": {}}, "실패"))   # 앞 감시가 망 오류여도 끝까지
+        self.assertEqual(go()["새 글"], 0)
+
     def test_empty_list_is_failure_not_reset(self):
         self.run_(["R1"], [1], "2026-12-16")
         r = self.run_([], [1], "2026-12-17")
