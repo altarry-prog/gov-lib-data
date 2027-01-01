@@ -42,6 +42,8 @@ ROAD = re.compile(r"([가-힣A-Za-z0-9·.]+(?:대로|로|길))\s*(지하\s*)?(\d
 RETRY = 90     # 못 찾은 관을 다시 묻기까지(일)
 PAGES = 60     # 법정동 하나에서 넘겨 볼 쪽(한 쪽 100동)
 SCAN = 3000    # 한 실행에서 법정동을 넘겨 보는 물음의 한도(하루 호출 한도 1만 번 안에서, 나머지는 다음 실행)
+AUTH_TRIES = 3   # SGIS 인증을 다시 해 보는 번(한 번이 물음 세 번)
+UNREACHED = 4    # SGIS 에 안 닿은 실행이 이만큼 이어지면 다음 실행을 부르지 않는다(그 전에는 다른 실행기에서 다시)
 LIMITED = re.compile(r"^22\b|LIMITED_NUMBER|LIMITED NUMBER")
 DROP = re.compile(r"\(.*?\)|[\s·\-_.,]|도서관|시립|구립|군립|도립|공공|어린이|분관|본관")
 
@@ -268,12 +270,26 @@ def run(out=OUT, root=ROOT, standard=None, key=None, skey=None, ssecret=None, ge
 
     def ask_page(code, bj, page):
         return fetch(get, BLD + "?" + urllib.parse.urlencode({"serviceKey": key, "sigunguCd": code, "bjdongCd": bj, "numOfRows": 100, "pageNo": page, "_type": "json"}), secrets, wait=wait)
-    tok = ""
     try:
-        d = json.loads(fetch(get, SGIS + "auth/authentication.json?" + urllib.parse.urlencode({"consumer_key": skey, "consumer_secret": ssecret}), secrets, wait=wait))
-        tok = (d.get("result") or {}).get("accessToken", "")
-    except Exception as e:  # noqa: BLE001
-        fails.append(f"SGIS 인증: {e}")
+        with open(os.path.join(out, "meta.json"), encoding="utf-8") as f:
+            last_unreached = int(json.load(f).get("이어서 안 닿은 번") or 0)
+    except (OSError, ValueError):
+        last_unreached = 0
+    tok, unreached = "", 0
+    for i in range(AUTH_TRIES):   # 2027-01-01: 인증 한 번 시간 초과로 499곳을 남긴 채 이어 달리기가 끊겼다 → 2·4분 쉬었다 다시
+        try:
+            d = json.loads(fetch(get, SGIS + "auth/authentication.json?" + urllib.parse.urlencode({"consumer_key": skey, "consumer_secret": ssecret}), secrets, wait=wait))
+            tok = (d.get("result") or {}).get("accessToken", "")
+            if not tok:   # 답은 왔는데 열쇠가 없음(키 문제) → 다시 물어도 같다
+                fails.append(f"SGIS 인증 실패: {d.get('errCd')} {hide(str(d.get('errMsg')), secrets)[:80]}")
+            break
+        except Exception as e:  # noqa: BLE001
+            if i == AUTH_TRIES - 1:
+                fails.append(f"SGIS 인증: {e}")
+                unreached = last_unreached + 1
+                log("::warning::SGIS 에 이 실행기에서는 안 닿음(건축물대장 앞 판 그대로)")
+            else:
+                time.sleep(40 * wait * (i + 1))
     # 2026-12-12: 이미 붙인 것 중 통계 연면적의 30% 미만·300% 넘는 것(확인 표시 없는 것)은 한 번 다시 고른다
     redo = 0
     for t in targets:
@@ -412,7 +428,7 @@ def run(out=OUT, root=ROOT, standard=None, key=None, skey=None, ssecret=None, ge
     left = len([t for t in targets if t["연결id"] not in have])
     todo = len([t for t in targets if t["연결id"] not in have and t["주소"] and t["연결id"] not in tried])
     state = "주소 변환 확인 필요" if (not rows and probe) else ("성공" if not fails and not later and left == no_addr + no_bld + resting else "일부")
-    meta.update({"이번에 물은 관": asked, "아직 안 물은 관": todo, "못 찾아 쉬는 관": resting, "법정동 넘겨 본 쪽": pages[0], "이어서 할까": bool(todo and moved and not limited), "다시 고른 것": redo, "대상": len(targets), "붙임": len(rows), "주소 없음": no_addr, "건물 못 찾음": no_bld, "실패": fails[:30], "상태": state,
+    meta.update({"이번에 물은 관": asked, "아직 안 물은 관": todo, "못 찾아 쉬는 관": resting, "법정동 넘겨 본 쪽": pages[0], "이어서 할까": bool(todo and not limited and (moved or 0 < unreached < UNREACHED)), "이어서 안 닿은 번": unreached, "다시 고른 것": redo, "대상": len(targets), "붙임": len(rows), "주소 없음": no_addr, "건물 못 찾음": no_bld, "실패": fails[:30], "상태": state,
                  "주의": "도로명주소→지번으로 찾은 것이라 한 대지에 여러 동이면 '건물 고른 방법'을 본다. 복합건물·임차 도서관은 건물 전체 연면적일 수 있다."})
     if probe:
         meta["주소 변환 응답 칸"] = probe

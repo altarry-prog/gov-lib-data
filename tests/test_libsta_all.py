@@ -265,6 +265,21 @@ class TLongRegion(unittest.TestCase):
             # 이름이 정해진 뒤에는 짧은 이름으로 시군구를 다시 묻지 않음
             self.assertEqual(sum(1 for y, r, c in calls if r == "전남" and c), 1)
 
+    def test_year_without_any_file_is_not_in_basis(self):
+        """2027-01-01: 새해에 아직 한 곳도 못 받은 해가 '받은 해'로 적혔다."""
+        import tempfile, datetime as _d
+        ok = self._get([])
+
+        def get(name, params):
+            if params["year"] == 2026:
+                raise OSError("timed out")
+            return ok(name, params)
+        with tempfile.TemporaryDirectory() as d:
+            self._stale(d, self.L)
+            m = self.L.run([2024, 2026], root=d, get=get, today=_d.date(2027, 1, 1), log=lambda *a: None, kind="small")
+            self.assertEqual(m["기준일"], "2024년 실적")
+            self.assertGreater(m["남은 (연도,시군구)"], 0)
+
     def test_province_empty_is_left_not_closed(self):
         import tempfile, datetime as _d, os as _o, json as _j
         L, calls = self.L, []

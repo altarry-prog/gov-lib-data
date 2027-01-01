@@ -76,6 +76,9 @@ def redact(s, key):
     return str(s).replace(key, "***") if key else str(s)
 
 
+DEAD = 12   # 한 묶음도 못 끝낸 채 망 오류가 이만큼 이어지면 그 종류는 이번 실행에서 멈춘다
+
+
 def http_get(u, timeout=60):
     with urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "gov-lib-data g2b"}), timeout=timeout) as r:
         return r.read().decode("utf-8", "replace")
@@ -242,7 +245,10 @@ def run(since=(2016, 1), calls=None, minutes=50, get=http_get, out=OUT, today=No
     t0 = time.time()
     kused = {k: 0 for k in KINDS}   # 2026-12-03: 호출 한도는 API(종류)마다 따로 → 종류마다 calls 번까지
     kdone = {k: 0 for k in KINDS}
+    bad = {k: 0 for k in KINDS}     # 이어서 망 오류가 난 묶음 수
     span = state.setdefault("창", {})   # 종류마다 '입력범위값 초과'가 안 나는 기간(일)을 기억해 처음부터 그만큼 나눔
+
+    stopped = {}
 
     def work(k):
         """한 종류(API)의 묶음을 차례로. 2026-12-06: 네 종류는 호출 한도가 따로라 동시에 돌린다(--parallel).
@@ -273,9 +279,15 @@ def run(since=(2016, 1), calls=None, minutes=50, get=http_get, out=OUT, today=No
                         log(f"{k}: 호출 한도(429) — 이 종류는 오늘 멈춤(호출 {kused[k]})")
                         return
                     if text is None:
+                        bad[k] += 1
                         state["실패"][f"{k}|{term}|{ym}"] = {"날짜": today.isoformat(), "오류": err}
+                        if bad[k] >= DEAD and not kdone[k]:   # 2027-01-01: 원천에 한 번도 안 닿는데 두 시간 동안 438번 묻고 '성공'으로 끝났다
+                            stopped[k] = f"원천에 안 닿음(묶음 {bad[k]}개 이어서 망 오류)"
+                            log(f"{k}: {stopped[k]} — 이 종류는 이번 실행에서 멈춤")
+                            return
                         ok = False
                         break
+                    bad[k] = 0
                     its, total, msg = items_of(text)
                     if its is None and msg.startswith("07") and a[:8] < b[:8]:   # 입력범위값 초과 → 기간을 반으로 나눠 다시
                         half = split(a, b)
@@ -308,8 +320,6 @@ def run(since=(2016, 1), calls=None, minutes=50, get=http_get, out=OUT, today=No
                 state["실패"].pop(f"{k}|{term}|{ym}", None)
                 kdone[k] += 1
             time.sleep(wait)
-
-    stopped = {}
 
     def work_safe(k):
         if k in skip:
@@ -347,6 +357,9 @@ def run(since=(2016, 1), calls=None, minutes=50, get=http_get, out=OUT, today=No
             "상태": "성공" if not left and not state["실패"] else "일부", "이용조건": LICENSE}
     json.dump(meta, open(os.path.join(out, "meta.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     json.dump(state, open(sp, "w", encoding="utf-8"), ensure_ascii=False, indent=0, sort_keys=True)
+    dead = [k for k, v in stopped.items() if "안 닿음" in v]
+    if dead:   # 수집 건강 점검(health.py)이 이 글을 읽어 '성공인데 안 닿음'을 센다
+        log(f"::warning::나라장터 {'·'.join(dead)}: 이 실행기에서는 원천에 안 닿음(앞 판 그대로)")
     log(json.dumps({k: meta[k] for k in ("건수", "이번 호출", "남은 것", "실패", "상태", "종류별")}, ensure_ascii=False))
     return meta
 

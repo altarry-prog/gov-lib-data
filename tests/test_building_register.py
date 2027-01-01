@@ -106,6 +106,45 @@ class TAltSgg(unittest.TestCase):
             self.assertEqual(asked[:3], ["41190", "41192", "41194"])
 
 
+class TAuth(unittest.TestCase):
+    """2027-01-01: SGIS 인증이 시간 초과면 쉬었다 다시 묻고, 그래도 안 닿으면 세 번까지만 다음 실행을 부른다."""
+    def go(self, d, down):
+        n, notes = [0], []
+
+        def g(u, timeout=60):
+            if "authentication" in u:
+                n[0] += 1
+                if n[0] <= down:
+                    raise OSError("timed out")
+            return get(u)
+        m = B.run(out=d, key="K1", skey="S1", ssecret="S2", get=g, today=dt.date(2027, 1, 1), log=lambda *a: notes.append(" ".join(map(str, a))), wait=0, targets=T[:1])
+        return m, n[0], " ".join(notes)
+
+    def test_waits_and_asks_again(self):
+        with tempfile.TemporaryDirectory() as d:
+            m, n, notes = self.go(d, 4)
+            self.assertEqual((m["붙임"], n, m["이어서 안 닿은 번"]), (1, 5, 0))
+            self.assertNotIn("안 닿음", notes)
+
+    def test_unreached_calls_next_run_only_three_times(self):
+        with tempfile.TemporaryDirectory() as d:
+            seen = []
+            for _ in range(5):
+                m, n, notes = self.go(d, 99)
+                seen.append((m["이어서 안 닿은 번"], m["이어서 할까"]))
+                self.assertIn("::warning::SGIS 에 이 실행기에서는 안 닿음", notes)
+                self.assertEqual(n, 9)
+            self.assertEqual(seen, [(1, True), (2, True), (3, True), (4, False), (5, False)])
+            m, _, _ = self.go(d, 0)
+            self.assertEqual((m["붙임"], m["이어서 안 닿은 번"], m["이어서 할까"]), (1, 0, False))
+
+    def test_bad_key_is_not_unreached(self):
+        with tempfile.TemporaryDirectory() as d:
+            m = B.run(out=d, key="K1", skey="S1", ssecret="S2", get=lambda u, timeout=60: json.dumps({"errCd": -401, "errMsg": "키 S2"}), today=dt.date(2027, 1, 1), log=lambda *a: None, wait=0, targets=T[:1])
+            self.assertFalse(m["이어서 할까"])
+            self.assertIn("-401", m["실패"][0]); self.assertNotIn("S2", m["실패"][0])
+
+
 class TRgeo(unittest.TestCase):
     def test_null_jibun_uses_rgeocode(self):
         self.assertEqual(B.jibun_from_text("강원특별자치도 원주시 무실동 123-4"), ("123", "4", False))
