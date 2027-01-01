@@ -42,7 +42,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A data/d4l_region
-          grep -q '비공개로 옮김' data/d4l_region/meta.json || git reset -q -- data/d4l_region/loan_top.csv data/d4l_region/read_qt.csv
+          grep -q '비공개로 옮김' data/d4l_region/meta.json || git reset -q -- 'data/d4l_region/*.csv'   # 지난달 표까지 모두
           git diff --cached --quiet && { echo "바뀐 것 없음"; exit 0; }
           git commit -q -m "d4l-region: 시군구 연령대 인기대출·독서량"
           for i in 1 2 3 4; do git pull -q --rebase && git push -q && break; sleep $((i*15)); done
