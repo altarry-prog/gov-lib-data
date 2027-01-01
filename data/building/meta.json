@@ -5,46 +5,35 @@
  "수집일": "2027-01-01",
  "이용조건": "공공데이터포털 이용허락범위 제한 없음(출처: 국토교통부 건축HUB)",
  "뺀 칸": "주소·좌표·대지위치",
- "이번에 물은 관": 50,
- "아직 안 물은 관": 511,
+ "이번에 물은 관": 45,
+ "아직 안 물은 관": 499,
  "못 찾아 쉬는 관": 0,
- "법정동 넘겨 본 쪽": 244,
+ "법정동 넘겨 본 쪽": 252,
  "이어서 할까": true,
  "다시 고른 것": 0,
  "대상": 1328,
- "붙임": 792,
+ "붙임": 800,
  "주소 없음": 0,
- "건물 못 찾음": 30,
+ "건물 못 찾음": 33,
  "실패": [
-  "L2060141089: HTTP Error 503: Service Unavailable",
-  "L2060141009: Remote end closed connection without response",
-  "L2060141183: HTTP Error 503: Service Unavailable",
-  "L2060141053: HTTP Error 503: Service Unavailable",
+  "L2030141007: Remote end closed connection without response",
+  "L2060141234: HTTP Error 503: Service Unavailable",
+  "L2060141215: Remote end closed connection without response",
+  "L2060141253: HTTP Error 503: Service Unavailable",
   "시간 다 됨"
  ],
  "상태": "일부",
  "주의": "도로명주소→지번으로 찾은 것이라 한 대지에 여러 동이면 '건물 고른 방법'을 본다. 복합건물·임차 도서관은 건물 전체 연면적일 수 있다.",
  "주소 변환 응답 칸": "addr_type, adm_cd, adm_nm, bd_main_nm, bd_sub_nm, jibun_main_no, jibun_sub_no, leg_cd, leg_nm, ri_cd, ri_nm, road_cd, road_nm, road_nm_main_no, road_nm_sub_no, sgg_cd, sgg_nm, sido_cd, sido_nm, x, y",
- "역지오코딩 확인": "역지오코딩 칸: adm_dr_cd, emdong_cd, emdong_nm, full_addr, main_no, sgg_cd, sgg_nm, sido_cd, sido_nm",
+ "역지오코딩 확인": "역지오코딩 칸: adm_dr_cd, emdong_cd, emdong_nm, full_addr, main_no, sgg_cd, sgg_nm, sido_cd, sido_nm, sub_no",
  "못 바꾼 모양": {
-  "좌표로 지번 찾음": 45,
-  "건축물대장 빈 응답: 오류 JSON 아님: ": 18,
-  "건축물대장 빈 응답: 00 NORMAL SERVICE": 10,
-  "leg_cd 10자리, 본번 없음": 4,
-  "건축물대장 빈 응답: 지번 모름": 1,
-  "바뀐 시군구 코드로 찾음": 1,
-  "도로명으로 찾음": 8,
-  "결과 없음": 1
+  "좌표로 지번 찾음": 42,
+  "건축물대장 빈 응답: 오류 JSON 아님: ": 29,
+  "도로명으로 찾음": 5,
+  "leg_cd 10자리, 본번 없음": 3,
+  "건축물대장 빈 응답: 00 NORMAL SERVICE": 4
  },
  "못 바꾼 예(지역 코드만)": [
-  {
-   "sido_cd": "31",
-   "sgg_cd": "31053",
-   "adm_cd": "31053521",
-   "leg_cd": "4119012100",
-   "ri_cd": "4119012100",
-   "addr_type": "6"
-  },
   {
    "sido_cd": "31",
    "sgg_cd": "31051",
@@ -55,10 +44,18 @@
   },
   {
    "sido_cd": "31",
-   "sgg_cd": "31013",
-   "adm_cd": "31013670",
-   "leg_cd": "4111513200",
-   "ri_cd": "4111513200",
+   "sgg_cd": "31041",
+   "adm_cd": "31041610",
+   "leg_cd": "4117110200",
+   "ri_cd": "4117110200",
+   "addr_type": "6"
+  },
+  {
+   "sido_cd": "31",
+   "sgg_cd": "31192",
+   "adm_cd": "31192610",
+   "leg_cd": "4146310100",
+   "ri_cd": "4146310100",
    "addr_type": "6"
   }
  ]
