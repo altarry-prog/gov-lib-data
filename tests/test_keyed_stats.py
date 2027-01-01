@@ -208,10 +208,25 @@ class TKosisPicked(unittest.TestCase):
             self.assertEqual(S.find_region(lambda u, d=d, **k: json.dumps(d).encode(), "K", ["출생아수"], log=lambda *_: None, near=near), [])
             self.assertEqual(near, {"출생아수": want})
 
+    @mock.patch.object(S.time, "sleep")
+    def test_survey_named_table_is_used_only_when_no_other(self, _):
+        a = {"ORG_ID": "101", "TBL_ID": "INH_1B81A01", "TBL_NM": "출생아수(시도/시/군/구)", "STAT_NM": "인구동향조사"}
+        for d, want in (([a], ["INH_1B81A01"]), ([a, {**a, "TBL_ID": "E", "STAT_NM": "e-지방지표"}], ["E"])):
+            got = S.find_region(lambda u, d=d, **k: json.dumps(d).encode(), "K", ["출생아수"], log=lambda *_: None)
+            self.assertEqual([t["표ID"] for t in got], want)
+
     def test_table_name(self):
         self.assertTrue(S.is_region("유아 천명당 보육시설수", "유아 천명당 보육시설수(시도/시/군/구)", "e-지방지표"))
         self.assertTrue(S.is_region("출생아수", "출생아 수 (시도/시/군/구)", "e-지방지표"))
         self.assertFalse(S.is_region("출생아수", "출생아수", "인구동향조사"))
+        # 통계명에 원래 조사 이름이 적힌 표(2026-12-31 원천이 준 이름 그대로)
+        for name, title, stat in (("출생아수", "출생아수(시도/시/군/구)", "인구동향조사"), ("타지역 통근 취업자", "타지역 통근 취업자(시/군/구)", "지역별고용조사"), ("등록장애인수", "등록장애인수(시도/시/군/구)", "장애인현황"),
+                                  ("국민 기초생활보장 수급자수", "국민기초생활보장 수급자수(시도)", "국민기초생활보장수급자현황"), ("지방자치단체 공무원 현원", "지방자치단체공무원 현원(시도)", "지방자치단체공무원인사통계"),
+                                  ("사회적 관계망", "사회적 관계망(시도)", "사회조사"), ("다문화 혼인건수", "다문화 혼인건수(시도/시/군/구)", "인구동향조사")):
+            self.assertIn(name, S.REGION)
+            self.assertTrue(S.is_region(name, title, stat), title)
+        for title in ("사회적 관계망 (13세 이상 인구)", "출생아수, 합계출산율, 자연증가 등", "시군구 타지역 통근 취업자", "출생아수(월)"):
+            self.assertFalse(any(S.is_region(n, title, "인구동향조사") for n in S.REGION), title)
 
 
 class TKosis(unittest.TestCase):

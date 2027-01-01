@@ -33,6 +33,7 @@ import zlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import culture_api as ca  # noqa: E402  표준데이터 줄의 지역 읽기
 import indicators as I  # noqa: E402  인천 묶음 이름
+import kosis_culture as K  # noqa: E402  e-지방지표 표 이름 알아보기
 import unify as U  # noqa: E402  시군구 코드·이름 맞추기
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
@@ -267,8 +268,10 @@ def unfold(rows, table, conf, codes, gap=5):
 
 def wanted(root, conf):
     extra = (conf.get("KOSIS") or {}).get("표") or {}
+    hope = [w["지표"] for w in (conf.get("기다리는 칸") or {}).get("칸") or []]   # 통계명에 원래 조사 이름이 적힌 e-지방지표(INH_…)도 편다(2027-01-01)
     return {f"{t['기관코드']}_{t['표ID']}": t for t in read_csv(os.path.join(root, "data", "kosis", "tables.csv"))
-            if t["표ID"].startswith("DT_1YL") or t.get("통계명") == "e-지방지표" or t["표ID"] in extra}
+            if t["표ID"].startswith("DT_1YL") or t.get("통계명") == K.REGION_STAT or t["표ID"] in extra
+            or (t["기관코드"] == K.REGION_ORG and any(K.is_region(h, t.get("표이름"), t.get("통계명")) for h in hope))}
 
 
 def fingerprint(root, conf):
