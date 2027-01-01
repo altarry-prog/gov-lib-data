@@ -4,7 +4,7 @@
 set -euo pipefail
 REPO="${REPO:-altarry-prog/lib-collection}"
 D="${WORK:?작업 폴더 WORK 가 필요}"
-MINUTES="${MINUTES:-270}"
+MINUTES="${MINUTES:-310}"      # 경기 한 곳이 269분 걸렸다(2026-12-08). 넘으면 남은 도서관이 "시간 부족"으로 빠진다. 워크플로 timeout-minutes 보다 30분 넘게 짧게
 STEM="${MONTH:?}_${REGION:?}"
 [ -n "${GH_TOKEN:-}" ] || { echo "::error::DATA_REPOS_TOKEN 없음"; exit 1; }
 # 몇 시간 받은 뒤에야 쓰기 권한이 없는 것을 알지 않게, 릴리스부터 만들어 본다
