@@ -96,6 +96,14 @@ class TRegions(unittest.TestCase):
     def setUp(self):
         self.codes = U.Codes([{"시도": a, "시군구": b or a, "시군구코드": c} for a, b, c, _ in PLACES] + [{"시도": "경기도", "시군구": "여주시", "시군구코드": "41670"}, {"시도": "부산광역시", "시군구": "중구", "시군구코드": "26110"}])
 
+    def test_wanted_takes_waiting_tables_with_survey_name(self):
+        """통계명에 원래 조사 이름이 적힌 e-지방지표도, 기다리는 칸의 지표면 편다."""
+        with tempfile.TemporaryDirectory() as d:
+            put(os.path.join(d, "data", "kosis", "tables.csv"), [{"기관코드": o, "표ID": t, "표이름": n, "통계명": s} for o, t, n, s in (
+                ("101", "INH_1B81A01", "출생아수(시도/시/군/구)", "인구동향조사"), ("101", "INH_1SSCL030R", "문화예술 및 스포츠관람현황(시도)", "사회조사"),
+                ("619", "X", "출생아수(시/군/구)", "부천통계"), ("101", "DT_1YL1", "가", "나"))])
+            self.assertEqual(set(R.wanted(d, {"기다리는 칸": {"칸": [{"이름": "출생아 수", "지표": "출생아수"}]}})), {"101_INH_1B81A01", "101_DT_1YL1"})
+
     def test_codes_and_gu(self):
         g = R.regions(NAMES, self.codes)
         self.assertEqual(g["31050"], ("경기도", "부천시", "41190"))

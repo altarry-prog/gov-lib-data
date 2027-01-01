@@ -34,16 +34,19 @@ FIXED = [{"기관코드": "117", "기관": "보건복지부", "표ID": "DT_11761
 # 표 번호를 모르는 것은 e-지방지표(기관 101)의 지표 이름으로 찾아, 그 지표의 표만 더한다(지역마다 따로 낸 같은 이름의 표 수백 개가 섞이지 않게).
 # 이름은 KOSIS 의 e-지방지표 목록(https://kosis.kr/visual/eRegionIndex/index.do, 2026-12-25 봄)에 적힌 그대로다.
 REGION = ["등록장애인수", "독거노인가구비율", "출생아수", "유아 천명당 보육시설수", "유치원 원아수", "초등학교 학생수", "인구 천명당 사설학원수",
-          "거주지내 통근 취업자", "타지역 통근 취업자", "인구 천명당 외국인수", "다문화 혼인건수", "국민 기초생활보장 수급자수", "사회적 관계망", "재정자주도",
+          "타지역 통근 취업자", "인구 천명당 외국인수", "다문화 혼인건수", "국민 기초생활보장 수급자수", "사회적 관계망", "재정자주도",
           # 2026-12-31 수집-요청(H21): 지자체 공무원 수. e-지방지표에는 '정원'이 없고 '현원'(실제 일하는 사람 수)만 있다
           "지방자치단체 공무원 현원", "인구 천명당 지방자치단체 공무원 현원"]
+# '거주지내 통근 취업자'는 2027-01-01 뺌: 통계목록에 그 이름의 표가 없다(비슷한 것은 '타지역'뿐, data/kosis/meta.json 「원천이 대신 준 표」)
 REGION_ORG, REGION_STAT = "101", "e-지방지표"
+AREAS = re.compile(r"\((?:시도|시/군|시군구)[시도군구/]*\)\s*$")   # e-지방지표 표 이름의 꼬리: (시도) · (시도/시/군/구) · (시/군/구)
 NEAR = 8   # 못 찾은 지표마다 적어 둘 비슷한 표 이름 수
 
 
 def is_region(name, title, stat):
-    """e-지방지표의 그 지표 표인가. 표 이름은 '지표 이름(시도/시/군/구)' 꼴이라 괄호 앞을 띄어쓰기 없이 맞춰 본다."""
-    return stat == REGION_STAT and re.sub(r"\s", "", re.split(r"[(:]", title or "")[0]) == re.sub(r"\s", "", name)
+    """e-지방지표의 그 지표 표인가. 표 이름은 '지표 이름(시도/시/군/구)' 꼴이라 괄호 앞을 띄어쓰기 없이 맞춰 본다.
+    통계명 칸에 'e-지방지표' 대신 원래 조사 이름(인구동향조사 등)이 적힌 표도 있어, 이름 끝이 지역 꼬리면 받아들인다(2027-01-01: 일곱이 늘 '못 찾음'이던 까닭)."""
+    return (stat == REGION_STAT or bool(AREAS.search(title or ""))) and re.sub(r"\s", "", re.split(r"[(:]", title or "")[0]) == re.sub(r"\s", "", name)
 
 
 def find_region(get, key, names, log=print, near=None):
@@ -59,8 +62,9 @@ def find_region(get, key, names, log=print, near=None):
         if near is not None and not any(r.get("ORG_ID") == REGION_ORG and is_region(w, r.get("TBL_NM"), r.get("STAT_NM")) for r in d):
             same = sorted((r for r in d if r.get("ORG_ID") == REGION_ORG), key=lambda r: r.get("STAT_NM") != REGION_STAT)   # e-지방지표부터
             near[w] = [f"{r.get('TBL_ID', '')} {r.get('TBL_NM', '')} [{r.get('STAT_NM', '')}]" for r in same[:NEAR]] or [f"기관 {REGION_ORG} 표 없음(답 {len(d)}줄)"]
-        for r in d:
-            if r.get("ORG_ID") == REGION_ORG and r.get("TBL_ID") and is_region(w, r.get("TBL_NM"), r.get("STAT_NM")):
+        hit = [r for r in d if r.get("ORG_ID") == REGION_ORG and r.get("TBL_ID") and is_region(w, r.get("TBL_NM"), r.get("STAT_NM"))]
+        for r in hit:
+            if r.get("STAT_NM") == REGION_STAT or not any(x.get("STAT_NM") == REGION_STAT for x in hit):   # 통계명이 e-지방지표인 표가 있으면 그것만
                 out[r["TBL_ID"]] = {"기관코드": REGION_ORG, "기관": r.get("ORG_NM", ""), "표ID": r["TBL_ID"], "표이름": r["TBL_NM"],
                                     "통계명": r["STAT_NM"], "주제": r.get("MT_ATITLE", ""), "찾은 낱말": w}
         time.sleep(0.3)
