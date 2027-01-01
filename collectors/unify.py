@@ -530,12 +530,81 @@ def keep_out(repo, folder, meta, private, conf):
     return folder not in set(conf.get("용량으로 옮길 자료") or []) and bool(X.is_private(meta, folder if repo == "gov-lib-data" else "", conf))
 
 
+# 받은 목록(list.csv)의 주소·시군구 칸(2027-01-02, 아래 recount 가 씀). 누리집 주소·담당 부서 주소·출발 지점·상세 주소는 그 줄이 있는 곳이 아니다
+LIST_ADDR = re.compile(r"addr|adres|locplc|주소|소재지", re.I)
+LIST_SGG = re.compile(r"^(?:sigungu|signgu|sgg)(?:_?nm)?$|^시군구명?$", re.I)
+NOT_PLACE = re.compile(r"h(?:o?me?)?pg|home|popup|url|web|mail|mnagn|region|dtl|detail|start|end_|con_|addr(?:ess)?2$|누리집|홈페이지|메일|상세", re.I)
+TITLE_SIDO = re.compile(r"^(\S+?(?:특별자치시|특별시|광역시|특별자치도|도))(?:교육청)?(?:\s+\S+?[시군구])?(?:\s*_|\s)")
+RECOUNT_MIN = 0.5      # 곳을 읽은 줄이 이보다 적으면 칸을 잘못 고른 것으로 보고 쓰지 않는다
+
+
+def place_of(v, sido, codes, places):
+    """주소 한 칸에서 (시도, 시군구). 시도가 안 적혀 있으면 자료 이름의 시도(sido)로 읽고, 그 시도에 정말 있는 시군구일 때만 돌려준다."""
+    v = re.sub(r"^\s*[\(\[]?\d{5}[\)\]]?\s*", "", re.sub(r"\s+", " ", str(v or "")).strip())
+    if v.startswith("세종"):
+        return ("세종특별자치시",) * 2
+    t = v.split(" ")
+    if not re.match("[가-힣]", t[0]):
+        return None
+    tries = [(norm_sido(t[0]), t[1:])] if norm_sido(t[0]) in SIDO_FULL else []
+    if not tries:
+        near = places.glued(t[0], " ".join(t[1:]))   # '부산동구 증산동로 41'
+        if near:
+            return near[:2]
+        tries = [(sido, t)] if sido else []
+    for s, rest in tries:
+        if s == "세종특별자치시":
+            return s, s
+        sgg = norm_sgg(s, " ".join(rest[:2]) if len(rest) > 1 and rest[0].endswith("시") and rest[1].endswith("구") else (rest or [""])[0])
+        again = None if codes.code(s, sgg) else places(s, sgg)
+        s, sgg = again[:2] if again else (s, sgg)
+        code = codes.code(s, sgg)
+        if code and codes.sido[code] == MERGED.get(s, s):
+            return s, sgg
+    return None
+
+
+def no_place(rows, codes, places):
+    """시군구 집계에 코드를 붙일 수 있는 줄이 하나도 없는가."""
+    for r in rows:
+        sido = norm_sido(r.get("시도"))
+        if sido and (codes.code(sido, norm_sgg(sido, r.get("시군구"))) or places(sido, norm_sgg(sido, r.get("시군구")))):
+            return False
+    return True
+
+
+def recount(d, title, codes, places):
+    """수집기가 주소 칸 이름을 몰라 시군구가 통째로 빈 집계를 받은 목록에서 다시 센다(2027-01-02: 부산 도서관 정보 library_addr, 경남 박물관 roadaddress 등 서른다섯).
+    줄 수를 세는 뜻은 수집기의 집계와 같다. 못 읽은 줄은 세지 않는다. 돌려주는 것은 by_sigungu.csv 와 같은 꼴의 줄들과 (읽은 줄, 모든 줄)."""
+    p = X.table(d)
+    m = TITLE_SIDO.match(title or "")
+    sido = norm_sido(m[1]) if m else ""
+    sido = sido if sido in SIDO_FULL else ""
+    got, n = {}, 0
+    if not p or os.path.basename(p).startswith("latest"):
+        return [], (0, 0)
+    with X.opener(p) as f:
+        rd = csv.DictReader(f)
+        cols = [c for c in rd.fieldnames or [] if LIST_ADDR.search(c) and not NOT_PLACE.search(c)] + [c for c in rd.fieldnames or [] if LIST_SGG.search(c)]
+        if not cols:
+            return [], (0, 0)
+        for r in rd:
+            n += 1
+            at = next((x for x in (place_of(r.get(c), sido, codes, places) for c in cols) if x), None)
+            if at:
+                got[at] = got.get(at, 0) + 1
+    read = sum(got.values())
+    if not n or read < n * RECOUNT_MIN:
+        return [], (read, n)
+    return [{"시도": a, "시군구": b, "값": str(k)} for (a, b), k in sorted(got.items())], (read, n)
+
+
 NOT_REGION = ("(지역 이름 아님)", "(뺀 줄)")
 
 
-def gather(sources, codes, today, refresh=None, now=None, fill=None, root=ROOT, spots=None, whole=None, tally=None, places=None):
-    """spots(목록)를 주면 색인 줄마다 (줄, meta, 폴더 길, 열지 않을 비공개 자료인가)를 담는다(index_more 가 씀)."""
-    long, index, unmatched, work, coded, hidden = [], [], {}, [], {}, {}
+def gather(sources, codes, today, refresh=None, now=None, fill=None, root=ROOT, spots=None, whole=None, tally=None, places=None, recounted=None):
+    """recounted(사전)를 주면 목록에서 다시 센 자료의 {폴더: 시군구 코드 모음}을 담는다. spots(목록)를 주면 색인 줄마다 (줄, meta, 폴더 길, 열지 않을 비공개 자료인가)를 담는다(index_more 가 씀)."""
+    long, index, unmatched, work, coded, hidden, twice = [], [], {}, [], {}, {}, set()
     fill = load_fill() if fill is None else fill
     refresh = refresh if refresh is not None else {"규칙": [], "cron": {}}
     now = now or dt.datetime.now(dt.timezone.utc)
@@ -593,6 +662,17 @@ def gather(sources, codes, today, refresh=None, now=None, fill=None, root=ROOT, 
             secret = keep_out(repo, folder, m, private, conf)
             with open(bs, encoding="utf-8-sig") as f:
                 rows = list(csv.DictReader(f))
+            if places and not secret and folder.startswith("dg/") and no_place(rows, codes, places):   # 공공데이터포털 오픈API 목록만. 같은 API 를 두 이름으로 받은 것은 하나만 싣는다
+                again_rows, (read, total) = recount(d, title, codes, places)
+                key = (name.split("-")[0], tuple((r["시도"], r["시군구"], r["값"]) for r in again_rows))
+                if again_rows and key not in twice:
+                    twice.add(key)
+                    rows = again_rows
+                    if recounted is not None:
+                        recounted[folder] = {codes.code(r["시도"], r["시군구"]) for r in rows}
+                    if tally is not None:
+                        tally["주소 칸을 다시 읽어 센 자료"] = tally.get("주소 칸을 다시 읽어 센 자료", 0) + 1
+                        tally["그 자료에서 곳을 못 읽어 안 센 줄"] = tally.get("그 자료에서 곳을 못 읽어 안 센 줄", 0) + total - read
             if fl.get("구 줄 빼기"):
                 rows = drop_gu(rows)
             item_col = fl.get("항목 칸", "")   # 2026-12-25: 항목 이름이 다른 칸(지표·종목)에 있는 자료
@@ -703,8 +783,8 @@ def run(root=ROOT, others=(), today=None, log=print, now=None):
     codes = Codes(code_rows)
     sources = [("gov-lib-data", os.path.join(root, "data")), ("gov-lib-data", os.path.join(root, "data", "dg"))] + [(n, os.path.join(p, "data")) for n, p in others]
     refresh = load_refresh(os.path.join(root, "catalog", "refresh_rules.json"), os.path.join(root, ".github", "workflows"))
-    spots, folded = [], {}
-    long, index, unmatched = gather(sources, codes, today, refresh, now, load_fill(os.path.join(root, "catalog", "meta_fill.json")), root, spots, gu_sets(code_rows), folded, Places(code_rows))
+    spots, folded, recounted = [], {}, {}
+    long, index, unmatched = gather(sources, codes, today, refresh, now, load_fill(os.path.join(root, "catalog", "meta_fill.json")), root, spots, gu_sets(code_rows), folded, Places(code_rows), recounted)
     pop = population_long(root, codes)
     for r in index:   # 인구는 넓은 표라 따로 넣으므로 줄 수도 따로 센다
         if (r["저장소"], r["폴더"]) == ("gov-lib-data", "data/population"):
@@ -721,6 +801,9 @@ def run(root=ROOT, others=(), today=None, log=print, now=None):
         log(f"::warning::색인 넓히기 실패: {type(e).__name__} {e}")
         for r in index:
             r.update({c: r[c] if isinstance(r.get(c), (str, int)) else "" for c in M.CELLS})
+    for r in index:   # 목록에서 다시 센 자료는 by_sigungu.csv 가 비어 있어 시군구 수를 여기서 채운다
+        if r["저장소"] == "gov-lib-data" and r["폴더"] in recounted:
+            r["시군구 수"] = len(recounted[r["폴더"]])
     with open(os.path.join(root, "catalog", "all_index.json"), "w", encoding="utf-8") as f:
         json.dump({"갱신": today, "자료 수": len(index), "자료": index}, f, ensure_ascii=False, indent=1)
     cand = X.write_candidates(root, index)
