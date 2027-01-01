@@ -337,6 +337,37 @@ class TWorksName(unittest.TestCase):
             self.assertIn("알수없는칸", st["실패"]["works|도서관|2026-01"]["오류"])
             self.assertEqual(m["상태"], "일부")
 
+    def test_unreached_source_stops_and_warns(self):
+        """2027-01-01: 원천에 한 번도 안 닿는데 두 시간 동안 묻고 조용히 '성공'으로 끝났다."""
+        n, notes = {"bid": 0}, []
+
+        def get(u):
+            if "BidPublicInfoService02" in u:
+                n["bid"] += 1
+                raise OSError("timed out")
+            return resp([])
+        with tempfile.TemporaryDirectory() as d:
+            m = G.run(since=(2025, 11), get=get, out=d, today=dt.date(2026, 1, 20), log=lambda *a: notes.append(" ".join(map(str, a))), wait=0)
+            self.assertEqual(n["bid"], G.DEAD * 3)
+            self.assertIn("안 닿음", m["종류별"]["bid"]["멈춤"])
+            self.assertGreater(m["종류별"]["bid"]["남은 묶음"], 0)
+            self.assertEqual(m["종류별"]["result"]["남은 묶음"], 0)      # 다른 종류는 끝까지
+            self.assertTrue(any(x.startswith("::warning::") and "bid" in x and "안 닿음" in x for x in notes))
+
+    def test_scattered_errors_do_not_stop(self):
+        n = [0]
+
+        def get(u):
+            if "BidPublicInfoService02" in u:
+                n[0] += 1
+                if n[0] > 3:   # 첫 묶음은 받고 뒤는 모두 끊김 → 닿은 적이 있으니 끝까지 묻는다
+                    raise OSError("timed out")
+            return resp([])
+        with tempfile.TemporaryDirectory() as d:
+            m = G.run(since=(2025, 11), get=get, out=d, today=dt.date(2026, 1, 20), log=lambda *a: None, wait=0)
+            self.assertNotIn("멈춤", m["종류별"]["bid"])
+            self.assertGreater(n[0], G.DEAD * 3)
+
     def test_network_error_one_month_others_continue(self):
         def get(u):
             if "CnstwkPPSSrch" in u and "inqryBgnDate=20251201" in u:

@@ -81,7 +81,7 @@ class TEmpty(unittest.TestCase):
             m = B.run(out=d, key="K1", skey="S1", ssecret="S2", get=g2, today=dt.date(2026, 12, 7), log=lambda *a: None, wait=0, targets=T[:1])
             self.assertTrue(any("NOT_REGISTERED" in k for k in m["못 바꾼 모양"]))
             with open(os.path.join(d, "_tried.json"), encoding="utf-8") as f:
-                self.assertEqual(json.load(f), {})                                       # 키 오류로 90일 미루지 않는다
+                self.assertFalse(any(v.get("날짜") for v in json.load(f).values()))      # 키 오류로 90일 미루지 않는다(차례만 뒤로)
             self.assertFalse(m["이어서 할까"])
 
 
@@ -104,6 +104,77 @@ class TAltSgg(unittest.TestCase):
             self.assertEqual(m["붙임"], 1)
             self.assertEqual(m["못 바꾼 모양"]["바뀐 시군구 코드로 찾음"], 1)
             self.assertEqual(asked[:3], ["41190", "41192", "41194"])
+
+
+class TAuth(unittest.TestCase):
+    """2027-01-01: SGIS 인증이 시간 초과면 쉬었다 다시 묻고, 그래도 안 닿으면 세 번까지만 다음 실행을 부른다."""
+    def go(self, d, down):
+        n, notes = [0], []
+
+        def g(u, timeout=60):
+            if "authentication" in u:
+                n[0] += 1
+                if n[0] <= down:
+                    raise OSError("timed out")
+            return get(u)
+        m = B.run(out=d, key="K1", skey="S1", ssecret="S2", get=g, today=dt.date(2027, 1, 1), log=lambda *a: notes.append(" ".join(map(str, a))), wait=0, targets=T[:1])
+        return m, n[0], " ".join(notes)
+
+    def test_waits_and_asks_again(self):
+        with tempfile.TemporaryDirectory() as d:
+            m, n, notes = self.go(d, 4)
+            self.assertEqual((m["붙임"], n, m["이어서 안 닿은 번"]), (1, 5, 0))
+            self.assertNotIn("안 닿음", notes)
+
+    def test_unreached_calls_next_run_only_three_times(self):
+        with tempfile.TemporaryDirectory() as d:
+            seen = []
+            for _ in range(5):
+                m, n, notes = self.go(d, 99)
+                seen.append((m["이어서 안 닿은 번"], m["이어서 할까"]))
+                self.assertIn("::warning::SGIS 에 이 실행기에서는 안 닿음", notes)
+                self.assertEqual(n, 9)
+            self.assertEqual(seen, [(1, True), (2, True), (3, True), (4, False), (5, False)])
+            m, _, _ = self.go(d, 0)
+            self.assertEqual((m["붙임"], m["이어서 안 닿은 번"], m["이어서 할까"]), (1, 0, False))
+
+    def test_bad_key_is_not_unreached(self):
+        with tempfile.TemporaryDirectory() as d:
+            m = B.run(out=d, key="K1", skey="S1", ssecret="S2", get=lambda u, timeout=60: json.dumps({"errCd": -401, "errMsg": "키 S2"}), today=dt.date(2027, 1, 1), log=lambda *a: None, wait=0, targets=T[:1])
+            self.assertFalse(m["이어서 할까"])
+            self.assertIn("-401", m["실패"][0]); self.assertNotIn("S2", m["실패"][0])
+
+
+class TEmptyAnswer(unittest.TestCase):
+    """2027-01-01: 건축물대장이 빈 글을 주면 다시 묻고, 끝내 못 들은 관은 못 찾은 것으로 적지 않고 차례만 뒤로 보낸다."""
+    def go(self, d, empty, targets):
+        n, asked = [0], []
+
+        def g(u, timeout=60):
+            if "authentication" in u:
+                return json.dumps({"result": {"accessToken": "TOK9"}})
+            if "geocode" in u:
+                asked.append("둘" if "%EB%91%98" in u else "하나")
+                return json.dumps(GEO)
+            n[0] += 1
+            return "" if n[0] <= empty else json.dumps(BLD)
+        m = B.run(out=d, key="K1", skey="S1", ssecret="S2", get=g, today=dt.date(2027, 1, 1), log=lambda *a: None, wait=0, targets=targets)
+        with open(os.path.join(d, "_tried.json"), encoding="utf-8") as f:
+            return m, json.load(f), asked
+
+    def test_empty_answer_is_asked_again(self):
+        with tempfile.TemporaryDirectory() as d:
+            m, tried, _ = self.go(d, 2, T[:1])
+            self.assertEqual((m["붙임"], tried), (1, {}))
+
+    def test_error_goes_last_not_resting(self):
+        two = [{**T[0], "연결id": "A", "주소": "경기도 부천시 하나로 1"}, {**T[0], "연결id": "B", "주소": "경기도 부천시 둘로 2"}]
+        with tempfile.TemporaryDirectory() as d:
+            m, tried, _ = self.go(d, 99, two[:1])
+            self.assertEqual(tried, {"A": {"오류 날": "2027-01-01"}})
+            self.assertEqual((m["붙임"], m["아직 안 물은 관"], m["못 찾아 쉬는 관"]), (0, 1, 0))
+            m, tried, asked = self.go(d, 0, two)
+            self.assertEqual((asked, m["붙임"], tried), (["둘", "하나"], 2, {}))
 
 
 class TRgeo(unittest.TestCase):

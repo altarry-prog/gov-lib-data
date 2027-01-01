@@ -583,7 +583,9 @@ def run(years, out=None, root=ROOT, get=get_json, minutes=80, today=None, log=pr
             if s in v and s not in shown.get(y, {}):
                 shown.setdefault(y, {})[s] = v[s]
                 held.setdefault(y, []).append(s)
-    have_years = [y for y in years if y not in gone]
+    # 2027-01-01: 새해가 되자 아직 한 곳도 못 받은 2026년이 '2023·2024·2026년 실적'으로 적혔다 → 파일이 하나라도 있는 해만 적는다
+    got_years = {y for y in years for s, g in pl if os.path.exists(os.path.join(out, str(y), f"{s}-{g}.csv"))}
+    have_years = [y for y in years if y not in gone and y in got_years]
     basis = (f"{'·'.join(map(str, have_years))}년 실적" if have_years else "받은 해 없음") + "".join(
         [f"(빈 해 {'·'.join(map(str, gone))} — 원천 미제공)"] if gone else []) + "".join(
         f"({y} 빠진 도 {'·'.join(v)})" for y, v in sorted(lack.items()))
