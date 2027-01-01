@@ -235,6 +235,27 @@ class Panel(unittest.TestCase):
         self.assertIn("좌석=400", got["다름"])
         self.assertNotIn("연면적=2000", got["다름"])
 
+    def test_share_written_again_is_dropped_from_sums(self):
+        """한 관에 적힌 전체를 다른 관이 나눠 또 적은 값은 합에서만 빠지고 관마다의 값은 남는다."""
+        c = mini(["2025"])
+        next(i for i in c["항목"] if i["이름"] == "전자자료_이용")["칸"] = {"2025": ["전자"]}
+        d = self.root({"2025": [lib("가람골도서관", "1", **{"전자": 300}), lib("나래골도서관", "2", **{"전자": 100}), lib("다솜골도서관", "3", **{"전자": 100}), lib("홀로도서관", "5", "여주시", **{"전자": 100})]})
+        one = {"해": "2025", "시도": "경기", "시군구": "부천시", "지표id": "e_use_pc", "항목": "전자자료_이용", "전체": 300, "되풀이한 값": [100], "되풀이한 관 수": 2}
+        os.makedirs(os.path.join(d, "catalog"), exist_ok=True)
+        with open(os.path.join(d, "catalog", "indicators.json"), "w", encoding="utf-8") as f:
+            json.dump({"두 번 더해진 값": {"줄": [one]}}, f, ensure_ascii=False)
+        m = L.run(root=d, conf=c, private=os.path.join(d, "밖"), today="2027-01-01", log=QUIET)
+        b = next(r for r in L.read_csv(os.path.join(d, L.OUT, "by_sigungu_year.csv")) if r["시군구"] == "부천시")
+        self.assertEqual((b["전자자료_이용(회)"], b["1인당 전자자료 이용(회)"], b["도서관 수"]), ("300", "0.3", "3"))
+        self.assertIn("200", b["비고"])
+        nat = {r["항목"]: r["값"] for r in L.read_csv(os.path.join(d, L.OUT, "national_year.csv"))}
+        self.assertEqual(nat["전자자료_이용"], "400")                                 # 여주의 같은 값은 그대로
+        self.assertEqual(m["두 번 더해져 뺀 값"][0]["뺀 관"], 2)
+        with gzip.open(os.path.join(d, "밖", "library_panel.csv.gz"), "rt", encoding="utf-8-sig") as f:
+            p = {r["도서관명"]: r for r in csv.DictReader(f)}
+        self.assertEqual(p["나래골도서관"]["전자자료_이용(회)"], "100")
+        self.assertIn("합에서 뺌", p["나래골도서관"]["표시"])
+
     def test_population_kept(self):
         """KOSIS 표에서 지난 해 인구가 밀려나도 앞서 쓴 값을 이어 쓴다."""
         t = {y: [lib("가람골도서관", "1"), lib("나래골도서관", "2")] for y in ("2019", "2025")}

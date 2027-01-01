@@ -498,8 +498,30 @@ def head_of(it):
     return ("한 관 평균 " if it["집계"] == "평균" else "") + label(it)
 
 
+def drop_repeated(root, rows_by_year, log=print):
+    """한 관이 시군구 전체를, 나머지 관이 나눈 값을 또 적은 곳(catalog/indicators.json 「두 번 더해진 값」): 나눈 값을 적은 줄을 합에서 뺀다. 관마다의 값은 그대로 두고 표시만 한다."""
+    try:
+        with open(os.path.join(root, "catalog", "indicators.json"), encoding="utf-8") as f:
+            known = json.load(f)["두 번 더해진 값"]["줄"]
+    except (OSError, KeyError, ValueError):
+        return []
+    out = []
+    for one in known:
+        y, name = one["해"], one["항목"]
+        rows = [r for r in rows_by_year.get(y, []) if unit(r["시도"], r["시군구"])[0] == (one["시도"], one["시군구"]) and name in r["값"]]
+        hit = I.repeated(one, [r["값"][name] for r in rows])
+        if rows and not hit:
+            log(f"::warning::두 번 더해진 값 {one['시도']} {one['시군구']} {y} {name}: 원표 모양이 달라져 빼지 않음(catalog/indicators.json 확인)")
+        for i in hit:
+            rows[i].setdefault("합에서 뺌", set()).add(name)
+            rows[i]["메모"].append(f"다른 관에 적힌 시군구 전체를 나눠 또 적은 값({name}), 합에서 뺌")
+        if hit:
+            out.append({"실적연도": y, "시도": rows[0]["시도"], "시군구": one["시군구"], "항목": name, "뺀 값": sum(rows[i]["값"][name] for i in hit), "뺀 관": len(hit)})
+    return out
+
+
 def total(rows, it):
-    v = [r["값"][it["이름"]] for r in rows if it["이름"] in r["값"]]
+    v = [r["값"][it["이름"]] for r in rows if it["이름"] in r["값"] and it["이름"] not in r.get("합에서 뺌", ())]
     if not v:
         return None
     return sum(v) / len(v) if it["집계"] == "평균" else sum(v)
@@ -728,6 +750,7 @@ def run(root=ROOT, conf=None, private=None, today=None, log=print):
     number_ids(libs)
     filled = fill_places(libs)
     doubt = flag(libs, conf)
+    twice = drop_repeated(root, rows_by_year, log)
     last = max(rows_by_year)
     panel, moved = [], new_districts(root)
     for x in libs:
@@ -758,6 +781,9 @@ def run(root=ROOT, conf=None, private=None, today=None, log=print):
             row = aggregate(rs, conf, keys, pop.get(k), src, doubt, hide=len(rs) == 1)
             if len(rs) == 1:
                 row["비고"] = "도서관이 하나뿐이라 근거 숫자 표가 이미 내는 항목만 둠"
+            cut = [x for x in twice if (x["실적연도"], x["시도"], x["시군구"]) == (y, sd, name)]
+            if cut:
+                row["비고"] = " · ".join(filter(None, [row.get("비고"), *(f"{x['항목']}: 한 관에 적힌 전체를 다른 {x['뺀 관']}관이 나눠 또 적은 {show(x['뺀 값'])}을 뺌" for x in cut)]))
             sgg_rows.append(row)
         for sd, rs in sorted(sidos.items()):
             here = [n for k, n in pop.items() if k[0] == I.sido(sd)]
@@ -795,6 +821,7 @@ def run(root=ROOT, conf=None, private=None, today=None, log=print):
         if near:
             write_gz(os.path.join(private, "library_peers.csv.gz"), near, list(near[0]))
     meta = describe_run(root, conf, today, rows_by_year, libs, ways, filled, doubt, missing, waiting, lost, pops, sgg_rows, sido_rows, nat, desc, prof, near)
+    meta["두 번 더해져 뺀 값"] = twice
     with open(os.path.join(out, "meta.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, ensure_ascii=False, indent=1)
     log(f"도서관 해마다 표: {min(rows_by_year)}~{last} · {len(panel)}줄 · 도서관 {len(libs)} · 시군구 줄 {len(sgg_rows)} · 이음 {meta['같은 도서관 잇기']['코드 없는 해']}")
@@ -856,7 +883,7 @@ def describe_run(root, conf, today, rows_by_year, libs, ways, filled, doubt, mis
         "읽는 법": [
             "빈칸은 0이 아니라 값이 없는 것이다. 원표의 0 은 그대로 0 으로 두었는데, 앞선 해일수록 '모름'을 0 으로 적은 곳이 섞여 있다",
             "앞선 해의 도서관도 지금 시군구 경계로 묶었다(청원군은 청주시, 연기군은 세종, 군위군은 대구, 마산·진해는 창원). 인천은 옛 중구·동구와 옛 서구로 묶는다",
-            "값은 원표 그대로다. '의심 값이 든 항목'이 찬 줄은 그 항목의 합을 해끼리 견주지 않는다. national_year.csv 의 '의심 값을 뺀 값'은 그 관들을 빼고만 더한 것이라 참값보다 작다(메워 넣지 않음)",
+            "값은 원표 그대로다(다만 한 관에 적힌 시군구 전체를 다른 관이 나눠 또 적은 것은 합에서 뺐다. '두 번 더해져 뺀 값'과 줄의 비고). '의심 값이 든 항목'이 찬 줄은 그 항목의 합을 해끼리 견주지 않는다. national_year.csv 의 '의심 값을 뺀 값'은 그 관들을 빼고만 더한 것이라 참값보다 작다(메워 넣지 않음)",
             "결산은 실적연도의 결산, 예산은 그다음 해 예산이다(천원)",
             "2020~2021년은 코로나19로 휴관·이용 제한이 있었다. 이 두 해를 기준으로 증감률을 내지 않는다",
             "항목마다 끊긴 해가 다르다. 두 해를 견주기 전에 columns.csv 의 '해 비교'와 '주의'를 본다",
