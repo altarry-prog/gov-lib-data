@@ -95,6 +95,97 @@ class T(unittest.TestCase):
             m = R.run(out=d, key="KEYX", calls=400, get=dead, area_map=many, today=dt.date(2026, 12, 8), log=lambda *a: None, wait=0)
             self.assertEqual((n[0], m["상태"]), (R.CUT_STOP, "일부"))
 
+    def go(self, d, day, calls=100, g=None, **kw):
+        logs = []
+        m = R.run(out=d, key="KEYX", calls=calls, get=g or get, area_map=AREAS, today=day, log=logs.append, wait=0, **kw)
+        return m, "\n".join(logs)
+
+    def test_last_month_is_kept(self):
+        # 2027-01-02: 새 달을 받기 시작하며 앞 달 표(18만 줄)를 지우고, 비공개 묶음도 새 달 것으로 덮었다
+        with tempfile.TemporaryDirectory() as d:
+            self.go(d, dt.date(2026, 12, 8))
+            before = {n: R.read_rows(os.path.join(d, n)) for n in ("loan_top.csv", "read_qt.csv")}
+            m, _ = self.go(d, dt.date(2027, 1, 2), calls=3)
+            self.assertEqual(R.read_rows(os.path.join(d, "loan_top-2026-11.csv")), before["loan_top.csv"])
+            self.assertEqual(R.read_rows(os.path.join(d, "read_qt-2026-11.csv")), before["read_qt.csv"])
+            self.assertEqual({r["기준월"] for r in R.read_rows(os.path.join(d, "loan_top.csv"))}, {"2026-12"})
+            self.assertEqual(m["남아 있는 지난달"], ["2026-11"])
+            self.go(d, dt.date(2027, 2, 2), calls=3)                     # 그다음 달에도 앞선 것은 그대로, 12월이 더해진다
+            self.assertEqual(R.read_rows(os.path.join(d, "loan_top-2026-11.csv")), before["loan_top.csv"])
+            self.assertTrue(os.path.exists(os.path.join(d, "loan_top-2026-12.csv")))
+
+    def test_not_restored_stops(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.go(d, dt.date(2026, 12, 8))
+            os.remove(os.path.join(d, "loan_top.csv"))
+            was = open(os.path.join(d, "_state.json"), encoding="utf-8").read()
+            with self.assertRaises(SystemExit):
+                self.go(d, dt.date(2026, 12, 9))
+            self.assertFalse(os.path.exists(os.path.join(d, "loan_top.csv")))   # 몇 줄짜리 표로 앞선 묶음을 덮지 않게 아무것도 안 쓴다
+            self.assertEqual(open(os.path.join(d, "_state.json"), encoding="utf-8").read(), was)
+
+    def test_refill_lost_month_with_leftover_calls(self):
+        asked = []
+
+        def g(u, timeout=60):
+            q = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(u).query))
+            asked.append((q.get("startDt"), q.get("endDt")))
+            return get(u.replace("dtl_region=31060", "dtl_region=31050"))
+        day = dt.date(2027, 1, 2)
+        with tempfile.TemporaryDirectory() as d:
+            self.go(d, day, calls=15, g=g)
+            self.assertNotIn(("2026-11-01", "2026-11-30"), asked)         # 그달 것이 먼저
+            m, _ = self.go(d, day, calls=10, g=g)                         # 남은 5 로 12월을 마치고 5 는 11월
+            self.assertEqual((m["상태"], m["이번 호출"], asked.count(("2026-11-01", "2026-11-30"))), ("성공", 10, 5))
+            m, _ = self.go(d, day, g=g)
+            self.assertEqual(m["다시 받는 지난달(인기대출만)"], {"2026-11": "18/18"})
+            rows = R.read_rows(os.path.join(d, "loan_top-2026-11.csv"))
+            self.assertEqual((len(rows), {r["기준월"] for r in rows}), (18, {"2026-11"}))
+            n = len(asked)
+            self.go(d, day, g=g)
+            self.assertEqual(len(asked), n)                                # 다 받은 뒤에는 부르지 않는다
+
+    def test_refill_goes_on_after_errors_and_gives_up(self):
+        with tempfile.TemporaryDirectory() as d:
+            for _ in range(R.REFILL_TRIES + 2):
+                m, _ = self.go(d, dt.date(2027, 1, 2))                    # 31060·20대가 늘 끊김
+            self.assertEqual(m["다시 받는 지난달(인기대출만)"], {"2026-11": "17/18"})
+            self.assertEqual(m["이번 호출"], 1)                            # 지난달 것은 세 번 뒤 그만, 이번 달 것만 한 번
+
+    def test_blank_read_answers_stop_asking(self):
+        # 2027-01-02: 독서량 40번이 모두 빈 답 — 하루 한도만 썼다
+        n, many = [0], {("31", "경기"): [(str(31000 + i), f"시{i}") for i in range(R.READ_STOP + 5)]}
+
+        def g(u, timeout=60):
+            if "readQt" in u:
+                n[0] += 1
+                return ""
+            return get(u)
+        with tempfile.TemporaryDirectory() as d:
+            logs = []
+            m = R.run(out=d, key="KEYX", calls=1000, get=g, area_map=many, today=dt.date(2026, 12, 8), log=logs.append, wait=0)
+            self.assertEqual((n[0], m["받은 조합"], m["상태"]), (R.READ_STOP, len(R.AGES) * (R.READ_STOP + 5), "일부"))
+            self.assertIn("::warning::", "\n".join(logs))
+
+    def test_failed_go_last(self):
+        seen = []
+
+        def g(u, timeout=60):
+            q = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(u).query))
+            seen.append((q["dtl_region"], q.get("age")))
+            return get(u)
+        with tempfile.TemporaryDirectory() as d:
+            first = []
+
+            def bad(u, timeout=60):
+                if not first:
+                    first.append(1)
+                    return ""
+                return get(u)
+            self.go(d, dt.date(2026, 12, 8), calls=2, g=bad)               # 부천 독서량이 첫 번째로 실패
+            self.go(d, dt.date(2026, 12, 8), g=g)
+            self.assertEqual(seen[-1], ("31050", None))
+
     def test_no_key(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(R.run(out=d, key="", area_map=AREAS, log=lambda *a: None)["상태"], "키 없음")
