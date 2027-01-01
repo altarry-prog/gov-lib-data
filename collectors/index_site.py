@@ -9,6 +9,7 @@ catalog/all_index.json(unify 가 만드는 전체 색인)을 읽어
 import datetime as dt
 import json
 import os
+import re
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 COLS = ["저장소", "폴더", "자료", "분야", "원천", "수집일", "기준일", "이용조건", "상태", "건수", "시군구 자료", "갱신 주기", "다음 갱신",
@@ -24,6 +25,12 @@ def num(v):
         return None
 
 
+def next_month(o, r):
+    """기준월이 다음 달로 넘어가 처음부터 다시 받는 중인가(2027-01-02: 정보나루 시군구 인기대출이 달마다 2,617 → 360 조합으로 '크게 준 자료'가 됨). 줄을 잃은 것이 아니다."""
+    a, b = str(o.get("기준일") or ""), str(r.get("기준일") or "")
+    return bool(re.fullmatch(r"\d{4}-\d{2}", a) and re.fullmatch(r"\d{4}-\d{2}", b) and b > a and str(r.get("상태") or "").startswith("일부"))
+
+
 def diff(old_rows, new_rows):
     """(저장소, 폴더)로 견줘 바뀐 것을 돌려준다."""
     k = lambda r: f"{r.get('저장소', '')}/{r.get('폴더', '')}"
@@ -36,8 +43,9 @@ def diff(old_rows, new_rows):
             continue
         a, b = num(o.get("건수")), num(r.get("건수"))
         if a is not None and b is not None and a != b:
+            fresh = next_month(o, r)
             out["건수 바뀜"].append({"자료": r.get("자료", ""), "저장소": r.get("저장소", ""), "폴더": r.get("폴더", ""), "앞": a, "지금": b, "차이": b - a,
-                                 "크게 줆": bool(a and b < a * 0.8)})   # 20% 넘게 줄면 살펴볼 것
+                                 "크게 줆": bool(a and b < a * 0.8 and not fresh), **({"새 달을 받는 중": True} if fresh else {})})   # 20% 넘게 줄면 살펴볼 것
         if (o.get("상태") or "") != (r.get("상태") or ""):
             out["상태 바뀜"].append({"자료": r.get("자료", ""), "저장소": r.get("저장소", ""), "폴더": r.get("폴더", ""), "앞": o.get("상태", ""), "지금": r.get("상태", "")})
     for key, o in old.items():

@@ -383,6 +383,44 @@ class TPlaces(unittest.TestCase):
         self.assertEqual(self.gather_one("박물관_교육정보_합성데이터", body)[0], {})
         self.assertEqual(len(self.gather_one("박물관_교육정보", body)[0]), 1)
 
+    def gather_list(self, title, lists, body="시도,시군구,값\n,,9\n", base="data/dg", lic="제한 없음"):
+        """폴더마다 받은 목록이 있는 오픈API 자료. 돌려주는 것은 {(폴더, 시도, 시군구): (코드, 값)}, tally, 다시 센 폴더."""
+        with tempfile.TemporaryDirectory() as root:
+            for name, text in lists.items():
+                w(os.path.join(root, base, name, "meta.json"), json.dumps({"자료": title, "수집일": "2027-01-01", "상태": "성공", "이용조건": lic}))
+                w(os.path.join(root, base, name, "by_sigungu.csv"), body)
+                w(os.path.join(root, base, name, "list.csv"), text)
+            tally, again = {}, {}
+            long, _i, _u = U.gather([("gov-lib-data", os.path.join(root, base))], U.Codes(self.ROWS), "2027-01-02", fill={}, root=root, tally=tally, places=U.Places(self.ROWS), recounted=again)
+        return {(r["자료id"], r["시도"], r["시군구"]): (r["시군구코드"], r["값"]) for r in long}, tally, again
+
+    def test_recount_from_list(self):
+        # 2027-01-02: 수집기가 주소 칸 이름을 몰라 시군구가 통째로 빈 자료를 받은 목록에서 다시 센다
+        got, tally, again = self.gather_list("경기도_박물관 · getMuseum", {"1-1-a": "nm,hmpgAddr,roadaddress\n가,https://a,여주시 세종로 1\n나,https://b,경기도 여주시 강변로 2\n다,https://c,경기 광주시 중앙로 3\n라,https://d,\n"})
+        self.assertEqual(got, {("1-1-a", "경기도", "여주시"): ("41670", "2"), ("1-1-a", "경기도", "광주시"): (U.Codes(self.ROWS).code("경기도", "광주시"), "1")})
+        self.assertEqual((tally["주소 칸을 다시 읽어 센 자료"], tally["그 자료에서 곳을 못 읽어 안 센 줄"]), (1, 1))
+        self.assertEqual(len(again["dg/1-1-a"]), 2)
+
+    def test_recount_reads_sgg_column_and_short_names(self):
+        got, *_ = self.gather_list("전북특별자치도_문화시설", {"1-1-a": "nm,signgu\n가,전주\n나,전주시\n"})
+        self.assertEqual({k[1:]: v[1] for k, v in got.items()}, {("전북특별자치도", "전주시"): "2"})
+
+    def test_recount_leaves_others_alone(self):
+        L = "nm,addr\n가,여주시 세종로 1\n"
+        self.assertEqual(self.gather_list("경상남도_박물관", {"1-1-a": L})[0], {})                       # 그 시도에 없는 시군구
+        self.assertEqual(self.gather_list("어느 기관_박물관", {"1-1-a": L})[0], {})                       # 시도를 모름
+        self.assertEqual(self.gather_list("경기도_박물관", {"1-1-a": "nm,hmpgAddr,mnagn_addr\n가,여주시 1,여주시 2\n"})[0], {})   # 그 줄이 있는 곳이 아닌 칸
+        self.assertEqual(self.gather_list("경기도_박물관", {"1-1-a": "nm,addr\n가,여주시 1\n나,\n다,\n"})[0], {})               # 읽은 줄이 절반이 안 됨
+        self.assertEqual(self.gather_list("경기도_박물관", {"1-1-a": L}, lic="공공누리 제3유형(변경금지)")[0], {})
+        kept = self.gather_list("경기도_박물관", {"1-1-a": L}, body="시도,시군구,값\n경기도,여주시,7\n")      # 이미 읽힌 집계는 그대로
+        self.assertEqual((list(kept[0].values())[0][1], kept[2]), ("7", {}))
+        self.assertEqual(self.gather_list("경기도_박물관", {"x": L}, base="data")[2], {})                 # 오픈API 목록만
+
+    def test_recount_same_api_once(self):
+        L = "nm,addr\n가,여주시 세종로 1\n"
+        got = self.gather_list("경기도_박물관", {"15-1-a": L, "15-2-a": L, "16-1-a": L})[0]
+        self.assertEqual(sorted(k[0] for k in got), ["15-1-a", "16-1-a"])
+
     def gather_one(self, title, body):
         with tempfile.TemporaryDirectory() as root:
             w(os.path.join(root, "data/x/meta.json"), json.dumps({"자료": title, "수집일": "2026-12-01", "상태": "성공"}))

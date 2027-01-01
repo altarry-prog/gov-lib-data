@@ -45,6 +45,17 @@ class T(unittest.TestCase):
             open(os.path.join(r, "docs", "index_data.json"), "w").write("{깨짐")
             self.assertEqual(S.run(root=r, log=lambda *a: None)["자료 수"], 1)
 
+    def test_next_month_is_not_a_loss(self):
+        # 2027-01-02: 달마다 처음부터 다시 받는 자료(정보나루 시군구 인기대출)가 '크게 준 자료'로 잡히지 않게
+        row = lambda n, basis, st: [{"저장소": "g", "폴더": "x", "건수": n, "기준일": basis, "상태": st}]
+        one = lambda a, b: S.diff(a, b)["건수 바뀜"][0]
+        x = one(row(2617, "2026-11", "일부"), row(360, "2026-12", "일부"))
+        self.assertEqual((x["크게 줆"], x["새 달을 받는 중"]), (False, True))
+        for b in (row(360, "2026-11", "일부"), row(360, "2026-12", "성공"), row(360, "", "일부")):   # 같은 달, 다 받은 달, 달을 모름
+            y = one(row(2617, "2026-11", "일부"), b)
+            self.assertTrue(y["크게 줆"])
+            self.assertNotIn("새 달을 받는 중", y)
+
 
 if __name__ == "__main__":
     unittest.main()
