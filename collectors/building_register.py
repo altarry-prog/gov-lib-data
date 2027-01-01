@@ -71,6 +71,16 @@ def fetch(get, u, secrets, tries=3, wait=3):
     raise RuntimeError(hide(str(last), secrets)[:150])
 
 
+def full(get):
+    """건축물대장이 200 으로 빈 글을 줄 때가 있다(2027-01-01 한 실행 63관 중 36관) → 망 오류처럼 다시 묻는다."""
+    def g(u):
+        text = get(u)
+        if not text.strip():
+            raise OSError("빈 답")
+        return text
+    return g
+
+
 def first(d, names):
     for n in names:
         v = d.get(n)
@@ -263,13 +273,14 @@ def run(out=OUT, root=ROOT, standard=None, key=None, skey=None, ssecret=None, ge
     except (OSError, ValueError):
         tried = {}
     recent = (today - dt.timedelta(days=RETRY)).isoformat()
-    targets = sorted(targets, key=lambda t: tried.get(t["연결id"], {}).get("날짜", ""))   # 안 물어본 관이 먼저, 그다음 오래된 것부터
+    targets = sorted(targets, key=lambda t: [tried.get(t["연결id"], {}).get(k, "") for k in ("날짜", "오류 날")])
+    # ↑ 안 물어본 관이 먼저, 그다음 오류로 못 물은 관, 그다음 오래된 것부터. 2027-01-01: 오류 난 관이 실행마다 다시 맨 앞에 서서(7 → 18 → 29 → 36관) 뒤쪽에 닿지 못했다
     asked, resting, moved, pages, towns, limited = 0, 0, 0, [0], {}, False
     t0, fails, probe, no_addr, no_bld = time.time(), [], "", 0, 0
     shapes, samples, probe2, later = {}, [], "", 0
 
     def ask_page(code, bj, page):
-        return fetch(get, BLD + "?" + urllib.parse.urlencode({"serviceKey": key, "sigunguCd": code, "bjdongCd": bj, "numOfRows": 100, "pageNo": page, "_type": "json"}), secrets, wait=wait)
+        return fetch(full(get), BLD + "?" + urllib.parse.urlencode({"serviceKey": key, "sigunguCd": code, "bjdongCd": bj, "numOfRows": 100, "pageNo": page, "_type": "json"}), secrets, wait=wait)
     try:
         with open(os.path.join(out, "meta.json"), encoding="utf-8") as f:
             last_unreached = int(json.load(f).get("이어서 안 닿은 번") or 0)
@@ -325,6 +336,9 @@ def run(out=OUT, root=ROOT, standard=None, key=None, skey=None, ssecret=None, ge
             nonlocal moved
             moved += 1
             tried[t["연결id"]] = {"날짜": today.isoformat(), "까닭": why}
+
+        def later_on(t=t):   # 오류로 답을 못 들음: 못 찾은 것이 아니라 차례만 뒤로
+            tried[t["연결id"]] = {**tried.get(t["연결id"], {}), "오류 날": today.isoformat()}
         try:
             g = json.loads(fetch(get, SGIS + "addr/geocode.json?" + urllib.parse.urlencode({"accessToken": tok, "address": t["주소"]}), secrets + [tok], wait=wait))
             rds = (g.get("result") or {}).get("resultdata") or []
@@ -361,7 +375,7 @@ def run(out=OUT, root=ROOT, standard=None, key=None, skey=None, ssecret=None, ge
                 jb = (leg[:5], leg[5:10], "", "")   # 지번은 모르지만 법정동은 안다 → 도로명으로 찾는다
             sg, bj, bun, ji = jb
             def ask(code):
-                return fetch(get, BLD + "?" + urllib.parse.urlencode({"serviceKey": key, "sigunguCd": code, "bjdongCd": bj, "platGbCd": "0", "bun": bun,
+                return fetch(full(get), BLD + "?" + urllib.parse.urlencode({"serviceKey": key, "sigunguCd": code, "bjdongCd": bj, "platGbCd": "0", "bun": bun,
                                                                       "ji": ji, "numOfRows": 100, "pageNo": 1, "_type": "json"}), secrets, wait=wait)
             txt = ask(sg) if bun else ""
             if LIMITED.search(bld_head(txt) if txt else ""):
@@ -396,6 +410,7 @@ def run(out=OUT, root=ROOT, standard=None, key=None, skey=None, ssecret=None, ge
                     why = "건축물대장 빈 응답: " + hide(end, secrets)[:80]
                     shapes[why] = shapes.get(why, 0) + 1
                     no_bld += 1
+                    later_on()
                     continue
                 by_road = bool(items)
                 if by_road:
@@ -417,6 +432,7 @@ def run(out=OUT, root=ROOT, standard=None, key=None, skey=None, ssecret=None, ge
                                  "국가통계 연면적㎡": t.get("통계 연면적") or ""}
         except Exception as e:  # noqa: BLE001
             fails.append(f"{t['연결id']}: {hide(str(e), secrets + [tok])[:120]}")
+            later_on()
         time.sleep(0.2 if wait else 0)
     rows = sorted(have.values(), key=lambda r: (r["시도"], r["시군구"], r["이름"]))
     with open(path, "w", encoding="utf-8-sig", newline="") as f:
@@ -426,7 +442,7 @@ def run(out=OUT, root=ROOT, standard=None, key=None, skey=None, ssecret=None, ge
     with open(tp, "w", encoding="utf-8") as f:
         json.dump(dict(sorted((k, v) for k, v in tried.items() if k not in have)), f, ensure_ascii=False, indent=0)
     left = len([t for t in targets if t["연결id"] not in have])
-    todo = len([t for t in targets if t["연결id"] not in have and t["주소"] and t["연결id"] not in tried])
+    todo = len([t for t in targets if t["연결id"] not in have and t["주소"] and not tried.get(t["연결id"], {}).get("날짜")])
     state = "주소 변환 확인 필요" if (not rows and probe) else ("성공" if not fails and not later and left == no_addr + no_bld + resting else "일부")
     meta.update({"이번에 물은 관": asked, "아직 안 물은 관": todo, "못 찾아 쉬는 관": resting, "법정동 넘겨 본 쪽": pages[0], "이어서 할까": bool(todo and not limited and (moved or 0 < unreached < UNREACHED)), "이어서 안 닿은 번": unreached, "다시 고른 것": redo, "대상": len(targets), "붙임": len(rows), "주소 없음": no_addr, "건물 못 찾음": no_bld, "실패": fails[:30], "상태": state,
                  "주의": "도로명주소→지번으로 찾은 것이라 한 대지에 여러 동이면 '건물 고른 방법'을 본다. 복합건물·임차 도서관은 건물 전체 연면적일 수 있다."})
