@@ -5,19 +5,41 @@
  "수집일": "2027-01-01",
  "이용조건": "공공데이터포털 이용허락범위 제한 없음(출처: 국토교통부 건축HUB)",
  "뺀 칸": "주소·좌표·대지위치",
- "이번에 물은 관": 0,
- "아직 안 물은 관": 413,
+ "이번에 물은 관": 23,
+ "아직 안 물은 관": 392,
  "못 찾아 쉬는 관": 0,
- "법정동 넘겨 본 쪽": 0,
- "이어서 할까": false,
+ "법정동 넘겨 본 쪽": 306,
+ "이어서 할까": true,
+ "이어서 안 닿은 번": 0,
  "다시 고른 것": 0,
  "대상": 1328,
- "붙임": 844,
+ "붙임": 846,
  "주소 없음": 0,
- "건물 못 찾음": 0,
+ "건물 못 찾음": 19,
  "실패": [
-  "SGIS 인증: <urlopen error timed out>"
+  "L2060141215: <urlopen error timed out>",
+  "L2060141105: Remote end closed connection without response",
+  "시간 다 됨"
  ],
  "상태": "일부",
- "주의": "도로명주소→지번으로 찾은 것이라 한 대지에 여러 동이면 '건물 고른 방법'을 본다. 복합건물·임차 도서관은 건물 전체 연면적일 수 있다."
+ "주의": "도로명주소→지번으로 찾은 것이라 한 대지에 여러 동이면 '건물 고른 방법'을 본다. 복합건물·임차 도서관은 건물 전체 연면적일 수 있다.",
+ "주소 변환 응답 칸": "addr_type, adm_cd, adm_nm, bd_main_nm, bd_sub_nm, jibun_main_no, jibun_sub_no, leg_cd, leg_nm, ri_cd, ri_nm, road_cd, road_nm, road_nm_main_no, road_nm_sub_no, sgg_cd, sgg_nm, sido_cd, sido_nm, x, y",
+ "역지오코딩 확인": "역지오코딩 칸: adm_dr_cd, emdong_cd, emdong_nm, full_addr, main_no, sgg_cd, sgg_nm, sido_cd, sido_nm, sub_no",
+ "못 바꾼 모양": {
+  "좌표로 지번 찾음": 22,
+  "도로명으로 찾음": 1,
+  "건축물대장 빈 응답: 00 NORMAL SERVICE": 18,
+  "leg_cd 10자리, 본번 없음": 1,
+  "건축물대장 빈 응답: 지번 모름": 1
+ },
+ "못 바꾼 예(지역 코드만)": [
+  {
+   "sido_cd": "38",
+   "sgg_cd": "38100",
+   "adm_cd": "38100550",
+   "leg_cd": "4833011800",
+   "ri_cd": "4833011800",
+   "addr_type": "6"
+  }
+ ]
 }
