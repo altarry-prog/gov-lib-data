@@ -179,6 +179,7 @@ class TFieldRules(unittest.TestCase):
         self.assertEqual(U.field_of("인천광역시_인천데이터포털_공공시설개방정보 15175276"), ["문화시설·공간"])
         # 2026-12-30: '학교회계'의 '교회', '나라장터'의 '장터'를 종교·관광으로 잡지 않음
         self.assertEqual(U.field_of("학교알리미 학생수·방과후학교·학교회계(학교마다) schoolinfo"), ["평생학습·인문", "대상 인구·지역 기초"])
+        self.assertIn("대상 인구·지역 기초", U.field_of("시군구 프로필(KOSIS 지방지표·닮은 시군구) region_profile"))   # 2027-01-02
         self.assertEqual(U.field_of("나라장터 용역 과업지시서·제안요청서 원문 g2b_docs"), ["재정·정책"])
         self.assertEqual(U.field_of("어느시_교회 현황"), ["종교·국어"])
         self.assertEqual(U.field_of("어느군_오일장터 현황"), ["생활문화·축제·관광"])
