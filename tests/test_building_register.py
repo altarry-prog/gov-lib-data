@@ -80,6 +80,9 @@ class TEmpty(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             m = B.run(out=d, key="K1", skey="S1", ssecret="S2", get=g2, today=dt.date(2026, 12, 7), log=lambda *a: None, wait=0, targets=T[:1])
             self.assertTrue(any("NOT_REGISTERED" in k for k in m["못 바꾼 모양"]))
+            with open(os.path.join(d, "_tried.json"), encoding="utf-8") as f:
+                self.assertEqual(json.load(f), {})                                       # 키 오류로 90일 미루지 않는다
+            self.assertFalse(m["이어서 할까"])
 
 
 class TAltSgg(unittest.TestCase):
@@ -134,3 +137,103 @@ class TAreaPick(unittest.TestCase):
         self.assertIn("확인", how)
         b, how = B.pick(items, "OO도서관")   # 통계 없으면 예전 그대로
         self.assertEqual(how, "건물 이름")
+
+
+class TRoad(unittest.TestCase):
+    """2027-01-01: 지번이 빈 답을 주면 법정동의 표제부를 넘기며 도로명으로 찾고, 못 찾은 관은 미룬다."""
+    GEO = {"result": {"resultdata": [{"leg_cd": "1120011400", "jibun_main_no": "7", "jibun_sub_no": ""}]}}
+
+    def go(self, d, targets, day=1, total=101, broken=False, **more):
+        asked = []
+
+        def g(u, timeout=60):
+            if "authentication" in u:
+                return json.dumps({"result": {"accessToken": "TOK9"}})
+            if "geocode" in u:
+                return json.dumps(self.GEO)
+            asked.append(u)
+            if "bun=" in u:
+                return json.dumps({"response": {"header": {"resultCode": "00"}, "body": {"items": "", "totalCount": 0}}})
+            page = int(re.search(r"pageNo=(\d+)", u).group(1))
+            if broken and page == 2:
+                raise OSError("끊김")
+            far = [{"newPlatPlc": f"서울특별시 성동구 고산자로 {i}", "totArea": "50", "useAprDay": "19900101"} for i in range(1, 101)]
+            near = [{"newPlatPlc": "서울특별시 성동구 고산자로10길 9 (행당동)", "bldNm": "가람도서관", "totArea": "3000", "useAprDay": "19990503", "mainPurpsCdNm": "교육연구시설"}]
+            return json.dumps({"response": {"header": {"resultCode": "00"}, "body": {"totalCount": total, "items": {"item": {1: far, 2: near}.get(page, [])}}}})
+        m = B.run(out=d, key="K1", skey="S1", ssecret="S2", get=g, today=dt.date(2027, 1, day), log=lambda *a: None, wait=0, targets=targets, **more)
+        with open(os.path.join(d, "library_building.csv"), encoding="utf-8-sig") as f:
+            return m, {r["연결id"]: r for r in csv.DictReader(f)}, asked
+
+    def lib(self, i, addr):
+        return {"연결id": i, "시도": "서울", "시군구": "성동구", "이름": "가람도서관", "주소": addr}
+
+    def test_road_of(self):
+        self.assertEqual(B.road_of("서울특별시 성동구 고산자로10길 9 (행당동)"), ("고산자로10길", "9", "0"))
+        self.assertEqual(B.road_of("강원특별자치도 삼척시 진주로 48-41 (당저동)"), ("진주로", "48", "41"))
+        self.assertEqual(B.road_of("강원도 속초시 번영로 82 (금호동), 속초교육문화관"), ("번영로", "82", "0"))
+        self.assertIsNone(B.road_of("경기도 부천시 상동 534"))
+        self.assertIsNone(B.road_of(None))
+
+    def test_found_on_second_page_and_remembered(self):
+        with tempfile.TemporaryDirectory() as d:
+            m, rows, asked = self.go(d, [self.lib("L1", "서울 성동구 고산자로10길 9"), self.lib("L2", "서울 성동구 고산자로 7")])
+            self.assertEqual((rows["L1"]["사용승인연도"], rows["L1"]["건물 고른 방법"]), ("1999", "건물 이름(도로명으로 찾음)"))
+            self.assertEqual(rows["L2"]["사용승인연도"], "1990")
+            self.assertEqual(sum("bun=" not in u for u in asked), 2)          # 같은 법정동은 다시 넘기지 않는다
+            self.assertEqual((m["상태"], m["아직 안 물은 관"], m["이어서 할까"]), ("성공", 0, False))
+            for f in os.listdir(d):
+                with open(os.path.join(d, f), encoding="utf-8-sig") as h:
+                    self.assertNotIn("고산자로", h.read(), f)                     # 주소는 남기지 않는다
+
+    def test_missing_rests_and_untried_goes_first(self):
+        with tempfile.TemporaryDirectory() as d:
+            lost = self.lib("L1", "서울 성동구 없는길 3")
+            m, rows, _ = self.go(d, [lost])
+            self.assertEqual((rows, m["건물 못 찾음"]), ({}, 1))
+            m, rows, asked = self.go(d, [lost, self.lib("L2", "서울 성동구 고산자로 7")], day=2)
+            self.assertEqual((list(rows), m["못 찾아 쉬는 관"], m["이번에 물은 관"]), (["L2"], 1, 1))
+            self.assertEqual(json.load(open(os.path.join(d, "_tried.json"), encoding="utf-8")), {"L1": {"날짜": "2027-01-01", "까닭": "건축물대장에서 못 찾음"}})
+
+    def test_budget_and_network_error(self):
+        """물음 한도가 차거나 망 오류가 나도 끝까지 가고, 그 관을 못 찾은 것으로 적지 않는다."""
+        two = [self.lib("L1", "서울 성동구 고산자로10길 9"), self.lib("L2", "서울 성동구 고산자로 7")]
+        with tempfile.TemporaryDirectory() as d:
+            m, rows, _ = self.go(d, two, scan=1)
+            self.assertEqual((list(rows), m["상태"], m["아직 안 물은 관"], m["이어서 할까"]), (["L2"], "일부", 1, True))
+        with tempfile.TemporaryDirectory() as d:
+            m, rows, _ = self.go(d, two, broken=True)
+            self.assertEqual((list(rows), m["아직 안 물은 관"]), (["L2"], 1))
+            m, _, _ = self.go(d, two[:1], broken=True)                              # 나아간 것이 없으면 이어 부르지 않는다
+            self.assertFalse(m["이어서 할까"])
+
+    def test_daily_limit_stops(self):
+        def g(u, timeout=60):
+            if "authentication" in u:
+                return json.dumps({"result": {"accessToken": "TOK9"}})
+            if "geocode" in u:
+                return json.dumps(self.GEO)
+            return "<OpenAPI_ServiceResponse><cmmMsgHeader><returnReasonCode>22</returnReasonCode><returnAuthMsg>LIMITED_NUMBER_OF_SERVICE_REQUESTS_EXCEEDS_ERROR</returnAuthMsg></cmmMsgHeader></OpenAPI_ServiceResponse>"
+        with tempfile.TemporaryDirectory() as d:
+            m = B.run(out=d, key="K1", skey="S1", ssecret="S2", get=g, today=dt.date(2027, 1, 1), log=lambda *a: None, wait=0, targets=[self.lib("L1", "서울 성동구 고산자로 7"), self.lib("L2", "서울 성동구 고산자로 8")])
+            self.assertEqual((m["이번에 물은 관"], m["이어서 할까"], m["아직 안 물은 관"]), (1, False, 2))
+
+    def test_address_from_statistics(self):
+        import gzip
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "data", "facility_link")); t = os.path.join(d, "표"); os.makedirs(t)
+            with open(os.path.join(d, "data", "facility_link", "library_link.csv"), "w", encoding="utf-8-sig") as f:
+                f.write("연결id,시도,시군구,이름,표준데이터 이름\nL1,서울,성동구,가람도서관,\n")
+            with gzip.open(os.path.join(t, "2025_원자료_분석용.csv.gz"), "wt", encoding="utf-8-sig") as f:
+                f.write("시군구,도서관명,주소\n성동구,가람도서관,서울 성동구 고산자로 7\n")
+            self.assertEqual(B.load_targets(d, None, t)[0]["주소"], "서울 성동구 고산자로 7")
+            self.assertEqual(B.load_targets(d, None, "")[0]["주소"], "")
+
+    def test_workflow(self):
+        with open(os.path.join(os.path.dirname(__file__), "..", ".github", "workflows", "area-stats.yml"), encoding="utf-8") as f:
+            steps = re.split(r"\n      - ", f.read())
+        heavy = [s for s in steps if "if: ${{ github.event.inputs" in s or "id: lib" in s]
+        mine = [s for s in heavy if "id: building" in s]
+        self.assertEqual(len(mine), 1)
+        self.assertNotIn("!= 'building'", mine[0])
+        self.assertTrue(all("!= 'building'" in s for s in heavy if s not in mine))      # only=building 이면 그 단계만
+        self.assertIn("rm -rf /tmp/stat_b", mine[0])
