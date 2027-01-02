@@ -5315,6 +5315,7 @@ culture-files,data/15150074,8,나이·성별 / 읍면동,파일 | 강좌명(프�
 culture-files,data/15150085,13,ISBN / 저자·출판사 / 행사·공연,구분 | 관리번호 | 제목 | 국제표준도서번호 | 작가 | 발행처 | 발행년도 | 테마 | 국내외구분 | 관련영화제목 | 관련영화작품코드 | 감독 | 관련영화인
 culture-files,data/15150092,9,이용자 수 / 행사·공연 / 기준일 / 날짜 / 연도,화순군 지역축제명 | 개최년도 | 전체 방문자 수 | 일 평균 방문자 수 | 축제 시작일 | 축제 종료일 | 방문자 1인당 평균 지출액 | 프로그램 갯수 | 데이터기준일
 culture-files,data/15150094,7,행사·공연,영화작품관리번호 | 영화제목 | 감독명 | 제작년도 | 리스트선정횟수 | 선정된리스트명 | 이용자선택횟수
+culture-files,data/15150096,19,행사·공연,음반등록번호 | 영화인코드 | 배역 | 크레딧명 | 자료번호 | 제목 | 제작사 | 제작국가 | 언어 | 소장처 | 수록곡관리 | 참여자정보 | 음반등록정보 | 트랙번호이름 | 영화작품코드 | 음반제목 | 영화제목 | 영화감독명 | 영화제작년도
 culture-files,data/15150099,10,날짜 / 연도,시험문제 아이디 | 시험문제구분 | 년도 | 시험구분 | 시험회차 | 시험종목 | 시험종류구분 | 공개시작일 | 공개종료일 | 등록일
 culture-files,data/15150100,8,,시험일 | 검정지사 | 시험종목 | 시험장 | 고사장번호 | 배치유형 | 배치수 | 선택수
 culture-files,data/15150104,11,날짜,문제번호 | 출제년도 | 출제회차 | 시험종류구분 | 검정종목 | 과목구분 | 제목 | 템플릿 | 템플릿타입 | 등록일 | 최종의견등록일
@@ -7482,6 +7483,7 @@ gov-lib-data,dg/15098414-1-sj-00000560,5,주소,addr | crltsDsgnNo | dc | ercEra
 gov-lib-data,dg/15098446-1-sj-00000690,4,주소,addr | histCn | nm | se
 gov-lib-data,dg/15098452-1-sj-00000730,2,,induty | mtlty
 gov-lib-data,dg/15098473-1-sj-00000890,5,시설 이름 / 주소 / 기준일,aceptncNmpr | addr | crtrYmd | eduTrgt | fcltyNm
+gov-lib-data,dg/15099683-2-sportinginfo,8,주소 / 읍면동 / 기준일,CRTR_YMD | ETC_CN | INSTL_ADDR | INSTL_ENT | INSTL_YR | PVSN_INST_NM | SPRTS_GDS_NM | STTY_EMD_NM
 gov-lib-data,dg/15107189-2-getLocalFestivaSafeAccidentRegion,7,,expcas_death | expcas_injury | expcas_tot | occu_cnt | regi | seq | wrttimeid
 gov-lib-data,dg/15107192-2-getYearlyLocalFestivaSafeAccident,6,,expcas_death | expcas_injury | expcas_tot | occu_cnt | seq | wrttimeid
 gov-lib-data,dg/15107304-2-getOprtimeInfo,6,연도,genCap | genHr | hogi | pltNm | site | year
