@@ -309,6 +309,46 @@
    "src": "https://www.data.go.kr/data/15114136/standard.do",
    "행정동": true,
    "추가": "2026-12-26 읍면동 협력 기관(data/dong_partners). 좌표 대신 행정기관코드만 남김"
+  },
+  {
+   "pk": "15012891",
+   "slug": "auto-15012891",
+   "name": "전국어린이보호구역표준데이터",
+   "tn": "",
+   "kind": "facility",
+   "repo": "altarry-prog/culture-standard",
+   "src": "https://www.data.go.kr/data/15012891/standard.do",
+   "추가": "2027-01-02 자동(총조사)"
+  },
+  {
+   "pk": "15096286",
+   "slug": "auto-15096286",
+   "name": "전국도서관도서표준데이터",
+   "tn": "",
+   "kind": "facility",
+   "repo": "altarry-prog/culture-standard",
+   "src": "https://www.data.go.kr/data/15096286/standard.do",
+   "추가": "2027-01-02 자동(총조사)"
+  },
+  {
+   "pk": "15124675",
+   "slug": "auto-15124675",
+   "name": "전국출판업소표준데이터",
+   "tn": "",
+   "kind": "facility",
+   "repo": "altarry-prog/culture-standard",
+   "src": "https://www.data.go.kr/data/15124675/standard.do",
+   "추가": "2027-01-02 자동(총조사)"
+  },
+  {
+   "pk": "15107748",
+   "slug": "auto-15107748",
+   "name": "전국공연장표준데이터",
+   "tn": "",
+   "kind": "facility",
+   "repo": "altarry-prog/culture-standard",
+   "src": "https://www.data.go.kr/data/15107748/standard.do",
+   "추가": "2027-01-02 자동(총조사)"
   }
  ]
 }
