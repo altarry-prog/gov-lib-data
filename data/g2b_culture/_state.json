@@ -9730,10 +9730,6 @@
 "날짜": "2027-01-01",
 "오류": "Remote end closed connection without response"
 },
-"bid|관광|2027-01": {
-"날짜": "2027-01-01",
-"오류": "Remote end closed connection without response"
-},
 "bid|국가유산|2026-11": {
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
@@ -9758,10 +9754,6 @@
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
 },
-"bid|문화도시|2026-12": {
-"날짜": "2027-01-01",
-"오류": "Remote end closed connection without response"
-},
 "bid|문화시설|2026-11": {
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
@@ -9770,17 +9762,9 @@
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
 },
-"bid|문화예술|2026-12": {
-"날짜": "2027-01-01",
-"오류": "Remote end closed connection without response"
-},
 "bid|문화예술회관|2026-11": {
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
-},
-"bid|문화예술회관|2027-01": {
-"날짜": "2027-01-01",
-"오류": "Remote end closed connection without response"
 },
 "bid|문화원|2026-11": {
 "날짜": "2026-12-31",
@@ -9794,10 +9778,6 @@
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
 },
-"bid|문화재단|2026-12": {
-"날짜": "2027-01-01",
-"오류": "Remote end closed connection without response"
-},
 "bid|미술관|2026-11": {
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
@@ -9806,9 +9786,17 @@
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
 },
+"bid|박물관|2027-01": {
+"날짜": "2027-01-01",
+"오류": "Remote end closed connection without response"
+},
 "bid|생활문화|2026-11": {
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
+},
+"bid|생활문화|2026-12": {
+"날짜": "2027-01-01",
+"오류": "Remote end closed connection without response"
 },
 "bid|지역문화|2026-11": {
 "날짜": "2026-12-31",
@@ -9817,10 +9805,6 @@
 "bid|체육시설|2026-11": {
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
-},
-"bid|체육시설|2026-12": {
-"날짜": "2027-01-01",
-"오류": "Remote end closed connection without response"
 },
 "contract|공연장|2026-11": {
 "날짜": "2026-12-31",
@@ -9834,6 +9818,10 @@
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
 },
+"contract|국가유산|2027-01": {
+"날짜": "2027-01-01",
+"오류": "Remote end closed connection without response"
+},
 "contract|기록관|2026-11": {
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
@@ -9842,21 +9830,37 @@
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
 },
+"contract|도서관|2026-12": {
+"날짜": "2027-01-01",
+"오류": "Remote end closed connection without response"
+},
+"contract|도서관|2027-01": {
+"날짜": "2027-01-01",
+"오류": "Remote end closed connection without response"
+},
 "contract|독서|2026-11": {
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
+},
+"contract|독서|2026-12": {
+"날짜": "2027-01-01",
+"오류": "Remote end closed connection without response"
 },
 "contract|문화도시|2026-11": {
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
 },
-"contract|문화도시|2027-01": {
-"날짜": "2027-01-01",
-"오류": "Remote end closed connection without response"
-},
 "contract|문화시설|2026-11": {
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
+},
+"contract|문화시설|2026-12": {
+"날짜": "2027-01-01",
+"오류": "Remote end closed connection without response"
+},
+"contract|문화시설|2027-01": {
+"날짜": "2027-01-01",
+"오류": "Remote end closed connection without response"
 },
 "contract|문화예술|2026-11": {
 "날짜": "2026-12-31",
@@ -9870,6 +9874,10 @@
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
 },
+"contract|문화예술회관|2026-12": {
+"날짜": "2027-01-01",
+"오류": "Remote end closed connection without response"
+},
 "contract|문화예술회관|2027-01": {
 "날짜": "2027-01-01",
 "오류": "Remote end closed connection without response"
@@ -9882,13 +9890,17 @@
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
 },
-"contract|문화재|2027-01": {
+"contract|문화재|2026-12": {
 "날짜": "2027-01-01",
 "오류": "Remote end closed connection without response"
 },
 "contract|문화재단|2026-11": {
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
+},
+"contract|문화재단|2026-12": {
+"날짜": "2027-01-01",
+"오류": "Remote end closed connection without response"
 },
 "contract|미술관|2026-11": {
 "날짜": "2026-12-31",
@@ -9902,7 +9914,7 @@
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
 },
-"contract|생활문화|2027-01": {
+"contract|생활문화|2026-12": {
 "날짜": "2027-01-01",
 "오류": "Remote end closed connection without response"
 },
@@ -9910,25 +9922,17 @@
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
 },
+"contract|지역문화|2027-01": {
+"날짜": "2027-01-01",
+"오류": "Remote end closed connection without response"
+},
 "contract|체육시설|2026-11": {
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
 },
-"contract|체육시설|2026-12": {
-"날짜": "2027-01-01",
-"오류": "Remote end closed connection without response"
-},
-"contract|체육시설|2027-01": {
-"날짜": "2027-01-01",
-"오류": "Remote end closed connection without response"
-},
 "prespec|공연장|2026-11": {
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
-},
-"prespec|공연장|2026-12": {
-"날짜": "2027-01-01",
-"오류": "Remote end closed connection without response"
 },
 "prespec|관광|2026-11": {
 "날짜": "2026-12-31",
@@ -9945,6 +9949,10 @@
 "prespec|도서관|2026-11": {
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
+},
+"prespec|도서관|2026-12": {
+"날짜": "2027-01-01",
+"오류": "Remote end closed connection without response"
 },
 "prespec|독서|2026-11": {
 "날짜": "2026-12-31",
@@ -9990,6 +9998,10 @@
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
 },
+"prespec|생활문화|2027-01": {
+"날짜": "2027-01-01",
+"오류": "Remote end closed connection without response"
+},
 "prespec|지역문화|2026-11": {
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
@@ -10001,6 +10013,10 @@
 "result|공연장|2026-11": {
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
+},
+"result|공연장|2027-01": {
+"날짜": "2027-01-01",
+"오류": "Remote end closed connection without response"
 },
 "result|관광|2026-11": {
 "날짜": "2026-12-31",
@@ -10014,17 +10030,13 @@
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
 },
-"result|기록관|2026-12": {
+"result|기록관|2027-01": {
 "날짜": "2027-01-01",
 "오류": "Remote end closed connection without response"
 },
 "result|도서관|2026-11": {
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
-},
-"result|도서관|2026-12": {
-"날짜": "2027-01-01",
-"오류": "Remote end closed connection without response"
 },
 "result|독서|2026-11": {
 "날짜": "2026-12-31",
@@ -10046,17 +10058,21 @@
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
 },
+"result|문화예술|2027-01": {
+"날짜": "2027-01-01",
+"오류": "Remote end closed connection without response"
+},
 "result|문화예술회관|2026-11": {
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
 },
+"result|문화예술회관|2027-01": {
+"날짜": "2027-01-01",
+"오류": "Remote end closed connection without response"
+},
 "result|문화원|2026-11": {
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
-},
-"result|문화원|2026-12": {
-"날짜": "2027-01-01",
-"오류": "Remote end closed connection without response"
 },
 "result|문화재|2026-11": {
 "날짜": "2026-12-31",
@@ -10074,13 +10090,21 @@
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
 },
-"result|미술관|2026-12": {
+"result|미술관|2027-01": {
 "날짜": "2027-01-01",
 "오류": "Remote end closed connection without response"
 },
 "result|박물관|2026-11": {
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
+},
+"result|박물관|2026-12": {
+"날짜": "2027-01-01",
+"오류": "Remote end closed connection without response"
+},
+"result|박물관|2027-01": {
+"날짜": "2027-01-01",
+"오류": "Remote end closed connection without response"
 },
 "result|생활문화|2026-11": {
 "날짜": "2026-12-31",
@@ -10090,13 +10114,13 @@
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
 },
-"result|지역문화|2027-01": {
-"날짜": "2027-01-01",
-"오류": "Remote end closed connection without response"
-},
 "result|체육시설|2026-11": {
 "날짜": "2026-12-31",
 "오류": "<urlopen error timed out>"
+},
+"result|체육시설|2027-01": {
+"날짜": "2027-01-01",
+"오류": "Remote end closed connection without response"
 },
 "works|도서관|2026-11": {
 "날짜": "2026-12-31",
