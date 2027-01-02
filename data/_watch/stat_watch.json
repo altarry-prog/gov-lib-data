@@ -2,10 +2,10 @@
  "mcst-report": {
   "본 키": [],
   "마지막 실패": {
-   "날짜": "2027-01-01",
+   "날짜": "2027-01-02",
    "오류": "Remote end closed connection without response"
   },
-  "이어진 실패": 1
+  "이어진 실패": 2
  },
  "slibrary-data": {
   "본 키": [
@@ -20,7 +20,7 @@
    "https://www.mcst.go.kr/slibrary/helper/data/1258?type=&title=",
    "https://www.mcst.go.kr/slibrary/helper/data/1257?type=&title="
   ],
-  "마지막 확인": "2027-01-01"
+  "마지막 확인": "2027-01-02"
  },
  "slibrary-notice": {
   "본 키": [
@@ -35,7 +35,7 @@
    "https://www.mcst.go.kr/slibrary/helper/notice/5781?title=&notiType=",
    "https://www.mcst.go.kr/slibrary/helper/notice/5779?title=&notiType="
   ],
-  "마지막 확인": "2027-01-01"
+  "마지막 확인": "2027-01-02"
  },
  "libsta": {
   "본 키": [
@@ -49,6 +49,6 @@
    "https://www.mcst.go.kr/libsta/board/statapi",
    "https://www.mcst.go.kr/libsta/board/map"
   ],
-  "마지막 확인": "2027-01-01"
+  "마지막 확인": "2027-01-02"
  }
 }
