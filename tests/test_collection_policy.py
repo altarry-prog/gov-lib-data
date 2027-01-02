@@ -67,6 +67,38 @@ class T(unittest.TestCase):
         self.assertEqual(found, [])
         self.assertTrue(any("시간 예산" in x for x in logs))          # 다 못 훑어도 멈추지 않고 돌려준다
 
+    def test_waste_ordinance_not_collected(self):
+        # 2027-01-02: '폐기'가 폐기물 조례를 잡아 장서 조문 표의 92%가 쓰레기 조례였다
+        names = ["가시 폐기물 관리 조례", "가시 음식물류 폐기물 수집 조례", "가시 노후 농기계 조기 폐기 지원 조례", "가시 도서 폐기·제적 규정", "가시 박물관자료 수집 및 관리 조례"]
+        tr = {C.O.BRANCH: [("가도", "tree", "r")], "r": [("가시", "tree", "b")], "b": [("훈령", "tree", "k")],
+              "k": [(n, "tree", "L") for n in names], "L": [("본문.md", "blob", "x")]}
+        rows, old = [], C.O.tree
+        C.O.tree = lambda sha, get: tr[sha]
+        try:
+            found, _ = C.from_mirror(rows, set(), get=lambda u, accept=None: MD, log=lambda *a: None)
+        finally:
+            C.O.tree = old
+        self.assertEqual([f[3] for f in found], names[3:])
+        self.assertEqual({r["자치법규명"] for r in rows}, set(names[3:]))
+
+    def test_docs_keep_before_and_budget(self):
+        conf = {"문서": [{"기관": "a", "제목": t, "종류": "k", "url": "https://x/" + t} for t in ("원문", "화면", "새것", "늦은것")]}
+        b = {"크기": "9", "sha256": "ab", "글자수": "7"}
+        before = {"https://x/원문": {"형식": "pdf", **b}, "https://x/화면": {"형식": "html", **b}}
+        called, t = [], [0]
+        def get(u):
+            called.append(u)
+            if u.endswith("화면"):
+                raise OSError("timed out")
+            t[0] += 10000                                            # 이 하나를 받는 데 시간 예산을 다 씀
+            return b"%PDF-1.4 x", "application/pdf"
+        with tempfile.TemporaryDirectory() as d:
+            idx = C.docs(conf, d, get=get, log=lambda *a: None, before=before, clock=lambda: t[0])
+        self.assertEqual(called, ["https://x/화면", "https://x/새것"])     # 앞서 받은 원문은 다시 안 받고, 예산이 다 되면 더 안 부름
+        self.assertEqual([x["상태"][:2] for x in idx], ["받음", "받음", "받음", "실패"])
+        self.assertEqual((idx[0]["sha256"], idx[1]["sha256"], idx[1]["번호"]), ("ab", "ab", 2))
+        self.assertIn("시간 예산", idx[3]["상태"])
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -22,6 +22,15 @@ class T(unittest.TestCase):
             self.assertNotIn("02-000-0000", body)
             self.assertTrue(m["원천"] and m["수집일"] and m["이용조건"])
 
+    def test_contact_in_text_removed(self):
+        raw = xlsx([["상품명", "상품설명", "상품링크"], ["가", "문의처: 나팀(someone" + "@example.kr, 02-000-1525)", "https://x.kr/d?id=3604-02-000-1111"]])
+        with tempfile.TemporaryDirectory() as d:
+            B.run(root=d, get=lambda u: raw, today="2027-01-02", log=lambda *a: None)
+            body = open(os.path.join(d, "catalog/bigdata_culture.csv"), encoding="utf-8-sig").read()
+        self.assertNotIn("example.kr", body)
+        self.assertNotIn("1525", body)
+        self.assertIn("https://x.kr/d?id=3604-02-000-1111", body)
+
 
 if __name__ == "__main__":
     unittest.main()

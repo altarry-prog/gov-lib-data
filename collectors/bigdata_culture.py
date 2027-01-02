@@ -2,12 +2,13 @@
 
 목록 엑셀(allListDown.do, 키·로그인 없음)을 받아 catalog/bigdata_culture.csv 와 .meta.json 으로 둔다.
 상품 파일 내려받기는 로그인이 있어야 해서(2026-11-30 확인) 여기서는 목록만 모은다.
-전화·이메일·담당자 칸은 저장하지 않는다.
+전화·이메일·담당자 칸은 저장하지 않고, 상품 설명 글 속 전화·이메일도 지운다(2027-01-02 수집 점검: 문의처 전화·메일 95개가 남아 있었음).
 """
 import collections, csv, datetime, hashlib, json, os, re, sys, urllib.request
 
 sys.path.insert(0, os.path.dirname(__file__))
 import research as R  # noqa: E402
+from culture_api import scrub  # noqa: E402
 
 URL = "https://www.bigdata-culture.kr/bigdata/data_market/allListDown.do"
 SRC = "https://www.bigdata-culture.kr/bigdata/user/data_market/list.do"
@@ -30,6 +31,7 @@ def run(root=".", get=http_get, today=None, log=print):
         raise SystemExit("목록 제목 줄을 못 찾음")
     cols = [c or f"칸{i}" for i, c in enumerate(grid[hi])]
     rows = [dict(zip(cols, r)) for r in grid[hi + 1:] if any(r)]
+    rows = [{k: v if str(v).startswith("http") else scrub(v) for k, v in r.items()} for r in rows]   # 링크의 번호는 전화가 아니다
     head = [c for c in cols if not DROP.search(c)]
     out = os.path.join(root, "catalog")
     os.makedirs(out, exist_ok=True)
