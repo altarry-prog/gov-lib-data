@@ -1,8 +1,8 @@
 {
  "원천": "서울 열린데이터광장 SearchSTNTimeTableByIDService(서울시 역코드로 지하철역별 열차 시간표 정보), SearchInfoBySubwayNameService",
  "원천 주소": "https://data.seoul.go.kr/dataList/OA-101/A/1/datasetView.do",
- "수집일": "2026-12-21",
- "기준일": "2026-12-21",
+ "수집일": "2027-01-02",
+ "기준일": "2027-01-02",
  "이용조건": "서울 열린데이터광장 이용약관(공공누리 제1유형: 출처표시)",
  "상태": "전체",
  "열차 운행 수": 2223,
